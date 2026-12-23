@@ -7,26 +7,27 @@ import {
 import { CommonModule } from '@angular/common';
 import { QRMetadata, ErrorCorrectionLevel } from '../../models/qr-generator.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-metadata-display',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="metadata-strip" role="status" aria-label="QR Code Matrix Specifications">
+    <div class="metadata-strip" role="status" [attr.aria-label]="'qr-generator.metadataDisplay.qrCodeMatrixSpecificationsAria' | transloco">
       <div class="strip-items-row">
         <div class="strip-cell">
-          <span class="strip-label">Ver:</span>
+          <span class="strip-label">{{ 'qr-generator.metadataDisplay.ver' | transloco }}</span>
           <span class="strip-val">v{{ metadata().version }}</span>
         </div>
         <span class="strip-sep" aria-hidden="true">·</span>
         <div class="strip-cell">
-          <span class="strip-label">EC:</span>
-          <span class="strip-val">Level {{ errorCorrection() }}</span>
+          <span class="strip-label">{{ 'qr-generator.metadataDisplay.ec' | transloco }}</span>
+          <span class="strip-val">{{ 'qr-generator.metadataDisplay.level' | transloco : { v0: (errorCorrection()) } }}</span>
         </div>
         <span class="strip-sep" aria-hidden="true">·</span>
         <div class="strip-cell">
-          <span class="strip-label">Used:</span>
+          <span class="strip-label">{{ 'qr-generator.metadataDisplay.used' | transloco }}</span>
           <span class="strip-val">{{ metadata().used }}/{{ metadata().capacity }}</span>
         </div>
         <div class="strip-spacer"></div>

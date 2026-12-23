@@ -18,7 +18,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_I18N_DIR = path.join(REPO_ROOT, 'client', 'public', 'assets', 'i18n');
-const DEFAULT_CONFIG_PATH = path.join(REPO_ROOT, 'client', 'packages', 'tool-shell', 'src', 'i18n', 'languages.config.ts');
+const DEFAULT_CONFIG_PATH = path.join(REPO_ROOT, 'client', 'packages', 'shared', 'src', 'i18n', 'languages.config.ts');
 const DEFAULT_CLIENT_DIR = path.join(REPO_ROOT, 'client');
 
 export function flattenKeys(obj, prefix = '', options = {}) {
@@ -60,25 +60,31 @@ export function extractPlaceholders(value) {
 
 export function extractConfiguredLocales(configPath = DEFAULT_CONFIG_PATH) {
   const src = fs.readFileSync(configPath, 'utf8');
-  const codes = [];
+  const entries = [];
   const blockMatch = src.match(/SUPPORTED_LANGUAGES[^=]*=\s*\[([\s\S]*?)\];/);
   const target = blockMatch ? blockMatch[1] : src;
-  for (const m of target.matchAll(/code:\s*'([^']+)'/g)) {
-    codes.push(m[1]);
+  for (const m of target.matchAll(/\{\s*code:\s*'([^']+)'[^}]*approved:\s*(true|false)/g)) {
+    entries.push({ code: m[1], approved: m[2] === 'true' });
   }
-  return codes;
+  return entries;
 }
 
-export function analyzeI18nLocales(enDict, localeDicts, configuredCodes = null) {
+export function analyzeI18nLocales(enDict, localeDicts, configuredEntries = null) {
   const errors = [];
   const enFlat = flattenKeys(enDict, '', { includeArrayIndices: true });
   const enKeys = Object.keys(enFlat).sort();
   const enKeySet = new Set(enKeys);
 
-  if (Array.isArray(configuredCodes)) {
-    for (const code of configuredCodes) {
-      if (!(code in localeDicts)) {
-        errors.push(`[${code}] Missing translation JSON file "${code}.json" declared in languages.config.ts`);
+  const configuredCodes = Array.isArray(configuredEntries)
+    ? configuredEntries.map((e) => (typeof e === 'string' ? e : e.code))
+    : null;
+
+  if (Array.isArray(configuredEntries)) {
+    for (const entry of configuredEntries) {
+      const code = typeof entry === 'string' ? entry : entry.code;
+      const isApproved = typeof entry === 'object' ? entry.approved === true : true;
+      if (isApproved && !(code in localeDicts)) {
+        errors.push(`[${code}] Missing approved translation JSON file "${code}.json" declared in languages.config.ts`);
       }
     }
     for (const code of Object.keys(localeDicts)) {
@@ -153,9 +159,13 @@ export function findUnusedEnKeys(enDict, clientDir = DEFAULT_CLIENT_DIR) {
   const files = walkSourceFiles(clientDir);
   const corpus = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 
-  // Collect plural prefixes passed to i18n.plural(count, 'prefix') or plural/pluralWord helpers
+  // Collect plural prefixes passed to i18n.plural(count, 'prefix') or plural/pluralWord/tPlural/tcPlural helpers
+  const argPattern = '(?:[^,;)]|\\([^)]*\\))+';
   const pluralPrefixes = new Set();
-  for (const m of corpus.matchAll(/(?:\.|\b)(?:plural|pluralWord)\([^,]+,\s*['"]([^'"]+)['"]/g)) {
+  for (const m of corpus.matchAll(new RegExp(`(?:\\.|\\b)tcPlural\\(${argPattern},\\s*${argPattern},\\s*['"]([^'"]+)['"]`, 'g'))) {
+    pluralPrefixes.add(m[1]);
+  }
+  for (const m of corpus.matchAll(new RegExp(`(?:\\.|\\b)(?:plural|pluralWord|tPlural)\\(${argPattern},\\s*['"]([^'"]+)['"]`, 'g'))) {
     pluralPrefixes.add(m[1]);
   }
 
@@ -193,6 +203,7 @@ export function runI18nCheck({
   configPath = DEFAULT_CONFIG_PATH,
   clientDir = DEFAULT_CLIENT_DIR,
   strictUnused = false,
+  strictDrafts = false,
 } = {}) {
   const enPath = path.join(i18nDir, 'en.json');
   if (!fs.existsSync(enPath)) {
@@ -206,8 +217,10 @@ export function runI18nCheck({
   }
 
   const enDict = JSON.parse(fs.readFileSync(enPath, 'utf8'));
-  const configuredCodes = fs.existsSync(configPath) ? extractConfiguredLocales(configPath) : null;
+  const configuredEntries = fs.existsSync(configPath) ? extractConfiguredLocales(configPath) : null;
+  const approvedMap = new Map((configuredEntries || []).map((e) => [e.code, e.approved]));
   const localeDicts = {};
+  const warnings = [];
 
   for (const file of fs.readdirSync(i18nDir).sort()) {
     if (!file.endsWith('.json')) continue;
@@ -219,12 +232,80 @@ export function runI18nCheck({
     }
   }
 
-  const parity = analyzeI18nLocales(enDict, localeDicts, configuredCodes);
+  const draftDir = path.join(i18nDir, 'draft');
+  const rootDraftDir = path.join(REPO_ROOT, 'locales', 'draft');
+  for (const dir of [rootDraftDir, draftDir]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).sort()) {
+      if (!file.endsWith('.json') || file === 'status.json') continue;
+      const code = file.replace(/\.json$/, '');
+      if (approvedMap.get(code) === true) continue;
+      try {
+        localeDicts[code] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      } catch (err) {
+        localeDicts[code] = null;
+      }
+    }
+  }
+
+  if (configuredEntries) {
+    for (const { code, approved } of configuredEntries) {
+      if (!approved && code !== 'en' && !(code in localeDicts)) {
+        const msg = `[${code}] Draft locale not yet generated in locales/draft/${code}.json`;
+        if (strictDrafts) errors?.push?.(msg);
+        warnings.push(msg);
+      }
+    }
+  }
+
+  const parity = analyzeI18nLocales(enDict, localeDicts, configuredEntries);
+  const approvedSet = new Set(
+    (configuredEntries || []).filter((e) => e.approved || e.code === 'en').map((e) => e.code)
+  );
+  const finalErrors = [];
+  for (const err of parity.errors) {
+    const codeMatch = err.match(/^\[([^\]]+)\]/);
+    const code = codeMatch?.[1];
+    if (!strictDrafts && code && !approvedSet.has(code)) {
+      warnings.push(`[draft] ${err}`);
+    } else {
+      finalErrors.push(err);
+    }
+  }
+  if (strictDrafts && configuredEntries) {
+    const missingDrafts = configuredEntries
+      .filter((e) => !e.approved && e.code !== 'en' && !(e.code in localeDicts))
+      .map((e) => `[${e.code}] Missing draft translation file locales/draft/${e.code}.json`);
+    finalErrors.push(...missingDrafts);
+  }
+  if (fs.existsSync(rootDraftDir) && configuredEntries) {
+    const presentDraftEntries = configuredEntries.filter(
+      (e) => e.code === 'en' || (!e.approved && fs.existsSync(path.join(rootDraftDir, `${e.code}.json`)))
+    );
+    const rootDraftDicts = { en: enDict };
+    for (const { code } of presentDraftEntries) {
+      if (code === 'en') continue;
+      const p = path.join(rootDraftDir, `${code}.json`);
+      try {
+        rootDraftDicts[code] = JSON.parse(fs.readFileSync(p, 'utf8'));
+      } catch {
+        rootDraftDicts[code] = null;
+      }
+    }
+    const rootParity = analyzeI18nLocales(enDict, rootDraftDicts, presentDraftEntries);
+    for (const err of rootParity.errors) {
+      if (strictDrafts) {
+        finalErrors.push(`[locales/draft] ${err}`);
+      } else {
+        warnings.push(`[locales/draft] ${err}`);
+      }
+    }
+  }
   const unused = findUnusedEnKeys(enDict, clientDir);
-  const warnings = unused.map((k) => `Unused key in en.json: "${k}"`);
-  const errors = [...parity.errors];
-  if (strictUnused && warnings.length > 0) {
-    errors.push(...warnings);
+  for (const k of unused) warnings.push(`Unused key in en.json: "${k}"`);
+  const errors = [...finalErrors];
+  if (strictUnused && unused.length > 0) {
+    errors.push(...unused.map((k) => `Unused key in en.json: "${k}"`));
   }
 
   return {
@@ -238,6 +319,7 @@ export function runI18nCheck({
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const strictUnused = process.argv.includes('--strict-unused');
+  const warnOnly = process.argv.includes('--warn-only');
   const result = runI18nCheck({ strictUnused });
 
   console.log(
@@ -250,7 +332,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
   if (!result.ok) {
     for (const err of result.errors) {
-      console.error(`  ✖ ERROR: ${err}`);
+      if (warnOnly) {
+        console.warn(`  ⚠ WARN: ${err}`);
+      } else {
+        console.error(`  ✖ ERROR: ${err}`);
+      }
+    }
+    if (warnOnly) {
+      console.warn(`\n⚠ i18n check logged ${result.errors.length} warning(s) (--warn-only; build continues).`);
+      process.exit(0);
     }
     console.error(`\n❌ i18n check failed with ${result.errors.length} error(s).`);
     process.exit(1);

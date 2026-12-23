@@ -3,10 +3,11 @@ import { Component, ChangeDetectionStrategy, input, output, computed } from '@an
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-slider',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tool-slider-container">
@@ -22,7 +23,7 @@ import { FormsModule } from '@angular/forms';
             [value]="value()"
             (input)="onNumInput($event)"
             [disabled]="disabled()"
-            aria-label="Numeric value"
+            [attr.aria-label]="'shell.toolSlider.numericValueAria' | transloco"
           />
           @if (unit()) {
             <span class="slider-unit">{{ unit() }}</span>

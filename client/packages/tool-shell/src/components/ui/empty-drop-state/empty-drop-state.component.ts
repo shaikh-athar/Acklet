@@ -13,17 +13,19 @@ import {
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ToolI18nService } from '../../../services/tool-i18n.service';
 @Component({
   selector: 'shared-empty-drop-state',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div 
       class="empty-drop-state-container"
       [class.is-drag-over]="isDragOver()"
       role="region"
-      aria-label="Drop zone"
+      [attr.aria-label]="'shell.emptyDropState.dropZoneAria' | transloco"
       tabindex="0"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
@@ -37,8 +39,8 @@ import { TsIconComponent } from '../../icon/ts-icon.component';
         <ts-icon [name]="icon()" [size]="28" class="empty-tile-icon" />
       </div>
 
-      <h3 class="empty-drop-heading">{{ heading() }}</h3>
-      <p class="empty-drop-subtext">{{ subtext() }}</p>
+      <h3 class="empty-drop-heading">{{ resolveText(heading()) }}</h3>
+      <p class="empty-drop-subtext">{{ resolveText(subtext()) }}</p>
 
       @if (actionLabel()) {
         <button 
@@ -47,10 +49,10 @@ import { TsIconComponent } from '../../icon/ts-icon.component';
           (click)="onActionClick($event)"
           (keydown.enter)="onActionClick($event)"
           (keydown.space)="onActionClick($event)"
-          [attr.aria-label]="actionLabel()"
+          [attr.aria-label]="resolveText(actionLabel()!)"
         >
           <ts-icon name="plus" [size]="15" />
-          <span>{{ actionLabel() }}</span>
+          <span>{{ resolveText(actionLabel()!) }}</span>
         </button>
       }
     </div>
@@ -220,6 +222,8 @@ import { TsIconComponent } from '../../icon/ts-icon.component';
   `]
 })
 export class EmptyDropStateComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   readonly icon = input<string>('upload-cloud');
   readonly leftIcon = input<string>('code');
   readonly centerIcon = input<string>('image');
@@ -233,6 +237,16 @@ export class EmptyDropStateComponent {
   readonly filesDropped = output<File[]>();
 
   readonly isDragOver = signal<boolean>(false);
+
+  resolveText(val: string): string {
+    if (!val || !this.i18n) return val || '';
+    this.i18n.locale();
+    if (this.i18n.hasKey(val)) return this.i18n.t(val);
+    if (val === 'Add anything') return this.i18n.t('shell.emptyDropState.addAnything');
+    if (val === 'Drop anything') return this.i18n.t('shell.emptyDropState.dropAnything');
+    if (val === 'Drop files, folders or text to get started.') return this.i18n.t('shell.emptyDropState.defaultSubtext');
+    return val;
+  }
 
   onActionClick(event?: Event): void {
     event?.stopPropagation();

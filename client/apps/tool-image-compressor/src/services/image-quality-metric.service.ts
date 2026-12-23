@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/image-quality-metric.service.ts
 import { Injectable, inject } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import { VisualQualityMetrics } from '../models/compressor.models';
 import { ImageDecoderService } from './image-decoder.service';
 
@@ -12,6 +13,10 @@ const C2 = (0.03 * 255) ** 2; // 58.5225
 })
 export class ImageQualityMetricService {
   private readonly decoder: ImageDecoderService;
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor() {
     try {
@@ -101,10 +106,10 @@ export class ImageQualityMetricService {
       qualityRating = 'good';
     } else if (ssim >= 0.76) {
       qualityRating = 'fair';
-      warning = `Noticeable compression artifacts may be visible in fine details (SSIM: ${ssim}).`;
+      warning = tc(this.i18n, 'image-compressor.validation.ssimMinorWarning', { ssim });
     } else {
       qualityRating = 'poor';
-      warning = `Significant visual degradation detected (SSIM: ${ssim}, PSNR: ${psnr} dB). Consider increasing quality.`;
+      warning = tc(this.i18n, 'image-compressor.validation.ssimSignificantWarning', { ssim, psnr });
     }
 
     // 7. Artifact score calculation (0 = pristine, 100 = extreme blockiness/ringing)

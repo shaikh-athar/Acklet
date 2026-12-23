@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../packages/tool-shell/src/styles/tokens.css";
 @import "../packages/tool-shell/src/styles/base.css";
+@import "../packages/shared/src/i18n/script-fonts.css";
 @import url('https://fonts.googleapis.com/css2?family=Aboreto&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&family=Sorts+Mill+Goudy:ital@0;1&display=swap');
 @source "./app/**/*.ts";
 @source "./app/**/*.html";
@@ -228,6 +229,9 @@
   --font-hero: 'Instrument Sans', sans-serif;
   --font-display-primary: 'Instrument Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+:root {
 
   /* --- Spacing Scale (4px Base) --- */
   --space-xs: 0.25rem;

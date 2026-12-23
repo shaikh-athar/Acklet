@@ -1,14 +1,16 @@
 // packages/tool-shell/src/components/primitive/ts-info-card.component.ts
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolHighlight } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsTooltipDirective } from './ts-tooltip.directive';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-info-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsTooltipDirective],
+  imports: [CommonModule, TsIconComponent, TsTooltipDirective, TranslocoPipe],
   template: `
     @if (highlights() && highlights()!.length > 0) {
       <div class="ts-info-card-root">
@@ -16,19 +18,19 @@ import { TsTooltipDirective } from './ts-tooltip.directive';
           @for (item of highlights(); track item.label) {
             <div class="ts-info-stat-box">
               <div class="ts-stat-header">
-                <span class="ts-stat-label">{{ item.label }}</span>
+                <span class="ts-stat-label">{{ i18n.t(item.label) }}</span>
                 @if (item.tooltip) {
                   <button 
                     type="button" 
                     class="ts-info-tip-btn" 
-                    [tsTooltip]="item.tooltip"
-                    [attr.aria-label]="item.label + ' information'"
+                    [tsTooltip]="i18n.t(item.tooltip)"
+                    [attr.aria-label]="i18n.t(item.label)"
                   >
                     <ts-icon name="info" [size]="12" />
                   </button>
                 }
               </div>
-              <span class="ts-stat-value">{{ item.value }}</span>
+              <span class="ts-stat-value">{{ i18n.t(item.value) }}</span>
             </div>
           }
         </div>
@@ -96,5 +98,6 @@ import { TsTooltipDirective } from './ts-tooltip.directive';
   `]
 })
 export class TsInfoCardComponent {
+  readonly i18n = inject(ToolI18nService);
   readonly highlights = input<ToolHighlight[] | undefined>([]);
 }

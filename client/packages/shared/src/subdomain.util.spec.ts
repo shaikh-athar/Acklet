@@ -117,8 +117,10 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(resolveToolSlugFromPath('/tools/pdf-organize')).toBe('pdf-organize');
       expect(resolveToolSlugFromPath('/pdf-crop')).toBe('pdf-crop');
       expect(resolveToolSlugFromPath('/tools/pdf-crop')).toBe('pdf-crop');
+      expect(resolveToolSlugFromPath('/background-remover')).toBe('background-remover');
+      expect(resolveToolSlugFromPath('/tools/background-remover')).toBe('background-remover');
+      expect(resolveToolSlugFromPath('/watermark-remover')).toBe('watermark-remover');
       expect(resolveToolSlugFromPath('/airvault')).toBeNull();
-      expect(resolveToolSlugFromPath('/airvault', true)).toBe('airvault');
     });
 
     it('builds legacy subdomain redirect URLs preserving path, query, and hash', () => {
@@ -143,12 +145,13 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(isUnknownToolSubdomain('www.acklet.com')).toBe(false);
     });
 
-    it('keeps AirVault out of active tools list unless enabled', () => {
-      const active = getActiveToolsConfig(false);
-      expect(active).toHaveLength(22);
+    it('excludes removed AirVault from active tools list and includes Background & Watermark Removers', () => {
+      const active = getActiveToolsConfig();
+      expect(active).toHaveLength(23);
       expect(active.some(t => t.slug === 'airvault')).toBe(false);
-      expect(resolveToolConfig('airvault', false)).toBeUndefined();
-      expect(resolveToolConfig('airvault', true)?.slug).toBe('airvault');
+      expect(resolveToolConfig('airvault')).toBeUndefined();
+      expect(resolveToolConfig('remove-bg')?.slug).toBe('background-remover');
+      expect(resolveToolConfig('watermark')?.slug).toBe('watermark-remover');
     });
   });
 });

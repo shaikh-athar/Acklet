@@ -1,7 +1,8 @@
 // apps/tool-color-studio/src/services/color-state.service.ts
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { resolveActiveOperationFromLocation } from '@acklet/shared';
+import { TOAST_DURATION_MS, ToastService } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { ColorEngineService } from './color-engine.service';
 import { GradientService } from './gradient.service';
 import { ContrastService } from './contrast.service';
@@ -205,6 +206,13 @@ export class ColorStateService {
   public readonly sidebarOpen = signal<boolean>(false);
 
   // ── 10. Transient Toast Notification ──────────────────────────────────────
+  private readonly toastService: ToastService | null = (() => {
+    try {
+      return inject(ToastService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
   public readonly toast = signal<{ message: string; sub?: string } | null>(null);
   public readonly toastMessage = computed(() => this.toast()?.message ?? null);
   private toastTimer: any = null;
@@ -306,7 +314,7 @@ export class ColorStateService {
     this.undoStack.set(remaining);
     this.redoStack.update(redo => [current, ...redo]);
     this.setSelectedColor(previous, false);
-    this.showToast('Reverted to previous color', previous);
+    this.showToast(tKey('color-studio.colorState.revertedToPreviousColor'), previous);
   }
 
   public redo(): void {
@@ -320,7 +328,7 @@ export class ColorStateService {
     this.redoStack.set(remaining);
     this.undoStack.update(undo => [current, ...undo]);
     this.setSelectedColor(next, false);
-    this.showToast('Restored color', next);
+    this.showToast(tKey('color-studio.colorState.restoredColor'), next);
   }
 
   public randomizeActiveColor(): void {
@@ -329,7 +337,7 @@ export class ColorStateService {
     const randomLight = Math.floor(Math.random() * 20 + 45); // 45-65%
     const hex = this.engine.hslToHex({ h: randomHue, s: randomSat, l: randomLight });
     this.setSelectedColor(hex);
-    this.showToast('Generated random vibrant color', hex);
+    this.showToast(tKey('color-studio.colorState.generatedRandomVibrantColor'), hex);
   }
 
   // ── Saved / Bookmarked Colors Management ──────────────────────────────────
@@ -364,7 +372,7 @@ export class ColorStateService {
     });
     this.savedColorItems.set(updated);
     this.persistStorage(STORAGE_KEY_SAVED, updated);
-    this.showToast('Updated color name');
+    this.showToast(tKey('color-studio.colorState.updatedColorName'));
   }
 
   public removeSavedColor(hexOrId: string): void {
@@ -376,7 +384,7 @@ export class ColorStateService {
     });
     this.savedColorItems.set(updated);
     this.persistStorage(STORAGE_KEY_SAVED, updated);
-    this.showToast('Removed saved color');
+    this.showToast(tKey('color-studio.colorState.removedSavedColor'));
   }
 
   public toggleSavedColor(hex: string, name?: string): void {
@@ -395,7 +403,7 @@ export class ColorStateService {
   public clearSavedColors(): void {
     this.savedColorItems.set([]);
     this.persistStorage(STORAGE_KEY_SAVED, []);
-    this.showToast('Saved colors cleared');
+    this.showToast(tKey('color-studio.colorState.savedColorsCleared'));
   }
 
   // ── Recently Used / History Management ────────────────────────────────────
@@ -431,7 +439,7 @@ export class ColorStateService {
   public clearRecentlyUsed(): void {
     this.recentlyUsedColors.set([]);
     this.removeStorage(STORAGE_KEY_HISTORY);
-    this.showToast('Color history cleared');
+    this.showToast(tKey('color-studio.colorState.colorHistoryCleared'));
   }
 
   public clearHistory(): void {
@@ -463,7 +471,7 @@ export class ColorStateService {
   public removeFromSharedPalette(index: number): void {
     const current = this.sharedColorPalettes();
     if (current.length <= 2) {
-      this.showToast('Shared palette must have at least 2 colors');
+      this.showToast(tKey('color-studio.colorState.sharedPaletteMustHaveAtLeast'));
       return;
     }
     const updated = current.filter((_, i) => i !== index);
@@ -496,7 +504,7 @@ export class ColorStateService {
   public updateSavedPaletteName(id: string, newName: string): void {
     const updated = this.paletteService.updateSavedPalette(id, { name: newName.trim() });
     this.savedPalettes.set(updated);
-    this.showToast('Updated palette name');
+    this.showToast(tKey('color-studio.colorState.updatedPaletteName'));
   }
 
   public updateSavedPalette(id: string, patch: Partial<SavedPalette>): void {
@@ -507,13 +515,13 @@ export class ColorStateService {
   public deleteSavedPalette(id: string): void {
     const updated = this.paletteService.deleteSavedPalette(id);
     this.savedPalettes.set(updated);
-    this.showToast('Deleted saved palette');
+    this.showToast(tKey('color-studio.colorState.deletedSavedPalette'));
   }
 
   public duplicateSavedPalette(id: string): void {
     const updated = this.paletteService.duplicatePalette(id);
     this.savedPalettes.set(updated);
-    this.showToast('Duplicated palette');
+    this.showToast(tKey('color-studio.colorState.duplicatedPalette'));
   }
 
   public toggleFavoriteSavedPalette(id: string): void {
@@ -530,7 +538,7 @@ export class ColorStateService {
   public clearSavedPalettes(): void {
     this.paletteService.clearAll();
     this.savedPalettes.set([]);
-    this.showToast('Cleared saved palettes');
+    this.showToast(tKey('color-studio.colorState.clearedSavedPalettes'));
   }
 
   // ── Cross-Module Dispatch Handlers ────────────────────────────────────────
@@ -556,7 +564,7 @@ export class ColorStateService {
     const bg = this.contrastBg();
     this.contrastFg.set(bg);
     this.contrastBg.set(fg);
-    this.showToast('Swapped foreground and background colors');
+    this.showToast(tKey('color-studio.colorState.swappedForegroundAndBackgroundColors'));
   }
 
   public setContrastFg(hex: string): void {
@@ -601,13 +609,13 @@ export class ColorStateService {
   public updateSavedGradientName(id: string, name: string): void {
     const updated = this.gradientService.updateSavedGradientName(id, name);
     this.savedGradients.set(updated);
-    this.showToast('Updated gradient name');
+    this.showToast(tKey('color-studio.colorState.updatedGradientName'));
   }
 
   public deleteSavedGradient(id: string): void {
     const updated = this.gradientService.deleteSavedGradient(id);
     this.savedGradients.set(updated);
-    this.showToast('Deleted saved gradient');
+    this.showToast(tKey('color-studio.colorState.deletedSavedGradient'));
   }
 
   public applyGradient(config: GradientConfig, name?: string): void {
@@ -620,7 +628,7 @@ export class ColorStateService {
 
   public populateGradientFromPalette(colors: string[] = this.sharedColorPalettes()): void {
     if (!colors || colors.length < 2) {
-      this.showToast('Need at least 2 colors to build gradient');
+      this.showToast(tKey('color-studio.colorState.needAtLeast2ColorsTo'));
       return;
     }
     this.pushGradientUndo();
@@ -643,13 +651,13 @@ export class ColorStateService {
 
   public reverseGradientStops(): void {
     this.gradientConfig.update(c => this.gradientService.reverseStops(c));
-    this.showToast('Reversed gradient stops');
+    this.showToast(tKey('color-studio.colorState.reversedGradientStops'));
   }
 
   public distributeGradientStops(): void {
     this.pushGradientUndo();
     this.gradientConfig.update(c => this.gradientService.distributeStopsEqually(c));
-    this.showToast('Distributed stops evenly');
+    this.showToast(tKey('color-studio.colorState.distributedStopsEvenly'));
   }
 
   public pushGradientUndo(config: GradientConfig = this.gradientConfig()): void {
@@ -669,7 +677,7 @@ export class ColorStateService {
     this.gradientUndoStack.set(remaining);
     this.gradientRedoStack.update(redo => [current, ...redo]);
     this.gradientConfig.set(previous);
-    this.showToast('Reverted to previous gradient');
+    this.showToast(tKey('color-studio.colorState.revertedToPreviousGradient'));
     return true;
   }
 
@@ -684,7 +692,7 @@ export class ColorStateService {
     this.gradientRedoStack.set(remaining);
     this.gradientUndoStack.update(undo => [current, ...undo]);
     this.gradientConfig.set(next);
-    this.showToast('Restored gradient');
+    this.showToast(tKey('color-studio.colorState.restoredGradient'));
     return true;
   }
 
@@ -784,7 +792,7 @@ export class ColorStateService {
       this.showToast(`Copied ${label}`, text.length < 32 ? text : undefined);
       return true;
     } catch {
-      this.showToast(`Failed to copy to clipboard`);
+      this.showToast(tKey('color-studio.colorState.failedToCopyToClipboard'));
       return false;
     }
   }
@@ -792,9 +800,10 @@ export class ColorStateService {
   public showToast(message: string, sub?: string): void {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toast.set({ message, sub });
+    this.toastService?.success(sub ? `${message} (${sub})` : message);
     this.toastTimer = setTimeout(() => {
       this.toast.set(null);
-    }, 5000);
+    }, TOAST_DURATION_MS);
   }
 
   // ── LocalStorage Helpers ──────────────────────────────────────────────────

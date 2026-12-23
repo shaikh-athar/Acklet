@@ -20,12 +20,13 @@ import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ToolHeaderTab = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
 
 @Component({
   selector: 'app-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsAckletLogoComponent, ToolMappedIconComponent],
+  imports: [CommonModule, TsIconComponent, TsAckletLogoComponent, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="tool-header-bar">

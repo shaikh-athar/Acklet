@@ -16,7 +16,7 @@ public class ClipboardSearchMetadataDto {
     private String ownerDisplayName;
     private boolean ownedByCurrentUser;
     private String visibility; // PUBLIC_CODE | PRIVATE
-    private String sourceType; // ACKLET | AIRVAULT
+    private String sourceType; // ACKLET
     private String status; // ACTIVE | EXPIRED | PIN_REQUIRED | UNAUTHORIZED | NOT_FOUND
     private boolean hasPin;
     private boolean isEncrypted;

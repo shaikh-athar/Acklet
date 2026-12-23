@@ -826,69 +826,6 @@ app-rotating-heading:focus-visible {
   min-width: 0;
 }
 
-/* ─── Bottom-Center Compact Toast Notification (Image Converter Standard) ─── */
-.acklet-toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: rgba(24, 24, 27, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 500;
-  z-index: 9999;
-  pointer-events: none;
-  animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-:host-context([data-theme="light"]) .acklet-toast,
-[data-theme="light"] .acklet-toast {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: #E2E8F0;
-  color: #0F172A;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
-}
-
-.acklet-toast.is-leaving {
-  animation: toastFadeOut 0.25s ease forwards;
-}
-
-.toast-success .toast-icon { color: #10B981; }
-.toast-error .toast-icon { color: #EF4444; }
-.toast-warning .toast-icon { color: #F59E0B; }
-.toast-info .toast-icon { color: var(--tool-accent, #2563EB); }
-
-@keyframes toastSlideUp {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 14px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-@keyframes toastFadeOut {
-  from {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, 8px) scale(0.96);
-  }
-}
-
 /* ─── Mobile Bottom Fixed Bar (< 600px) ─── */
 .mobile-bottom-bar {
   display: none;
@@ -1005,8 +942,7 @@ app-rotating-heading:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-slide-up,
-  .acklet-toast {
+  .animate-fade-slide-up {
     animation: none !important;
   }
 }

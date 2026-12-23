@@ -15,6 +15,7 @@ import { PaletteModuleComponent } from './palette/palette-module.component';
 import { SimulatorModuleComponent } from './simulator/simulator-module.component';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-color-studio',
   standalone: true,
@@ -30,7 +31,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
     ContrastModuleComponent,
     PaletteModuleComponent,
     SimulatorModuleComponent,
-    TsIconComponent
+    TsIconComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -44,7 +45,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <!-- Centralized Main Workspace Container (Standardized Centered Layout) -->
       <main class="centralized-workspace-container" role="main">
         @if (activeOperation) {
-          <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+          <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
         }
         <router-outlet #outlet="outlet" />
 
@@ -82,14 +83,6 @@ import { TsIconComponent } from '@acklet/tool-shell';
       <!-- Bottom Horizontal Banner Ad (Rendered only when ads are enabled in future) -->
       @if (adConfig.enableAds()) {
         <app-bottom-banner-ad />
-      }
-
-      <!-- Toast Feedback Notifications -->
-      @if (state.toastMessage()) {
-        <div class="studio-toast animate-slide-up" role="status" aria-live="polite">
-          <ts-icon name="check" [size]="14" class="toast-icon" />
-          <span class="toast-text">{{ state.toastMessage() }}</span>
-        </div>
       }
 
     </div>
@@ -143,49 +136,6 @@ import { TsIconComponent } from '@acklet/tool-shell';
         width: calc(100% - 32px);
         padding: 12px 0 24px;
       }
-
-      .studio-toast {
-        left: 16px;
-        right: 16px;
-        bottom: 16px;
-        justify-content: center;
-      }
-    }
-
-    /* Toast Notification */
-    .studio-toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--bg-surface, #18181B);
-      border: 1px solid var(--border-default, #27272A);
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      z-index: 9999;
-    }
-
-    :host-context([data-theme="light"]) .studio-toast {
-      background: #FFFFFF;
-      border-color: #E2E8F0;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    }
-
-    .toast-icon {
-      color: var(--tool-accent, #2563EB);
-    }
-
-    .toast-text {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text, #F4F4F5);
-    }
-
-    :host-context([data-theme="light"]) .toast-text {
-      color: #0F172A;
     }
 
     @keyframes slideUp {

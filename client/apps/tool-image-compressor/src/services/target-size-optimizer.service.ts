@@ -1,5 +1,6 @@
 // apps/tool-image-compressor/src/services/target-size-optimizer.service.ts
 import { Injectable, inject } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import { ImageEncoderService } from './image-encoder.service';
 import { ImageDecoderService } from './image-decoder.service';
 import { ImageResizeService } from './image-resize.service';
@@ -34,6 +35,10 @@ export const MAX_OPTIMIZATION_PASSES = COMPRESSOR_CONFIG.targetSize.maxPasses;
 })
 export class TargetSizeOptimizerService {
   private readonly encoder: ImageEncoderService;
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
   private readonly decoder: ImageDecoderService;
   private readonly resizer: ImageResizeService;
   private readonly qualityMetrics: ImageQualityMetricService;
@@ -103,7 +108,7 @@ export class TargetSizeOptimizerService {
     }
 
     if (targetBytes <= 0) {
-      throw new Error('Target file size must be greater than zero bytes.');
+      throw new Error(tc(this.i18n, 'image-compressor.validation.targetZeroError'));
     }
 
     const isLossless = targetMime === 'image/png' || targetMime === 'image/bmp' || targetMime === 'image/tiff';
@@ -225,7 +230,10 @@ export class TargetSizeOptimizerService {
         targetAchieved: false,
         targetUnreachable: true,
         iterationsCount: iterations,
-        warning: `Lossless PNG produces ${this.formatBytes(output.size)}, exceeding ${this.formatBytes(targetBytes)}. Convert to WebP or downscale dimensions to meet target.`
+        warning: tc(this.i18n, 'image-compressor.validation.losslessPngExceedsTarget', {
+          actual: this.formatBytes(output.size),
+          target: this.formatBytes(targetBytes)
+        })
       };
     }
 
@@ -256,7 +264,11 @@ export class TargetSizeOptimizerService {
         targetAchieved: false,
         targetUnreachable: true,
         iterationsCount: iterations,
-        warning: `Target size of ${this.formatBytes(targetBytes)} is unreachable at current resolution. Minimum achievable size is ${this.formatBytes(floorOutput.size)} at Q${floorQ}%. Consider reducing image dimensions.`
+        warning: tc(this.i18n, 'image-compressor.validation.targetUnreachableRes', {
+          target: this.formatBytes(targetBytes),
+          min: this.formatBytes(floorOutput.size),
+          q: floorQ
+        })
       };
     }
 
@@ -520,8 +532,17 @@ export class TargetSizeOptimizerService {
 
     // 6. Exhausted all attempts; target is mathematically or practically unreachable
     const warningMsg = !allowAdaptiveDownscale
-      ? `Target size of ${this.formatBytes(targetBytes)} could not be reached at original resolution (${canvas.width}×${canvas.height}) without severe visual distortion. Achieved ${this.formatBytes(smallestOverallSize)} at minimum acceptable quality. Enable resizing in settings to reduce pixel dimensions.`
-      : `Target size of ${this.formatBytes(targetBytes)} is unreachable at current resolution. Minimum achievable size is ${this.formatBytes(smallestOverallSize)} at Q${floorQ}%. Consider reducing image dimensions.`;
+      ? tc(this.i18n, 'image-compressor.validation.targetUnreachableOrigRes', {
+          target: this.formatBytes(targetBytes),
+          width: canvas.width,
+          height: canvas.height,
+          min: this.formatBytes(smallestOverallSize)
+        })
+      : tc(this.i18n, 'image-compressor.validation.targetUnreachableRes', {
+          target: this.formatBytes(targetBytes),
+          min: this.formatBytes(smallestOverallSize),
+          q: floorQ
+        });
 
     return {
       optimalQuality: smallestOverallQ,

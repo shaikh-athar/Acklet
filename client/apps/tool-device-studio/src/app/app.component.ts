@@ -9,10 +9,11 @@ import { DeviceStudioStateService, routeToModule, resetDeviceStudioScroll } from
 import { DeviceStudioTab } from '../models/device.models';
 import { DeviceStudioComponent } from '../components/device-studio.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, DeviceStudioComponent],
+  imports: [CommonModule, ToolLayoutComponent, DeviceStudioComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell 

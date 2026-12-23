@@ -13,10 +13,11 @@ import { gsap } from 'gsap';
 
 import { FeatureService } from '../../../core/services/feature.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, IconComponent, ViewportDirective, MagneticDirective, FormsModule],
+  imports: [CommonModule, IconComponent, ViewportDirective, MagneticDirective, FormsModule, TranslocoPipe],
   template: `
     <div class="auth-page-root gradient-mesh">
       <div class="orb orb-brand auth-orb-1"></div>
@@ -32,14 +33,14 @@ import { FeatureService } from '../../../core/services/feature.service';
         </div>
 
         <div class="text-center mb-6">
-          <p class="auth-subtitle">Instant Frictionless Developer Workspace</p>
+          <p class="auth-subtitle">{{ 'portal.login.instantFrictionlessDeveloperWorkspace' | transloco }}</p>
         </div>
 
         <div class="oauth-container mb-6" aria-live="polite">
           @if (isVerifying()) {
             <div class="loading-state flex flex-col items-center justify-center gap-3 py-4">
               <app-icon name="loader-2" class="size-8 text-indigo-500 animate-spin" />
-              <span class="text-sm text-neutral-400 font-medium font-mono">Verifying with Google...</span>
+              <span class="text-sm text-neutral-400 font-medium font-mono">{{ 'portal.login.verifyingWithGoogle' | transloco }}</span>
             </div>
           } @else {
             <div class="flex flex-col items-center justify-center gap-3 w-full">
@@ -47,11 +48,11 @@ import { FeatureService } from '../../../core/services/feature.service';
                 <div 
                   class="returning-account-card"
                   (click)="loginWithReturningAccount()"
-                  aria-label="Continue with returning account"
+                  [attr.aria-label]="'portal.login.continueWithReturningAccountAria' | transloco"
                 >
                   <div class="account-left">
                     @if (lastLoginAvatar()) {
-                      <img [src]="lastLoginAvatar()" alt="Avatar" class="account-avatar" />
+                      <img [src]="lastLoginAvatar()" [attr.alt]="'portal.login.avatar' | transloco" class="account-avatar" />
                     } @else {
                       <div class="account-avatar-fallback">
                         {{ (lastLoginName() || lastLoginEmail() || 'A')[0] | uppercase }}
@@ -85,7 +86,7 @@ import { FeatureService } from '../../../core/services/feature.service';
 
                 <div class="divider-wrap">
                   <div class="divider-line"></div>
-                  <span class="divider-text">or sign in with</span>
+                  <span class="divider-text">{{ 'portal.login.orSignInWith' | transloco }}</span>
                   <div class="divider-line"></div>
                 </div>
               }
@@ -96,7 +97,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                 appMagnetic [appMagnetic]="0.45"
                 (click)="loginWithGooglePkce()"
                 [disabled]="isVerifying()"
-                aria-label="Continue with Google Authentication"
+                [attr.aria-label]="'portal.login.continueWithGoogleAuthenticationAria' | transloco"
               >
                 <svg class="w-5 h-5" viewBox="0 0 24 24" width="20" height="20">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -104,7 +105,7 @@ import { FeatureService } from '../../../core/services/feature.service';
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                 </svg>
-                <span>Continue with Google</span>
+                <span>{{ 'portal.login.continueWithGoogle' | transloco }}</span>
               </button>
 
               <!-- Remember Me Custom Button -->
@@ -114,14 +115,14 @@ import { FeatureService } from '../../../core/services/feature.service';
                   class="remember-me-btn mt-2"
                   [class.selected]="rememberMe"
                   (click)="toggleRememberMe()"
-                  aria-label="Remember me for 7 days"
+                  [attr.aria-label]="'portal.login.rememberMeFor7DaysAria' | transloco"
                 >
                   <div class="remember-checkbox" [class.checked]="rememberMe">
                     @if (rememberMe) {
                       <app-icon name="check" class="size-3 text-white" />
                     }
                   </div>
-                  <span>Remember me</span>
+                  <span>{{ 'portal.login.rememberMe' | transloco }}</span>
                 </button>
               }
             </div>
@@ -130,13 +131,13 @@ import { FeatureService } from '../../../core/services/feature.service';
 
         <!-- Privacy Policy and Terms of Service -->
         <div class="legal-footer mt-6 text-center text-xs">
-          <a href="#" class="legal-link" (click)="$event.preventDefault()">Privacy Policy</a>
-          <span class="separator">&middot;</span>
-          <a href="#" class="legal-link" (click)="$event.preventDefault()">Terms of Service</a>
+          <a href="#" class="legal-link" (click)="$event.preventDefault()">{{ 'portal.login.privacyPolicy' | transloco }}</a>
+          <span class="separator">{{ 'portal.login.middot' | transloco }}</span>
+          <a href="#" class="legal-link" (click)="$event.preventDefault()">{{ 'portal.login.termsOfService' | transloco }}</a>
         </div>
         
         <footer class="small-footer mt-4 text-center">
-          <span class="text-neutral-500">Acklet Developer Workspace &copy; 2026</span>
+          <span class="text-neutral-500">{{ 'portal.login.ackletDeveloperWorkspaceCopy2026' | transloco }}</span>
         </footer>
       </div>
     </div>

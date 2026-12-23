@@ -1,12 +1,14 @@
 // packages/tool-shell/src/components/tool-suite/cta-bar.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 @Component({
   selector: 'app-cta-bar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="cta-bar-wrapper">
@@ -19,7 +21,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       >
         @if (isProcessing()) {
           <span class="cta-spinner"></span>
-          <span>Processing ({{ processingCount() }}/{{ totalCount() }})...</span>
+          <span>{{ 'shell.ctaBar.processing' | transloco : { v0: (processingCount()), v1: (totalCount()) } }}</span>
         } @else {
           <span>{{ buttonLabel() }}</span>
           <ts-icon name="arrow-right" [size]="18" />
@@ -137,6 +139,8 @@ import { TsIconComponent } from '../icon/ts-icon.component';
   `]
 })
 export class CtaBarComponent {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   readonly ctaVerb = input<string>('Convert');
   readonly nounSingular = input<string>('file');
   readonly nounPlural = input<string>('files');
@@ -149,9 +153,20 @@ export class CtaBarComponent {
   readonly ctaClicked = output<void>();
 
   readonly buttonLabel = computed(() => {
+    this.i18n?.locale();
     const n = this.count();
-    const verb = this.ctaVerb();
-    const noun = n === 1 ? this.nounSingular() : this.nounPlural();
+    const rawVerb = this.ctaVerb();
+    const rawSingular = this.nounSingular();
+    const rawPlural = this.nounPlural();
+    const tr = (val: string, fbKey?: string): string => {
+      if (!this.i18n) return val;
+      if (this.i18n.hasKey(val)) return this.i18n.t(val);
+      return fbKey ? this.i18n.t(fbKey) : val;
+    };
+    const verb = tr(rawVerb, rawVerb === 'Convert' ? 'common.actions.convert' : undefined);
+    const noun = n === 1
+      ? tr(rawSingular, rawSingular === 'file' ? 'shell.ctaBar.file' : undefined)
+      : tr(rawPlural, rawPlural === 'files' ? 'shell.ctaBar.files' : undefined);
     return `${verb} ${n} ${noun}`;
   });
 }

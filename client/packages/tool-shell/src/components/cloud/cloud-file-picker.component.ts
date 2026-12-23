@@ -36,12 +36,13 @@ import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
 import { HlmButton } from '../../helm/button/hlm-button';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 let nextPickerInstanceId = 0;
 
 @Component({
   selector: 'cloud-file-picker',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton],
+  imports: [CommonModule, TsIconComponent, HlmButton, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog
@@ -105,8 +106,7 @@ let nextPickerInstanceId = 0;
                   @if (err.needsReauth) {
                     <button
                       type="button"
-                      hlmBtn
-                      size="sm"
+                      hlmBtn size="sm"
                       class="cfp-primary-btn"
                       (click)="onReconnect()"
                     >
@@ -115,8 +115,7 @@ let nextPickerInstanceId = 0;
                   } @else {
                     <button
                       type="button"
-                      hlmBtn
-                      size="sm"
+                      hlmBtn size="sm"
                       variant="outline"
                       (click)="onRetry()"
                     >
@@ -145,8 +144,7 @@ let nextPickerInstanceId = 0;
                   </div>
                   <button
                     type="button"
-                    hlmBtn
-                    class="cfp-primary-btn"
+                    hlmBtn class="cfp-primary-btn"
                     [disabled]="!isConfigured()"
                     (click)="onConnectPrimary()"
                   >
@@ -160,8 +158,7 @@ let nextPickerInstanceId = 0;
                   </div>
                   <button
                     type="button"
-                    hlmBtn
-                    class="cfp-primary-btn"
+                    hlmBtn class="cfp-primary-btn"
                     (click)="onConnectPrimary()"
                   >
                     <ts-icon name="external-link" [size]="16" />
@@ -175,8 +172,7 @@ let nextPickerInstanceId = 0;
                   <div class="cfp-connect-actions">
                     <button
                       type="button"
-                      hlmBtn
-                      class="cfp-primary-btn"
+                      hlmBtn class="cfp-primary-btn"
                       [disabled]="!isConfigured()"
                       (click)="onConnectPrimary()"
                     >
@@ -204,8 +200,7 @@ let nextPickerInstanceId = 0;
                       [href]="success.uploaded[0].webUrl"
                       target="_blank"
                       rel="noopener noreferrer"
-                      hlmBtn
-                      class="cfp-primary-btn"
+                      hlmBtn class="cfp-primary-btn"
                     >
                       <ts-icon name="external-link" [size]="15" />
                       <span>{{ i18n.t('shell.cloud.openInProvider', { provider: providerLabel() }) }}</span>
@@ -267,8 +262,7 @@ let nextPickerInstanceId = 0;
                         @if (acc.status === 'CONNECTED') {
                           <button
                             type="button"
-                            hlmBtn
-                            size="sm"
+                            hlmBtn size="sm"
                             class="cfp-primary-btn"
                             [disabled]="googleDrive.isLaunchingPicker() || isTransferring()"
                             (click)="onChooseAccountAndProceed(acc)"
@@ -278,8 +272,7 @@ let nextPickerInstanceId = 0;
                         } @else {
                           <button
                             type="button"
-                            hlmBtn
-                            size="sm"
+                            hlmBtn size="sm"
                             variant="outline"
                             (click)="onReconnectAccount(acc.id)"
                           >
@@ -473,8 +466,7 @@ let nextPickerInstanceId = 0;
                     <div class="cfp-pagination">
                       <button
                         type="button"
-                        hlmBtn
-                        size="sm"
+                        hlmBtn size="sm"
                         variant="outline"
                         [disabled]="isLoadingMore()"
                         (click)="onLoadMore()"
@@ -541,8 +533,7 @@ let nextPickerInstanceId = 0;
                 @if (!accountStepOpen() && providerAccounts().length > 0) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     [disabled]="isTransferring() || googleDrive.isLaunchingPicker()"
                     (click)="openAccountStep()"
                   >
@@ -551,8 +542,7 @@ let nextPickerInstanceId = 0;
                 }
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   [disabled]="isTransferring() || googleDrive.isLaunchingPicker()"
                   (click)="onCancel()"
                 >
@@ -562,8 +552,7 @@ let nextPickerInstanceId = 0;
                 @if (!accountStepOpen() && isConnected() && mode() === 'import' && provider() !== 'google') {
                   <button
                     type="button"
-                    hlmBtn
-                    class="cfp-primary-btn"
+                    hlmBtn class="cfp-primary-btn"
                     [disabled]="selectedCount() === 0 || isTransferring()"
                     (click)="onConfirmImport()"
                   >
@@ -578,8 +567,7 @@ let nextPickerInstanceId = 0;
                 @if (!accountStepOpen() && isConnected() && mode() === 'export') {
                   <button
                     type="button"
-                    hlmBtn
-                    class="cfp-primary-btn"
+                    hlmBtn class="cfp-primary-btn"
                     [disabled]="isTransferring()"
                     (click)="onConfirmExport()"
                   >

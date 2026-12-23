@@ -96,7 +96,7 @@ export function resolveFeedbackContextFromRoute(
     candidateSlug = 'file-converter';
   }
 
-  const routeConfig = candidateSlug ? resolveToolConfig(candidateSlug, false) : undefined;
+  const routeConfig = candidateSlug ? resolveToolConfig(candidateSlug) : undefined;
   const manifestActive = tool && tool.status !== 'hidden' ? tool : null;
 
   if (routeConfig) {
@@ -126,7 +126,7 @@ export function resolveFeedbackContextFromRoute(
   }
 
   if (manifestActive) {
-    const manifestConfig = resolveToolConfig(manifestActive.slug, false);
+    const manifestConfig = resolveToolConfig(manifestActive.slug);
     if (manifestConfig) {
       return {
         scope: 'tool',

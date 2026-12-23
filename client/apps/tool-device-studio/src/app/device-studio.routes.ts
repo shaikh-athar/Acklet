@@ -8,7 +8,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/webcam/webcam-module.component').then(
         m => m.WebcamModuleComponent
       ),
-    title: 'Webcam Test — Acklet Device Studio'
+    title: 'device-studio.routes.webcamTestAckletDeviceStudio'
   },
   {
     path: 'microphone',
@@ -16,7 +16,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/microphone/microphone-module.component').then(
         m => m.MicrophoneModuleComponent
       ),
-    title: 'Microphone Test — Acklet Device Studio'
+    title: 'device-studio.routes.microphoneTestAckletDeviceStudio'
   },
   {
     path: 'speaker',
@@ -24,7 +24,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/speaker/speaker-module.component').then(
         m => m.SpeakerModuleComponent
       ),
-    title: 'Speaker & Headphone Test — Acklet Device Studio'
+    title: 'device-studio.routes.speakerHeadphoneTestAckletDeviceStudio'
   },
   {
     path: 'speed',
@@ -32,7 +32,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/speed/speed-test-module.component').then(
         m => m.SpeedTestModuleComponent
       ),
-    title: 'Internet Speed Test — Acklet Device Studio'
+    title: 'device-studio.routes.internetSpeedTestAckletDeviceStudio'
   },
   {
     path: 'ip',
@@ -40,7 +40,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/ip/ip-checker-module.component').then(
         m => m.IpCheckerModuleComponent
       ),
-    title: 'Public IP Checker — Acklet Device Studio'
+    title: 'device-studio.routes.publicIpCheckerAckletDeviceStudio'
   },
   {
     path: 'screen',
@@ -48,7 +48,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/screen/screen-share-module.component').then(
         m => m.ScreenShareModuleComponent
       ),
-    title: 'Screen Sharing Test — Acklet Device Studio'
+    title: 'device-studio.routes.screenSharingTestAckletDeviceStudio'
   },
   {
     path: 'history',
@@ -56,7 +56,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/history/history-reports-module.component').then(
         m => m.HistoryReportsModuleComponent
       ),
-    title: 'Diagnostic History & Reports — Acklet Device Studio'
+    title: 'device-studio.routes.diagnosticHistoryReportsAckletDeviceStud'
   },
   // Operation pages (canonical English slugs, no "Acklet" in title)
   {
@@ -65,7 +65,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/webcam/webcam-module.component').then(
         m => m.WebcamModuleComponent
       ),
-    title: 'Online Webcam & Camera Test | Device Studio'
+    title: 'device-studio.routes.onlineWebcamCameraTestDeviceStudio'
   },
   {
     path: 'online-mic-test',
@@ -73,7 +73,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/microphone/microphone-module.component').then(
         m => m.MicrophoneModuleComponent
       ),
-    title: 'Online Microphone Test | Device Studio'
+    title: 'device-studio.routes.onlineMicrophoneTestDeviceStudio'
   },
   {
     path: 'speaker-sound-test',
@@ -81,7 +81,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/speaker/speaker-module.component').then(
         m => m.SpeakerModuleComponent
       ),
-    title: 'Speaker & Headphone Audio Test | Device Studio'
+    title: 'device-studio.routes.speakerHeadphoneAudioTestDeviceStudio'
   },
   {
     path: 'internet-speed-test',
@@ -89,7 +89,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/speed/speed-test-module.component').then(
         m => m.SpeedTestModuleComponent
       ),
-    title: 'Internet Speed Test | Device Studio'
+    title: 'device-studio.routes.internetSpeedTestDeviceStudio'
   },
   {
     path: 'check-my-ip-address',
@@ -97,7 +97,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/ip/ip-checker-module.component').then(
         m => m.IpCheckerModuleComponent
       ),
-    title: 'Public IP Address Lookup | Device Studio'
+    title: 'device-studio.routes.publicIpAddressLookupDeviceStudio'
   },
   {
     path: 'screen-share-test',
@@ -105,7 +105,7 @@ export const DEVICE_STUDIO_MODULE_ROUTES: Routes = [
       import('../components/screen/screen-share-module.component').then(
         m => m.ScreenShareModuleComponent
       ),
-    title: 'Screen Sharing & Display Test | Device Studio'
+    title: 'device-studio.routes.screenSharingDisplayTestDeviceStudio'
   },
   // Shorthand aliases
   { path: 'reports', redirectTo: 'history', pathMatch: 'full' },
@@ -132,7 +132,7 @@ export const deviceStudioRoutes: Routes = [
       import('../components/landing/device-studio-landing.component').then(
         m => m.DeviceStudioLandingComponent
       ),
-    title: 'Acklet Device Studio — Hardware & Network Diagnostics'
+    title: 'device-studio.routes.ackletDeviceStudioHardwareNetworkDiagnos'
   },
   {
     path: 'landing',
@@ -150,7 +150,7 @@ export const deviceStudioRoutes: Routes = [
           import('../components/landing/device-studio-landing.component').then(
             m => m.DeviceStudioLandingComponent
           ),
-        title: 'Acklet Device Studio — Hardware & Network Diagnostics'
+        title: 'device-studio.routes.ackletDeviceStudioHardwareNetworkDiagnos'
       },
       ...DEVICE_STUDIO_MODULE_ROUTES
     ]

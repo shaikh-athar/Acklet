@@ -4,15 +4,15 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const FILE_CONVERTER_MANIFEST: ToolRegistryItem = {
   id: 'file-converter',
-  name: 'File Converter',
-  sidebarLabel: 'File Converter',
-  breadcrumbLabel: 'File Converter',
+  name: 'tools.file-converter.name',
+  sidebarLabel: 'tools.file-converter.sidebarLabel',
+  breadcrumbLabel: 'tools.file-converter.breadcrumbLabel',
   slug: 'file-converter',
   category: 'Converters',
   categorySlug: 'converters',
-  shortDescription: 'Convert files between popular formats quickly and securely.',
-  about: 'File Converter is a fast, private, in-browser conversion tool engineered for seamless file transformations without server uploads or registration.\n\nAll client-side files are processed locally using modern Web APIs directly on your device, ensuring total privacy, zero latency, and verified results.',
-  description: 'Convert files between popular image, subtitle, and contact formats with zero server transmission.\n\nFeatures deep binary signature verification, loss-minimizing compression, batch multi-file queuing up to 50 files, quality presets, and one-click ZIP archiving. No account or installation required.',
+  shortDescription: 'tools.file-converter.shortDescription',
+  about: 'tools.file-converter.about',
+  description: 'tools.file-converter.description',
   icon: 'arrow-left-right',
   version: '1.2.0',
   status: 'live',
@@ -46,73 +46,73 @@ export const FILE_CONVERTER_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Batch Limit', value: '50 Files' },
-    { label: 'Max File Size', value: '50 MB / File' },
-    { label: 'Processing', value: '100% In-Browser' },
-    { label: 'Privacy', value: 'Zero Uploads' }
+    { label: 'tools.file-converter.facts.0.label', value: 'tools.file-converter.facts.0.value' },
+    { label: 'tools.file-converter.facts.1.label', value: 'tools.file-converter.facts.1.value' },
+    { label: 'tools.file-converter.facts.2.label', value: 'tools.file-converter.facts.2.value' },
+    { label: 'tools.file-converter.facts.3.label', value: 'tools.file-converter.facts.3.value' }
   ],
   highlights: [
-    { label: 'Magic Byte Scanner', value: 'Verified', tooltip: 'Validates real binary file signatures to prevent corrupted conversions' },
-    { label: 'In-Browser Engine', value: '100% Local', tooltip: 'Files never leave your device memory' },
-    { label: 'Multi-Category', value: 'Active', tooltip: 'Converts Images, Subtitles, Contacts, and Graphics' },
-    { label: 'Batch Processing', value: 'Up to 50', tooltip: 'Convert multiple files simultaneously with 1-click ZIP export' }
+    { label: 'tools.file-converter.highlights.0.label', value: 'tools.file-converter.highlights.0.value', tooltip: 'tools.file-converter.highlights.0.tooltip' },
+    { label: 'tools.file-converter.highlights.1.label', value: 'tools.file-converter.highlights.1.value', tooltip: 'tools.file-converter.highlights.1.tooltip' },
+    { label: 'tools.file-converter.highlights.2.label', value: 'tools.file-converter.highlights.2.value', tooltip: 'tools.file-converter.highlights.2.tooltip' },
+    { label: 'tools.file-converter.highlights.3.label', value: 'tools.file-converter.highlights.3.value', tooltip: 'tools.file-converter.highlights.3.tooltip' }
   ],
   tabs: [
-    { id: 'converter', label: 'Converter', icon: 'arrow-left-right' }
+    { id: 'converter', label: 'tools.file-converter.tabs.converter.label', icon: 'arrow-left-right' }
   ],
   features: [
-    'Global drag-and-drop support: drop files anywhere in Acklet to initiate conversion',
-    'Drag-and-drop batch upload up to 50 files simultaneously (max 50 MB each)',
-    'Deep file signature (magic byte) detection to prevent extension spoofing',
-    'Image conversions: PNG, JPG, WebP, AVIF, SVG, GIF, BMP',
-    'Subtitle conversions: SRT ↔ VTT with full timestamp and cue preservation',
-    'Contact conversions: VCF ↔ CSV with multi-contact card parsing',
-    'Interactive batch target selection and synchronized quality controls (65%, 85%, 95%)',
-    'Automatic lossless format detection (quality controls applied only to lossy formats)',
-    'Proportional resize options (Original, 1920px, 1280px, 800px)',
-    'Real-time animated progress indicators and asynchronous concurrent processing',
-    'Individual file downloads and bundled batch ZIP export',
-    'Celebratory completion summary with compression space-savings indicator',
-    'Dual-theme high-contrast UI compliant with WCAG AA accessibility standards'
+    'tools.file-converter.features.0',
+    'tools.file-converter.features.1',
+    'tools.file-converter.features.2',
+    'tools.file-converter.features.3',
+    'tools.file-converter.features.4',
+    'tools.file-converter.features.5',
+    'tools.file-converter.features.6',
+    'tools.file-converter.features.7',
+    'tools.file-converter.features.8',
+    'tools.file-converter.features.9',
+    'tools.file-converter.features.10',
+    'tools.file-converter.features.11',
+    'tools.file-converter.features.12'
   ],
   howTo: [
-    'Drag and drop your files or click "Select Files" to choose files for conversion.',
-    'Review detected formats and choose your target format from the compatible outputs list.',
-    'For lossy formats (JPEG, WebP), optionally adjust the synchronized quality slider or presets.',
-    'Click "Convert All" to process instantly and asynchronously in your browser.',
-    'Download individual files or grab all converted files in a single ZIP archive.'
+    'tools.file-converter.howTo.0',
+    'tools.file-converter.howTo.1',
+    'tools.file-converter.howTo.2',
+    'tools.file-converter.howTo.3',
+    'tools.file-converter.howTo.4'
   ],
   faqs: [
     {
       id: 'privacy',
-      question: 'Are my files uploaded to any server?',
-      answer: 'No. All conversions execute 100% locally in your browser memory via Web APIs. Your images, contacts, and subtitles never touch a remote server or external cloud.'
+      question: 'tools.file-converter.faqs.0.question',
+      answer: 'tools.file-converter.faqs.0.answer'
     },
     {
       id: 'limits',
-      question: 'What are the file size and batch limits?',
-      answer: 'You can convert up to 50 files in a single batch, with a maximum file size of 50 MB per file.'
+      question: 'tools.file-converter.faqs.1.question',
+      answer: 'tools.file-converter.faqs.1.answer'
     },
     {
       id: 'formats',
-      question: 'Which file categories are supported?',
-      answer: 'File Converter currently supports Images (PNG, JPG, WebP, AVIF, SVG, GIF, BMP), Subtitles (SRT, VTT), and Contacts (VCF, CSV). Documents (EPUB, ODT) and Media (M4A, WAV, MOV) are part of our planned roadmap.'
+      question: 'tools.file-converter.faqs.2.question',
+      answer: 'tools.file-converter.faqs.2.answer'
     },
     {
       id: 'transparency',
-      question: 'What happens to transparency when converting PNG to JPG?',
-      answer: 'Because JPEG does not support transparency, transparent areas are automatically rendered on a clean white background. To keep transparency, choose WebP or PNG as your target.'
+      question: 'tools.file-converter.faqs.3.question',
+      answer: 'tools.file-converter.faqs.3.answer'
     },
     {
       id: 'subtitles',
-      question: 'Does subtitle conversion keep timestamps and styling?',
-      answer: 'Yes. Our subtitle adapter parses SRT sequential cue numbers and millisecond timestamps into standards-compliant WebVTT (and vice versa) without time drift.'
+      question: 'tools.file-converter.faqs.4.question',
+      answer: 'tools.file-converter.faqs.4.answer'
     }
   ],
   related: ['clipboard', 'datalens', 'barcode', 'qr', 'temp-email', 'urlshortener'],
   seo: {
-    title: 'Converter | Acklet',
-    description: 'File Converter — Free, private file conversion in your browser. Convert images, subtitles, and contacts with zero server uploads and high fidelity.',
+    title: 'tools.file-converter.seo.title',
+    description: 'tools.file-converter.seo.description',
     keywords: [
       'file converter',
       'universal file converter',
@@ -132,15 +132,15 @@ export const FILE_CONVERTER_MANIFEST: ToolRegistryItem = {
 /** Separate, independent manifest for Image Converter */
 export const IMAGE_CONVERTER_MANIFEST: ToolRegistryItem = {
   id: 'image-converter',
-  name: 'Image Converter',
-  sidebarLabel: 'Image Converter',
-  breadcrumbLabel: 'Image Converter',
+  name: 'tools.image-converter.name',
+  sidebarLabel: 'tools.image-converter.sidebarLabel',
+  breadcrumbLabel: 'tools.image-converter.breadcrumbLabel',
   slug: 'image-converter',
   category: 'Media',
   categorySlug: 'media',
-  shortDescription: 'Convert, compress, and resize images in your browser with zero uploads.',
-  about: 'Image Converter allows you to convert, optimize, and resize images directly in your browser without uploading files to any external server.',
-  description: 'Convert between WebP, JPG, PNG, AVIF, and SVG images with custom quality compression and resizing directly in your browser.',
+  shortDescription: 'tools.image-converter.shortDescription',
+  about: 'tools.image-converter.about',
+  description: 'tools.image-converter.description',
   icon: 'image',
   version: '1.0.0',
   status: 'live',
@@ -161,26 +161,26 @@ export const IMAGE_CONVERTER_MANIFEST: ToolRegistryItem = {
   accentHue: 221,
   supports: ['shield-check', 'zap', 'lock'],
   features: [
-    'Convert between JPG, PNG, WebP, AVIF, and SVG',
-    'Custom quality slider for lossy compression',
-    'Batch image processing',
-    '100% private in-browser processing'
+    'tools.image-converter.features.0',
+    'tools.image-converter.features.1',
+    'tools.image-converter.features.2',
+    'tools.image-converter.features.3'
   ],
   howTo: [
-    'Select or drop your images.',
-    'Choose target image format and quality.',
-    'Download converted images individually or as a ZIP archive.'
+    'tools.image-converter.howTo.0',
+    'tools.image-converter.howTo.1',
+    'tools.image-converter.howTo.2'
   ],
   faqs: [
     {
       id: 'img-privacy',
-      question: 'Are my images uploaded to any server?',
-      answer: 'No. Image processing runs 100% locally in your browser.'
+      question: 'tools.image-converter.faqs.0.question',
+      answer: 'tools.image-converter.faqs.0.answer'
     }
   ],
   seo: {
-    title: 'Image Converter | Acklet',
-    description: 'Convert, compress, and resize images directly in your browser.',
+    title: 'tools.image-converter.seo.title',
+    description: 'tools.image-converter.seo.description',
     keywords: ['image converter', 'jpg to webp', 'png to webp', 'convert images']
   }
 };

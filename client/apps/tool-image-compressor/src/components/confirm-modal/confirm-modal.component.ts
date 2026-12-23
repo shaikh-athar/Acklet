@@ -1,12 +1,14 @@
 // apps/tool-image-compressor/src/components/confirm-modal/confirm-modal.component.ts
-import { Component, ChangeDetectionStrategy, input, output, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
+import { tc } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-confirm-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -14,7 +16,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
       (click)="cancelled.emit()"
       role="dialog"
       aria-modal="true"
-      [attr.aria-label]="title()"
+      [attr.aria-label]="title() || t('image-compressor.confirmModal.defaultTitle')"
     >
       <div class="modal-dialog animate-scale-up" (click)="$event.stopPropagation()">
         <!-- Header -->
@@ -23,15 +25,15 @@ import { TsIconComponent } from '@acklet/tool-shell';
             <ts-icon [name]="isDanger() ? 'alert-triangle' : 'help-circle'" [size]="20" />
           </div>
           <div class="header-text-group">
-            <h3 class="modal-title">{{ title() }}</h3>
-            <span class="modal-subtitle">Confirmation required</span>
+            <h3 class="modal-title">{{ title() || t('image-compressor.confirmModal.defaultTitle') }}</h3>
+            <span class="modal-subtitle">{{ t('common.status.confirmationRequired') }}</span>
           </div>
           <button
             type="button"
             class="close-btn"
             (click)="cancelled.emit()"
-            title="Cancel"
-            aria-label="Close dialog"
+            [title]="t('common.actions.cancel')"
+            [attr.aria-label]="t('image-compressor.customizeModal.closeAria')"
           >
             <ts-icon name="x" [size]="16" />
           </button>
@@ -39,7 +41,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 
         <!-- Body -->
         <div class="modal-body">
-          <p class="modal-message">{{ message() }}</p>
+          <p class="modal-message">{{ message() || t('image-compressor.confirmModal.defaultMessage') }}</p>
         </div>
 
         <!-- Actions -->
@@ -49,7 +51,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             class="btn-cancel"
             (click)="cancelled.emit()"
           >
-            Cancel
+            {{ t('common.actions.cancel') }}
           </button>
           <button
             type="button"
@@ -57,7 +59,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             [class.btn-danger]="isDanger()"
             (click)="confirmed.emit()"
           >
-            {{ confirmLabel() }}
+            {{ confirmLabel() || t('image-compressor.confirmModal.defaultConfirm') }}
           </button>
         </div>
       </div>
@@ -295,10 +297,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
   `]
 })
 export class ConfirmModalComponent {
-  readonly title = input<string>('Confirm Action');
-  readonly message = input<string>('Are you sure you want to proceed?');
-  readonly confirmLabel = input<string>('Confirm');
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  readonly title = input<string>('');
+  readonly message = input<string>('');
+  readonly confirmLabel = input<string>('');
   readonly isDanger = input<boolean>(false);
+
+  t(key: string): string {
+    return tc(this.i18n, key);
+  }
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

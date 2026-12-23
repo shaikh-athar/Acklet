@@ -32,6 +32,7 @@ import { ChipGridComponent, PresetChipItem } from './chip-grid.component';
 import { createAnimatedDisclosure } from '../../utils/menu-motion';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface HeroSourceOption {
   id: string;
   label: string;
@@ -89,7 +90,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     TsCloudSourceItemComponent,
     DropZoneDirective,
     RotatingHeadingComponent,
-    ChipGridComponent
+    ChipGridComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -97,8 +98,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
       class="tool-hero-root"
       [class.is-drag-over]="showDropOverlay() && isDragActive()"
       [class.fill-viewport]="fillViewport()"
-      tsDropZone
-      [acceptedExtensions]="acceptedExtensions()"
+      tsDropZone [acceptedExtensions]="acceptedExtensions()"
       [acceptedMimeTypes]="acceptedMimeTypes()"
       [maxFileSizeBytes]="maxFileSizeBytes()"
       [maxFiles]="maxFiles()"
@@ -233,11 +233,11 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
         </div>
 
         @if (subtext()) {
-          <p class="hero-subtitle">{{ subtext() }}</p>
+          <p class="hero-subtitle">{{ resolveKey(subtext()) }}</p>
         }
 
         @if (limitsText()) {
-          <p class="hero-limits-line">{{ limitsText() }}</p>
+          <p class="hero-limits-line">{{ resolveKey(limitsText()) }}</p>
         }
 
         @if (showPrivacyBadge() && resolvedPrivacyBadgeText()) {
@@ -250,7 +250,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
         @if (validationError()) {
           <div class="hero-validation-error" role="alert">
             <ts-icon name="alert-circle" [size]="14" />
-            <span>{{ validationError() }}</span>
+            <span>{{ resolveKey(validationError() || '') }}</span>
           </div>
         }
       </div>
@@ -762,34 +762,39 @@ export class ToolHeroComponent implements OnDestroy {
   private readonly cloudOneDrive = inject(CloudOneDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
 
+  resolveKey(val: string): string {
+    if (!val) return '';
+    return this.i18n.hasKey(val) ? this.i18n.t(val) : val;
+  }
+
   resolvedPrivacyBadgeText(): string {
     const raw = this.privacyBadgeText();
-    return raw === 'Files are processed in your browser' ? this.i18n.t('shell.dropzone.privacyBadge') : raw;
+    return raw === 'Files are processed in your browser' ? this.i18n.t('shell.dropzone.privacyBadge') : this.resolveKey(raw);
   }
 
   resolvedSelectButtonLabel(): string {
     const raw = this.selectButtonLabel();
-    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : raw;
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : this.resolveKey(raw);
   }
 
   resolvedSelectButtonAriaLabel(): string {
     const raw = this.selectButtonAriaLabel();
-    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : raw;
+    return raw === 'Select files' ? this.i18n.t('shell.dropzone.selectFiles') : this.resolveKey(raw);
   }
 
   resolvedDropOverlayText(): string {
     const raw = this.dropOverlayText();
-    return raw === 'Drop PDFs here' ? this.i18n.t('shell.dropzone.dropPdfsOverlay') : raw;
+    return raw === 'Drop PDFs here' ? this.i18n.t('shell.dropzone.dropPdfsOverlay') : this.resolveKey(raw);
   }
 
   resolvedPopularLabel(): string {
     const raw = this.popularLabel();
-    return raw === 'POPULAR CONVERSIONS' ? this.i18n.t('shell.dropzone.popularConversions') : raw;
+    return raw === 'POPULAR CONVERSIONS' ? this.i18n.t('shell.dropzone.popularConversions') : this.resolveKey(raw);
   }
 
   resolvedPopularAriaLabel(): string {
     const raw = this.popularAriaLabel();
-    return raw === 'Popular options' ? this.i18n.t('shell.dropzone.popularOptionsAria') : raw;
+    return raw === 'Popular options' ? this.i18n.t('shell.dropzone.popularOptionsAria') : this.resolveKey(raw);
   }
 
   readonly resolvedSources = computed<HeroSourceOption[]>(() => {
@@ -871,11 +876,18 @@ export class ToolHeroComponent implements OnDestroy {
   });
 
   readonly resolvedHeadlines = computed<HeroLine[]>(() => {
+    this.i18n.locale();
     const hList = this.headlines();
-    if (hList.length > 0) return hList;
-    const h = this.heading();
+    if (hList.length > 0) {
+      return hList.map((item) => ({
+        ...item,
+        text: this.resolveKey(item.text),
+        highlight: item.highlight ? this.resolveKey(item.highlight) : undefined,
+      }));
+    }
+    const h = this.resolveKey(this.heading());
     if (h) {
-      return [{ text: h, highlight: this.accentWord() }];
+      return [{ text: h, highlight: this.resolveKey(this.accentWord()) }];
     }
     return [];
   });

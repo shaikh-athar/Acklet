@@ -6,6 +6,7 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
 import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface CollectionTool {
   id: string;
   name: string;
@@ -25,18 +26,18 @@ interface CollectionFolder {
 @Component({
   selector: 'app-workspace-collections',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, IconComponent, ToolMappedIconComponent],
+  imports: [RouterLink, CommonModule, FormsModule, IconComponent, ToolMappedIconComponent, TranslocoPipe],
   template: `
     <div class="cl-root">
       <!-- Header -->
       <div class="cl-page-header">
         <div>
-          <h1 class="cl-page-title">Custom Collections</h1>
-          <p class="cl-page-subtitle">Group tools into custom workspace folders for specific projects or team workflows.</p>
+          <h1 class="cl-page-title">{{ 'portal.collections.customCollections' | transloco }}</h1>
+          <p class="cl-page-subtitle">{{ 'portal.collections.groupToolsIntoCustomWorkspaceFolders' | transloco }}</p>
         </div>
         <button (click)="openCreateModal()" class="cl-cta-btn" style="border: none; cursor: pointer;">
           <app-icon name="plus" class="cl-cta-icon" />
-          <span>New Collection</span>
+          <span>{{ 'portal.collections.newCollection' | transloco }}</span>
         </button>
       </div>
 
@@ -49,7 +50,7 @@ interface CollectionFolder {
                 <span class="st-stack-color-dot" [style.background]="folder.color"></span>
                 <h3 class="st-stack-title">{{ folder.name }}</h3>
               </div>
-              <button (click)="deleteFolder(folder)" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="Delete Collection" style="background: transparent; border: none; cursor: pointer; display: flex;">
+              <button (click)="deleteFolder(folder)" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" [attr.title]="'portal.collections.deleteCollectionTitle' | transloco" style="background: transparent; border: none; cursor: pointer; display: flex;">
                 <app-icon name="trash" style="width: 16px; height: 16px;" />
               </button>
             </div>
@@ -59,7 +60,7 @@ interface CollectionFolder {
               @if (folder.tools.length === 0) {
                 <div class="st-deck-card empty-deck-card">
                   <app-icon name="folder" class="st-deck-icon" [style.color]="folder.color" />
-                  <p>Empty Collection</p>
+                  <p>{{ 'portal.collections.emptyCollection' | transloco }}</p>
                 </div>
               } @else {
                 @for (tool of folder.tools; track tool.id; let idx = $index) {
@@ -86,7 +87,7 @@ interface CollectionFolder {
                     <h4 class="st-deck-tool-name">{{ tool.name }}</h4>
                     <p class="st-deck-tool-desc">{{ tool.tagline }}</p>
                     <div class="st-deck-footer">
-                      <a [routerLink]="['/workspace/tools/manage', tool.id]" class="st-deck-launch-btn">Manage</a>
+                      <a [routerLink]="['/workspace/tools/manage', tool.id]" class="st-deck-launch-btn">{{ 'portal.collections.manage' | transloco }}</a>
                     </div>
                   </div>
                 }
@@ -96,16 +97,16 @@ interface CollectionFolder {
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
               <p class="st-stack-desc">{{ folder.description }}</p>
               <button (click)="openViewModal(folder)" style="background: transparent; border: none; font-size: 11px; font-weight: 700; color: #06b6d4; cursor: pointer; white-space: nowrap;">
-                View All →
+                {{ 'portal.collections.viewAll' | transloco }}
               </button>
             </div>
           </div>
         } @empty {
           <div class="cl-empty">
             <app-icon name="folder" class="cl-empty-icon" />
-            <h3>No Custom Collections Yet</h3>
-            <p>Organize your tools into folders to keep your daily tasks structured.</p>
-            <button (click)="openCreateModal()" class="cl-cta-btn" style="border: none; margin: 16px auto 0;">Create First Collection</button>
+            <h3>{{ 'portal.collections.noCustomCollectionsYet' | transloco }}</h3>
+            <p>{{ 'portal.collections.organizeYourToolsIntoFoldersTo' | transloco }}</p>
+            <button (click)="openCreateModal()" class="cl-cta-btn" style="border: none; margin: 16px auto 0;">{{ 'portal.collections.createFirstCollection' | transloco }}</button>
           </div>
         }
       </div>
@@ -119,7 +120,7 @@ interface CollectionFolder {
                 <span class="st-stack-color-dot" [style.background]="selectedFolder()!.color"></span>
                 <h3 style="font-size: 16px; font-weight: 700; color: var(--vercel-text-primary); margin: 0;">{{ selectedFolder()!.name }}</h3>
               </div>
-              <button (click)="closeViewModal()" style="background: transparent; border: none; font-size: 18px; color: var(--vercel-text-muted); cursor: pointer;">&times;</button>
+              <button (click)="closeViewModal()" style="background: transparent; border: none; font-size: 18px; color: var(--vercel-text-muted); cursor: pointer;">{{ 'portal.shell.times' | transloco }}</button>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
@@ -143,17 +144,17 @@ interface CollectionFolder {
                     </div>
                   </div>
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <a [routerLink]="['/workspace/tools/manage', tool.id]" (click)="closeViewModal()" style="font-size: 11px; font-weight: 700; color: #06b6d4; text-decoration: none;">Manage</a>
-                    <button (click)="removeToolFromFolder(tool.id)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 2px;">&times;</button>
+                    <a [routerLink]="['/workspace/tools/manage', tool.id]" (click)="closeViewModal()" style="font-size: 11px; font-weight: 700; color: #06b6d4; text-decoration: none;">{{ 'portal.collections.manage' | transloco }}</a>
+                    <button (click)="removeToolFromFolder(tool.id)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 2px;">{{ 'portal.shell.times' | transloco }}</button>
                   </div>
                 </div>
               } @empty {
-                <p style="font-size: 12px; color: var(--vercel-text-muted); text-align: center; padding: 20px 0;">No tools inside this collection.</p>
+                <p style="font-size: 12px; color: var(--vercel-text-muted); text-align: center; padding: 20px 0;">{{ 'portal.collections.noToolsInsideThisCollection' | transloco }}</p>
               }
             </div>
 
             <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--vercel-border); padding-top: 12px;">
-              <button (click)="closeViewModal()" class="cl-secondary-btn" style="cursor: pointer;">Close</button>
+              <button (click)="closeViewModal()" class="cl-secondary-btn" style="cursor: pointer;">{{ 'common.actions.close' | transloco }}</button>
             </div>
           </div>
         </div>

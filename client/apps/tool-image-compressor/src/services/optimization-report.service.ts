@@ -2,11 +2,15 @@
 import { Injectable } from '@angular/core';
 import { ImageItem, OptimizationReport, OptimizationReportItem } from '../models/compressor.models';
 import { downloadBlob } from './download-helper.util';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OptimizationReportService {
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   /**
    * Compiles an optimization report from current session images.
@@ -78,7 +82,9 @@ export class OptimizationReportService {
           compressedSize: img.originalSize,
           savedBytes: 0,
           savedPercentage: 0,
-          status: 'Failed: ' + (img.error || 'Unknown error'),
+          status: tc(this.i18n, 'image-compressor.reportModal.failedPrefix', {
+            error: img.error || tc(this.i18n, 'image-compressor.reportModal.unknownError')
+          }),
           processingTimeMs: 0,
           variantsCount: 0,
           metadataRetained: [],
@@ -140,20 +146,20 @@ export class OptimizationReportService {
    */
   exportToCsv(report: OptimizationReport, filename = 'acklet-compression-report.csv'): void {
     const headers = [
-      'Filename',
-      'Status',
-      'Original Format',
-      'Output Format',
-      'Dimensions In',
-      'Dimensions Out',
-      'Original (Bytes)',
-      'Compressed (Bytes)',
-      'Saved (Bytes)',
-      'Saved (%)',
-      'SSIM',
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.filename'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.status'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.originalFormat'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.outputFormat'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.originalDims'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.outputDims'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.originalBytes'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.compressedBytes'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.savedBytes'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.savedPct'),
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.ssim'),
       'PSNR (dB)',
       'Quality Rating',
-      'Variants Generated',
+      tc(this.i18n, 'image-compressor.reportModal.csvHeaders.variants'),
       'Processing Time (ms)',
       'Retained Metadata',
       'Removed Metadata'

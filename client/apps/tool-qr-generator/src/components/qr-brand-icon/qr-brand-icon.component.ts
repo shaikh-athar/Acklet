@@ -2,6 +2,7 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const PLATFORM_IMAGE_MAP: Record<string, string> = {
   github: '/assets/icons/platforms/icons8-github-96.png',
   threads: '/assets/icons/platforms/threads.png',
@@ -57,7 +58,7 @@ const BRAND_ICON_NAMES = new Set([
 @Component({
   selector: 'app-qr-brand-icon',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (imageSrc(); as src) {

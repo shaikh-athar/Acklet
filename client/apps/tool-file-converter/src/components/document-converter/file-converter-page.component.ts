@@ -1,8 +1,8 @@
 // apps/tool-file-converter/src/components/document-converter/file-converter-page.component.ts
-import { Component, ChangeDetectionStrategy, signal, computed, inject, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
-import { TsIconComponent, TsErrorBannerComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToastService } from '@acklet/tool-shell';
 import { FileJobItem, FileItemStatus, ConversionOptions, BatchJob } from '../../converter.models';
 import { ConverterApiService } from '../../converter.service';
 import { DOCUMENT_CONVERTER_CONFIG } from '../../converter.config';
@@ -10,23 +10,23 @@ import { FileDropZoneComponent } from './file-drop-zone.component';
 import { FileListComponent } from './file-list.component';
 import { ConversionSettingsComponent } from './conversion-settings.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-file-converter-page',
   standalone: true,
   imports: [
     CommonModule,
     TsIconComponent,
-    TsErrorBannerComponent,
     FileDropZoneComponent,
     FileListComponent,
-    ConversionSettingsComponent
+    ConversionSettingsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="converter-page-wrapper"
       role="region"
-      aria-label="File Converter workspace"
+      [attr.aria-label]="'file-converter.fileConverterPage.fileConverterWorkspaceAria' | transloco"
       (dragover)="onPageDragOver($event)"
       (dragleave)="onPageDragLeave($event)"
       (drop)="onPageDrop($event)"
@@ -35,17 +35,8 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
       @if (isPageDragOver()) {
         <div class="fullpage-drag-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="32" class="alert-icon" />
-          <span class="drag-overlay-text">Drop to add files</span>
+          <span class="drag-overlay-text">{{ 'file-converter.fileConverterPage.dropToAddFiles' | transloco }}</span>
         </div>
-      }
-
-      <!-- Calm Alert Notification (Validation / Error messages) -->
-      @if (notification(); as note) {
-        <ts-error-banner
-          variant="info"
-          [message]="note"
-          (dismiss)="notification.set(null)"
-        />
       }
 
       <!-- Screen State Switching -->
@@ -224,6 +215,7 @@ import { ConversionSettingsComponent } from './conversion-settings.component';
 })
 export class FileConverterPageComponent implements OnDestroy {
   readonly api = inject(ConverterApiService);
+  private readonly toast = inject(ToastService, { optional: true });
   readonly config = DOCUMENT_CONVERTER_CONFIG;
 
   readonly files = signal<FileJobItem[]>([]);
@@ -246,6 +238,14 @@ export class FileConverterPageComponent implements OnDestroy {
   private pollSub?: Subscription;
 
   constructor() {
+    effect(() => {
+      const note = this.notification();
+      if (note) {
+        this.toast?.info(note);
+        this.notification.set(null);
+      }
+    });
+
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('demo') === '1') {

@@ -3,6 +3,7 @@ import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface LogItem {
   id: string;
   tool: string;
@@ -15,23 +16,23 @@ interface LogItem {
 @Component({
   selector: 'app-workspace-history',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="history-root page-enter">
       <header class="header-row mb-8">
         <div>
-          <h1 class="page-title">Run History Logs</h1>
-          <p class="page-subtitle">Your local tool executions. All execution data is stored offline in browser memory.</p>
+          <h1 class="page-title">{{ 'portal.history.runHistoryLogs' | transloco }}</h1>
+          <p class="page-subtitle">{{ 'portal.history.yourLocalToolExecutionsAllExecution' | transloco }}</p>
         </div>
-        <button class="btn btn-secondary btn-sm" (click)="clearAll()">Clear History</button>
+        <button class="btn btn-secondary btn-sm" (click)="clearAll()">{{ 'portal.history.clearHistory' | transloco }}</button>
       </header>
 
       <div class="history-table glass">
         <div class="table-header">
-          <div class="col-status">Status</div>
-          <div class="col-tool">Tool</div>
-          <div class="col-desc">Execution Details</div>
-          <div class="col-time">Time</div>
+          <div class="col-status">{{ 'portal.admin.status' | transloco }}</div>
+          <div class="col-tool">{{ 'portal.admin.tool' | transloco }}</div>
+          <div class="col-desc">{{ 'portal.history.executionDetails' | transloco }}</div>
+          <div class="col-time">{{ 'portal.history.time' | transloco }}</div>
           <div class="col-action"></div>
         </div>
 
@@ -50,7 +51,7 @@ interface LogItem {
               <div class="col-desc">{{ log.details }}</div>
               <div class="col-time">{{ log.time }}</div>
               <div class="col-action">
-                <button class="icon-btn btn-delete" (click)="deleteLog(log)" aria-label="Delete log">
+                <button class="icon-btn btn-delete" (click)="deleteLog(log)" [attr.aria-label]="'portal.history.deleteLogAria' | transloco">
                   <app-icon name="trash" class="size-4" />
                 </button>
               </div>
@@ -58,7 +59,7 @@ interface LogItem {
           } @empty {
             <div class="empty-state p-8 text-center">
               <app-icon name="clock" class="size-8 text-neutral-500 mb-2" />
-              <p class="empty-text">No run logs recorded yet.</p>
+              <p class="empty-text">{{ 'portal.history.noRunLogsRecordedYet' | transloco }}</p>
             </div>
           }
         </div>

@@ -21,7 +21,9 @@ const ACKLET_PEBBLE_PATHS: readonly string[] = [
       [style.width.px]="size()"
       [style.height.px]="size()"
       viewBox="0 0 24 24"
-      aria-hidden="true"
+      [attr.role]="ariaLabel() ? 'img' : null"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-hidden]="ariaLabel() ? null : 'true'"
       class="ts-acklet-logo-svg"
     >
       <defs>
@@ -82,6 +84,7 @@ const ACKLET_PEBBLE_PATHS: readonly string[] = [
 export class TsAckletLogoComponent {
   readonly size = input<number>(32);
   readonly active = input<boolean>(false);
+  readonly ariaLabel = input<string | null>(null);
   readonly pebblePaths = ACKLET_PEBBLE_PATHS;
   readonly gradientId = `ts-acklet-blue-grad-${++nextLogoGradId}`;
 }

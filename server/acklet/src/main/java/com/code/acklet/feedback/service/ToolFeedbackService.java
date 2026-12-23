@@ -91,6 +91,8 @@ public class ToolFeedbackService {
             Map.entry("file-converter", "file-converter"),
             Map.entry("image-converter", "image-converter"),
             Map.entry("image-compressor", "image-compressor"),
+            Map.entry("background-remover", "background-remover"),
+            Map.entry("remove-bg", "background-remover"),
             Map.entry("watermark-remover", "watermark-remover"),
             Map.entry("passport-photo", "passport-photo"),
             Map.entry("photo-metadata", "photo-metadata"),

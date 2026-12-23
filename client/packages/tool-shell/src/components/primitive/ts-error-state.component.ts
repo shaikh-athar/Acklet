@@ -3,10 +3,11 @@ import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-error-state',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="ts-error-state-root" role="alert">
       <div class="ts-error-icon-box">

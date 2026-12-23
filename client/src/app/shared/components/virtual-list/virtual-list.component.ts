@@ -11,10 +11,11 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-virtual-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="virtual-viewport" #viewport (scroll)="onScroll($event)">
       <!-- Phantom spacer representing total scrollable height -->

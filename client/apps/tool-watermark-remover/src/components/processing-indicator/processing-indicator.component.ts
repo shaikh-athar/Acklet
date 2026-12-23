@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { InpaintingProgress } from '../../models/watermark.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-processing-indicator',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="processing-backdrop animate-fade-in" role="status" aria-live="polite">
@@ -18,7 +19,7 @@ import { InpaintingProgress } from '../../models/watermark.models';
           <ts-icon name="wand-2" [size]="28" class="processing-icon animate-pulse" />
         </div>
 
-        <h3 class="processing-title">Removing Watermark...</h3>
+        <h3 class="processing-title">{{ 'watermark-remover.processingIndicator.removingWatermark' | transloco }}</h3>
         <p class="processing-message">{{ progress().message }}</p>
 
         <!-- Progress Bar -->
@@ -40,7 +41,7 @@ import { InpaintingProgress } from '../../models/watermark.models';
           class="btn-cancel" 
           (click)="cancel.emit()"
         >
-          <span>Cancel</span>
+          <span>{{ 'common.actions.cancel' | transloco }}</span>
         </button>
 
       </div>

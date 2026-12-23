@@ -76,22 +76,23 @@ import {
   FeedbackContextService,
   TsErrorReportLinkComponent
 } from '@acklet/tool-shell';
-import { getToolsHubUrl } from '@acklet/shared';
+import { getToolsHubUrl, tKey } from '@acklet/shared';
 import { isLaunchableType } from './utils/launchable.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string; desc: string }> = [
-  { type: 'url', label: 'URL', icon: 'globe', desc: 'Website link or dynamic shortlink' },
-  { type: 'text', label: 'Text', icon: 'type', desc: 'Plain readable text or memo' },
-  { type: 'wifi', label: 'Wi-Fi', icon: 'wifi', desc: 'Network SSID & credentials' },
-  { type: 'vcard', label: 'vCard', icon: 'user', desc: 'Contact business card' },
-  { type: 'email', label: 'Email', icon: 'mail', desc: 'Pre-filled email draft' },
-  { type: 'phone', label: 'Phone Call', icon: 'phone', desc: 'Direct dial on mobile devices' },
-  { type: 'sms', label: 'SMS Message', icon: 'message-square', desc: 'Pre-filled text message' },
-  { type: 'geo', label: 'Location', icon: 'map-pin', desc: 'Coordinates on Apple / Google Maps' },
-  { type: 'event', label: 'Calendar Event', icon: 'calendar', desc: 'Import into Apple / Google Calendar' },
-  { type: 'social', label: 'Social Profile', icon: 'share-2', desc: 'Instagram, X, LinkedIn, etc.' },
-  { type: 'app', label: 'App Store', icon: 'smartphone', desc: 'Direct download link' },
-  { type: 'crypto', label: 'Crypto Wallet', icon: 'wallet', desc: 'Bitcoin, Ethereum, Solana payment' }
+  { type: 'url', label: 'qr-generator.qrGenerator.url', icon: 'globe', desc: 'qr-generator.qrGenerator.websiteLinkOrDynamicShortlink' },
+  { type: 'text', label: 'qr-generator.qrGenerator.text', icon: 'type', desc: 'qr-generator.qrGenerator.plainReadableTextOrMemo' },
+  { type: 'wifi', label: 'qr-generator.qrGenerator.wiFi', icon: 'wifi', desc: 'qr-generator.qrGenerator.networkSsidCredentials' },
+  { type: 'vcard', label: 'qr-generator.dynamicManager.vcard', icon: 'user', desc: 'qr-generator.qrGenerator.contactBusinessCard' },
+  { type: 'email', label: 'qr-generator.dynamicManager.email', icon: 'mail', desc: 'qr-generator.qrGenerator.preFilledEmailDraft' },
+  { type: 'phone', label: 'qr-generator.qrGenerator.phoneCall', icon: 'phone', desc: 'qr-generator.qrGenerator.directDialOnMobileDevices' },
+  { type: 'sms', label: 'qr-generator.qrGenerator.smsMessage', icon: 'message-square', desc: 'qr-generator.qrGenerator.preFilledTextMessage' },
+  { type: 'geo', label: 'qr-generator.qrGenerator.location', icon: 'map-pin', desc: 'qr-generator.qrGenerator.coordinatesOnAppleGoogleMaps' },
+  { type: 'event', label: 'qr-generator.qrGenerator.calendarEvent', icon: 'calendar', desc: 'qr-generator.qrGenerator.importIntoAppleGoogleCalendar' },
+  { type: 'social', label: 'qr-generator.qrGenerator.socialProfile', icon: 'share-2', desc: 'qr-generator.qrGenerator.instagramXLinkedinEtc' },
+  { type: 'app', label: 'qr-generator.qrGenerator.appStore', icon: 'smartphone', desc: 'qr-generator.qrGenerator.directDownloadLink' },
+  { type: 'crypto', label: 'qr-generator.qrGenerator.cryptoWallet', icon: 'wallet', desc: 'qr-generator.qrGenerator.bitcoinEthereumSolanaPayment' }
 ];
 
 @Component({
@@ -115,7 +116,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
     QrVerificationPageComponent,
     TsLongPressDirective,
     TsDoubleTapDirective,
-    TsErrorReportLinkComponent
+    TsErrorReportLinkComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -127,10 +128,10 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
     } @else {
       <div class="qr-page-shell" data-accent="blue">
       @if (activeOperation) {
-        <h1 class="sr-only">{{ activeOperation.h1 }}</h1>
+        <h1 class="sr-only">{{ activeOperation.h1 | transloco }}</h1>
       }
       <!-- Left Ad Gutter (>= 1280px) -->
-      <aside class="ad-gutter ad-gutter-left" aria-label="Advertisement slot left">
+      <aside class="ad-gutter ad-gutter-left" [attr.aria-label]="'qr-generator.qrGenerator.advertisementSlotLeftAria' | transloco">
         <div class="ad-slot-placeholder" data-ad-slot="skyscraper-left"></div>
       </aside>
 
@@ -138,11 +139,11 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
       <div class="qr-tool-container">
         @if (!isMobileFlow()) {
           <!-- SCREEN 1: Primary Viewport (Content Input + Live QR Preview Only) -->
-          <main id="screen1Hero" class="qr-screen-primary" aria-label="Content input and live QR preview">
+          <main id="screen1Hero" class="qr-screen-primary" [attr.aria-label]="'qr-generator.qrGenerator.contentInputAndLiveQrPreview' | transloco">
           <!-- Column 1: Left Configuration Workspace (Content & Customize Layouts) -->
-          <section class="qr-col qr-col-input" aria-label="QR Code Configuration">
+          <section class="qr-col qr-col-input" [attr.aria-label]="'qr-generator.qrGenerator.qrCodeConfigurationAria' | transloco">
             <!-- Workspace Mode Tabs: Content | Customize -->
-            <div class="workspace-mode-nav" role="tablist" aria-label="Tool configuration sections">
+            <div class="workspace-mode-nav" role="tablist" [attr.aria-label]="'qr-generator.qrGenerator.toolConfigurationSectionsAria' | transloco">
               <button
                 type="button"
                 role="tab"
@@ -152,7 +153,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 (click)="onSwitchTab('content')"
               >
                 <ts-icon name="type" class="mode-btn-icon" />
-                <span>Content</span>
+                <span>{{ 'qr-generator.temporaryPanel.content' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -163,7 +164,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 (click)="onSwitchTab('design')"
               >
                 <ts-icon name="palette" class="mode-btn-icon" />
-                <span>Customize</span>
+                <span>{{ 'qr-generator.qrGenerator.customize' | transloco }}</span>
                 @if (hasCustomDesign()) {
                   <span class="customized-indicator-dot"></span>
                 }
@@ -177,7 +178,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 (click)="onSwitchTab('dynamic')"
               >
                 <ts-icon name="graph-star" class="mode-btn-icon" />
-                <span>Dynamic Links</span>
+                <span>{{ 'qr-generator.qrGenerator.dynamicLinks' | transloco }}</span>
                 @if (smartLinkService.storedLinks().length > 0) {
                   <span class="nav-count-badge">{{ smartLinkService.storedLinks().length }}</span>
                 }
@@ -191,7 +192,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 (click)="onSwitchTab('temporary')"
               >
                 <ts-icon name="clock" class="mode-btn-icon" />
-                <span>Temporary</span>
+                <span>{{ 'qr-generator.qrGenerator.temporary' | transloco }}</span>
               </button>
             </div>
 
@@ -204,16 +205,16 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   <div class="qr-name-bar">
                     <span class="qr-name-badge">
                       <ts-icon name="square-pen" [size]="13" class="qr-name-badge-icon" />
-                      <span>QR Name</span>
+                      <span>{{ 'qr-generator.qrGenerator.qrName' | transloco }}</span>
                     </span>
                     <input
                       type="text"
                       id="qrNameInput"
                       class="qr-name-input"
-                      placeholder="Name this QR code (e.g. My Website, Office Wi-Fi)..."
+                      [placeholder]="'qr-generator.qrGenerator.nameThisQrCodeEG' | transloco"
                       [value]="qrName()"
                       (input)="onQrNameInput($event)"
-                      aria-label="Name of the QR code"
+                      [attr.aria-label]="'qr-generator.qrGenerator.nameOfTheQrCodeAria' | transloco"
                       maxlength="60"
                     />
                     @if (qrName()) {
@@ -221,8 +222,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                         type="button"
                         class="qr-name-clear-btn"
                         (click)="clearQrName()"
-                        title="Clear QR name"
-                        aria-label="Clear QR name"
+                        [attr.title]="'qr-generator.qrGenerator.clearQrNameTitle' | transloco"
+                        [attr.aria-label]="'qr-generator.qrGenerator.clearQrNameTitle' | transloco"
                       >
                         <ts-icon name="x" [size]="13" />
                       </button>
@@ -232,8 +233,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   <!-- Temporary QR code switch row -->
                   <div class="temporary-toggle-row">
                     <div class="toggle-text-col">
-                      <label for="temp-qr-toggle" class="toggle-title-label">Temporary QR code</label>
-                      <span class="toggle-helper-text">Stops working after the time you set. Stored on Acklet until it expires.</span>
+                      <label for="temp-qr-toggle" class="toggle-title-label">{{ 'qr-generator.qrGenerator.temporaryQrCode' | transloco }}</label>
+                      <span class="toggle-helper-text">{{ 'qr-generator.qrGenerator.stopsWorkingAfterTheTimeYou' | transloco }}</span>
                     </div>
                     <label class="ts-switch">
                       <input
@@ -257,8 +258,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                         [attr.aria-expanded]="isTypeMenuOpen()"
                         aria-haspopup="listbox"
                         (click)="toggleTypeDropdown($event)"
-                        title="Select QR code content type"
-                        aria-label="Select QR code content type"
+                        [attr.title]="'qr-generator.qrGenerator.selectQrCodeContentTypeTitle' | transloco"
+                        [attr.aria-label]="'qr-generator.qrGenerator.selectQrCodeContentTypeTitle' | transloco"
                       >
                         <div class="type-trigger-left">
                           <div class="type-trigger-icon-badge">
@@ -266,16 +267,16 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                           </div>
                           <div class="type-trigger-text">
                             <div class="type-trigger-label-row">
-                              <span class="type-trigger-label">{{ typeConfigs[selectedType()]?.label || selectedType() }}</span>
+                              <span class="type-trigger-label">{{ (typeConfigs[selectedType()]?.label || selectedType()) | transloco }}</span>
                               @if (isLaunchableType(selectedType())) {
-                                <ts-icon name="arrow-up-right" class="trigger-launch-icon" [size]="12" title="Opens or redirects on scan" />
+                                <ts-icon name="arrow-up-right" class="trigger-launch-icon" [size]="12" [title]="'qr-generator.qrGenerator.opensOrRedirectsOnScanTitle' | transloco" />
                               }
                             </div>
-                            <span class="type-trigger-desc">{{ getSelectedTypeDesc() }}</span>
+                            <span class="type-trigger-desc">{{ getSelectedTypeDesc() | transloco }}</span>
                           </div>
                         </div>
                         <div class="type-trigger-right">
-                          <span class="type-trigger-badge">Type</span>
+                          <span class="type-trigger-badge">{{ 'qr-generator.temporaryPanel.type' | transloco }}</span>
                           <ts-icon name="chevron-down" class="type-trigger-chevron" [class.rotated]="isTypeMenuOpen()" />
                         </div>
                       </button>
@@ -294,14 +295,14 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                             <input
                               type="text"
                               class="menu-search-input"
-                              placeholder="Search QR content types (e.g. WiFi, URL, SMS)..."
+                              [placeholder]="'qr-generator.qrGenerator.searchQrContentTypesEG' | transloco"
                               [value]="typeMenuSearch()"
                               (input)="onSearchInput($event)"
                               (keydown)="onSearchKeyDown($event)"
                               autofocus
                             />
                             @if (typeMenuSearch()) {
-                              <button type="button" class="clear-search-btn" (click)="typeMenuSearch.set('')" aria-label="Clear search filter">
+                              <button type="button" class="clear-search-btn" (click)="typeMenuSearch.set('')" [attr.aria-label]="'qr-generator.qrGenerator.clearSearchFilterAria' | transloco">
                                 <ts-icon name="x" />
                               </button>
                             }
@@ -317,20 +318,20 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                                 [attr.aria-selected]="selectedType() === item.type"
                                 (click)="selectType(item.type)"
                                 (mouseenter)="focusedMenuIndex.set(idx)"
-                                [title]="item.label + ' (' + item.desc + ')'"
-                                [attr.aria-label]="'Select ' + item.label + ' QR: ' + item.desc"
+                                [title]="(item.label | transloco) + ' (' + (item.desc | transloco) + ')'"
+                                [attr.aria-label]="(item.label | transloco) + ': ' + (item.desc | transloco)"
                               >
                                 <div class="item-icon-wrapper" [class.active]="selectedType() === item.type">
                                   <ts-icon [name]="item.icon" class="item-icon" />
                                 </div>
                                 <div class="item-details">
                                   <div class="item-title-row">
-                                    <span class="item-title">{{ item.label }}</span>
+                                    <span class="item-title">{{ item.label | transloco }}</span>
                                     @if (isLaunchableType(item.type)) {
-                                      <ts-icon name="arrow-up-right" class="item-launch-icon" [size]="12" title="Opens or redirects on scan" />
+                                      <ts-icon name="arrow-up-right" class="item-launch-icon" [size]="12" [title]="'qr-generator.qrGenerator.opensOrRedirectsOnScanTitle' | transloco" />
                                     }
                                   </div>
-                                  <span class="item-desc">{{ item.desc }}</span>
+                                  <span class="item-desc">{{ item.desc | transloco }}</span>
                                 </div>
                                 @if (selectedType() === item.type) {
                                   <ts-icon name="check" class="item-check-icon" />
@@ -338,7 +339,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                               </button>
                             }
                             @if (filteredContentTypes().length === 0) {
-                              <div class="menu-empty-state">No matching content types found</div>
+                              <div class="menu-empty-state">{{ 'qr-generator.qrGenerator.noMatchingContentTypesFound' | transloco }}</div>
                             }
                           </div>
                         </div>
@@ -390,7 +391,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div id="screen2Design" class="qr-studio-panel customize-panel-card qr-screen-design design-workspace-layout slide-fade-up">
                 <!-- Customization Header with Design Sub-Navigation -->
                 <header class="customize-header">
-                  <div class="design-subnav" role="tablist" aria-label="Design Sections">
+                  <div class="design-subnav" role="tablist" [attr.aria-label]="'qr-generator.qrGenerator.designSectionsAria' | transloco">
                     <button
                       type="button"
                       role="tab"
@@ -400,7 +401,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       (click)="designSubTab.set('frame')"
                     >
                       <ts-icon name="frame" class="subtab-icon" />
-                      <span>Frame</span>
+                      <span>{{ 'qr-generator.qrGenerator.frame' | transloco }}</span>
                       @if (hasCustomFrame()) {
                         <span class="active-dot"></span>
                       }
@@ -414,7 +415,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       (click)="designSubTab.set('shapes')"
                     >
                       <ts-icon name="grid" class="subtab-icon" />
-                      <span>Shape</span>
+                      <span>{{ 'qr-generator.qrGenerator.shape' | transloco }}</span>
                       @if (hasCustomShapes()) {
                         <span class="active-dot"></span>
                       }
@@ -428,7 +429,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       (click)="designSubTab.set('logo')"
                     >
                       <ts-icon name="image" class="subtab-icon" />
-                      <span>Logo</span>
+                      <span>{{ 'qr-generator.qrGenerator.logo' | transloco }}</span>
                       @if (hasCustomLogo()) {
                         <span class="active-dot"></span>
                       }
@@ -442,7 +443,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       (click)="designSubTab.set('colors')"
                     >
                       <ts-icon name="palette" class="subtab-icon" />
-                      <span>Color</span>
+                      <span>{{ 'qr-generator.qrGenerator.color' | transloco }}</span>
                       @if (hasCustomColors()) {
                         <span class="active-dot"></span>
                       }
@@ -554,7 +555,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
 
           <!-- Column 2: Center Hero QR Preview & Actions (Always Fixed on Right Side) -->
           @if (activeTab() !== 'temporary') {
-            <section class="qr-col qr-col-preview qr-col-hero" aria-label="QR Code Hero Preview & Actions">
+            <section class="qr-col qr-col-preview qr-col-hero" [attr.aria-label]="'qr-generator.qrGenerator.qrCodeHeroPreviewActionsAria' | transloco">
               <app-qr-preview-panel
                 [qrName]="qrName()"
                 [qrDataUrl]="qrDataUrl()"
@@ -618,16 +619,16 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div class="qr-name-bar qr-name-bar-mobile">
                 <span class="qr-name-badge">
                   <ts-icon name="square-pen" [size]="13" class="qr-name-badge-icon" />
-                  <span>QR Name</span>
+                  <span>{{ 'qr-generator.qrGenerator.qrName' | transloco }}</span>
                 </span>
                 <input
                   type="text"
                   id="mobileQrNameInput"
                   class="qr-name-input"
-                  placeholder="Name this QR code (e.g. My Website, Office Wi-Fi)..."
+                  [placeholder]="'qr-generator.qrGenerator.nameThisQrCodeEG' | transloco"
                   [value]="qrName()"
                   (input)="onQrNameInput($event)"
-                  aria-label="Name of the QR code"
+                  [attr.aria-label]="'qr-generator.qrGenerator.nameOfTheQrCodeAria' | transloco"
                   maxlength="60"
                 />
                 @if (qrName()) {
@@ -635,8 +636,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                     type="button"
                     class="qr-name-clear-btn"
                     (click)="clearQrName()"
-                    title="Clear QR name"
-                    aria-label="Clear QR name"
+                    [attr.title]="'qr-generator.qrGenerator.clearQrNameTitle' | transloco"
+                    [attr.aria-label]="'qr-generator.qrGenerator.clearQrNameTitle' | transloco"
                   >
                     <ts-icon name="x" [size]="13" />
                   </button>
@@ -646,8 +647,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <!-- Temporary QR code switch row -->
               <div class="temporary-toggle-row">
                 <div class="toggle-text-col">
-                  <label for="mobile-temp-qr-toggle" class="toggle-title-label">Temporary QR code</label>
-                  <span class="toggle-helper-text">Stops working after the time you set. Stored on Acklet until it expires.</span>
+                  <label for="mobile-temp-qr-toggle" class="toggle-title-label">{{ 'qr-generator.qrGenerator.temporaryQrCode' | transloco }}</label>
+                  <span class="toggle-helper-text">{{ 'qr-generator.qrGenerator.stopsWorkingAfterTheTimeYou' | transloco }}</span>
                 </div>
                 <label class="ts-switch">
                   <input
@@ -671,8 +672,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                     [attr.aria-expanded]="isTypeMenuOpen()"
                     aria-haspopup="listbox"
                     (click)="toggleTypeDropdown($event)"
-                    title="Select QR code content type"
-                    aria-label="Select QR code content type"
+                    [attr.title]="'qr-generator.qrGenerator.selectQrCodeContentTypeTitle' | transloco"
+                    [attr.aria-label]="'qr-generator.qrGenerator.selectQrCodeContentTypeTitle' | transloco"
                   >
                     <div class="type-trigger-left">
                       <div class="type-trigger-icon-badge">
@@ -680,16 +681,16 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       </div>
                       <div class="type-trigger-text">
                         <div class="type-trigger-label-row">
-                          <span class="type-trigger-label">{{ typeConfigs[selectedType()]?.label || selectedType() }}</span>
+                          <span class="type-trigger-label">{{ (typeConfigs[selectedType()]?.label || selectedType()) | transloco }}</span>
                           @if (isLaunchableType(selectedType())) {
-                            <ts-icon name="arrow-up-right" class="trigger-launch-icon" [size]="12" title="Opens or redirects on scan" />
+                            <ts-icon name="arrow-up-right" class="trigger-launch-icon" [size]="12" [title]="'qr-generator.qrGenerator.opensOrRedirectsOnScanTitle' | transloco" />
                           }
                         </div>
-                        <span class="type-trigger-desc">{{ getSelectedTypeDesc() }}</span>
+                        <span class="type-trigger-desc">{{ getSelectedTypeDesc() | transloco }}</span>
                       </div>
                     </div>
                     <div class="type-trigger-right">
-                      <span class="type-trigger-badge">Type</span>
+                      <span class="type-trigger-badge">{{ 'qr-generator.temporaryPanel.type' | transloco }}</span>
                       <ts-icon name="chevron-down" class="type-trigger-chevron" [class.rotated]="isTypeMenuOpen()" />
                     </div>
                   </button>
@@ -708,14 +709,14 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                         <input
                           type="text"
                           class="menu-search-input"
-                          placeholder="Search QR content types (e.g. WiFi, URL, SMS)..."
+                          [placeholder]="'qr-generator.qrGenerator.searchQrContentTypesEG' | transloco"
                           [value]="typeMenuSearch()"
                           (input)="onSearchInput($event)"
                           (keydown)="onSearchKeyDown($event)"
                           autofocus
                         />
                         @if (typeMenuSearch()) {
-                          <button type="button" class="clear-search-btn" (click)="typeMenuSearch.set('')" aria-label="Clear search filter">
+                          <button type="button" class="clear-search-btn" (click)="typeMenuSearch.set('')" [attr.aria-label]="'qr-generator.qrGenerator.clearSearchFilterAria' | transloco">
                             <ts-icon name="x" />
                           </button>
                         }
@@ -736,12 +737,12 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                             </div>
                             <div class="item-details">
                               <div class="item-title-row">
-                                <span class="item-title">{{ item.label }}</span>
+                                <span class="item-title">{{ item.label | transloco }}</span>
                                 @if (isLaunchableType(item.type)) {
-                                  <ts-icon name="arrow-up-right" class="item-launch-icon" [size]="12" title="Opens or redirects on scan" />
+                                  <ts-icon name="arrow-up-right" class="item-launch-icon" [size]="12" [title]="'qr-generator.qrGenerator.opensOrRedirectsOnScanTitle' | transloco" />
                                 }
                               </div>
-                              <span class="item-desc">{{ item.desc }}</span>
+                              <span class="item-desc">{{ item.desc | transloco }}</span>
                             </div>
                             @if (selectedType() === item.type) {
                               <ts-icon name="check" class="item-check-icon" />
@@ -749,7 +750,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                           </button>
                         }
                         @if (filteredContentTypes().length === 0) {
-                          <div class="menu-empty-state">No matching types found</div>
+                          <div class="menu-empty-state">{{ 'qr-generator.qrGenerator.noMatchingTypesFound' | transloco }}</div>
                         }
                       </div>
                     </div>
@@ -793,14 +794,14 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               </div>
 
               <!-- Sticky Generate Action Bar with Quick Access Links -->
-              <ts-sticky-action-bar ariaLabel="Generate QR code action bar">
+              <ts-sticky-action-bar [ariaLabel]="'qr-generator.qrGenerator.generateQrCodeActionBarAria' | transloco">
                 @if (!isContentTemporary()) {
                   <button
                     type="button"
                     class="mobile-action-icon-btn mobile-quick-btn"
                     (click)="isMobileHistoryOpen.set(true)"
-                    aria-label="Recent QR Codes History"
-                    title="Recent QR History"
+                    [attr.aria-label]="'qr-generator.qrGenerator.recentQrCodesHistoryAria' | transloco"
+                    [attr.title]="'qr-generator.qrGenerator.recentQrHistoryTitle' | transloco"
                   >
                     <ts-icon name="history" [size]="18" />
                   </button>
@@ -808,8 +809,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                     type="button"
                     class="mobile-action-icon-btn mobile-quick-btn"
                     (click)="isMobileSettingsOpen.set(true)"
-                    aria-label="QR Code Settings"
-                    title="Advanced QR Settings"
+                    [attr.aria-label]="'qr-generator.qrGenerator.qrCodeSettingsAria' | transloco"
+                    [attr.title]="'qr-generator.qrGenerator.advancedQrSettingsTitle' | transloco"
                   >
                     <ts-icon name="settings" [size]="18" />
                   </button>
@@ -820,8 +821,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                     (click)="goToResultState()"
                   >
                     <ts-icon name="qr-code" [size]="18" />
-                    <span class="mobile-generate-label-full">Generate QR Code</span>
-                    <span class="mobile-generate-label-short">Generate</span>
+                    <span class="mobile-generate-label-full">{{ 'qr-generator.qrGenerator.generateQrCode' | transloco }}</span>
+                    <span class="mobile-generate-label-short">{{ 'qr-generator.qrGenerator.generate' | transloco }}</span>
                   </button>
                 } @else {
                   <button
@@ -848,7 +849,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div class="mobile-summary-card">
                 <div class="summary-meta">
                   <div class="summary-name-row">
-                    <span class="summary-qr-name">{{ qrName() || 'Untitled QR' }}</span>
+                    <span class="summary-qr-name">{{ (qrName() === 'My QR Code' ? ('qr-generator.previewPanel.myQrCode' | transloco) : qrName()) || ('qr-generator.previewPanel.untitledQr' | transloco) }}</span>
                     <span class="summary-type-badge">
                       {{ typeConfigs[selectedType()]?.label || selectedType() }}
                       @if (isLaunchableType(selectedType())) {
@@ -858,9 +859,9 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   </div>
                   <span class="summary-text">{{ contentSummary() }}</span>
                 </div>
-                <button type="button" class="summary-edit-btn" (click)="goToInputState()" aria-label="Edit QR content">
+                <button type="button" class="summary-edit-btn" (click)="goToInputState()" [attr.aria-label]="'qr-generator.qrGenerator.editQrContentAria' | transloco">
                   <ts-icon name="edit" [size]="14" />
-                  <span>Edit</span>
+                  <span>{{ 'qr-generator.qrGenerator.edit' | transloco }}</span>
                 </button>
               </div>
 
@@ -872,8 +873,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                     (click)="openFullScreen()"
                     tsLongPress
                     (longPress)="openQrContextMenu()"
-                    tsDoubleTap
-                    (doubleTap)="openFullScreen()"
+                    tsDoubleTap (doubleTap)="openFullScreen()"
                     (contextmenu)="onQrContextMenu($event)"
                   >
                     <app-qr-assemble-effect
@@ -883,10 +883,10 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                       imageClass="mobile-qr-img"
                     />
                   </div>
-                  <p class="mobile-stage-hint">Tap for full screen • Long-press for options</p>
+                  <p class="mobile-stage-hint">{{ 'qr-generator.qrGenerator.tapForFullScreenLongPress' | transloco }}</p>
                 } @else {
                   <div class="mobile-loading-placeholder">
-                    <span>Generating QR code...</span>
+                    <span>{{ 'qr-generator.previewPanel.generatingQrCode' | transloco }}</span>
                   </div>
                 }
               </div>
@@ -894,50 +894,50 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <!-- Mobile QR Quick Action Sheet -->
               <ts-bottom-sheet
                 [isOpen]="isQrContextMenuOpen()"
-                title="QR Code Options"
+                [title]="'qr-generator.qrGenerator.qrCodeOptionsTitle' | transloco"
                 (close)="isQrContextMenuOpen.set(false)"
               >
                 <div class="qr-action-sheet-list">
                   <button type="button" class="qr-action-sheet-item" (click)="onDownload('png'); isQrContextMenuOpen.set(false)">
                     <ts-icon name="download" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Save to Photos / Files</span>
-                      <span class="action-sheet-sub">High-resolution PNG</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.saveToPhotosFiles' | transloco }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.highResolutionPng' | transloco }}</span>
                     </div>
                   </button>
                   <button type="button" class="qr-action-sheet-item" (click)="onMobileShare(); isQrContextMenuOpen.set(false)">
                     <ts-icon name="share-2" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Share via Apps...</span>
-                      <span class="action-sheet-sub">AirDrop, WhatsApp, Messages</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.shareViaApps' | transloco }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.airdropWhatsappMessages' | transloco }}</span>
                     </div>
                   </button>
                   <button type="button" class="qr-action-sheet-item" (click)="onMobileCopy(); isQrContextMenuOpen.set(false)">
                     <ts-icon name="copy" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Copy QR Image</span>
-                      <span class="action-sheet-sub">Copy image to clipboard</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.copyQrImage' | transloco }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.copyImageToClipboard' | transloco }}</span>
                     </div>
                   </button>
                   <button type="button" class="qr-action-sheet-item" (click)="openFullScreen(); isQrContextMenuOpen.set(false)">
                     <ts-icon name="maximize-2" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Full Screen View</span>
-                      <span class="action-sheet-sub">Optimal brightness for scanning</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.fullScreenView' | transloco }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.optimalBrightnessForScanning' | transloco }}</span>
                     </div>
                   </button>
                   <button type="button" class="qr-action-sheet-item" (click)="isMobileSettingsOpen.set(true); isQrContextMenuOpen.set(false)">
                     <ts-icon name="settings" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Technical Settings</span>
-                      <span class="action-sheet-sub">Error correction, size, margin, metadata</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.technicalSettings' | transloco }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.errorCorrectionSizeMarginMetadata' | transloco }}</span>
                     </div>
                   </button>
                   <button type="button" class="qr-action-sheet-item" (click)="isMobileHistoryOpen.set(true); isQrContextMenuOpen.set(false)">
                     <ts-icon name="history" [size]="18" />
                     <div class="action-sheet-text">
-                      <span class="action-sheet-title">Recent History ({{ historyItems().length }})</span>
-                      <span class="action-sheet-sub">View and restore previous QR codes</span>
+                      <span class="action-sheet-title">{{ 'qr-generator.qrGenerator.recentHistory' | transloco : { v0: (historyItems().length) } }}</span>
+                      <span class="action-sheet-sub">{{ 'qr-generator.qrGenerator.viewAndRestorePreviousQrCodes' | transloco }}</span>
                     </div>
                   </button>
                 </div>
@@ -947,35 +947,35 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div class="mobile-secondary-actions">
                 <button type="button" class="mobile-secondary-btn" (click)="goToDesignState()">
                   <ts-icon name="palette" [size]="15" />
-                  <span>Customize</span>
+                  <span>{{ 'qr-generator.qrGenerator.customize' | transloco }}</span>
                 </button>
                 <button type="button" class="mobile-secondary-btn" (click)="isMobileSettingsOpen.set(true)">
                   <ts-icon name="settings" [size]="15" />
-                  <span>Settings</span>
+                  <span>{{ 'qr-generator.qrGenerator.settings' | transloco }}</span>
                 </button>
                 <button type="button" class="mobile-secondary-btn" (click)="isMobileHistoryOpen.set(true)">
                   <ts-icon name="history" [size]="15" />
-                  <span>History</span>
+                  <span>{{ 'qr-generator.qrGenerator.history' | transloco }}</span>
                   @if (historyItems().length > 0) {
                     <span class="mobile-btn-pill">{{ historyItems().length }}</span>
                   }
                 </button>
                 <button type="button" class="mobile-secondary-btn" (click)="openFullScreen()">
                   <ts-icon name="maximize-2" [size]="15" />
-                  <span>Expand</span>
+                  <span>{{ 'qr-generator.qrGenerator.expand' | transloco }}</span>
                 </button>
               </div>
 
               <!-- Sticky Primary Actions Bar: Download, Share, Copy -->
-              <ts-sticky-action-bar ariaLabel="QR Code primary actions">
+              <ts-sticky-action-bar [ariaLabel]="'qr-generator.qrGenerator.qrCodePrimaryActionsAria' | transloco">
                 <button type="button" class="mobile-primary-btn" (click)="onDownload('png')">
                   <ts-icon name="download" [size]="18" />
-                  <span>Download</span>
+                  <span>{{ 'common.actions.download' | transloco }}</span>
                 </button>
-                <button type="button" class="mobile-action-icon-btn" (click)="onMobileShare()" aria-label="Share QR code">
+                <button type="button" class="mobile-action-icon-btn" (click)="onMobileShare()" [attr.aria-label]="'qr-generator.previewPanel.shareQrCodeAria' | transloco">
                   <ts-icon name="share-2" [size]="18" />
                 </button>
-                <button type="button" class="mobile-action-icon-btn" (click)="onMobileCopy()" aria-label="Copy QR image">
+                <button type="button" class="mobile-action-icon-btn" (click)="onMobileCopy()" [attr.aria-label]="'qr-generator.qrGenerator.copyQrImageAria' | transloco">
                   <ts-icon [name]="isPayloadCopied() ? 'check' : 'copy'" [size]="18" />
                 </button>
               </ts-sticky-action-bar>
@@ -986,11 +986,11 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   type="button"
                   class="mobile-home-redirect-link"
                   (click)="goToInputState()"
-                  title="Go to QR Generator home"
-                  aria-label="Go to QR Generator home"
+                  [attr.title]="'qr-generator.qrGenerator.goToQrGeneratorHomeTitle' | transloco"
+                  [attr.aria-label]="'qr-generator.qrGenerator.goToQrGeneratorHomeTitle' | transloco"
                 >
                   <ts-icon name="arrow-left" [size]="15" />
-                  <span>Go to home</span>
+                  <span>{{ 'qr-generator.qrGenerator.goToHome' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -1005,17 +1005,17 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div class="mobile-design-header">
                 <div class="live-mini-preview">
                   @if (qrDataUrl()) {
-                    <img [src]="qrDataUrl()" alt="Live QR preview" class="live-mini-img" />
+                    <img [src]="qrDataUrl()" [attr.alt]="'qr-generator.qrGenerator.liveQrPreview' | transloco" class="live-mini-img" />
                   }
-                  <span class="live-badge">Live Preview</span>
+                  <span class="live-badge">{{ 'qr-generator.previewPanel.livePreview' | transloco }}</span>
                 </div>
                 <button type="button" class="design-done-btn" (click)="goToResultState()">
-                  <span>Done</span>
+                  <span>{{ 'common.status.done' | transloco }}</span>
                 </button>
               </div>
 
               <!-- Design Sub-Navigation: Frame | Shape | Logo | Color -->
-              <div class="design-subnav custom-scrollbar" role="tablist" aria-label="Design Sections">
+              <div class="design-subnav custom-scrollbar" role="tablist" [attr.aria-label]="'qr-generator.qrGenerator.designSectionsAria' | transloco">
                 <button
                   type="button"
                   role="tab"
@@ -1025,7 +1025,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   (click)="designSubTab.set('frame')"
                 >
                   <ts-icon name="frame" class="subtab-icon" />
-                  <span>Frame</span>
+                  <span>{{ 'qr-generator.qrGenerator.frame' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -1036,7 +1036,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   (click)="designSubTab.set('shapes')"
                 >
                   <ts-icon name="grid" class="subtab-icon" />
-                  <span>Shape</span>
+                  <span>{{ 'qr-generator.qrGenerator.shape' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -1047,7 +1047,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   (click)="designSubTab.set('logo')"
                 >
                   <ts-icon name="image" class="subtab-icon" />
-                  <span>Logo</span>
+                  <span>{{ 'qr-generator.qrGenerator.logo' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -1058,7 +1058,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   (click)="designSubTab.set('colors')"
                 >
                   <ts-icon name="palette" class="subtab-icon" />
-                  <span>Color</span>
+                  <span>{{ 'qr-generator.qrGenerator.color' | transloco }}</span>
                 </button>
               </div>
 
@@ -1164,7 +1164,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
               <div class="mobile-temp-top-nav">
                 <button type="button" class="back-to-edit-btn" (click)="onSwitchTab('content')">
                   <ts-icon name="arrow-left" [size]="14" />
-                  <span>Back to Generator</span>
+                  <span>{{ 'qr-generator.qrGenerator.backToGenerator' | transloco }}</span>
                 </button>
               </div>
               <app-qr-temporary-panel
@@ -1176,7 +1176,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
           <!-- Mobile Recent History Bottom Sheet -->
           <ts-bottom-sheet
             [isOpen]="isMobileHistoryOpen()"
-            title="Recent QR Codes"
+            [title]="'qr-generator.previewPanel.recentQrCodesAria' | transloco"
             (close)="isMobileHistoryOpen.set(false)"
           >
             <div class="mobile-history-sheet">
@@ -1184,7 +1184,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 <div class="mobile-history-header-actions">
                   <span class="mobile-history-count">{{ historyItems().length }} saved code{{ historyItems().length === 1 ? '' : 's' }}</span>
                   <button type="button" class="mobile-history-clear-btn" (click)="onClearHistory()">
-                    Clear all
+                    {{ 'qr-generator.qrGenerator.clearAll' | transloco }}
                   </button>
                 </div>
                 <div class="mobile-history-list">
@@ -1209,8 +1209,8 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                   <div class="mobile-history-empty-icon">
                     <ts-icon name="history" [size]="28" />
                   </div>
-                  <p class="mobile-history-empty-title">No recent QR codes</p>
-                  <span class="mobile-history-empty-sub">Generated QR codes will appear here automatically for fast retrieval.</span>
+                  <p class="mobile-history-empty-title">{{ 'qr-generator.qrGenerator.noRecentQrCodes' | transloco }}</p>
+                  <span class="mobile-history-empty-sub">{{ 'qr-generator.qrGenerator.generatedQrCodesWillAppearHere' | transloco }}</span>
                 </div>
               }
             </div>
@@ -1240,13 +1240,13 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
 
       <!-- Full-Screen QR Modal -->
       @if (isFullScreenModalOpen() && qrDataUrl()) {
-        <div class="fullscreen-qr-backdrop" (click)="closeFullScreen()" role="dialog" aria-modal="true" aria-label="Full screen QR code">
+        <div class="fullscreen-qr-backdrop" (click)="closeFullScreen()" role="dialog" aria-modal="true" [attr.aria-label]="'qr-generator.qrGenerator.fullScreenQrCodeAria' | transloco">
           <div class="fullscreen-qr-card" (click)="$event.stopPropagation()">
-            <button type="button" class="fullscreen-close-btn" (click)="closeFullScreen()" aria-label="Close full screen view">
+            <button type="button" class="fullscreen-close-btn" (click)="closeFullScreen()" [attr.aria-label]="'qr-generator.qrGenerator.closeFullScreenViewAria' | transloco">
               <ts-icon name="x" [size]="20" />
             </button>
-            <img [src]="qrDataUrl()" alt="Full Screen QR Code Preview" class="fullscreen-qr-img" />
-            <p class="fullscreen-hint">Increase screen brightness for optimal scanning</p>
+            <img [src]="qrDataUrl()" [attr.alt]="'qr-generator.qrGenerator.fullScreenQrCodePreview' | transloco" class="fullscreen-qr-img" />
+            <p class="fullscreen-hint">{{ 'qr-generator.qrGenerator.increaseScreenBrightnessForOptimalScanni' | transloco }}</p>
           </div>
         </div>
       }
@@ -1263,7 +1263,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
                 <h3 class="acklet-dialog-title">{{ alert.title }}</h3>
                 <p class="acklet-dialog-message">{{ alert.message }}</p>
               </div>
-              <button type="button" class="acklet-dialog-close-btn" (click)="closeAlertDialog()" aria-label="Close dialog">
+              <button type="button" class="acklet-dialog-close-btn" (click)="closeAlertDialog()" [attr.aria-label]="'qr-generator.qrGenerator.closeDialogAria' | transloco">
                 <ts-icon name="x" [size]="16" />
               </button>
             </div>
@@ -1282,7 +1282,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
       </div>
 
       <!-- Right Ad Gutter (>= 1280px) -->
-      <aside class="ad-gutter ad-gutter-right" aria-label="Advertisement slot right">
+      <aside class="ad-gutter ad-gutter-right" [attr.aria-label]="'qr-generator.qrGenerator.advertisementSlotRightAria' | transloco">
         <div class="ad-slot-placeholder" data-ad-slot="skyscraper-right"></div>
       </aside>
 
@@ -1303,7 +1303,7 @@ const ALL_CONTENT_TYPES: Array<{ type: ContentType; label: string; icon: string;
       height: 100%;
       min-height: 0;
       color: var(--text, #fcfcfc);
-      font-family: var(--font-body, system-ui, sans-serif);
+      font-family: var(--ts-font-sans, 'Scoutie Sans', sans-serif);
       overflow-x: hidden;
       overflow-y: auto;
     }
@@ -4084,7 +4084,7 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
     const raw = this.content().trim();
     if (!raw) return 'No content entered';
     const type = this.selectedType();
-    const label = CONTENT_TYPE_CONFIGS[type]?.label || type;
+    const label = tKey(CONTENT_TYPE_CONFIGS[type]?.label || type);
     if (raw.length > 36) {
       return `${label}: ${raw.substring(0, 33)}...`;
     }
@@ -4169,8 +4169,8 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
     const query = this.typeMenuSearch().trim().toLowerCase();
     if (!query) return ALL_CONTENT_TYPES;
     return ALL_CONTENT_TYPES.filter(item =>
-      item.label.toLowerCase().includes(query) ||
-      item.desc.toLowerCase().includes(query) ||
+      tKey(item.label).toLowerCase().includes(query) ||
+      tKey(item.desc).toLowerCase().includes(query) ||
       item.type.toLowerCase().includes(query)
     );
   });
@@ -4195,7 +4195,7 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
     const t = this.selectedType();
     return ALL_CONTENT_TYPES.find(o => o.type === t) ?? {
       type: 'phone' as ContentType,
-      label: 'More',
+      label: 'qr-generator.dynamicLinks.more',
       icon: 'more-horizontal',
       desc: ''
     };

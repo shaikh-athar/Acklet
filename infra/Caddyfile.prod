@@ -21,7 +21,7 @@ acklet.com {
     handle /s/* {
         reverse_proxy backend:8080
     }
-    # Soft-disabled AirVault returns 404
+    # Removed AirVault returns 404
     handle /airvault* {
         respond "Not Found" 404
     }
@@ -43,7 +43,7 @@ tools.acklet.com {
     handle /s/* {
         reverse_proxy backend:8080
     }
-    # Soft-disabled AirVault returns 404
+    # Removed AirVault returns 404
     handle /airvault* {
         respond "Not Found" 404
     }
@@ -91,6 +91,9 @@ image-converter.acklet.com, img-converter.acklet.com {
 imagecompressor.acklet.com, image-compressor.acklet.com, img-compressor.acklet.com {
     redir https://tools.acklet.com/image-compressor{uri} permanent
 }
+background-remover.acklet.com, remove-bg.acklet.com {
+    redir https://tools.acklet.com/background-remover{uri} permanent
+}
 watermark-remover.acklet.com, watermark.acklet.com {
     redir https://tools.acklet.com/watermark-remover{uri} permanent
 }
@@ -116,7 +119,7 @@ audio-converter.acklet.com {
     redir https://tools.acklet.com/audio-converter{uri} permanent
 }
 
-# Unknown subdomains (and disabled airvault.acklet.com) return 404, not home redirect
+# Unknown subdomains return 404, not home redirect
 *.acklet.com {
     respond "Not Found" 404
 }

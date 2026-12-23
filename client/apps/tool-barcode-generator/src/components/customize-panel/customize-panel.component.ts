@@ -16,10 +16,11 @@ import {
   DEFAULT_DESIGN_OPTIONS
 } from '../../models/barcode.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-customize-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="customize-panel-body">
@@ -28,7 +29,7 @@ import {
       <!-- ════════════════════════════════════════════════════════════ -->
       <div class="custom-card-group">
         <div class="group-header">
-          <span class="group-title">Size and dimensions</span>
+          <span class="group-title">{{ 'barcode-generator.customizePanel.sizeAndDimensions' | transloco }}</span>
         </div>
 
         <!-- Presets: Small, Standard, Large -->
@@ -39,7 +40,7 @@ import {
             [class.active]="options().sizePreset === 'small'"
             (click)="selectPreset('small')"
           >
-            Small (80%)
+            {{ 'barcode-generator.customizePanel.small80' | transloco }}
           </button>
           <button
             type="button"
@@ -47,7 +48,7 @@ import {
             [class.active]="options().sizePreset === 'standard'"
             (click)="selectPreset('standard')"
           >
-            Standard (100%)
+            {{ 'barcode-generator.customizePanel.standard100' | transloco }}
           </button>
           <button
             type="button"
@@ -55,7 +56,7 @@ import {
             [class.active]="options().sizePreset === 'large'"
             (click)="selectPreset('large')"
           >
-            Large (150%)
+            {{ 'barcode-generator.customizePanel.large150' | transloco }}
           </button>
         </div>
 
@@ -63,26 +64,26 @@ import {
         <details class="advanced-disclosure" #sizeDetails>
           <summary class="disclosure-summary">
             <ts-icon name="sliders" [size]="14" class="disclosure-icon" />
-            <span>Advanced dimensions and DPI</span>
+            <span>{{ 'barcode-generator.customizePanel.advancedDimensionsAndDpi' | transloco }}</span>
             <ts-icon name="chevron-down" [size]="14" class="summary-chevron" />
           </summary>
 
           <div class="disclosure-body">
             <div class="dimensions-grid">
               <div class="sub-field">
-                <label class="sub-label">Unit</label>
+                <label class="sub-label">{{ 'barcode-generator.customizePanel.unit' | transloco }}</label>
                 <select
                   class="ts-select"
                   [ngModel]="options().unit"
                   (ngModelChange)="updateOption('unit', $event)"
                 >
-                  <option value="mm">Millimeters (mm)</option>
-                  <option value="inch">Inches (in)</option>
+                  <option value="mm">{{ 'barcode-generator.customizePanel.millimetersMm' | transloco }}</option>
+                  <option value="inch">{{ 'barcode-generator.customizePanel.inchesIn' | transloco }}</option>
                 </select>
               </div>
 
               <div class="sub-field">
-                <label class="sub-label">Width ({{ options().unit }})</label>
+                <label class="sub-label">{{ 'barcode-generator.customizePanel.width' | transloco : { v0: (options().unit) } }}</label>
                 <input
                   type="number"
                   class="ts-num-input"
@@ -95,7 +96,7 @@ import {
               </div>
 
               <div class="sub-field">
-                <label class="sub-label">Height ({{ options().unit }})</label>
+                <label class="sub-label">{{ 'barcode-generator.customizePanel.height' | transloco : { v0: (options().unit) } }}</label>
                 <input
                   type="number"
                   class="ts-num-input"
@@ -108,15 +109,15 @@ import {
               </div>
 
               <div class="sub-field">
-                <label class="sub-label">Print DPI</label>
+                <label class="sub-label">{{ 'barcode-generator.customizePanel.printDpi' | transloco }}</label>
                 <select
                   class="ts-select"
                   [ngModel]="options().dpi"
                   (ngModelChange)="updateOption('dpi', $event)"
                 >
-                  <option [ngValue]="203">203 DPI (Thermal)</option>
-                  <option [ngValue]="300">300 DPI (Standard)</option>
-                  <option [ngValue]="600">600 DPI (High Res)</option>
+                  <option [ngValue]="203">{{ 'barcode-generator.customizePanel.k203DpiThermal' | transloco }}</option>
+                  <option [ngValue]="300">{{ 'barcode-generator.customizePanel.k300DpiStandard' | transloco }}</option>
+                  <option [ngValue]="600">{{ 'barcode-generator.customizePanel.k600DpiHighRes' | transloco }}</option>
                 </select>
               </div>
             </div>
@@ -125,7 +126,7 @@ import {
             @if (isBelowMinimumSize()) {
               <div class="warning-banner" role="status">
                 <ts-icon name="circle-alert" [size]="14" />
-                <span>Dimensions are below GS1 minimum specifications (29.8 mm width for 80% magnification).</span>
+                <span>{{ 'barcode-generator.customizePanel.dimensionsAreBelowGs1MinimumSpecificatio' | transloco }}</span>
               </div>
             }
           </div>
@@ -137,15 +138,15 @@ import {
       <!-- ════════════════════════════════════════════════════════════ -->
       <div class="custom-card-group">
         <div class="group-header">
-          <span class="group-title">Colors and contrast</span>
+          <span class="group-title">{{ 'barcode-generator.customizePanel.colorsAndContrast' | transloco }}</span>
           <span class="contrast-score" [class.is-safe]="contrastRatio() >= 4.5" [class.is-low]="contrastRatio() < 4.5">
-            {{ contrastRatio().toFixed(1) }}:1 contrast
+            {{ 'barcode-generator.customizePanel.k1Contrast' | transloco : { v0: (contrastRatio().toFixed(1)) } }}
           </span>
         </div>
 
         <div class="colors-row">
           <div class="color-picker-item">
-            <label class="sub-label">Bar color</label>
+            <label class="sub-label">{{ 'barcode-generator.customizePanel.barColor' | transloco }}</label>
             <div class="color-swatch-wrapper">
               <input
                 type="color"
@@ -158,7 +159,7 @@ import {
           </div>
 
           <div class="color-picker-item">
-            <label class="sub-label">Background</label>
+            <label class="sub-label">{{ 'barcode-generator.customizePanel.background' | transloco }}</label>
             <div class="color-swatch-wrapper" [class.is-disabled]="options().transparentBg">
               <input
                 type="color"
@@ -180,7 +181,7 @@ import {
             [ngModel]="options().transparentBg"
             (ngModelChange)="updateOption('transparentBg', $event)"
           />
-          <span class="toggle-text">Transparent background</span>
+          <span class="toggle-text">{{ 'barcode-generator.customizePanel.transparentBackground' | transloco }}</span>
         </label>
 
         <!-- Low Contrast or Inverted Warning -->
@@ -197,8 +198,8 @@ import {
       <!-- ════════════════════════════════════════════════════════════ -->
       <div class="custom-card-group">
         <div class="group-header">
-          <span class="group-title">Human-readable text</span>
-          <label class="switch-toggle" aria-label="Toggle human-readable text">
+          <span class="group-title">{{ 'barcode-generator.customizePanel.humanReadableText' | transloco }}</span>
+          <label class="switch-toggle" [attr.aria-label]="'barcode-generator.customizePanel.toggleHumanReadableTextAria' | transloco">
             <input
               type="checkbox"
               [ngModel]="options().showText"
@@ -218,7 +219,7 @@ import {
                   [ngModel]="options().eanGrouping"
                   (ngModelChange)="updateOption('eanGrouping', $event)"
                 />
-                <span class="toggle-text">Standard digit grouping</span>
+                <span class="toggle-text">{{ 'barcode-generator.customizePanel.standardDigitGrouping' | transloco }}</span>
               </label>
             </div>
           </div>
@@ -230,15 +231,15 @@ import {
       <!-- ════════════════════════════════════════════════════════════ -->
       <div class="custom-card-group">
         <div class="group-header">
-          <span class="group-title">Caption</span>
+          <span class="group-title">{{ 'barcode-generator.bulkPanel.caption' | transloco }}</span>
         </div>
 
         <div class="sub-field">
-          <label class="sub-label">Caption text</label>
+          <label class="sub-label">{{ 'barcode-generator.customizePanel.captionText' | transloco }}</label>
           <input
             type="text"
             class="ts-text-input"
-            placeholder="e.g. Organic Coffee 250g"
+            [placeholder]="'barcode-generator.customizePanel.eGOrganicCoffee250gPlaceholder' | transloco"
             [ngModel]="options().captionText"
             (ngModelChange)="updateOption('captionText', $event)"
             maxlength="60"
@@ -249,46 +250,46 @@ import {
         @if (options().captionText.trim()) {
           <div class="text-controls-grid">
             <div class="sub-field">
-              <label class="sub-label">Position</label>
+              <label class="sub-label">{{ 'barcode-generator.customizePanel.position' | transloco }}</label>
               <select
                 class="ts-select"
                 [ngModel]="options().captionPosition"
                 (ngModelChange)="updateOption('captionPosition', $event)"
               >
-                <option value="above">Above barcode</option>
-                <option value="below">Below barcode</option>
+                <option value="above">{{ 'barcode-generator.customizePanel.aboveBarcode' | transloco }}</option>
+                <option value="below">{{ 'barcode-generator.customizePanel.belowBarcode' | transloco }}</option>
               </select>
             </div>
 
             <div class="sub-field">
-              <label class="sub-label">Font family</label>
+              <label class="sub-label">{{ 'barcode-generator.customizePanel.fontFamily' | transloco }}</label>
               <select
                 class="ts-select"
                 [ngModel]="options().fontFamily"
                 (ngModelChange)="updateOption('fontFamily', $event)"
               >
-                <option value="ocr-b">OCR-B / Optical</option>
-                <option value="monospace">Monospace</option>
-                <option value="sans-serif">Clean Sans</option>
+                <option value="ocr-b">{{ 'barcode-generator.customizePanel.ocrBOptical' | transloco }}</option>
+                <option value="monospace">{{ 'barcode-generator.bulkPreview.monospaceTitle' | transloco }}</option>
+                <option value="sans-serif">{{ 'barcode-generator.customizePanel.cleanSans' | transloco }}</option>
               </select>
             </div>
 
             <div class="sub-field">
-              <label class="sub-label">Font size</label>
+              <label class="sub-label">{{ 'barcode-generator.customizePanel.fontSize' | transloco }}</label>
               <select
                 class="ts-select"
                 [ngModel]="options().fontSize"
                 (ngModelChange)="updateOption('fontSize', $event)"
               >
-                <option [ngValue]="8">8 pt</option>
-                <option [ngValue]="10">10 pt</option>
-                <option [ngValue]="12">12 pt</option>
-                <option [ngValue]="14">14 pt</option>
+                <option [ngValue]="8">{{ 'barcode-generator.customizePanel.k8Pt' | transloco }}</option>
+                <option [ngValue]="10">{{ 'barcode-generator.customizePanel.k10Pt' | transloco }}</option>
+                <option [ngValue]="12">{{ 'barcode-generator.customizePanel.k12Pt' | transloco }}</option>
+                <option [ngValue]="14">{{ 'barcode-generator.customizePanel.k14Pt' | transloco }}</option>
               </select>
             </div>
 
             <div class="sub-field">
-              <label class="sub-label">Formatting</label>
+              <label class="sub-label">{{ 'barcode-generator.customizePanel.formatting' | transloco }}</label>
               <div class="checkboxes-col">
                 <label class="toggle-control-label">
                   <input
@@ -297,7 +298,7 @@ import {
                     [ngModel]="options().fontBold"
                     (ngModelChange)="updateOption('fontBold', $event)"
                   />
-                  <span class="toggle-text">Bold text</span>
+                  <span class="toggle-text">{{ 'barcode-generator.customizePanel.boldText' | transloco }}</span>
                 </label>
               </div>
             </div>
@@ -310,35 +311,35 @@ import {
       <!-- ════════════════════════════════════════════════════════════ -->
       <div class="custom-card-group">
         <div class="group-header">
-          <span class="group-title">Layout and quiet zone</span>
+          <span class="group-title">{{ 'barcode-generator.customizePanel.layoutAndQuietZone' | transloco }}</span>
         </div>
 
         <div class="two-col-grid">
           <!-- Rotation -->
           <div class="sub-field">
-            <label class="sub-label">Rotation</label>
+            <label class="sub-label">{{ 'barcode-generator.customizePanel.rotation' | transloco }}</label>
             <select
               class="ts-select"
               [ngModel]="options().rotation"
               (ngModelChange)="updateOption('rotation', $event)"
             >
-              <option [ngValue]="0">0° (Horizontal)</option>
-              <option [ngValue]="90">90° (Vertical CW)</option>
-              <option [ngValue]="180">180° (Inverted)</option>
-              <option [ngValue]="270">270° (Vertical CCW)</option>
+              <option [ngValue]="0">{{ 'barcode-generator.customizePanel.k0Horizontal' | transloco }}</option>
+              <option [ngValue]="90">{{ 'barcode-generator.customizePanel.k90VerticalCw' | transloco }}</option>
+              <option [ngValue]="180">{{ 'barcode-generator.customizePanel.k180Inverted' | transloco }}</option>
+              <option [ngValue]="270">{{ 'barcode-generator.customizePanel.k270VerticalCcw' | transloco }}</option>
             </select>
           </div>
 
           <!-- Border Frame -->
           <div class="sub-field">
-            <label class="sub-label">Border frame</label>
+            <label class="sub-label">{{ 'barcode-generator.customizePanel.borderFrame' | transloco }}</label>
             <select
               class="ts-select"
               [ngModel]="options().frame"
               (ngModelChange)="updateOption('frame', $event)"
             >
-              <option value="none">None</option>
-              <option value="thin">Thin border</option>
+              <option value="none">{{ 'common.status.none' | transloco }}</option>
+              <option value="thin">{{ 'barcode-generator.customizePanel.thinBorder' | transloco }}</option>
             </select>
           </div>
         </div>
@@ -346,8 +347,8 @@ import {
         <!-- Quiet Zone Margin -->
         <div class="sub-field">
           <div class="form-label-row">
-            <label class="sub-label">Quiet zone margin</label>
-            <span class="range-val">{{ options().quietZone }} modules</span>
+            <label class="sub-label">{{ 'barcode-generator.customizePanel.quietZoneMargin' | transloco }}</label>
+            <span class="range-val">{{ 'barcode-generator.customizePanel.modules' | transloco : { v0: (options().quietZone) } }}</span>
           </div>
           <input
             type="range"
@@ -365,7 +366,7 @@ import {
       <div class="reset-link-container">
         <button type="button" class="reset-defaults-link" (click)="resetDefaults()">
           <ts-icon name="rotate-ccw" [size]="14" />
-          <span>Reset</span>
+          <span>{{ 'barcode-generator.bulkPreview.reset' | transloco }}</span>
         </button>
       </div>
     </div>

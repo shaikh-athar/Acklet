@@ -4,6 +4,7 @@ import '@angular/compiler';
 import { describe, it, expect } from 'vitest';
 import { createEnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { HubHomeComponent } from './hub-home.component';
+import { TsBackdropComponent } from '../components/primitive/ts-backdrop.component';
 
 describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () => {
   function createHub(): HubHomeComponent {
@@ -145,5 +146,31 @@ describe('HubHomeComponent - Clean Background & Tool Accent Preservation', () =>
     expect(joinedStyles).toContain('.hub-star-btn.is-favorite');
     expect(joinedStyles).toContain('background: transparent !important');
     expect(joinedStyles).toContain('fill: var(--ts-accent, #2563EB)');
+  });
+
+  it('applies Acklet Blue corner and center radial gradients on TsBackdropComponent, isolated lower grid scroll, blue-matched search bar, and shadowless hover brightening on HubHomeComponent', () => {
+    const backdropCmp = (TsBackdropComponent as any)['ɵcmp'];
+    const backdropStyles: string = (backdropCmp.styles || []).join('\n');
+    const hubCmp = (HubHomeComponent as any)['ɵcmp'];
+    const hubStyles: string = (hubCmp.styles || []).join('\n');
+
+    expect(backdropStyles).toContain('[data-variant="hub"]');
+    expect(backdropStyles).toContain('radial-gradient(ellipse 920px 300px at 50% 0%');
+    expect(backdropStyles).toContain('radial-gradient(ellipse 900px 280px at 50% 100%');
+    expect(backdropStyles).toContain('radial-gradient(circle 660px at 6% 6%');
+    expect(backdropStyles).toContain('radial-gradient(circle 620px at 94% 6%');
+    expect(backdropStyles).toContain('radial-gradient(circle 600px at 6% 94%');
+    expect(backdropStyles).toContain('radial-gradient(circle 680px at 94% 94%');
+    expect(backdropStyles).toContain('radial-gradient(ellipse 680px 460px at 50% 46%');
+    expect(backdropStyles).toContain('prefers-contrast: more');
+
+    expect(hubStyles).toContain('background-color: transparent');
+    expect(hubStyles).toContain('backdrop-filter: none');
+    expect(hubStyles).toContain('overflow-y: auto');
+    expect(hubStyles).toContain('mask-image: linear-gradient');
+    expect(hubStyles).toContain('rgba(241, 245, 255, 0.86)');
+    expect(hubStyles).toContain('box-shadow: none !important');
+    expect(hubStyles).toContain('brightness(1.12)');
+    expect(hubStyles).not.toContain('rgba(15, 23, 42, 0.14)');
   });
 });

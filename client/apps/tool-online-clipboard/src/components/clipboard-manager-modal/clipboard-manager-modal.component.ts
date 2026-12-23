@@ -45,6 +45,7 @@ import type {
   TextConflictPolicy
 } from '../../models/clipboard-manager.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface DeviceImportExecutionResult {
   status: 'done' | 'skipped' | 'error';
   message: string;
@@ -74,7 +75,7 @@ const TEXT_ENCODER = new TextEncoder();
 @Component({
   selector: 'app-clipboard-manager-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, FormatBytesPipe],
+  imports: [CommonModule, FormsModule, FormatBytesPipe, TranslocoPipe],
   templateUrl: './clipboard-manager-modal.component.html',
   styleUrls: ['./clipboard-manager-modal.component.css']
 })
@@ -262,7 +263,7 @@ export class ClipboardManagerModalComponent implements OnChanges, OnDestroy {
   readonly exportError = signal<string>('');
   readonly exportProgressPercent = signal<number>(0);
 
-  // Destination 3: Another Acklet / AirVault clipboard
+  // Destination 3: Another Acklet clipboard
   readonly exportTargetMode = signal<'existing' | 'create'>('existing');
   readonly exportSearchQuery = signal<string>('');
   readonly isSearchingExportTarget = signal<boolean>(false);

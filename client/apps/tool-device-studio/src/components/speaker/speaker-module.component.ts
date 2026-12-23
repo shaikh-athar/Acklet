@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { SpeakerService } from '../../services/speaker.service';
 import { DeviceStudioStateService, resetDeviceStudioScroll } from '../../services/device-studio-state.service';
 import { DiagnosticReportService } from '../../services/diagnostic-report.service';
@@ -20,20 +20,23 @@ import { SpeakerConfirmationStatus } from '../../models/device.models';
 import { AckletDropdownComponent, DropdownOption } from '../shared/acklet-dropdown.component';
 import { TechnicalDetailsComponent } from '../shared/technical-details.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateDeviceEnum } from '../../utils/device-i18n';
 @Component({
   selector: 'app-speaker-module',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent],
+  imports: [CommonModule, TsIconComponent, DeviceModuleHeaderComponent, AckletDropdownComponent, TechnicalDetailsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="speaker-module-root">
 
       <!-- Top Module Header -->
       <app-device-module-header
-        title="Speaker & Headphone Test"
+        [title]="'device-studio.speakerModule.speakerHeadphoneTestTitle' | transloco"
         icon="headphones"
-        description="Test your stereo sound, left and right channels, and volume balance."
-        [badge]="metrics().isPlaying ? 'Playing Audio' : 'Ready'"
+        [description]="'tools.device-studio/speaker.shortDescription' | transloco"
+        [badge]="(metrics().isPlaying ? 'device-studio.speakerModule.playingAudio' : 'device-studio.common.ready') | transloco"
         [badgeType]="metrics().isPlaying ? 'active' : 'default'"
         (backClicked)="goBackToStudio()"
       >
@@ -42,22 +45,22 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             type="button"
             class="btn-stop-audio"
             (click)="stopAudio()"
-            title="Stop Sound"
-            aria-label="Stop Sound"
+            [attr.title]="'device-studio.speakerModule.stopSoundTitle' | transloco"
+            [attr.aria-label]="'device-studio.speakerModule.stopSoundTitle' | transloco"
           >
             <ts-icon name="volume-x" [size]="15" />
-            <span class="btn-text">Stop Sound</span>
+            <span class="btn-text">{{ 'device-studio.speakerModule.stopSoundTitle' | transloco }}</span>
           </button>
         } @else {
           <button
             type="button"
             class="btn-start-audio"
             (click)="testChannel('stereo')"
-            title="Test Sound"
-            aria-label="Test Sound"
+            [attr.title]="'device-studio.speakerModule.testSoundTitle' | transloco"
+            [attr.aria-label]="'device-studio.speakerModule.testSoundTitle' | transloco"
           >
             <ts-icon name="volume-2" [size]="15" />
-            <span class="btn-text">Test Sound</span>
+            <span class="btn-text">{{ 'device-studio.speakerModule.testSoundTitle' | transloco }}</span>
           </button>
         }
       </app-device-module-header>
@@ -78,7 +81,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               [class.active]="activeTab() === 'guided'"
               (click)="activeTab.set('guided')"
             >
-              Step-by-Step Test
+              {{ 'device-studio.speakerModule.stepByStepTest' | transloco }}
             </button>
             <button
               type="button"
@@ -86,7 +89,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
               [class.active]="activeTab() === 'workbench'"
               (click)="activeTab.set('workbench')"
             >
-              Stereo & Sound Test
+              {{ 'device-studio.speakerModule.stereoSoundTest' | transloco }}
             </button>
           </div>
 
@@ -96,7 +99,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="tool-card wizard-card">
               <!-- Wizard Progress Header -->
               <div class="wizard-header">
-                <div class="wizard-progress-pills" role="tablist" aria-label="Testing Steps">
+                <div class="wizard-progress-pills" role="tablist" [attr.aria-label]="'device-studio.speakerModule.testingStepsAria' | transloco">
                   <button
                     type="button"
                     class="wiz-pill"
@@ -105,7 +108,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="setWizardStep(1)"
                   >
                     @if (wizardStep() > 1) { <ts-icon name="check" [size]="11" /> }
-                    <span>1. Output Device</span>
+                    <span>{{ 'device-studio.speakerModule.k1OutputDevice' | transloco }}</span>
                   </button>
 
                   <button
@@ -116,7 +119,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="setWizardStep(2)"
                   >
                     @if (metrics().confirmations.leftConfirmed !== null && wizardStep() > 2) { <ts-icon name="check" [size]="11" /> }
-                    <span>2. Left Channel</span>
+                    <span>{{ 'device-studio.speakerModule.k2LeftChannel' | transloco }}</span>
                   </button>
 
                   <button
@@ -127,7 +130,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="setWizardStep(3)"
                   >
                     @if (metrics().confirmations.rightConfirmed !== null && wizardStep() > 3) { <ts-icon name="check" [size]="11" /> }
-                    <span>3. Right Channel</span>
+                    <span>{{ 'device-studio.speakerModule.k3RightChannel' | transloco }}</span>
                   </button>
 
                   <button
@@ -138,7 +141,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="setWizardStep(4)"
                   >
                     @if (metrics().confirmations.stereoConfirmed !== null && wizardStep() > 4) { <ts-icon name="check" [size]="11" /> }
-                    <span>4. Stereo Output</span>
+                    <span>{{ 'device-studio.speakerModule.k4StereoOutput' | transloco }}</span>
                   </button>
 
                   <button
@@ -149,13 +152,13 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="setWizardStep(5)"
                   >
                     @if (metrics().confirmations.frequenciesConfirmed !== null && wizardStep() > 5) { <ts-icon name="check" [size]="11" /> }
-                    <span>5. Frequency Test</span>
+                    <span>{{ 'device-studio.speakerModule.k5FrequencyTest' | transloco }}</span>
                   </button>
 
                   @if (wizardStep() === 6) {
                     <button type="button" class="wiz-pill active results-pill" (click)="setWizardStep(6)">
                       <ts-icon name="check-circle" [size]="11" />
-                      <span>Results</span>
+                      <span>{{ 'device-studio.speakerModule.results' | transloco }}</span>
                     </button>
                   }
                 </div>
@@ -170,9 +173,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     @case (1) {
                       <div class="step-view">
                         <div class="step-heading-group">
-                          <span class="step-num-badge">STEP 1 OF 5</span>
-                          <h4 class="step-title">Select Output Device</h4>
-                          <p class="step-desc">Verify your headphones or external speakers are connected and selected as the active playback device.</p>
+                          <span class="step-num-badge">{{ 'device-studio.speakerModule.step1Of5' | transloco }}</span>
+                          <h4 class="step-title">{{ 'device-studio.speakerModule.selectOutputDevice' | transloco }}</h4>
+                          <p class="step-desc">{{ 'device-studio.speakerModule.verifyYourHeadphonesOrExternalSpeakers' | transloco }}</p>
                         </div>
 
                         <div class="step-interactive-area">
@@ -181,19 +184,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                               <ts-icon [name]="activeDeviceType() === 'headphones' ? 'headphones' : 'volume-2'" [size]="22" />
                             </div>
                             <div class="dev-box-info">
-                              <span class="dev-box-type">{{ activeDeviceType() === 'headphones' ? 'Connected Headphones' : 'Audio Output Device' }}</span>
-                              <strong class="dev-box-name" [title]="metrics().activeOutputDeviceLabel">{{ metrics().activeOutputDeviceLabel || 'Default Device' }}</strong>
+                              <span class="dev-box-type">{{ (activeDeviceType() === 'headphones' ? 'device-studio.speakerModule.connectedHeadphones' : 'device-studio.speakerModule.audioOutputDevice') | transloco }}</span>
+                              <strong class="dev-box-name" [title]="translateDeviceLabel(metrics().activeOutputDeviceLabel)" [attr.translate]="isRawHardwareDeviceLabel(metrics().activeOutputDeviceLabel) ? 'no' : null">{{ translateDeviceLabel(metrics().activeOutputDeviceLabel) }}</strong>
                             </div>
-                            <button type="button" class="btn-rescan-dev" (click)="detectHeadphones()" title="Scan for newly plugged-in headphones">
+                            <button type="button" class="btn-rescan-dev" (click)="detectHeadphones()" [attr.title]="'device-studio.speakerModule.scanForNewlyPluggedInHeadphones' | transloco">
                               <ts-icon name="refresh-cw" [size]="13" />
-                              <span>Rescan</span>
+                              <span>{{ 'device-studio.speakerModule.rescan' | transloco }}</span>
                             </button>
                           </div>
                         </div>
 
                         <div class="step-footer-actions">
                           <button type="button" class="btn-step-primary" (click)="startStepTest(2)">
-                            <span>Start Test &rarr;</span>
+                            <span>{{ 'device-studio.speakerModule.startTestRarr' | transloco }}</span>
                           </button>
                         </div>
                       </div>
@@ -203,9 +206,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     @case (2) {
                       <div class="step-view">
                         <div class="step-heading-group">
-                          <span class="step-num-badge">STEP 2 OF 5</span>
-                          <h4 class="step-title">Left Channel Test</h4>
-                          <p class="step-desc">Play the bell chime to verify that sound is heard exclusively in your left ear or left speaker.</p>
+                          <span class="step-num-badge">{{ 'device-studio.speakerModule.step2Of5' | transloco }}</span>
+                          <h4 class="step-title">{{ 'device-studio.speakerModule.leftChannelTest' | transloco }}</h4>
+                          <p class="step-desc">{{ 'device-studio.speakerModule.playTheBellChimeToVerify' | transloco }}</p>
                         </div>
 
                         <div class="step-interactive-area">
@@ -214,7 +217,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                               <div class="cone-symbol">
                                 <ts-icon name="volume-2" [size]="28" />
                               </div>
-                              <span class="cone-label">LEFT EAR</span>
+                              <span class="cone-label">{{ 'device-studio.speakerModule.leftEar' | transloco }}</span>
                             </div>
                           </div>
 
@@ -225,11 +228,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                             (click)="testChannel('left')"
                           >
                             <ts-icon [name]="metrics().currentMode === 'left' ? 'pause' : 'play'" [size]="16" />
-                            <span>{{ metrics().currentMode === 'left' ? 'Stop Left Chime' : 'Play Left Chime' }}</span>
+                            <span>{{ (metrics().currentMode === 'left' ? 'device-studio.speakerModule.stopLeftChime' : 'device-studio.speakerModule.playLeftChime') | transloco }}</span>
                           </button>
 
                           <div class="confirm-box">
-                            <span class="confirm-prompt">Did you hear the bell chime clearly in your LEFT ear?</span>
+                            <span class="confirm-prompt">{{ 'device-studio.speakerModule.didYouHearTheBellChime' | transloco }}</span>
                             <div class="confirm-btns">
                               <button
                                 type="button"
@@ -238,7 +241,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('leftConfirmed', true, 3)"
                               >
                                 <ts-icon name="check" [size]="14" />
-                                <span>Yes, Heard in Left</span>
+                                <span>{{ 'device-studio.speakerModule.yesHeardInLeft' | transloco }}</span>
                               </button>
                               <button
                                 type="button"
@@ -247,7 +250,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('leftConfirmed', false, 3)"
                               >
                                 <ts-icon name="x" [size]="14" />
-                                <span>No, Not Heard / Wrong Ear</span>
+                                <span>{{ 'device-studio.speakerModule.noNotHeardWrongEar' | transloco }}</span>
                               </button>
                             </div>
                           </div>
@@ -255,11 +258,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                         <div class="step-footer-actions">
                           <button type="button" class="btn-step-secondary" (click)="setWizardStep(1)">
-                            <span>&larr; Previous</span>
+                            <span>{{ 'device-studio.speakerModule.larrPrevious' | transloco }}</span>
                           </button>
                           @if (metrics().confirmations.leftConfirmed !== null) {
                             <button type="button" class="btn-step-primary" (click)="setWizardStep(3)">
-                              <span>Next: Right Channel &rarr;</span>
+                              <span>{{ 'device-studio.speakerModule.nextRightChannelRarr' | transloco }}</span>
                             </button>
                           }
                         </div>
@@ -270,9 +273,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     @case (3) {
                       <div class="step-view">
                         <div class="step-heading-group">
-                          <span class="step-num-badge">STEP 3 OF 5</span>
-                          <h4 class="step-title">Right Channel Test</h4>
-                          <p class="step-desc">Play the bell chime to verify that sound is heard exclusively in your right ear or right speaker.</p>
+                          <span class="step-num-badge">{{ 'device-studio.speakerModule.step3Of5' | transloco }}</span>
+                          <h4 class="step-title">{{ 'device-studio.speakerModule.rightChannelTest' | transloco }}</h4>
+                          <p class="step-desc">{{ 'device-studio.speakerModule.playTheBellChimeToVerify2' | transloco }}</p>
                         </div>
 
                         <div class="step-interactive-area">
@@ -281,7 +284,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                               <div class="cone-symbol">
                                 <ts-icon name="volume-2" [size]="28" />
                               </div>
-                              <span class="cone-label">RIGHT EAR</span>
+                              <span class="cone-label">{{ 'device-studio.speakerModule.rightEar' | transloco }}</span>
                             </div>
                           </div>
 
@@ -296,7 +299,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                           </button>
 
                           <div class="confirm-box">
-                            <span class="confirm-prompt">Did you hear the bell chime clearly in your RIGHT ear?</span>
+                            <span class="confirm-prompt">{{ 'device-studio.speakerModule.didYouHearTheBellChime2' | transloco }}</span>
                             <div class="confirm-btns">
                               <button
                                 type="button"
@@ -305,7 +308,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('rightConfirmed', true, 4)"
                               >
                                 <ts-icon name="check" [size]="14" />
-                                <span>Yes, Heard in Right</span>
+                                <span>{{ 'device-studio.speakerModule.yesHeardInRight' | transloco }}</span>
                               </button>
                               <button
                                 type="button"
@@ -314,7 +317,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('rightConfirmed', false, 4)"
                               >
                                 <ts-icon name="x" [size]="14" />
-                                <span>No, Not Heard / Wrong Ear</span>
+                                <span>{{ 'device-studio.speakerModule.noNotHeardWrongEar' | transloco }}</span>
                               </button>
                             </div>
                           </div>
@@ -322,11 +325,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                         <div class="step-footer-actions">
                           <button type="button" class="btn-step-secondary" (click)="setWizardStep(2)">
-                            <span>&larr; Previous</span>
+                            <span>{{ 'device-studio.speakerModule.larrPrevious' | transloco }}</span>
                           </button>
                           @if (metrics().confirmations.rightConfirmed !== null) {
                             <button type="button" class="btn-step-primary" (click)="setWizardStep(4)">
-                              <span>Next: Stereo Output &rarr;</span>
+                              <span>{{ 'device-studio.speakerModule.nextStereoOutputRarr' | transloco }}</span>
                             </button>
                           }
                         </div>
@@ -337,9 +340,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     @case (4) {
                       <div class="step-view">
                         <div class="step-heading-group">
-                          <span class="step-num-badge">STEP 4 OF 5</span>
-                          <h4 class="step-title">Stereo Output Test</h4>
-                          <p class="step-desc">Both channels will sound simultaneously. Confirm that stereo playback is centered and balanced across both ears.</p>
+                          <span class="step-num-badge">{{ 'device-studio.speakerModule.step4Of5' | transloco }}</span>
+                          <h4 class="step-title">{{ 'device-studio.speakerModule.stereoOutputTest' | transloco }}</h4>
+                          <p class="step-desc">{{ 'device-studio.speakerModule.bothChannelsWillSoundSimultaneouslyConfi' | transloco }}</p>
                         </div>
 
                         <div class="step-interactive-area">
@@ -348,7 +351,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                               <div class="cone-symbol">
                                 <ts-icon name="headphones" [size]="32" />
                               </div>
-                              <span class="cone-label">STEREO (BOTH CHANNELS)</span>
+                              <span class="cone-label">{{ 'device-studio.speakerModule.stereoBothChannels' | transloco }}</span>
                             </div>
                           </div>
 
@@ -363,7 +366,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                           </button>
 
                           <div class="confirm-box">
-                            <span class="confirm-prompt">Did you hear balanced audio in BOTH ears?</span>
+                            <span class="confirm-prompt">{{ 'device-studio.speakerModule.didYouHearBalancedAudioIn' | transloco }}</span>
                             <div class="confirm-btns">
                               <button
                                 type="button"
@@ -372,7 +375,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('stereoConfirmed', true, 5)"
                               >
                                 <ts-icon name="check" [size]="14" />
-                                <span>Yes, Balanced Stereo</span>
+                                <span>{{ 'device-studio.speakerModule.yesBalancedStereo' | transloco }}</span>
                               </button>
                               <button
                                 type="button"
@@ -381,7 +384,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('stereoConfirmed', false, 5)"
                               >
                                 <ts-icon name="x" [size]="14" />
-                                <span>No, One Side Muted / Imbalanced</span>
+                                <span>{{ 'device-studio.speakerModule.noOneSideMutedImbalanced' | transloco }}</span>
                               </button>
                             </div>
                           </div>
@@ -389,11 +392,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                         <div class="step-footer-actions">
                           <button type="button" class="btn-step-secondary" (click)="setWizardStep(3)">
-                            <span>&larr; Previous</span>
+                            <span>{{ 'device-studio.speakerModule.larrPrevious' | transloco }}</span>
                           </button>
                           @if (metrics().confirmations.stereoConfirmed !== null) {
                             <button type="button" class="btn-step-primary" (click)="setWizardStep(5)">
-                              <span>Next: Frequency Test &rarr;</span>
+                              <span>{{ 'device-studio.speakerModule.nextFrequencyTestRarr' | transloco }}</span>
                             </button>
                           }
                         </div>
@@ -404,9 +407,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     @case (5) {
                       <div class="step-view">
                         <div class="step-heading-group">
-                          <span class="step-num-badge">STEP 5 OF 5</span>
-                          <h4 class="step-title">Frequency Spectrum Test</h4>
-                          <p class="step-desc">Run a continuous 20 Hz to 20,000 Hz sweep to verify low bass, vocal midrange, and treble clarity.</p>
+                          <span class="step-num-badge">{{ 'device-studio.speakerModule.step5Of5' | transloco }}</span>
+                          <h4 class="step-title">{{ 'device-studio.speakerModule.frequencySpectrumTest' | transloco }}</h4>
+                          <p class="step-desc">{{ 'device-studio.speakerModule.runAContinuous20HzTo' | transloco }}</p>
                         </div>
 
                         <div class="step-interactive-area">
@@ -431,7 +434,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                           </button>
 
                           <div class="confirm-box">
-                            <span class="confirm-prompt">Did you hear the smooth progression from low bass to high treble?</span>
+                            <span class="confirm-prompt">{{ 'device-studio.speakerModule.didYouHearTheSmoothProgression' | transloco }}</span>
                             <div class="confirm-btns">
                               <button
                                 type="button"
@@ -440,7 +443,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('frequenciesConfirmed', true, 6)"
                               >
                                 <ts-icon name="check" [size]="14" />
-                                <span>Yes, Full Range Audible</span>
+                                <span>{{ 'device-studio.speakerModule.yesFullRangeAudible' | transloco }}</span>
                               </button>
                               <button
                                 type="button"
@@ -449,7 +452,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                                 (click)="handleWizardConfirm('frequenciesConfirmed', false, 6)"
                               >
                                 <ts-icon name="x" [size]="14" />
-                                <span>No, Frequencies Missing / Distorted</span>
+                                <span>{{ 'device-studio.speakerModule.noFrequenciesMissingDistorted' | transloco }}</span>
                               </button>
                             </div>
                           </div>
@@ -457,11 +460,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                         <div class="step-footer-actions">
                           <button type="button" class="btn-step-secondary" (click)="setWizardStep(4)">
-                            <span>&larr; Previous</span>
+                            <span>{{ 'device-studio.speakerModule.larrPrevious' | transloco }}</span>
                           </button>
                           @if (metrics().confirmations.frequenciesConfirmed !== null) {
                             <button type="button" class="btn-step-primary" (click)="setWizardStep(6)">
-                              <span>View Final Results &rarr;</span>
+                              <span>{{ 'device-studio.speakerModule.viewFinalResultsRarr' | transloco }}</span>
                             </button>
                           }
                         </div>
@@ -479,12 +482,12 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <!-- Results Header -->
                   <div class="results-header-row">
                     <div>
-                      <h4 class="results-title">Speaker & Headphone Test Results</h4>
-                      <p class="results-subtitle">Output: <strong>{{ metrics().activeOutputDeviceLabel }}</strong></p>
+                      <h4 class="results-title">{{ 'device-studio.speakerModule.speakerHeadphoneTestResults' | transloco }}</h4>
+                      <p class="results-subtitle">{{ 'device-studio.speakerModule.output' | transloco }} <strong [attr.translate]="isRawHardwareDeviceLabel(metrics().activeOutputDeviceLabel) ? 'no' : null">{{ translateDeviceLabel(metrics().activeOutputDeviceLabel) }}</strong></p>
                     </div>
                     <div class="results-badge" [attr.data-status]="getOverallStatus()">
                       <ts-icon [name]="getOverallStatus() === 'Passed' ? 'check-circle' : 'alert-triangle'" [size]="14" />
-                      <span>{{ getOverallStatus() }}</span>
+                      <span>{{ overallStatusLabel() | transloco }}</span>
                     </div>
                   </div>
 
@@ -494,7 +497,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       <span class="score-num">{{ metrics().diagnosticSummary.stereoSeparationScore }}%</span>
                     </div>
                     <div class="verdict-text-block">
-                      <h5 class="verdict-title">{{ metrics().diagnosticSummary.verdictTitle }}</h5>
+                      <h5 class="verdict-title">{{ translateDeviceEnum(metrics().diagnosticSummary.verdictTitle) }}</h5>
                       <p class="verdict-desc">{{ metrics().diagnosticSummary.verdictDescription }}</p>
                     </div>
                   </div>
@@ -504,9 +507,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <!-- 1. Left Channel -->
                     <div class="result-tile">
                       <div class="tile-header">
-                        <span class="tile-name">Left Channel</span>
+                        <span class="tile-name">{{ 'device-studio.speakerModule.leftChannel' | transloco }}</span>
                         <span class="status-pill" [attr.data-status]="getStepStatus(metrics().confirmations.leftConfirmed)">
-                          {{ getStepStatus(metrics().confirmations.leftConfirmed) }}
+                          {{ stepStatusLabel(metrics().confirmations.leftConfirmed) | transloco }}
                         </span>
                       </div>
                       <p class="tile-desc">
@@ -517,9 +520,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <!-- 2. Right Channel -->
                     <div class="result-tile">
                       <div class="tile-header">
-                        <span class="tile-name">Right Channel</span>
+                        <span class="tile-name">{{ 'device-studio.speakerModule.rightChannel' | transloco }}</span>
                         <span class="status-pill" [attr.data-status]="getStepStatus(metrics().confirmations.rightConfirmed)">
-                          {{ getStepStatus(metrics().confirmations.rightConfirmed) }}
+                          {{ stepStatusLabel(metrics().confirmations.rightConfirmed) | transloco }}
                         </span>
                       </div>
                       <p class="tile-desc">
@@ -530,9 +533,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <!-- 3. Stereo Output -->
                     <div class="result-tile">
                       <div class="tile-header">
-                        <span class="tile-name">Stereo Output</span>
+                        <span class="tile-name">{{ 'device-studio.speakerModule.stereoOutput' | transloco }}</span>
                         <span class="status-pill" [attr.data-status]="getStepStatus(metrics().confirmations.stereoConfirmed)">
-                          {{ getStepStatus(metrics().confirmations.stereoConfirmed) }}
+                          {{ stepStatusLabel(metrics().confirmations.stereoConfirmed) | transloco }}
                         </span>
                       </div>
                       <p class="tile-desc">
@@ -543,9 +546,9 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <!-- 4. Frequency Test -->
                     <div class="result-tile">
                       <div class="tile-header">
-                        <span class="tile-name">Frequency Test</span>
+                        <span class="tile-name">{{ 'device-studio.speakerModule.frequencyTest' | transloco }}</span>
                         <span class="status-pill" [attr.data-status]="getStepStatus(metrics().confirmations.frequenciesConfirmed)">
-                          {{ getStepStatus(metrics().confirmations.frequenciesConfirmed) }}
+                          {{ stepStatusLabel(metrics().confirmations.frequenciesConfirmed) | transloco }}
                         </span>
                       </div>
                       <p class="tile-desc">
@@ -567,19 +570,19 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                         }
                       </ul>
                     } @else {
-                      <p class="no-issues-text">All stereo separation and frequency tests passed cleanly. Your device is ready for video conferences and media.</p>
+                      <p class="no-issues-text">{{ 'device-studio.speakerModule.allStereoSeparationAndFrequencyTests' | transloco }}</p>
                     }
                   </div>
 
                   <!-- Primary Actions After Completion -->
                   <div class="results-actions-bar">
-                    <button type="button" class="btn-save-report" (click)="saveReport()" title="Download a clean PDF report of your test results">
+                    <button type="button" class="btn-save-report" (click)="saveReport()" [attr.title]="'device-studio.speakerModule.downloadACleanPdfReportOf' | transloco">
                       <ts-icon name="download" [size]="15" />
-                      <span>Save Report</span>
+                      <span>{{ 'device-studio.speakerModule.saveReport' | transloco }}</span>
                     </button>
-                    <button type="button" class="btn-start-again" (click)="startAgain()" title="Clear results and start the test again from Step 1">
+                    <button type="button" class="btn-start-again" (click)="startAgain()" [attr.title]="'device-studio.speakerModule.clearResultsAndStartTheTest' | transloco">
                       <ts-icon name="rotate-ccw" [size]="15" />
-                      <span>Start Again</span>
+                      <span>{{ 'device-studio.speakerModule.startAgain' | transloco }}</span>
                     </button>
                   </div>
 
@@ -596,8 +599,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <ts-icon name="headphones" [size]="18" />
                 </div>
                 <div>
-                  <h3 class="card-title">Stereo Channel Separation</h3>
-                  <p class="card-subtitle">Verify whether your left and right audio channels are connected correctly and isolated.</p>
+                  <h3 class="card-title">{{ 'device-studio.speakerModule.stereoChannelSeparation' | transloco }}</h3>
+                  <p class="card-subtitle">{{ 'device-studio.speakerModule.verifyWhetherYourLeftAndRight' | transloco }}</p>
                 </div>
               </div>
 
@@ -614,8 +617,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <div class="wave-ring ring-1"></div>
                     <div class="wave-ring ring-2"></div>
                   </div>
-                  <span class="speaker-name">LEFT CHANNEL</span>
-                  <span class="speaker-freq">Left Ear Bell Chime</span>
+                  <span class="speaker-name">{{ 'device-studio.speakerModule.leftChannel2' | transloco }}</span>
+                  <span class="speaker-freq">{{ 'device-studio.speakerModule.leftEarBellChime' | transloco }}</span>
 
                   <button
                     type="button"
@@ -636,7 +639,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       (click)="confirmChannel('leftConfirmed', true)"
                     >
                       <ts-icon name="check" [size]="12" />
-                      <span>Heard Left</span>
+                      <span>{{ 'device-studio.speakerModule.heardLeft' | transloco }}</span>
                     </button>
                     <button
                       type="button"
@@ -644,7 +647,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       [class.selected]="metrics().confirmations.leftConfirmed === false"
                       (click)="confirmChannel('leftConfirmed', false)"
                     >
-                      <span>No</span>
+                      <span>{{ 'device-studio.speakerModule.no' | transloco }}</span>
                     </button>
                   </div>
                 </div>
@@ -658,7 +661,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     (click)="testChannel('stereo')"
                   >
                     <ts-icon [name]="metrics().currentMode === 'stereo' ? 'pause' : 'play'" [size]="14" />
-                    <span>Both Channels (Stereo Bell Chime)</span>
+                    <span>{{ 'device-studio.speakerModule.bothChannelsStereoBellChime' | transloco }}</span>
                   </button>
 
                   <button
@@ -666,7 +669,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     class="btn-alternate"
                     [class.playing]="metrics().currentMode === 'alternate'"
                     (click)="testAlternating()"
-                    title="Alternates sound between left and right automatically"
+                    [attr.title]="'device-studio.speakerModule.alternatesSoundBetweenLeftAndRight' | transloco"
                   >
                     <ts-icon [name]="metrics().currentMode === 'alternate' ? 'pause' : 'radio'" [size]="14" />
                     <span>
@@ -677,7 +680,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <!-- Headphone Balance Slider -->
                   <div class="balance-slider-wrap">
                     <div class="bal-label-row">
-                      <span class="bal-lbl">Pan Balance:</span>
+                      <span class="bal-lbl">{{ 'device-studio.speakerModule.panBalance' | transloco }}</span>
                       <span class="bal-val">{{ formatPan(metrics().panValue) }}</span>
                     </div>
                     <input
@@ -687,12 +690,12 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       [value]="metrics().panValue * 100"
                       (input)="onPanChange($event)"
                       class="pan-slider"
-                      aria-label="Audio Panning Balance"
+                      [attr.aria-label]="'device-studio.speakerModule.audioPanningBalanceAria' | transloco"
                     />
                     <div class="bal-endpoints">
-                      <button type="button" class="pan-quick" (click)="speaker.setPan(-1)">Full Left</button>
-                      <button type="button" class="pan-quick" (click)="speaker.setPan(0)">Center</button>
-                      <button type="button" class="pan-quick" (click)="speaker.setPan(1)">Full Right</button>
+                      <button type="button" class="pan-quick" (click)="speaker.setPan(-1)">{{ 'device-studio.speakerModule.fullLeft' | transloco }}</button>
+                      <button type="button" class="pan-quick" (click)="speaker.setPan(0)">{{ 'device-studio.speakerModule.center' | transloco }}</button>
+                      <button type="button" class="pan-quick" (click)="speaker.setPan(1)">{{ 'device-studio.speakerModule.fullRight' | transloco }}</button>
                     </div>
                   </div>
                 </div>
@@ -707,8 +710,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <div class="wave-ring ring-1"></div>
                     <div class="wave-ring ring-2"></div>
                   </div>
-                  <span class="speaker-name">RIGHT CHANNEL</span>
-                  <span class="speaker-freq">Right Ear Bell Chime</span>
+                  <span class="speaker-name">{{ 'device-studio.speakerModule.rightChannel2' | transloco }}</span>
+                  <span class="speaker-freq">{{ 'device-studio.speakerModule.rightEarBellChime' | transloco }}</span>
 
                   <button
                     type="button"
@@ -729,7 +732,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       (click)="confirmChannel('rightConfirmed', true)"
                     >
                       <ts-icon name="check" [size]="12" />
-                      <span>Heard Right</span>
+                      <span>{{ 'device-studio.speakerModule.heardRight' | transloco }}</span>
                     </button>
                     <button
                       type="button"
@@ -737,7 +740,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       [class.selected]="metrics().confirmations.rightConfirmed === false"
                       (click)="confirmChannel('rightConfirmed', false)"
                     >
-                      <span>No</span>
+                      <span>{{ 'device-studio.speakerModule.no' | transloco }}</span>
                     </button>
                   </div>
                 </div>
@@ -746,7 +749,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             </div>
 
             <!-- Optional: Frequency Sweep & Acoustic Noise Tests -->
-            <app-technical-details title="Audio Frequency & Noise Tests (Optional)" icon="radio">
+            <app-technical-details [title]="'device-studio.speakerModule.audioFrequencyNoiseTestsOptionalTitle' | transloco" icon="radio">
                 <!-- Card 2: Frequency Range & Continuous Sweep -->
                 <div class="tool-card inner-card">
                   <div class="card-title-row">
@@ -754,8 +757,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       <ts-icon name="radio" [size]="18" />
                     </div>
                     <div>
-                      <h3 class="card-title">Frequency Sweep & Presets</h3>
-                      <p class="card-subtitle">Test bass response, vocal clarity, and high-frequency limits.</p>
+                      <h3 class="card-title">{{ 'device-studio.speakerModule.frequencySweepPresets' | transloco }}</h3>
+                      <p class="card-subtitle">{{ 'device-studio.speakerModule.testBassResponseVocalClarityAnd' | transloco }}</p>
                     </div>
                   </div>
 
@@ -763,11 +766,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <div class="sweep-panel">
                     <div class="sweep-hud">
                       <div class="sweep-hud-item">
-                        <span class="hud-lbl">Current Frequency</span>
+                        <span class="hud-lbl">{{ 'device-studio.speakerModule.currentFrequency' | transloco }}</span>
                         <span class="hud-val">{{ metrics().currentFrequency }} Hz</span>
                   </div>
                   <div class="sweep-hud-item right">
-                    <span class="hud-lbl">Sweep Progress</span>
+                    <span class="hud-lbl">{{ 'device-studio.speakerModule.sweepProgress' | transloco }}</span>
                     <span class="hud-val">{{ metrics().sweepProgress }}%</span>
                   </div>
                 </div>
@@ -786,41 +789,41 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                     <ts-icon [name]="metrics().sweepRunning ? 'pause' : 'play'" [size]="15" />
                     <span>{{ metrics().sweepRunning ? 'Stop Sweep' : 'Start 20Hz – 20kHz Continuous Sweep' }}</span>
                   </button>
-                  <span class="sweep-hint">Logarithmic exponential ramp across human hearing range (12s).</span>
+                  <span class="sweep-hint">{{ 'device-studio.speakerModule.logarithmicExponentialRampAcrossHumanHea' | transloco }}</span>
                 </div>
               </div>
 
               <!-- Discrete Frequency Grid -->
               <div class="freq-presets-section">
-                <span class="presets-label">Discrete Audio Frequencies:</span>
+                <span class="presets-label">{{ 'device-studio.speakerModule.discreteAudioFrequencies' | transloco }}</span>
                 <div class="presets-grid">
                   <button type="button" class="preset-btn" (click)="testFreq(60, 'bass')" [class.active]="metrics().currentFrequency === 60 && metrics().isPlaying">
-                    <span class="preset-title">60 Hz</span>
-                    <span class="preset-sub">Sub-Bass</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k60Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.subBass' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(120, 'bass')" [class.active]="metrics().currentFrequency === 120 && metrics().isPlaying">
-                    <span class="preset-title">120 Hz</span>
-                    <span class="preset-sub">Mid-Bass</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k120Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.midBass' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(250, 'bass')" [class.active]="metrics().currentFrequency === 250 && metrics().isPlaying">
-                    <span class="preset-title">250 Hz</span>
-                    <span class="preset-sub">Upper Bass</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k250Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.upperBass' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(1000, 'mid')" [class.active]="metrics().currentFrequency === 1000 && metrics().isPlaying">
-                    <span class="preset-title">1,000 Hz</span>
-                    <span class="preset-sub">Vocal Mid</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k1000Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.vocalMid' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(4000, 'treble')" [class.active]="metrics().currentFrequency === 4000 && metrics().isPlaying">
-                    <span class="preset-title">4,000 Hz</span>
-                    <span class="preset-sub">Presence</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k4000Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.presence' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(8000, 'treble')" [class.active]="metrics().currentFrequency === 8000 && metrics().isPlaying">
-                    <span class="preset-title">8,000 Hz</span>
-                    <span class="preset-sub">Treble</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k8000Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.treble' | transloco }}</span>
                   </button>
                   <button type="button" class="preset-btn" (click)="testFreq(15000, 'treble')" [class.active]="metrics().currentFrequency === 15000 && metrics().isPlaying">
-                    <span class="preset-title">15,000 Hz</span>
-                    <span class="preset-sub">High Air</span>
+                    <span class="preset-title">{{ 'device-studio.speakerModule.k15000Hz' | transloco }}</span>
+                    <span class="preset-sub">{{ 'device-studio.speakerModule.highAir' | transloco }}</span>
                   </button>
                 </div>
               </div>
@@ -834,16 +837,16 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   <ts-icon name="radio" [size]="18" />
                 </div>
                 <div>
-                  <h3 class="card-title">Sound Profiles & Noise Calibration</h3>
-                  <p class="card-subtitle">Generate pure acoustic noise to check speaker driver rattle, resonance, and balance.</p>
+                  <h3 class="card-title">{{ 'device-studio.speakerModule.soundProfilesNoiseCalibration' | transloco }}</h3>
+                  <p class="card-subtitle">{{ 'device-studio.speakerModule.generatePureAcousticNoiseToCheck' | transloco }}</p>
                 </div>
               </div>
 
               <div class="noise-grid">
                 <div class="noise-card">
                   <div class="noise-info">
-                    <span class="noise-name">Pink Noise</span>
-                    <span class="noise-desc">Equal energy per octave. Industry standard for neutral speaker calibration.</span>
+                    <span class="noise-name">{{ 'device-studio.speakerModule.pinkNoise' | transloco }}</span>
+                    <span class="noise-desc">{{ 'device-studio.speakerModule.equalEnergyPerOctaveIndustryStandard' | transloco }}</span>
                   </div>
                   <button
                     type="button"
@@ -858,8 +861,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                 <div class="noise-card">
                   <div class="noise-info">
-                    <span class="noise-name">White Noise</span>
-                    <span class="noise-desc">Equal energy per frequency. Helpful for detecting driver rattle and hiss.</span>
+                    <span class="noise-name">{{ 'device-studio.speakerModule.whiteNoise' | transloco }}</span>
+                    <span class="noise-desc">{{ 'device-studio.speakerModule.equalEnergyPerFrequencyHelpfulFor' | transloco }}</span>
                   </div>
                   <button
                     type="button"
@@ -874,8 +877,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
                 <div class="noise-card">
                   <div class="noise-info">
-                    <span class="noise-name">Brown Noise</span>
-                    <span class="noise-desc">Deep low-frequency rumble. Ideal for sub-bass resonance checks.</span>
+                    <span class="noise-name">{{ 'device-studio.speakerModule.brownNoise' | transloco }}</span>
+                    <span class="noise-desc">{{ 'device-studio.speakerModule.deepLowFrequencyRumbleIdealFor' | transloco }}</span>
                   </div>
                   <button
                     type="button"
@@ -908,10 +911,10 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <!-- Card 1: Output Device & Volume -->
           <div class="side-card">
             <div class="side-card-header">
-              <h3 class="card-heading">Audio Output & Volume</h3>
-              <button type="button" class="btn-text-detect" (click)="detectHeadphones()" title="Scan for newly connected headphones or audio devices">
+              <h3 class="card-heading">{{ 'device-studio.speakerModule.audioOutputVolume' | transloco }}</h3>
+              <button type="button" class="btn-text-detect" (click)="detectHeadphones()" [attr.title]="'device-studio.speakerModule.scanForNewlyConnectedHeadphonesOr' | transloco">
                 <ts-icon name="refresh-cw" [size]="12" />
-                <span>Detect</span>
+                <span>{{ 'device-studio.speakerModule.detect' | transloco }}</span>
               </button>
             </div>
 
@@ -920,7 +923,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                 [options]="outputDeviceOptions()"
                 [value]="metrics().activeOutputDeviceId || ''"
                 (valueChange)="onOutputDeviceChange($event)"
-                placeholder="Select speaker/output..."
+                [placeholder]="'device-studio.speakerModule.selectSpeakerOutputPlaceholder' | transloco"
                 [icon]="activeDeviceType() === 'headphones' ? 'headphones' : 'volume-2'"
                 emptyText="No output devices detected"
               />
@@ -929,7 +932,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <!-- Connected / Detected Output Devices List -->
             @if (devices().length > 0) {
               <div class="detected-devices-section">
-                <span class="detected-section-lbl">Connected Devices ({{ devices().length }})</span>
+                <span class="detected-section-lbl">{{ 'device-studio.speakerModule.connectedDevices' | transloco : { v0: (devices().length) } }}</span>
                 <div class="detected-devices-list">
                   @for (dev of devices(); track dev.deviceId) {
                     <button
@@ -937,12 +940,11 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                       class="device-chip-btn"
                       [class.active]="(metrics().activeOutputDeviceId || 'default') === dev.deviceId || (!metrics().activeOutputDeviceId && dev.deviceId === 'default')"
                       (click)="onOutputDeviceChange(dev.deviceId)"
-                      [title]="dev.label"
                     >
                       <ts-icon [name]="getDevIcon(dev.label)" [size]="13" />
-                      <span class="dev-chip-label">{{ dev.label }}</span>
+                      <span class="dev-chip-label" [title]="translateDeviceLabel(dev.label)" [attr.translate]="isRawHardwareDeviceLabel(dev.label) ? 'no' : null">{{ translateDeviceLabel(dev.label) }}</span>
                       @if ((metrics().activeOutputDeviceId || 'default') === dev.deviceId || (!metrics().activeOutputDeviceId && dev.deviceId === 'default')) {
-                        <span class="active-pill">Active</span>
+                        <span class="active-pill">{{ 'device-studio.speakerModule.active' | transloco }}</span>
                       }
                     </button>
                   }
@@ -952,8 +954,8 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
             <div class="volume-slider-wrap" style="margin-top: 14px;">
               <div class="vol-header">
-                <span class="vol-label">Volume Level</span>
-                <span class="vol-val">{{ metrics().isMuted ? 'Muted' : metrics().masterVolume + '%' }}</span>
+                <span class="vol-label">{{ 'device-studio.microphoneModule.volumeLevel' | transloco }}</span>
+                <span class="vol-val">{{ metrics().isMuted ? ('device-studio.common.muted' | transloco) : metrics().masterVolume + '%' }}</span>
               </div>
 
               <div class="slider-row">
@@ -962,7 +964,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   class="mute-icon-btn"
                   [class.muted]="metrics().isMuted"
                   (click)="speaker.toggleMute()"
-                  [title]="metrics().isMuted ? 'Unmute' : 'Mute'"
+                  [title]="(metrics().isMuted ? 'device-studio.microphoneModule.unmute' : 'device-studio.microphoneModule.muteAction') | transloco"
                 >
                   <ts-icon [name]="metrics().isMuted ? 'volume-x' : 'volume-2'" [size]="18" />
                 </button>
@@ -974,7 +976,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
                   [value]="metrics().masterVolume"
                   (input)="onVolumeChange($event)"
                   class="vol-slider"
-                  aria-label="Master Output Volume"
+                  [attr.aria-label]="'device-studio.speakerModule.masterOutputVolumeAria' | transloco"
                 />
               </div>
             </div>
@@ -984,7 +986,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
           <div class="side-card">
             <div class="card-header-flex">
               <div class="header-left">
-                <h3 class="card-heading">Audio Status</h3>
+                <h3 class="card-heading">{{ 'device-studio.speakerModule.audioStatus' | transloco }}</h3>
               </div>
               <div class="verdict-tag" [attr.data-verdict]="metrics().diagnosticSummary.verdict">
                 <span>{{ metrics().diagnosticSummary.stereoSeparationScore }}%</span>
@@ -993,28 +995,28 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
 
             <div class="current-test-status-row">
               <span class="status-indicator-dot" [class.active]="metrics().isPlaying"></span>
-              <span class="status-summary-text">{{ getTestingStatusText() }}</span>
+              <span class="status-summary-text">{{ testingStatusKey() | transloco }}</span>
             </div>
 
-            <h4 class="diag-title">{{ metrics().diagnosticSummary.verdictTitle }}</h4>
+            <h4 class="diag-title">{{ translateDeviceEnum(metrics().diagnosticSummary.verdictTitle) }}</h4>
 
             <div class="checklist-items">
               <div class="check-item">
-                <span class="item-name">Left Channel:</span>
+                <span class="item-name">{{ 'device-studio.speakerModule.leftChannel3' | transloco }}</span>
                 <span class="item-status" [attr.data-state]="metrics().confirmations.leftConfirmed">
-                  {{ formatConfirmState(metrics().confirmations.leftConfirmed) }}
+                  {{ stepStatusLabel(metrics().confirmations.leftConfirmed) | transloco }}
                 </span>
               </div>
               <div class="check-item">
-                <span class="item-name">Right Channel:</span>
+                <span class="item-name">{{ 'device-studio.speakerModule.rightChannel3' | transloco }}</span>
                 <span class="item-status" [attr.data-state]="metrics().confirmations.rightConfirmed">
-                  {{ formatConfirmState(metrics().confirmations.rightConfirmed) }}
+                  {{ stepStatusLabel(metrics().confirmations.rightConfirmed) | transloco }}
                 </span>
               </div>
               <div class="check-item">
-                <span class="item-name">Stereo Separation:</span>
+                <span class="item-name">{{ 'device-studio.speakerModule.stereoSeparation' | transloco }}</span>
                 <span class="item-status" [attr.data-state]="metrics().confirmations.stereoConfirmed">
-                  {{ formatConfirmState(metrics().confirmations.stereoConfirmed) }}
+                  {{ stepStatusLabel(metrics().confirmations.stereoConfirmed) | transloco }}
                 </span>
               </div>
             </div>
@@ -1022,7 +1024,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
             <div class="checklist-footer">
               <button type="button" class="btn-reset-confirms" (click)="resetConfirmations()">
                 <ts-icon name="rotate-ccw" [size]="12" />
-                <span>Reset Test</span>
+                <span>{{ 'device-studio.speakerModule.resetTest' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -3435,6 +3437,7 @@ import { TechnicalDetailsComponent } from '../shared/technical-details.component
   `]
 })
 export class SpeakerModuleComponent implements OnInit, OnDestroy {
+  private readonly i18n = inject(ToolI18nService);
   private router = inject(Router);
   public speaker = inject(SpeakerService);
   private state = inject(DeviceStudioStateService);
@@ -3444,14 +3447,16 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
   public readonly devices = this.speaker.availableDevices;
 
   public readonly outputDeviceOptions = computed<DropdownOption[]>(() => {
+    this.i18n.locale();
     const devs = this.devices();
     if (devs.length === 0) {
-      return [{ value: '', label: 'Default Audio Output', icon: 'headphones' }];
+      return [{ value: '', label: this.i18n.t('device-studio.speakerModule.audioOutputDevice'), icon: 'headphones' }];
     }
     return devs.map(d => ({
       value: d.deviceId,
-      label: d.label || 'Audio Output',
-      icon: (d.label || '').toLowerCase().includes('headphone') || (d.label || '').toLowerCase().includes('airpod') ? 'headphones' : 'volume-2'
+      label: d.label ? this.translateDeviceLabel(d.label) : this.i18n.t('device-studio.speakerModule.audioOutputDevice'),
+      icon: (d.label || '').toLowerCase().includes('headphone') || (d.label || '').toLowerCase().includes('airpod') ? 'headphones' : 'volume-2',
+      noTranslate: this.isRawHardwareDeviceLabel(d.label)
     }));
   });
 
@@ -3548,7 +3553,7 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
     } else {
       this.speaker.playAlternatingChannels(6);
       this.state.markModuleTested('speaker');
-      this.state.showToast('Alternating bell chime between left and right channels.');
+      this.state.showToast(tKey('device-studio.speakerModule.alternatingBellChimeBetweenLeftAnd'));
     }
   }
 
@@ -3558,7 +3563,7 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
     } else {
       this.speaker.startFrequencySweep(12);
       this.state.markModuleTested('speaker');
-      this.state.showToast('Frequency sweep started: 20 Hz to 20,000 Hz.');
+      this.state.showToast(tKey('device-studio.speakerModule.frequencySweepStarted20HzTo'));
     }
   }
 
@@ -3583,7 +3588,7 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
 
   public stopAudio(): void {
     this.speaker.stop();
-    this.state.showToast('Sound stopped.');
+    this.state.showToast(tKey('device-studio.speakerModule.soundStopped'));
   }
 
   public onVolumeChange(event: Event): void {
@@ -3636,7 +3641,7 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
     this.speaker.stop();
     this.speaker.resetConfirmations();
     this.wizardStep.set(1);
-    this.state.showToast('Test session reset. Starting from Step 1.');
+    this.state.showToast(tKey('device-studio.speakerModule.testSessionResetStartingFromStep'));
   }
 
   public saveReport(): void {
@@ -3678,7 +3683,7 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
 
   public resetConfirmations(): void {
     this.speaker.resetConfirmations();
-    this.state.showToast('Verification reset.');
+    this.state.showToast(tKey('device-studio.speakerModule.verificationReset'));
   }
 
   public formatPan(pan: number): string {
@@ -3704,6 +3709,70 @@ export class SpeakerModuleComponent implements OnInit, OnDestroy {
     const devs = await this.speaker.detectAudioDevices();
     const count = devs.length;
     this.state.showToast(`Found ${count} audio output device${count === 1 ? '' : 's'}.`);
+  }
+
+  public readonly translateDeviceEnum = translateDeviceEnum;
+
+  public isRawHardwareDeviceLabel(label: string | null | undefined): boolean {
+    if (!label) return false;
+    if (
+      label === 'Default Audio Output' ||
+      label === 'Default Audio Output (Headphones / Speakers)' ||
+      label === 'System Default (Headphones / Speakers)' ||
+      label === 'Communications Audio Device' ||
+      /^Audio Output Device \d+$/.test(label)
+    ) {
+      return false;
+    }
+    const translatedDefault = this.i18n.t('device-studio.speaker.defaultOutput');
+    const translatedDefaultHeadphones = this.i18n.t('device-studio.speaker.defaultOutputHeadphones');
+    if (label === translatedDefault || label === translatedDefaultHeadphones) {
+      return false;
+    }
+    return true;
+  }
+
+  public translateDeviceLabel(label: string | null | undefined): string {
+    if (!label) return tKey('device-studio.dynamic.speaker.defaultDevice');
+    if (label === 'Default Audio Output') {
+      const translated = this.i18n.t('device-studio.speaker.defaultOutput');
+      return translated !== 'device-studio.speaker.defaultOutput' ? translated : label;
+    }
+    if (label === 'Default Audio Output (Headphones / Speakers)') {
+      const translated = this.i18n.t('device-studio.speaker.defaultOutputHeadphones');
+      return translated !== 'device-studio.speaker.defaultOutputHeadphones' ? translated : label;
+    }
+    const m = /^Audio Output Device (\d+)$/.exec(label);
+    if (m) return tKey('device-studio.dynamic.speaker.audioOutputDeviceNumber', { v0: m[1] });
+    if (label === 'System Default (Headphones / Speakers)') return tKey('device-studio.dynamic.speaker.systemDefaultDevice');
+    if (label === 'Communications Audio Device') return tKey('device-studio.dynamic.speaker.communicationsDevice');
+    return label;
+  }
+
+  public stepStatusLabel(val: boolean | null | undefined): string {
+    if (val === true) return 'device-studio.dynamic.speaker.passed';
+    if (val === false) return 'device-studio.meetingReadiness.needsAttention';
+    return 'device-studio.dynamic.speaker.notCompleted';
+  }
+
+  public overallStatusLabel(): string {
+    const s = this.getOverallStatus();
+    if (s === 'Passed') return 'device-studio.dynamic.speaker.passed';
+    if (s === 'Needs Attention') return 'device-studio.meetingReadiness.needsAttention';
+    return 'device-studio.dynamic.speaker.notCompleted';
+  }
+
+  public testingStatusKey(): string {
+    const step = this.wizardStep();
+    if (this.activeTab() === 'workbench') {
+      return this.metrics().isPlaying ? 'device-studio.dynamic.speaker.playingSound' : 'device-studio.dynamic.speaker.workbenchReady';
+    }
+    if (step === 1) return 'device-studio.dynamic.speaker.statusStep1';
+    if (step === 2) return 'device-studio.dynamic.speaker.statusStep2';
+    if (step === 3) return 'device-studio.dynamic.speaker.statusStep3';
+    if (step === 4) return 'device-studio.dynamic.speaker.statusStep4';
+    if (step === 5) return 'device-studio.dynamic.speaker.statusStep5';
+    return 'device-studio.dynamic.speaker.statusComplete';
   }
 
   public goBackToStudio(): void {

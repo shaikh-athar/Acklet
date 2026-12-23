@@ -25,8 +25,9 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
+  bindToastSignal,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -66,15 +67,8 @@ import {
 } from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
-const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src) => {
-  if (src.id === 'drive') {
-    return { ...src, label: 'Choose from Drive' };
-  }
-  if (src.id === 'dropbox') {
-    return { ...src, label: 'Choose from Dropbox' };
-  }
-  return src;
-});
+import { TranslocoPipe } from '@jsverse/transloco';
+const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
 
 @Component({
   selector: 'app-pdf-organize-page',
@@ -87,12 +81,11 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
     PdfPageEditorComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -122,7 +115,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="'Select files'"
-          [selectButtonAriaLabel]="'Select a PDF file to organize'"
+          [selectButtonAriaLabel]="'pdf.pages.selectToOrganizeAria' | transloco"
           [sources]="heroSources"
           [multiple]="false"
           [acceptedFormats]="limits.acceptedFormatsAttr"
@@ -132,12 +125,11 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
           [maxFiles]="1"
           [dropOverlayText]="landing.dropOverlayText"
           [popularLabel]="landing.popularLabel"
-          popularAriaLabel="Popular PDF organize tasks"
+          [popularAriaLabel]="'pdf.pages.popularOrganizeAria' | transloco"
           [chipGroups]="landing.chipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -147,18 +139,17 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
         <section
           class="pdf-result-view-card"
           role="region"
-          aria-label="Organized PDF result"
+          [attr.aria-label]="'pdf.pdfOrganizePage.organizedPdfResultAria' | transloco"
         >
           <div class="result-top-bar">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="backToWorkspace()"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
 
@@ -167,18 +158,18 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
               type="button"
               class="result-cover-thumb"
               (click)="openOutputPreview()"
-              aria-label="Preview organized PDF"
-              title="Preview organized PDF"
+              [attr.aria-label]="'pdf.pdfOrganizePage.previewOrganizedPdfAria' | transloco"
+              [attr.title]="'pdf.pdfOrganizePage.previewOrganizedPdfAria' | transloco"
             >
               @if (outputThumbnailUrl(); as thumb) {
-                <img [src]="thumb" alt="Page 1 of organized PDF" class="result-cover-img" />
+                <img [src]="thumb" [attr.alt]="'pdf.pdfOrganizePage.page1OfOrganizedPdf' | transloco" class="result-cover-img" />
               } @else {
                 <span class="file-thumb-fallback">PDF</span>
               }
             </button>
 
             <div class="result-heading-block">
-              <h2 class="result-ready-title">Your organized PDF is ready</h2>
+              <h2 class="result-ready-title">{{ 'pdf.pdfOrganizePage.yourOrganizedPdfIsReady' | transloco }}</h2>
               <div class="result-stats-line">
                 {{ res.pageCount }} {{ res.pageCount === 1 ? 'page' : 'pages' }} &middot; {{ formatSize(res.sizeBytes) }}@if (res.summaryLabel) { &middot; {{ res.summaryLabel }} }
               </div>
@@ -186,7 +177,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
           </div>
 
           <div class="control-section">
-            <label class="control-label" for="organize-output-filename">Output file name</label>
+            <label class="control-label" for="organize-output-filename">{{ 'pdf.pdfCompressPage.outputFileName' | transloco }}</label>
             <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
               <input
                 id="organize-output-filename"
@@ -196,7 +187,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
                 [value]="outputFilenameBase()"
                 (input)="onOutputFilenameInput($any($event.target).value)"
                 (blur)="normalizeFilenameOnBlur()"
-                placeholder="organized"
+                [placeholder]="'pdf.pdfOrganizePage.organizedPlaceholder' | transloco"
                 aria-describedby="organize-output-ext-addon"
               />
               <span id="organize-output-ext-addon" class="output-filename-ext-addon">.pdf</span>
@@ -209,23 +200,21 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
           <div class="result-actions-row">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="openOutputPreview()"
             >
               <ts-icon name="eye" [size]="16" />
-              <span>Preview</span>
+              <span>{{ 'pdf.pdfCompressPage.preview' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!!filenameError()"
               (click)="downloadResult()"
             >
               <ts-icon name="download" [size]="16" />
-              <span>Download</span>
+              <span>{{ 'common.actions.download' | transloco }}</span>
             </button>
 
             @if (cloudDropbox?.isConfigured()) {
@@ -248,23 +237,21 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="organizeAgain()"
             >
               <ts-icon name="layout-grid" [size]="16" />
-              <span>Organize again</span>
+              <span>{{ 'pdf.pdfOrganizePage.organizeAgain' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               class="pdf-danger-outline-btn"
               (click)="startOver()"
             >
               <ts-icon name="rotate-ccw" [size]="16" />
-              <span>Start over</span>
+              <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
             </button>
           </div>
 
@@ -272,41 +259,38 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
             <div class="downloaded-confirmation-box" role="status" aria-live="polite">
               <span class="downloaded-status-pill">
                 <ts-icon name="check-circle" [size]="16" />
-                <span>Downloaded</span>
+                <span>{{ 'pdf.pdfCompressPage.downloaded' | transloco }}</span>
               </span>
 
               <div class="downloaded-handoff-links">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-split')"
                 >
                   <ts-icon name="scissors" [size]="14" />
-                  <span>Split this PDF</span>
+                  <span>{{ 'pdf.pdfCompressPage.splitThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-compress')"
                 >
                   <ts-icon name="minimize-2" [size]="14" />
-                  <span>Compress this PDF</span>
+                  <span>{{ 'pdf.pdfCropPage.compressThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-merge')"
                 >
                   <ts-icon name="merge" [size]="14" />
-                  <span>Merge with PDFs</span>
+                  <span>{{ 'pdf.pdfCompressPage.mergeWithPdfs' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -331,7 +315,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
         <section
           class="pdf-workspace-card organize-workspace-card"
           role="region"
-          aria-label="PDF Organize workspace"
+          [attr.aria-label]="'pdf.pdfOrganizePage.pdfOrganizeWorkspaceAria' | transloco"
           [class.is-drag-over]="isWorkspaceDrag()"
           tsDropZone
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -344,7 +328,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
         >
           <header class="workspace-header">
             <div class="workspace-title-group">
-              <h2 class="workspace-title">Organize PDF Workspace</h2>
+              <h2 class="workspace-title">{{ 'pdf.pdfOrganizePage.organizePdfWorkspace' | transloco }}</h2>
               <span class="workspace-meta-line">
                 {{ doc.name }} &middot; {{ doc.sizeLabel }} &middot; {{ summary.activeCount }}@if (summary.edited) { of {{ doc.pageCount }}} {{ doc.pageCount === 1 ? 'page' : 'pages' }}
               </span>
@@ -353,36 +337,27 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
             <div class="workspace-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 [disabled]="isProcessing()"
                 (click)="openReplacePicker()"
               >
                 <ts-icon name="file-plus" [size]="14" />
-                <span>Change file</span>
+                <span>{{ 'pdf.pdfCompressPage.changeFile' | transloco }}</span>
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="sm"
                 class="pdf-danger-outline-btn"
                 [disabled]="isProcessing()"
                 (click)="startOver()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Start over</span>
+                <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
               </button>
             </div>
           </header>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
 
           <!-- File Card -->
           <div class="file-queue-row">
@@ -392,7 +367,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
                 class="file-thumb-btn"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                title="Click to preview PDF"
+                [attr.title]="'pdf.pdfCompressPage.clickToPreviewPdfTitle' | transloco"
               >
                 @if (inputThumbnailUrl(); as thumb) {
                   <img [src]="thumb" [alt]="'Page 1 of ' + doc.name" class="file-thumb-img" />
@@ -405,7 +380,7 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
                 <div class="file-row-title-row">
                   <span class="file-row-name" [title]="doc.name">{{ doc.name }}</span>
                   @if (summary.edited) {
-                    <span class="seq-syntax-tag">Edited</span>
+                    <span class="seq-syntax-tag">{{ 'pdf.pdfPageEditor.edited' | transloco }}</span>
                   }
                 </div>
                 <span class="file-row-meta">
@@ -417,26 +392,24 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
             <div class="file-row-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 [disabled]="isProcessing()"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                tsTooltip="Preview PDF"
+                [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
               >
                 <ts-icon name="eye" [size]="15" />
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 class="pdf-danger-outline-btn is-icon-only"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
-                aria-label="Remove file"
-                tsTooltip="Remove file"
+                [attr.aria-label]="'pdf.pdfCompressPage.removeFileAria' | transloco"
+                [tsTooltip]="'pdf.pdfCompressPage.removeFileAria' | transloco"
               >
                 <ts-icon name="x" [size]="15" />
               </button>
@@ -444,42 +417,39 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
           </div>
 
           <!-- Quick Actions -->
-          <div class="organize-quick-actions" role="toolbar" aria-label="Quick page actions">
+          <div class="organize-quick-actions" role="toolbar" [attr.aria-label]="'pdf.pdfOrganizePage.quickPageActionsAria' | transloco">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               [disabled]="isProcessing() || doc.pageCount <= 1"
               (click)="reversePageOrder()"
             >
               <ts-icon name="arrow-left-right" [size]="15" />
-              <span>Reverse order</span>
+              <span>{{ 'pdf.pdfOrganizePage.reverseOrder' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               size="sm"
               [disabled]="isProcessing() || summary.activeCount === 0"
               (click)="rotateAllRight()"
             >
               <ts-icon name="rotate-cw" [size]="15" />
-              <span>Rotate all right</span>
+              <span>{{ 'pdf.pdfOrganizePage.rotateAllRight' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               class="pdf-danger-outline-btn"
               [disabled]="isProcessing() || !hasChanges()"
               (click)="resetEdits()"
             >
               <ts-icon name="rotate-ccw" [size]="15" />
-              <span>Reset edits</span>
+              <span>{{ 'pdf.pdfPageEditor.resetEdits' | transloco }}</span>
             </button>
           </div>
 
@@ -507,14 +477,13 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES.map((src)
             <div class="organize-footer-summary">
               <span class="output-summary-line" aria-live="polite">{{ footerSummaryText() }}</span>
               @if (!hasChanges()) {
-                <span class="organize-no-change-hint">Make a change first.</span>
+                <span class="organize-no-change-hint">{{ 'pdf.pdfOrganizePage.makeAChangeFirst' | transloco }}</span>
               }
             </div>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               class="organize-primary-btn"
               [disabled]="!canOrganize()"
               (click)="runOrganize()"
@@ -631,6 +600,7 @@ export class PdfOrganizePageComponent implements OnInit, OnDestroy {
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly previewController = new PdfSystemPreviewController(this.sanitizer);
 
   readonly openToolWithFile = output<{ toolId: PdfToolId; file: File }>();
@@ -657,6 +627,11 @@ export class PdfOrganizePageComponent implements OnInit, OnDestroy {
 
   readonly pageThumbCache = new Map<number, string>();
   private thumbAbortController: AbortController | null = null;
+
+  constructor() {
+    bindToastSignal(this.fileValidationError, (msg) => this.toast?.error(msg));
+    bindToastSignal(this.operationError, (msg) => this.toast?.error(msg));
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-organize') {

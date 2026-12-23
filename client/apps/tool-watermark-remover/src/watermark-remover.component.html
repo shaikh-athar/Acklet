@@ -12,8 +12,8 @@
     <div class="window-drag-overlay animate-fade-in" role="status" aria-live="polite">
       <div class="drag-card">
         <ts-icon name="upload" [size]="48" class="drag-icon" />
-        <h3 class="drag-title">Drop your image here</h3>
-        <p class="drag-subtitle">Release to load into Watermark Remover</p>
+        <h3 class="drag-title">{{ 'watermark-remover.watermarkRemover.dropYourImageHere' | transloco }}</h3>
+        <p class="drag-subtitle">{{ 'watermark-remover.watermarkRemover.releaseToLoadIntoWatermarkRemover' | transloco }}</p>
       </div>
     </div>
   }
@@ -25,17 +25,9 @@
         <ts-icon name="circle-alert" [size]="18" class="error-icon" />
         <span class="error-text">{{ errorMessage() }}</span>
       </div>
-      <button type="button" class="error-close-btn" (click)="errorMessage.set(null)" aria-label="Dismiss error">
+      <button type="button" class="error-close-btn" (click)="errorMessage.set(null)" [attr.aria-label]="'watermark-remover.watermarkRemover.dismissErrorAria' | transloco">
         <ts-icon name="x" [size]="16" />
       </button>
-    </div>
-  }
-
-  <!-- Toast Notification -->
-  @if (toastMessage()) {
-    <div class="wm-toast animate-slide-up" role="status" aria-live="polite">
-      <ts-icon name="check" [size]="16" class="toast-check-icon" />
-      <span>{{ toastMessage() }}</span>
     </div>
   }
 
@@ -60,16 +52,16 @@
           <div class="batch-edit-header-bar">
             <div class="batch-edit-info">
               <ts-icon name="square-pen" [size]="16" class="batch-edit-icon" />
-              <span>Editing mask for batch item: <strong>{{ currentImage()?.name }}</strong></span>
+              <span>{{ 'watermark-remover.watermarkRemover.editingMaskForBatchItem' | transloco }} <strong>{{ currentImage()?.name }}</strong></span>
             </div>
             <div class="batch-edit-actions">
               <button type="button" class="ts-batch-nav-btn primary" (click)="onSaveBatchItemEdit()">
                 <ts-icon name="check" [size]="15" />
-                <span>Save to Batch</span>
+                <span>{{ 'watermark-remover.watermarkRemover.saveToBatch' | transloco }}</span>
               </button>
               <button type="button" class="ts-batch-nav-btn secondary" (click)="onCancelBatchItemEdit()">
                 <ts-icon name="x" [size]="15" />
-                <span>Cancel</span>
+                <span>{{ 'common.actions.cancel' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -83,11 +75,11 @@
               <span class="meta-name" [title]="currentImage()!.name">{{ currentImage()!.name }}</span>
             </div>
             <div class="meta-specs">
-              <span class="spec-pill">{{ currentImage()!.width }} × {{ currentImage()!.height }} px</span>
+              <span class="spec-pill">{{ 'watermark-remover.watermarkRemover.px' | transloco : { v0: (currentImage()!.width), v1: (currentImage()!.height) } }}</span>
               <span class="spec-pill">{{ formatBytes(currentImage()!.sizeBytes) }}</span>
               <span class="spec-pill uppercase">{{ currentImage()!.mimeType.replace('image/', '') }}</span>
               @if (currentImage()?.hasAlpha) {
-                <span class="spec-pill alpha-pill">Transparent</span>
+                <span class="spec-pill alpha-pill">{{ 'watermark-remover.watermarkRemover.transparent' | transloco }}</span>
               }
               @if (currentImage()?.exifDetected) {
                 <span class="spec-pill exif-pill">EXIF</span>
@@ -98,10 +90,10 @@
                   type="button" 
                   class="switch-batch-btn" 
                   (click)="onSwitchToBatchMode()" 
-                  title="Switch to Batch Processing Workspace"
+                  [attr.title]="'watermark-remover.watermarkRemover.switchToBatchProcessingWorkspaceTitle' | transloco"
                 >
                   <ts-icon name="layers" [size]="13" />
-                  <span>Batch Mode</span>
+                  <span>{{ 'watermark-remover.watermarkRemover.batchMode' | transloco }}</span>
                 </button>
               }
             </div>
@@ -170,17 +162,6 @@
           (retryWithUltra)="onRetryWithUltra()"
           (resetOriginal)="onPromptResetOriginal()"
           (openExport)="onOpenExport()"
-        />
-      </div>
-    }
-
-    <!-- Stage 4: Batch Dashboard State -->
-    @if (stage() === 'batch') {
-      <div class="batch-workbench animate-fade-in">
-        <app-batch-dashboard
-          (editItemRequested)="onEditBatchItem($event)"
-          (addFilesRequested)="onFilesDropped($event)"
-          (toastRequested)="showToast($event)"
         />
       </div>
     }

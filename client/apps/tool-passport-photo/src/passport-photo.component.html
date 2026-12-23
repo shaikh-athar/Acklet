@@ -6,7 +6,7 @@
     type="file"
     accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
     class="sr-only"
-    aria-label="Choose a passport photo to upload"
+    [attr.aria-label]="'passport-photo.passportPhoto.chooseAPassportPhotoToUpload' | transloco"
     (change)="onFileInputChange($event)"
   />
 
@@ -21,7 +21,7 @@
         type="button"
         class="pp-alert-close"
         (click)="errorMessage.set(null)"
-        aria-label="Dismiss error"
+        [attr.aria-label]="'passport-photo.passportPhoto.dismissErrorAria' | transloco"
       >
         <ts-icon name="x" [size]="16" />
       </button>
@@ -47,12 +47,12 @@
     <div class="pp-grid pp-screen-enter">
 
       <!-- LEFT COLUMN: Upload & Choose country/document -->
-      <aside class="pp-panel pp-panel-left" aria-label="Upload and presets">
+      <aside class="pp-panel pp-panel-left" [attr.aria-label]="'passport-photo.passportPhoto.uploadAndPresetsAria' | transloco">
         <!-- Step 1: Compact Upload -->
         <section class="pp-section pp-section-compact">
           <div class="pp-step-header">
             <span class="pp-step-num" aria-hidden="true">1</span>
-            <h2 class="pp-step-title">Upload</h2>
+            <h2 class="pp-step-title">{{ 'passport-photo.passportPhoto.upload' | transloco }}</h2>
           </div>
 
           <div class="pp-file-card">
@@ -70,10 +70,10 @@
               size="sm"
               class="pp-btn pp-replace-btn"
               (click)="triggerFilePicker()"
-              title="Replace uploaded photo"
+              [attr.title]="'passport-photo.passportPhoto.replaceUploadedPhotoTitle' | transloco"
             >
               <ts-icon name="upload" [size]="14" />
-              <span>Replace</span>
+              <span>{{ 'passport-photo.passportPhoto.replace' | transloco }}</span>
             </button>
           </div>
         </section>
@@ -84,18 +84,18 @@
         <section class="pp-section pp-section-presets">
           <div class="pp-step-header">
             <span class="pp-step-num" aria-hidden="true">2</span>
-            <h2 class="pp-step-title">Choose country / document</h2>
+            <h2 class="pp-step-title">{{ 'passport-photo.passportPhoto.chooseCountryDocument' | transloco }}</h2>
           </div>
 
           <!-- Preset Search Bar -->
           <div class="pp-search-wrap">
             <ts-icon name="search" [size]="15" class="pp-search-icon" />
-            <label class="sr-only" for="pp-preset-search">Search country or document</label>
+            <label class="sr-only" for="pp-preset-search">{{ 'passport-photo.passportPhoto.searchCountryOrDocument' | transloco }}</label>
             <input
               id="pp-preset-search"
               type="search"
               class="pp-search-input no-focus-ring"
-              placeholder="Search country or document..."
+              [placeholder]="'passport-photo.passportPhoto.searchCountryOrDocumentPlaceholder' | transloco"
               [ngModel]="presetQuery()"
               (ngModelChange)="presetQuery.set($event)"
             />
@@ -104,7 +104,7 @@
                 type="button"
                 class="pp-search-clear"
                 (click)="clearSearch()"
-                aria-label="Clear search"
+                [attr.aria-label]="'passport-photo.passportPhoto.clearSearchAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
               </button>
@@ -128,7 +128,7 @@
               @if (isCustomPreset()) {
                 <ts-icon name="check" [size]="15" class="pp-preset-check" />
               } @else {
-                <span class="pp-custom-pill">Custom</span>
+                <span class="pp-custom-pill">{{ 'common.status.custom' | transloco }}</span>
               }
             </div>
             <span class="pp-preset-meta">{{ customPreset.subtitle }}</span>
@@ -142,10 +142,10 @@
             [attr.aria-hidden]="!isCustomPreset()"
           >
             <div class="pp-accordion-inner" [attr.inert]="isCustomPreset() ? null : ''">
-              <div class="pp-custom-box" role="region" aria-label="Custom size dimensions">
+              <div class="pp-custom-box" role="region" [attr.aria-label]="'passport-photo.passportPhoto.customSizeDimensionsAria' | transloco">
                 <div class="pp-custom-row">
                   <div class="pp-field">
-                    <label class="pp-field-label" for="custom-width">Width</label>
+                    <label class="pp-field-label" for="custom-width">{{ 'passport-photo.passportPhoto.width' | transloco }}</label>
                     <input
                       hlmInput
                       id="custom-width"
@@ -159,7 +159,7 @@
                     />
                   </div>
                   <div class="pp-field">
-                    <label class="pp-field-label" for="custom-height">Height</label>
+                    <label class="pp-field-label" for="custom-height">{{ 'passport-photo.passportPhoto.height' | transloco }}</label>
                     <input
                       hlmInput
                       id="custom-height"
@@ -173,7 +173,7 @@
                     />
                   </div>
                   <div class="pp-field pp-field-unit">
-                    <label class="pp-field-label" for="custom-unit">Unit</label>
+                    <label class="pp-field-label" for="custom-unit">{{ 'passport-photo.passportPhoto.unit' | transloco }}</label>
                     <select
                       id="custom-unit"
                       class="pp-select"
@@ -187,14 +187,14 @@
                   </div>
                 </div>
                 <p class="pp-helper-text">
-                  Resizes to <strong>{{ targetSpec().pixelWidth }} × {{ targetSpec().pixelHeight }} px</strong>
+                  {{ 'passport-photo.passportPhoto.resizesTo' | transloco }} <strong>{{ 'passport-photo.passportPhoto.px' | transloco : { v0: (targetSpec().pixelWidth), v1: (targetSpec().pixelHeight) } }}</strong>
                 </p>
               </div>
             </div>
           </div>
 
           <!-- Scrollable Simple Country / Document Preset List -->
-          <div class="pp-preset-list" role="radiogroup" aria-label="Passport and document presets">
+          <div class="pp-preset-list" role="radiogroup" [attr.aria-label]="'passport-photo.passportPhoto.passportAndDocumentPresetsAria' | transloco">
             @for (preset of filteredPresets(); track preset.id) {
               <button
                 type="button"
@@ -205,7 +205,7 @@
                 (click)="selectPreset(preset.id)"
               >
                 <div class="pp-preset-top">
-                  <span class="pp-preset-name">{{ preset.label }}</span>
+                  <span class="pp-preset-name">{{ preset.label | transloco }}</span>
                   @if (selectedPresetId() === preset.id) {
                     <ts-icon name="check" [size]="15" class="pp-preset-check" />
                   }
@@ -214,7 +214,7 @@
               </button>
             } @empty {
               <div class="pp-empty-search">
-                <p class="pp-helper-text">No matching country or document.</p>
+                <p class="pp-helper-text">{{ 'passport-photo.passportPhoto.noMatchingCountryOrDocument' | transloco }}</p>
                 <button
                   hlmBtn
                   type="button"
@@ -224,7 +224,7 @@
                   (click)="selectPreset('custom')"
                 >
                   <ts-icon name="sliders-horizontal" [size]="14" />
-                  <span>Use Custom Size</span>
+                  <span>{{ 'passport-photo.passportPhoto.useCustomSize' | transloco }}</span>
                 </button>
               </div>
             }
@@ -236,7 +236,7 @@
       <section
         class="pp-panel pp-panel-center"
         [class.is-drag-over]="isStageDragOver()"
-        aria-label="Crop and adjust photo"
+        [attr.aria-label]="'passport-photo.passportPhoto.cropAndAdjustPhotoAria' | transloco"
         (dragover)="onStageDragOver($event)"
         (dragleave)="onStageDragLeave($event)"
         (drop)="onStageDrop($event)"
@@ -244,7 +244,7 @@
         <div class="pp-center-top">
           <div class="pp-step-header">
             <span class="pp-step-num" aria-hidden="true">3</span>
-            <h2 class="pp-step-title">Adjust</h2>
+            <h2 class="pp-step-title">{{ 'passport-photo.passportPhoto.adjust' | transloco }}</h2>
           </div>
 
           <div class="pp-center-badges">  
@@ -257,7 +257,7 @@
         @if (isStageDragOver()) {
           <div class="pp-stage-drop-overlay" role="status" aria-live="polite">
             <ts-icon name="upload-cloud" [size]="28" />
-            <span>Drop photo here to load</span>
+            <span>{{ 'passport-photo.passportPhoto.dropPhotoHereToLoad' | transloco }}</span>
           </div>
         }
 
@@ -265,7 +265,7 @@
           <div class="pp-notice pp-notice-info" role="status">
             <ts-icon name="info" [size]="15" />
             <span>
-              Large photo scaled to {{ loadedPhoto()!.workingWidth }} × {{ loadedPhoto()!.workingHeight }} px in memory for smooth editing.
+              {{ 'passport-photo.passportPhoto.largePhotoScaledToPxIn' | transloco : { v0: (loadedPhoto()!.workingWidth), v1: (loadedPhoto()!.workingHeight) } }}
             </span>
           </div>
         }
@@ -289,7 +289,7 @@
         />
 
         <!-- Crop Toolbar: Styled Zoom Bar, Rotate, Highlighted Face Guide, Reset -->
-        <div class="pp-toolbar" role="toolbar" aria-label="Photo adjustment controls">
+        <div class="pp-toolbar" role="toolbar" [attr.aria-label]="'passport-photo.passportPhoto.photoAdjustmentControlsAria' | transloco">
           <div class="pp-zoom-control">
             <button
               hlmBtn
@@ -299,13 +299,13 @@
               class="pp-btn pp-icon-only-btn"
               (click)="adjustZoomBy(-0.15)"
               [disabled]="zoomLevel() <= 1.01"
-              aria-label="Zoom out"
-              title="Zoom out (-)"
+              [attr.aria-label]="'passport-photo.passportPhoto.zoomOutAria' | transloco"
+              [attr.title]="'passport-photo.passportPhoto.zoomOutTitle' | transloco"
             >
               <ts-icon name="zoom-out" [size]="16" />
             </button>
 
-            <label class="sr-only" for="pp-zoom-range">Zoom</label>
+            <label class="sr-only" for="pp-zoom-range">{{ 'passport-photo.passportPhoto.zoom' | transloco }}</label>
             <input
               id="pp-zoom-range"
               type="range"
@@ -316,7 +316,7 @@
               [style.--zoom-pct]="zoomSliderPercent() + '%'"
               [ngModel]="zoomLevel()"
               (ngModelChange)="onZoomSliderChange($event)"
-              aria-label="Zoom level"
+              [attr.aria-label]="'passport-photo.passportPhoto.zoomLevelAria' | transloco"
             />
 
             <button
@@ -327,8 +327,8 @@
               class="pp-btn pp-icon-only-btn"
               (click)="adjustZoomBy(0.15)"
               [disabled]="zoomLevel() >= 3.99"
-              aria-label="Zoom in"
-              title="Zoom in (+)"
+              [attr.aria-label]="'passport-photo.passportPhoto.zoomInAria' | transloco"
+              [attr.title]="'passport-photo.passportPhoto.zoomInTitle' | transloco"
             >
               <ts-icon name="zoom-in" [size]="16" />
             </button>
@@ -343,10 +343,10 @@
               size="sm"
               class="pp-btn"
               (click)="rotateBy(-90)"
-              title="Rotate left 90 degrees"
+              [attr.title]="'passport-photo.passportPhoto.rotateLeft90DegreesTitle' | transloco"
             >
               <ts-icon name="rotate-ccw" [size]="15" />
-              <span class="pp-hide-xs">Rotate</span>
+              <span class="pp-hide-xs">{{ 'passport-photo.passportPhoto.rotate' | transloco }}</span>
             </button>
 
             <button
@@ -356,8 +356,8 @@
               size="icon-sm"
               class="pp-btn pp-icon-only-btn"
               (click)="rotateBy(90)"
-              aria-label="Rotate right 90 degrees"
-              title="Rotate right"
+              [attr.aria-label]="'passport-photo.passportPhoto.rotateRight90DegreesAria' | transloco"
+              [attr.title]="'passport-photo.passportPhoto.rotateRightTitle' | transloco"
             >
               <ts-icon name="rotate-cw" [size]="15" />
             </button>
@@ -371,8 +371,8 @@
               [class.is-enabled]="flipHorizontal()"
               (click)="toggleFlipHorizontal()"
               [attr.aria-pressed]="flipHorizontal()"
-              aria-label="Flip photo horizontally"
-              title="Flip horizontally (fix mirrored selfie)"
+              [attr.aria-label]="'passport-photo.passportPhoto.flipPhotoHorizontallyAria' | transloco"
+              [attr.title]="'passport-photo.passportPhoto.flipHorizontallyFixMirroredSelfieTitle' | transloco"
             >
               <ts-icon name="flip-horizontal" [size]="15" />
             </button>
@@ -386,10 +386,10 @@
               [class.is-enabled]="showFaceGuide()"
               (click)="toggleFaceGuide()"
               [attr.aria-pressed]="showFaceGuide()"
-              title="Toggle face alignment guide"
+              [attr.title]="'passport-photo.passportPhoto.toggleFaceAlignmentGuideTitle' | transloco"
             >
               <ts-icon name="user" [size]="15" />
-              <span class="pp-hide-xs">Face guide</span>
+              <span class="pp-hide-xs">{{ 'passport-photo.passportPhoto.faceGuide' | transloco }}</span>
               @if (showFaceGuide()) {
                 <span class="pp-active-dot" aria-hidden="true"></span>
               }
@@ -402,31 +402,31 @@
               size="sm"
               class="pp-btn"
               (click)="resetAdjustments()"
-              title="Reset crop, rotation, and flip"
+              [attr.title]="'passport-photo.passportPhoto.resetCropRotationAndFlipTitle' | transloco"
             >
               <ts-icon name="refresh-cw" [size]="15" />
-              <span>Reset</span>
+              <span>{{ 'passport-photo.passportPhoto.reset' | transloco }}</span>
             </button>
           </div>
         </div>
       </section>
 
       <!-- RIGHT COLUMN: Preview & Next -->
-      <aside class="pp-panel pp-panel-right" aria-label="Output preview and settings">
+      <aside class="pp-panel pp-panel-right" [attr.aria-label]="'passport-photo.passportPhoto.outputPreviewAndSettingsAria' | transloco">
         <div class="pp-step-header">
           <span class="pp-step-num" aria-hidden="true">4</span>
-          <h2 class="pp-step-title">Preview</h2>
+          <h2 class="pp-step-title">{{ 'passport-photo.passportPhoto.preview' | transloco }}</h2>
         </div>
 
         <div class="pp-right-body">
           <!-- Live Preview Box -->
           <div class="pp-live-preview-card">
             <div class="pp-preview-badge-row">
-              <span class="pp-preview-caption">Live Output</span>
+              <span class="pp-preview-caption">{{ 'passport-photo.passportPhoto.liveOutput' | transloco }}</span>
               @if (isRenderingOutput()) {
                 <span hlmBadge variant="secondary" class="pp-output-badge is-updating">
                   <span class="pp-badge-dot" aria-hidden="true"></span>
-                  <span>Updating...</span>
+                  <span>{{ 'passport-photo.passportPhoto.updating' | transloco }}</span>
                 </span>
               } @else if (renderedOutput(); as out) {
                 <span
@@ -465,7 +465,7 @@
               >
                 <span class="pp-toggle-label">
                   <ts-icon name="info" [size]="15" />
-                  <span>Details</span>
+                  <span>{{ 'passport-photo.passportPhoto.details' | transloco }}</span>
                 </span>
                 <ts-icon
                   name="chevron-down"
@@ -484,25 +484,25 @@
                 <div class="pp-accordion-inner" [attr.inert]="detailsOpen() ? null : ''">
                   <dl class="pp-spec-list">
                     <div class="pp-spec-row">
-                      <dt>Dimensions</dt>
-                      <dd>{{ out.pixelWidth }} × {{ out.pixelHeight }} px</dd>
+                      <dt>{{ 'passport-photo.passportPhoto.dimensions' | transloco }}</dt>
+                      <dd>{{ 'passport-photo.passportPhoto.px' | transloco : { v0: (out.pixelWidth), v1: (out.pixelHeight) } }}</dd>
                     </div>
                     <div class="pp-spec-row">
-                      <dt>Physical size</dt>
+                      <dt>{{ 'passport-photo.passportPhoto.physicalSize' | transloco }}</dt>
                       <dd>{{ targetSpec().physicalLabel }}</dd>
                     </div>
                     <div class="pp-spec-row">
-                      <dt>Print sharpness</dt>
+                      <dt>{{ 'passport-photo.passportPhoto.printSharpness' | transloco }}</dt>
                       <dd>{{ out.dpi }} DPI</dd>
                     </div>
                     <div class="pp-spec-row">
-                      <dt>File size</dt>
+                      <dt>{{ 'passport-photo.passportPhoto.fileSize' | transloco }}</dt>
                       <dd [class.is-over]="!out.underTarget">
                         {{ formatBytes(out.sizeBytes) }} / {{ targetMaxKb() }} KB max
                       </dd>
                     </div>
                     <div class="pp-spec-row">
-                      <dt>Format</dt>
+                      <dt>{{ 'passport-photo.passportPhoto.format' | transloco }}</dt>
                       <dd class="uppercase">{{ out.format }}</dd>
                     </div>
                   </dl>
@@ -524,7 +524,7 @@
           <!-- Max File Size Control -->
           <div class="pp-field">
             <label class="pp-field-label" for="pp-max-kb">
-              Max file size (KB)
+              {{ 'passport-photo.passportPhoto.maxFileSizeKb' | transloco }}
             </label>
             <input
               hlmInput
@@ -539,7 +539,7 @@
               aria-describedby="pp-max-kb-help"
             />
             <span id="pp-max-kb-help" class="pp-helper-text">
-              Adjusts compression to stay under this limit.
+              {{ 'passport-photo.passportPhoto.adjustsCompressionToStayUnderThis' | transloco }}
             </span>
           </div>
 
@@ -554,7 +554,7 @@
             >
               <span class="pp-toggle-label">
                 <ts-icon name="sliders-horizontal" [size]="15" />
-                <span>Advanced</span>
+                <span>{{ 'passport-photo.passportPhoto.advanced' | transloco }}</span>
               </span>
               <ts-icon
                 name="chevron-down"
@@ -573,8 +573,8 @@
               <div class="pp-accordion-inner" [attr.inert]="advancedOpen() ? null : ''">
                 <div class="pp-advanced-panel">
                   <div class="pp-field">
-                    <span class="pp-field-label">File format</span>
-                    <div class="pp-format-row" role="group" aria-label="Output format">
+                    <span class="pp-field-label">{{ 'passport-photo.passportPhoto.fileFormat' | transloco }}</span>
+                    <div class="pp-format-row" role="group" [attr.aria-label]="'passport-photo.passportPhoto.outputFormatAria' | transloco">
                       <button
                         type="button"
                         class="pp-format-btn"
@@ -582,7 +582,7 @@
                         (click)="setOutputFormat('jpg')"
                       >
                         <span class="pp-format-name">JPG</span>
-                        <span class="pp-format-tag">Recommended</span>
+                        <span class="pp-format-tag">{{ 'passport-photo.passportPhoto.recommended' | transloco }}</span>
                       </button>
                       <button
                         type="button"
@@ -591,16 +591,16 @@
                         (click)="setOutputFormat('png')"
                       >
                         <span class="pp-format-name">PNG</span>
-                        <span class="pp-format-tag">Lossless</span>
+                        <span class="pp-format-tag">{{ 'passport-photo.passportPhoto.lossless' | transloco }}</span>
                       </button>
                     </div>
                   </div>
 
                   <div class="pp-field">
                     <label class="pp-field-label" for="pp-dpi-input">
-                      Print resolution <span class="pp-muted-inline">(DPI)</span>
+                      {{ 'passport-photo.passportPhoto.printResolution' | transloco }} <span class="pp-muted-inline">(DPI)</span>
                     </label>
-                    <div class="pp-dpi-quick-row" role="group" aria-label="Quick DPI presets">
+                    <div class="pp-dpi-quick-row" role="group" [attr.aria-label]="'passport-photo.passportPhoto.quickDpiPresetsAria' | transloco">
                       @for (dpiOpt of quickDpiOptions; track dpiOpt) {
                         <button
                           type="button"
@@ -623,7 +623,7 @@
                       [ngModel]="effectiveDpi()"
                       (ngModelChange)="onAdvancedDpiChange($event)"
                     />
-                    <span class="pp-helper-text">Default 300 DPI for standard photo printing.</span>
+                    <span class="pp-helper-text">{{ 'passport-photo.passportPhoto.default300DpiForStandardPhoto' | transloco }}</span>
                   </div>
                 </div>
               </div>
@@ -641,7 +641,7 @@
             (click)="goToOutputPage()"
             [disabled]="!renderedOutput() || isRenderingOutput()"
           >
-            <span>Next</span>
+            <span>{{ 'passport-photo.passportPhoto.next' | transloco }}</span>
             <ts-icon name="arrow-right" [size]="16" />
           </button>
         </div>
@@ -657,20 +657,20 @@
     <section
       class="pp-panel pp-downloaded-page"
       [class.is-sheet-view]="outputMode() === 'sheet'"
-      aria-label="Final photo output"
+      [attr.aria-label]="'passport-photo.passportPhoto.finalPhotoOutputAria' | transloco"
     >
       <div class="pp-downloaded-header">
         <span class="pp-downloaded-badge">
           <ts-icon name="check-circle" [size]="16" />
           <span>{{ finalPhoto.hasDownloaded ? 'Downloaded' : 'Ready to download' }}</span>
         </span>
-        <h2 class="pp-downloaded-title">Your photo is ready</h2>
+        <h2 class="pp-downloaded-title">{{ 'passport-photo.passportPhoto.yourPhotoIsReady' | transloco }}</h2>
 
         <!-- Click-to-rename filename control -->
         <div class="pp-rename-row">
           @if (isRenamingFile()) {
             <div class="pp-rename-edit-wrap">
-              <label class="sr-only" for="pp-rename-input">Output file name</label>
+              <label class="sr-only" for="pp-rename-input">{{ 'passport-photo.passportPhoto.outputFileName' | transloco }}</label>
               <input
                 #renameInput
                 id="pp-rename-input"
@@ -688,8 +688,8 @@
               type="button"
               class="pp-rename-trigger"
               (click)="startRename()"
-              aria-label="Click to rename output file"
-              title="Click to rename file"
+              [attr.aria-label]="'passport-photo.passportPhoto.clickToRenameOutputFileAria' | transloco"
+              [attr.title]="'passport-photo.passportPhoto.clickToRenameFileTitle' | transloco"
             >
               <span class="pp-rename-filename">{{ finalPhoto.baseName }}.{{ finalPhoto.ext }}</span>
               <ts-icon name="pencil" [size]="14" class="pp-rename-pencil" />
@@ -702,15 +702,14 @@
       <input
         #sheetExtraInput
         type="file"
-        multiple
-        accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
+        multiple accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
         class="sr-only"
-        aria-label="Choose additional photos for print sheet slots"
+        [attr.aria-label]="'passport-photo.passportPhoto.chooseAdditionalPhotosForPrintSheet' | transloco"
         (change)="onExtraSlotFilesSelected($event)"
       />
 
       <!-- Output Format Toggle: Digital Photo vs Print Sheet -->
-      <div class="pp-output-mode-bar" role="tablist" aria-label="Output download layout">
+      <div class="pp-output-mode-bar" role="tablist" [attr.aria-label]="'passport-photo.passportPhoto.outputDownloadLayoutAria' | transloco">
         <span
           class="pp-mode-glider"
           [class.is-sheet]="outputMode() === 'sheet'"
@@ -725,7 +724,7 @@
           (click)="setOutputMode('single')"
         >
           <ts-icon name="image" [size]="15" />
-          <span>Single Photo</span>
+          <span>{{ 'passport-photo.passportPhoto.singlePhoto' | transloco }}</span>
         </button>
         <button
           type="button"
@@ -736,7 +735,7 @@
           (click)="setOutputMode('sheet')"
         >
           <ts-icon name="printer" [size]="15" />
-          <span>Print Sheet</span>
+          <span>{{ 'passport-photo.passportPhoto.printSheet' | transloco }}</span>
         </button>
       </div>
 
@@ -746,7 +745,7 @@
           <!-- Primary Controls: Paper Size & Orientation -->
           <div class="pp-sheet-primary-bar">
             <div class="pp-sheet-control">
-              <label class="pp-field-label" for="pp-sheet-paper">Paper size</label>
+              <label class="pp-field-label" for="pp-sheet-paper">{{ 'passport-photo.passportPhoto.paperSize' | transloco }}</label>
               <select
                 id="pp-sheet-paper"
                 class="pp-select"
@@ -766,8 +765,8 @@
             </div>
 
             <div class="pp-sheet-control">
-              <span class="pp-field-label">Orientation</span>
-              <div class="pp-sheet-orient-row" role="group" aria-label="Sheet orientation">
+              <span class="pp-field-label">{{ 'passport-photo.passportPhoto.orientation' | transloco }}</span>
+              <div class="pp-sheet-orient-row" role="group" [attr.aria-label]="'passport-photo.passportPhoto.sheetOrientationAria' | transloco">
                 @for (o of sheetOrientations; track o.value) {
                   <button
                     type="button"
@@ -790,7 +789,7 @@
           @if (sheetPaperId() === 'custom') {
             <div class="pp-custom-grid pp-sheet-custom-paper">
               <div class="pp-field">
-                <label class="pp-field-label" for="pp-paper-w">Paper width</label>
+                <label class="pp-field-label" for="pp-paper-w">{{ 'passport-photo.passportPhoto.paperWidth' | transloco }}</label>
                 <input
                   hlmInput
                   id="pp-paper-w"
@@ -804,7 +803,7 @@
                 />
               </div>
               <div class="pp-field">
-                <label class="pp-field-label" for="pp-paper-h">Paper height</label>
+                <label class="pp-field-label" for="pp-paper-h">{{ 'passport-photo.passportPhoto.paperHeight' | transloco }}</label>
                 <input
                   hlmInput
                   id="pp-paper-h"
@@ -818,7 +817,7 @@
                 />
               </div>
               <div class="pp-field pp-field-unit">
-                <label class="pp-field-label" for="pp-paper-unit">Unit</label>
+                <label class="pp-field-label" for="pp-paper-unit">{{ 'passport-photo.passportPhoto.unit' | transloco }}</label>
                 <select
                   id="pp-paper-unit"
                   class="pp-select"
@@ -883,7 +882,7 @@
                     </svg>
                   }
                 } @else {
-                  <span class="pp-helper-text pp-paper-empty-msg">Photo exceeds printable area</span>
+                  <span class="pp-helper-text pp-paper-empty-msg">{{ 'passport-photo.passportPhoto.photoExceedsPrintableArea' | transloco }}</span>
                 }
                 </div>
               </div>
@@ -903,7 +902,7 @@
                 >
                   <span class="pp-toggle-label">
                     <ts-icon name="info" [size]="15" />
-                    <span>Details</span>
+                    <span>{{ 'passport-photo.passportPhoto.details' | transloco }}</span>
                   </span>
                   <ts-icon
                     name="chevron-down"
@@ -922,27 +921,27 @@
                   <div class="pp-accordion-inner" [attr.inert]="sheetDetailsOpen() ? null : ''">
                     <dl class="pp-spec-list">
                       <div class="pp-spec-row">
-                        <dt>Page size (mm)</dt>
-                        <dd>{{ sheetLayout().pageWidthMm }} × {{ sheetLayout().pageHeightMm }} mm</dd>
+                        <dt>{{ 'passport-photo.passportPhoto.pageSizeMm' | transloco }}</dt>
+                        <dd>{{ 'passport-photo.passportPhoto.mm' | transloco : { v0: (sheetLayout().pageWidthMm), v1: (sheetLayout().pageHeightMm) } }}</dd>
                       </div>
                       <div class="pp-spec-row">
-                        <dt>Page size (px)</dt>
-                        <dd>{{ sheetLayout().pageWidthPx }} × {{ sheetLayout().pageHeightPx }} px</dd>
+                        <dt>{{ 'passport-photo.passportPhoto.pageSizePx' | transloco }}</dt>
+                        <dd>{{ 'passport-photo.passportPhoto.px' | transloco : { v0: (sheetLayout().pageWidthPx), v1: (sheetLayout().pageHeightPx) } }}</dd>
                       </div>
                       <div class="pp-spec-row">
-                        <dt>Photo size</dt>
-                        <dd>{{ sheetLayout().photoWidthMm }} × {{ sheetLayout().photoHeightMm }} mm ({{ sheetLayout().photoWidthPx }} × {{ sheetLayout().photoHeightPx }} px)</dd>
+                        <dt>{{ 'passport-photo.passportPhoto.photoSize' | transloco }}</dt>
+                        <dd>{{ 'passport-photo.passportPhoto.mmPx' | transloco : { v0: (sheetLayout().photoWidthMm), v1: (sheetLayout().photoHeightMm), v2: (sheetLayout().photoWidthPx), v3: (sheetLayout().photoHeightPx) } }}</dd>
                       </div>
                       <div class="pp-spec-row">
-                        <dt>Margin &amp; gap</dt>
-                        <dd>{{ sheetLayout().marginMm }} mm margin · {{ sheetLayout().gapMm }} mm gap</dd>
+                        <dt>{{ 'passport-photo.passportPhoto.marginAmpGap' | transloco }}</dt>
+                        <dd>{{ 'passport-photo.passportPhoto.mmMarginMmGap' | transloco : { v0: (sheetLayout().marginMm), v1: (sheetLayout().gapMm) } }}</dd>
                       </div>
                       <div class="pp-spec-row">
-                        <dt>Leftover space</dt>
-                        <dd>{{ sheetLayout().leftoverWidthMm }} × {{ sheetLayout().leftoverHeightMm }} mm</dd>
+                        <dt>{{ 'passport-photo.passportPhoto.leftoverSpace' | transloco }}</dt>
+                        <dd>{{ 'passport-photo.passportPhoto.mm' | transloco : { v0: (sheetLayout().leftoverWidthMm), v1: (sheetLayout().leftoverHeightMm) } }}</dd>
                       </div>
                       <div class="pp-spec-row">
-                        <dt>Output</dt>
+                        <dt>{{ 'passport-photo.passportPhoto.output' | transloco }}</dt>
                         <dd class="uppercase">
                           {{ sheetFormat() }} · {{ sheetDpi() }} DPI
                           @if (printSheetResult(); as sheet) {
@@ -966,7 +965,7 @@
                 >
                   <span class="pp-toggle-label">
                     <ts-icon name="sliders-horizontal" [size]="15" />
-                    <span>Advanced sheet settings</span>
+                    <span>{{ 'passport-photo.passportPhoto.advancedSheetSettings' | transloco }}</span>
                   </span>
                   <ts-icon
                     name="chevron-down"
@@ -986,14 +985,14 @@
                     <div class="pp-advanced-panel pp-sheet-advanced-body">
                       <!-- Photo Size Preset Override -->
                       <div class="pp-field">
-                        <label class="pp-field-label" for="pp-sheet-photo-preset">Photo size</label>
+                        <label class="pp-field-label" for="pp-sheet-photo-preset">{{ 'passport-photo.passportPhoto.photoSize' | transloco }}</label>
                         <select
                           id="pp-sheet-photo-preset"
                           class="pp-select"
                           [ngModel]="sheetPhotoPresetId() ?? ''"
                           (ngModelChange)="onSheetPhotoPresetChange($event)"
                         >
-                          <option value="">Use cropped preset ({{ selectedPreset().label }})</option>
+                          <option value="">{{ 'passport-photo.passportPhoto.useCroppedPreset' | transloco : { v0: (selectedPreset().label) } }}</option>
                           @for (p of countryPresets; track p.id) {
                             <option [value]="p.id">{{ p.label }} ({{ p.width }} × {{ p.height }} {{ p.unit }})</option>
                           }
@@ -1004,7 +1003,7 @@
                       <div class="pp-sheet-dual-sliders">
                         <div class="pp-field">
                           <div class="pp-slider-label-row">
-                            <label class="pp-field-label" for="pp-sheet-margin">Margin (mm)</label>
+                            <label class="pp-field-label" for="pp-sheet-margin">{{ 'passport-photo.passportPhoto.marginMm' | transloco }}</label>
                             <input
                               hlmInput
                               id="pp-sheet-margin"
@@ -1026,13 +1025,13 @@
                             [style.--zoom-pct]="(sheetMarginMm() / maxSheetMarginMm) * 100 + '%'"
                             [ngModel]="sheetMarginMm()"
                             (ngModelChange)="onSheetMarginChange($event)"
-                            aria-label="Page margin in millimeters"
+                            [attr.aria-label]="'passport-photo.passportPhoto.pageMarginInMillimetersAria' | transloco"
                           />
                         </div>
 
                         <div class="pp-field">
                           <div class="pp-slider-label-row">
-                            <label class="pp-field-label" for="pp-sheet-gap">Gap (mm)</label>
+                            <label class="pp-field-label" for="pp-sheet-gap">{{ 'passport-photo.passportPhoto.gapMm' | transloco }}</label>
                             <input
                               hlmInput
                               id="pp-sheet-gap"
@@ -1054,7 +1053,7 @@
                             [style.--zoom-pct]="(sheetGapMm() / maxSheetGapMm) * 100 + '%'"
                             [ngModel]="sheetGapMm()"
                             (ngModelChange)="onSheetGapChange($event)"
-                            aria-label="Gap between photos in millimeters"
+                            [attr.aria-label]="'passport-photo.passportPhoto.gapBetweenPhotosInMillimetersAria' | transloco"
                           />
                         </div>
                       </div>
@@ -1062,7 +1061,7 @@
                       <!-- Auto-fill vs Fixed Count & Cut Guides -->
                       <div class="pp-sheet-toggles-row">
                         <div class="pp-field">
-                          <span class="pp-field-label">Photo count</span>
+                          <span class="pp-field-label">{{ 'passport-photo.passportPhoto.photoCount' | transloco }}</span>
                           <div class="pp-sheet-orient-row">
                             <button
                               type="button"
@@ -1070,7 +1069,7 @@
                               [class.is-active]="sheetAutoFill()"
                               (click)="setSheetAutoFill(true)"
                             >
-                              Auto-fill ({{ sheetLayout().maxCapacity }})
+                              {{ 'passport-photo.passportPhoto.autoFill' | transloco : { v0: (sheetLayout().maxCapacity) } }}
                             </button>
                             <button
                               type="button"
@@ -1078,7 +1077,7 @@
                               [class.is-active]="!sheetAutoFill()"
                               (click)="setSheetAutoFill(false)"
                             >
-                              Fixed
+                              {{ 'passport-photo.passportPhoto.fixed' | transloco }}
                             </button>
                           </div>
                           @if (!sheetAutoFill()) {
@@ -1090,13 +1089,13 @@
                               class="pp-input pp-mt-xs"
                               [ngModel]="sheetFixedCount()"
                               (ngModelChange)="onSheetFixedCountChange($event)"
-                              aria-label="Fixed number of photos"
+                              [attr.aria-label]="'passport-photo.passportPhoto.fixedNumberOfPhotosAria' | transloco"
                             />
                           }
                         </div>
 
                         <div class="pp-field">
-                          <span class="pp-field-label">Cut guides</span>
+                          <span class="pp-field-label">{{ 'passport-photo.passportPhoto.cutGuides' | transloco }}</span>
                           <button
                             type="button"
                             class="pp-orient-btn pp-cut-toggle"
@@ -1112,8 +1111,8 @@
                       <!-- Format (JPG / PNG / PDF) & DPI -->
                       <div class="pp-sheet-toggles-row">
                         <div class="pp-field">
-                          <span class="pp-field-label">Export format</span>
-                          <div class="pp-sheet-orient-row" role="group" aria-label="Print sheet export format">
+                          <span class="pp-field-label">{{ 'passport-photo.passportPhoto.exportFormat' | transloco }}</span>
+                          <div class="pp-sheet-orient-row" role="group" [attr.aria-label]="'passport-photo.passportPhoto.printSheetExportFormatAria' | transloco">
                             <button type="button" class="pp-orient-btn" [class.is-active]="sheetFormat() === 'jpg'" (click)="setSheetFormat('jpg')">JPG</button>
                             <button type="button" class="pp-orient-btn" [class.is-active]="sheetFormat() === 'png'" (click)="setSheetFormat('png')">PNG</button>
                             <button type="button" class="pp-orient-btn" [class.is-active]="sheetFormat() === 'pdf'" (click)="setSheetFormat('pdf')">PDF</button>
@@ -1121,7 +1120,7 @@
                         </div>
 
                         <div class="pp-field">
-                          <span class="pp-field-label">Print DPI</span>
+                          <span class="pp-field-label">{{ 'passport-photo.passportPhoto.printDpi' | transloco }}</span>
                           <div class="pp-sheet-orient-row">
                             @for (dpiOpt of sheetDpiOptions; track dpiOpt) {
                               <button
@@ -1139,7 +1138,7 @@
 
                       <!-- Optional Multi-Photo Copies -->
                       <div class="pp-field">
-                        <span class="pp-field-label">Copies</span>
+                        <span class="pp-field-label">{{ 'passport-photo.passportPhoto.copies' | transloco }}</span>
                         <div class="pp-sheet-orient-row">
                           <button
                             type="button"
@@ -1147,7 +1146,7 @@
                             [class.is-active]="!sheetDifferentPhotos()"
                             (click)="toggleDifferentPhotos(false)"
                           >
-                            Same photo ({{ sheetLayout().count }})
+                            {{ 'passport-photo.passportPhoto.samePhoto' | transloco : { v0: (sheetLayout().count) } }}
                           </button>
                           <button
                             type="button"
@@ -1155,7 +1154,7 @@
                             [class.is-active]="sheetDifferentPhotos()"
                             (click)="toggleDifferentPhotos(true)"
                           >
-                            Different photos
+                            {{ 'passport-photo.passportPhoto.differentPhotos' | transloco }}
                           </button>
                         </div>
 
@@ -1170,10 +1169,10 @@
                               (click)="triggerExtraSlotUpload()"
                             >
                               <ts-icon name="plus" [size]="14" />
-                              <span>Add photos</span>
+                              <span>{{ 'passport-photo.passportPhoto.addPhotos' | transloco }}</span>
                             </button>
                             @if (extraSlotPhotos().length > 0) {
-                              <span class="pp-helper-text">+{{ extraSlotPhotos().length }} added</span>
+                              <span class="pp-helper-text">{{ 'passport-photo.passportPhoto.added' | transloco : { v0: (extraSlotPhotos().length) } }}</span>
                               <button
                                 hlmBtn
                                 type="button"
@@ -1182,7 +1181,7 @@
                                 class="pp-btn"
                                 (click)="clearExtraSlotPhotos()"
                               >
-                                Clear
+                                {{ 'common.actions.clear' | transloco }}
                               </button>
                             }
                           </div>
@@ -1207,7 +1206,7 @@
 
         <div class="pp-downloaded-specs">
           <span class="pp-spec-chip">{{ finalPhoto.presetLabel }}</span>
-          <span class="pp-spec-chip pp-tab-panel-anim">{{ finalPhoto.output.pixelWidth }} × {{ finalPhoto.output.pixelHeight }} px</span>
+          <span class="pp-spec-chip pp-tab-panel-anim">{{ 'passport-photo.passportPhoto.px' | transloco : { v0: (finalPhoto.output.pixelWidth), v1: (finalPhoto.output.pixelHeight) } }}</span>
           <span class="pp-spec-chip pp-tab-panel-anim">{{ finalPhoto.output.dpi }} DPI</span>
           <span class="pp-spec-chip pp-tab-panel-anim">{{ formatBytes(finalPhoto.output.sizeBytes) }}</span>
           <span class="pp-spec-chip uppercase pp-tab-panel-anim">{{ finalPhoto.ext }}</span>
@@ -1245,7 +1244,7 @@
             (click)="saveToDropboxFromOutputPage()"
           >
             <ts-icon name="dropbox" [size]="16" />
-            <span>Save to Dropbox</span>
+            <span>{{ 'passport-photo.passportPhoto.saveToDropbox' | transloco }}</span>
           </button>
         }
 
@@ -1260,7 +1259,7 @@
             (click)="saveToGoogleDriveFromOutputPage()"
           >
             <ts-icon name="google-drive" [size]="16" />
-            <span>Save to Drive</span>
+            <span>{{ 'passport-photo.passportPhoto.saveToDrive' | transloco }}</span>
           </button>
         }
 
@@ -1273,7 +1272,7 @@
           (click)="backToEditor()"
         >
           <ts-icon name="arrow-left" [size]="16" />
-          <span>Back to Editor</span>
+          <span>{{ 'passport-photo.passportPhoto.backToEditor' | transloco }}</span>
         </button>
 
         <button
@@ -1285,7 +1284,7 @@
           (click)="startOver()"
         >
           <ts-icon name="refresh-cw" [size]="16" />
-          <span>Start Over</span>
+          <span>{{ 'passport-photo.passportPhoto.startOver' | transloco }}</span>
         </button>
       </div>
     </section>

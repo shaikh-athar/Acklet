@@ -11,14 +11,13 @@ import {
   HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService } from '@acklet/tool-shell';
-import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
+import { TsIconComponent, CloudDropboxService, CloudGoogleDriveService, ToastService } from '@acklet/tool-shell';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags, tKey } from '@acklet/shared';
 
 import { ImageValidationService } from './services/image-validation.service';
 import { WatermarkDetectorService } from './services/watermark-detector.service';
 import { InpaintingEngineService } from './services/inpainting-engine.service';
 import { ExportService } from './services/export.service';
-import { BatchProcessorService } from './services/batch-processor.service';
 import { SubjectProtectionService } from './services/subject-protection.service';
 import { MetadataPreservationService } from './services/metadata-preservation.service';
 
@@ -31,8 +30,7 @@ import {
   ConfirmDialogOptions,
   DetectionSensitivity,
   InpaintingMode,
-  InpaintingQualityMetrics,
-  BatchItem
+  InpaintingQualityMetrics
 } from './models/watermark.models';
 
 import { UploadZoneComponent } from './components/upload-zone/upload-zone.component';
@@ -42,9 +40,9 @@ import { ComparisonSliderComponent } from './components/comparison-slider/compar
 import { ProcessingIndicatorComponent } from './components/processing-indicator/processing-indicator.component';
 import { ExportModalComponent } from './components/export-modal/export-modal.component';
 import { ConfirmModalComponent } from './components/confirm-modal/confirm-modal.component';
-import { BatchDashboardComponent } from './components/batch-dashboard/batch-dashboard.component';
 
-export type ToolViewStage = 'upload' | 'edit' | 'comparing' | 'batch';
+import { TranslocoPipe } from '@jsverse/transloco';
+export type ToolViewStage = 'upload' | 'edit' | 'comparing';
 
 @Component({
   selector: 'app-watermark-remover',
@@ -59,7 +57,7 @@ export type ToolViewStage = 'upload' | 'edit' | 'comparing' | 'batch';
     ProcessingIndicatorComponent,
     ExportModalComponent,
     ConfirmModalComponent,
-    BatchDashboardComponent
+    TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './watermark-remover.component.html',
@@ -74,7 +72,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly subjectProtector = inject(SubjectProtectionService);
   private readonly metadataPreserver = inject(MetadataPreservationService);
-  readonly batchProcessor = inject(BatchProcessorService);
+  private readonly toast = inject(ToastService, { optional: true });
 
   readonly canvasWorkspace = viewChild<CanvasWorkspaceComponent>('canvasWorkspace');
 
@@ -115,7 +113,6 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   private pendingConfirmAction: (() => void) | null = null;
 
   readonly errorMessage = signal<string | null>(null);
-  readonly toastMessage = signal<string | null>(null);
   readonly isWindowDragging = signal<boolean>(false);
 
   private pasteListener = (e: ClipboardEvent) => this.handlePasteEvent(e);
@@ -248,77 +245,26 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
       this.loadImageFromDataUrl(dataUrl, file.name, file.size, file.type, undefined, rawBuffer);
     };
     reader.onerror = () => {
-      this.errorMessage.set('Failed to read image file.');
+      this.errorMessage.set(tKey('watermark-remover.watermarkRemover.failedToReadImageFile'));
     };
     reader.readAsDataURL(file);
   }
 
   async onFilesDropped(files: File[]): Promise<void> {
     if (!files || files.length === 0) return;
-
-    if (files.length === 1 && this.batchProcessor.items().length === 0 && this.stage() === 'upload') {
-      this.onFileDropped(files[0]);
-      return;
-    }
-
-    const result = await this.batchProcessor.addFiles(files);
-    if (result.added.length > 0) {
-      this.stage.set('batch');
-      this.showToast(`Added ${result.added.length} image(s) to batch queue.`);
-    }
-    if (result.rejected.length > 0) {
-      this.errorMessage.set(`Skipped ${result.rejected.length} invalid file(s): ${result.rejected[0].error}`);
-    }
-  }
-
-  onEditBatchItem(item: BatchItem): void {
-    this.editingBatchItemId.set(item.id);
-    this.loadImageFromDataUrl(item.originalDataUrl, item.name, item.sizeBytes, item.mimeType, () => {
-      if (item.regions && item.regions.length > 0) {
-        this.canvasWorkspace()?.loadRegionsAndMask(item.regions, item.customMask);
-      }
-    });
+    this.onFileDropped(files[0]);
   }
 
   onSaveBatchItemEdit(): void {
-    const itemId = this.editingBatchItemId();
-    if (!itemId) return;
-
-    const regions = this.canvasWorkspace()?.getRegions() ?? [];
-    const mask = this.canvasWorkspace()?.getMaskImageData();
-    this.batchProcessor.updateItemRegions(itemId, regions, mask);
     this.editingBatchItemId.set(null);
-    this.stage.set('batch');
-    this.showToast('Saved custom watermark selections to batch item.');
   }
 
   onCancelBatchItemEdit(): void {
     this.editingBatchItemId.set(null);
-    this.stage.set('batch');
   }
 
   onSwitchToBatchMode(): void {
-    const cur = this.currentImage();
-    if (cur && this.batchProcessor.items().length === 0) {
-      const regions = this.canvasWorkspace()?.getRegions() ?? [];
-      const customMask = this.canvasWorkspace()?.getMaskImageData();
-      this.batchProcessor.addItem({
-        id: `batch-${Date.now()}`,
-        name: cur.name,
-        sizeBytes: cur.sizeBytes,
-        mimeType: cur.mimeType,
-        width: cur.width,
-        height: cur.height,
-        thumbnailUrl: cur.dataUrl,
-        originalDataUrl: cur.dataUrl,
-        status: regions.length > 0 ? 'detected' : 'pending',
-        progress: 0,
-        regions,
-        customMask,
-        selectedForExport: true
-      });
-    }
-    this.stage.set('batch');
+    // Queue dashboard removed; batch flow runs directly via WmRemoverStateService
   }
 
   onSampleSelected(sample: SampleWatermarkImage): void {
@@ -336,7 +282,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
         if (file) {
           e.preventDefault();
           this.onFileDropped(file);
-          this.showToast('Image pasted from clipboard!');
+          this.showToast(tKey('watermark-remover.watermarkRemover.imagePastedFromClipboard'));
           break;
         }
       }
@@ -419,7 +365,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
       }
     };
     img.onerror = () => {
-      this.errorMessage.set('Failed to load image format.');
+      this.errorMessage.set(tKey('watermark-remover.watermarkRemover.failedToLoadImageFormat'));
     };
     img.src = dataUrl;
   }
@@ -512,7 +458,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
       ws.loadProtectedRegions(regions);
       this.showToast(`Auto-protected ${regions.length} subject area(s) from inpainting.`);
     } else {
-      this.showToast('No prominent faces or subjects detected near watermarks.');
+      this.showToast(tKey('watermark-remover.watermarkRemover.noProminentFacesOrSubjectsDetected'));
     }
   }
 
@@ -624,13 +570,13 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   onRetryWithUltra(): void {
     this.inpaintingMode.set('ultra');
     this.stage.set('edit');
-    this.showToast('Switched to Ultra-Quality mode with multi-scale pyramid. Click Remove to reprocess.');
+    this.showToast(tKey('watermark-remover.watermarkRemover.switchedToUltraQualityModeWith'));
   }
 
   onCancelProcessing(): void {
     this.inpainter.cancel();
     this.isProcessing.set(false);
-    this.showToast('Processing cancelled.');
+    this.showToast(tKey('watermark-remover.watermarkRemover.processingCancelled'));
   }
 
   // --- Comparison & Workflow Confirmation ---
@@ -688,7 +634,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
     this.processedDataUrl.set(null);
     this.stage.set('edit');
     this.canvasWorkspace()?.clearMask();
-    this.showToast('Restored pristine original image.');
+    this.showToast(tKey('watermark-remover.watermarkRemover.restoredPristineOriginalImage'));
   }
 
   private requestConfirmation(options: ConfirmDialogOptions, onConfirm: () => void): void {
@@ -723,7 +669,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
       this.showExportModal.set(false);
       this.showToast(`Cleaned image downloaded as ${options.filename}!`);
     } catch (err: any) {
-      this.errorMessage.set('Failed to download image.');
+      this.errorMessage.set(tKey('watermark-remover.watermarkRemover.failedToDownloadImage'));
     }
   }
 
@@ -773,12 +719,7 @@ export class WatermarkRemoverComponent implements OnInit, OnDestroy {
   }
 
   showToast(msg: string): void {
-    this.toastMessage.set(msg);
-    setTimeout(() => {
-      if (this.toastMessage() === msg) {
-        this.toastMessage.set(null);
-      }
-    }, 4000);
+    this.toast?.success(msg);
   }
 
   formatBytes(bytes: number): string {

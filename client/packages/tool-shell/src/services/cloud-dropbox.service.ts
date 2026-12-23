@@ -15,6 +15,7 @@ import {
 import { CloudAccountsService } from './cloud-accounts.service';
 import { CloudFileImportService } from './cloud-file-import.service';
 
+import { tKey } from '@acklet/shared';
 export interface CloudProviderStatus {
   configured: boolean;
   connected: boolean;
@@ -314,7 +315,7 @@ export class CloudDropboxService {
       }
       const { authUrl } = (await resp.json()) as { authUrl: string };
       if (!authUrl) {
-        this.errorMessage.set('Unable to initialize Dropbox login.');
+        this.errorMessage.set(tKey('shell.cloudDropbox.unableToInitializeDropboxLogin'));
         return false;
       }
 
@@ -328,7 +329,7 @@ export class CloudDropboxService {
         `width=${width},height=${height},left=${left},top=${top},noopener=no`
       );
       if (!popup) {
-        this.errorMessage.set('Pop-up blocked by your browser. Please allow pop-ups to connect Dropbox.');
+        this.errorMessage.set(tKey('shell.cloudDropbox.popUpBlockedByYourBrowser'));
         return false;
       }
 
@@ -367,13 +368,13 @@ export class CloudDropboxService {
       const status = await this.refreshStatus(true);
       const connected = ok || Boolean(status?.dropbox?.connected);
       if (!connected) {
-        this.errorMessage.set('Dropbox connection was cancelled.');
+        this.errorMessage.set(tKey('shell.cloudDropbox.dropboxConnectionWasCancelled'));
       } else {
         this.errorMessage.set('');
       }
       return connected;
     } catch {
-      this.errorMessage.set('Failed to connect to Dropbox.');
+      this.errorMessage.set(tKey('shell.cloudDropbox.failedToConnectToDropbox'));
       return false;
     }
   }
@@ -699,7 +700,7 @@ export class CloudDropboxService {
       this.exportResolver?.(result);
       this.exportResolver = null;
     } catch {
-      this.errorMessage.set('Network error while uploading to Dropbox.');
+      this.errorMessage.set(tKey('shell.cloudDropbox.networkErrorWhileUploadingToDropbox'));
     } finally {
       this.isTransferring.set(false);
     }

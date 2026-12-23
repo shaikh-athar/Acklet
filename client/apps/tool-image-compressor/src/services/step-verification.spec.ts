@@ -108,8 +108,8 @@ describe('Fixes Round 2 Verification: Steps 1 through 8', () => {
       const content = fs.readFileSync(modalPath, 'utf8');
 
       expect(content).toContain('btn-apply-primary');
-      expect(content).toContain('Apply');
-      expect(content).toContain('Cancel');
+      expect(content).toContain("t('common.actions.apply')");
+      expect(content).toContain("t('common.actions.cancel')");
       expect(content).not.toContain('Compress Image');
     });
 

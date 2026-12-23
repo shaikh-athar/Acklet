@@ -14,6 +14,7 @@
  */
 
 import { Injectable, inject } from '@angular/core';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import { ImageItem, OutputFormatOption } from '../models/compressor.models';
 import { ImageEncoderService } from './image-encoder.service';
 import { ImageDecoderService } from './image-decoder.service';
@@ -84,6 +85,10 @@ export class AchievableSizeDiscoveryService {
 
   /** In-memory profile cache to avoid redundant re-encoding */
   private readonly profileCache = new Map<string, AchievableSizeProfile>();
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor() {
     try {
@@ -471,7 +476,7 @@ export class AchievableSizeDiscoveryService {
     return [
       {
         id: 'better',
-        label: 'Better Quality',
+        label: tc(this.i18n, 'image-compressor.customizeModal.qualityChoices.better'),
         candidate: betterCandidate,
         formattedSize: betterCandidate.formattedSize,
         qualityScore: Math.min(100, Math.max(1, Math.round(betterCandidate.ssim * 100))),
@@ -479,7 +484,7 @@ export class AchievableSizeDiscoveryService {
       },
       {
         id: 'balanced',
-        label: 'Balanced',
+        label: tc(this.i18n, 'image-compressor.customizeModal.qualityChoices.balanced'),
         candidate: balancedCandidate,
         formattedSize: balancedCandidate.formattedSize,
         qualityScore: Math.min(100, Math.max(1, Math.round(balancedCandidate.ssim * 100))),
@@ -487,7 +492,7 @@ export class AchievableSizeDiscoveryService {
       },
       {
         id: 'smallest',
-        label: 'Smallest Size',
+        label: tc(this.i18n, 'image-compressor.customizeModal.qualityChoices.smallest'),
         candidate: smallestCandidate,
         formattedSize: smallestCandidate.formattedSize,
         qualityScore: Math.min(100, Math.max(1, Math.round(smallestCandidate.ssim * 100))),
@@ -511,7 +516,7 @@ export class AchievableSizeDiscoveryService {
         minAchievableBytes: profile.minAchievableBytes,
         maxAchievableBytes: profile.maxAchievableBytes,
         closestAchievingCandidate: null,
-        message: 'Invalid target size.'
+        message: tc(this.i18n, 'image-compressor.customizeModal.invalidTarget')
       };
     }
 
@@ -571,7 +576,10 @@ export class AchievableSizeDiscoveryService {
       minAchievableBytes: profile.minAchievableBytes,
       maxAchievableBytes: profile.maxAchievableBytes,
       closestAchievingCandidate: null,
-      message: `Target of ${targetFormatted} cannot be achieved (minimum achievable: ${minAchievableFormatted}).`
+      message: tc(this.i18n, 'image-compressor.customizeModal.targetUnachievable', {
+        target: targetFormatted,
+        min: minAchievableFormatted
+      })
     };
   }
 

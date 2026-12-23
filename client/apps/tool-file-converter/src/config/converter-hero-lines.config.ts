@@ -12,32 +12,32 @@ export interface HeroLine {
  */
 export const IMAGE_CONVERTER_HERO_LINES: HeroLine[] = [
   {
-    text: 'Hi there, what do you want to convert today?',
-    highlight: 'convert today?'
+    text: 'file-converter.converterHeroLines.hiThereWhatDoYouWant',
+    highlight: 'file-converter.converterHeroLines.convertToday'
   },
   {
-    text: 'Your images, converted in seconds.',
-    highlight: 'in seconds.'
+    text: 'file-converter.converterHeroLines.yourImagesConvertedInSeconds',
+    highlight: 'file-converter.converterHeroLines.inSeconds'
   },
   {
-    text: 'Any format. Same crystal clarity.',
-    highlight: 'crystal clarity.'
+    text: 'file-converter.converterHeroLines.anyFormatSameCrystalClarity',
+    highlight: 'file-converter.converterHeroLines.crystalClarity'
   },
   {
-    text: 'Ready to switch your image format?',
-    highlight: 'image format?'
+    text: 'file-converter.converterHeroLines.readyToSwitchYourImageFormat',
+    highlight: 'file-converter.converterHeroLines.imageFormat'
   },
   {
-    text: 'Convert PNG, JPG, WebP in one click.',
-    highlight: 'in one click.'
+    text: 'file-converter.converterHeroLines.convertPngJpgWebpInOne',
+    highlight: 'file-converter.converterHeroLines.inOneClick'
   },
   {
-    text: 'Faster pages start with modern formats.',
-    highlight: 'modern formats.'
+    text: 'file-converter.converterHeroLines.fasterPagesStartWithModernFormats',
+    highlight: 'file-converter.converterHeroLines.modernFormats'
   },
   {
-    text: 'Convert it. Keep it sharp. Share it.',
-    highlight: 'Keep it sharp.'
+    text: 'file-converter.converterHeroLines.convertItKeepItSharpShare',
+    highlight: 'file-converter.converterHeroLines.keepItSharp'
   }
 ];
 
@@ -47,23 +47,23 @@ export const IMAGE_CONVERTER_HERO_LINES: HeroLine[] = [
  */
 export const FILE_CONVERTER_HERO_LINES: HeroLine[] = [
   {
-    text: 'Convert Word to PDF in one click.',
-    highlight: 'PDF in one click.'
+    text: 'file-converter.converterHeroLines.convertWordToPdfInOne',
+    highlight: 'file-converter.converterHeroLines.pdfInOneClick'
   },
   {
-    text: 'Turn Excel sheets into CSV.',
-    highlight: 'CSV.'
+    text: 'file-converter.converterHeroLines.turnExcelSheetsIntoCsv',
+    highlight: 'file-converter.converterHeroLines.csv'
   },
   {
-    text: 'Make PDFs editable in Word.',
-    highlight: 'Word.'
+    text: 'file-converter.converterHeroLines.makePdfsEditableInWord',
+    highlight: 'file-converter.converterHeroLines.word'
   },
   {
-    text: 'Turn slides into PDF.',
-    highlight: 'PDF.'
+    text: 'file-converter.converterHeroLines.turnSlidesIntoPdf',
+    highlight: 'file-converter.converterHeroLines.pdf'
   },
   {
-    text: 'Convert images to PDF.',
-    highlight: 'PDF.'
+    text: 'file-converter.converterHeroLines.convertImagesToPdf',
+    highlight: 'file-converter.converterHeroLines.pdf'
   }
 ];

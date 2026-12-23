@@ -3,17 +3,18 @@ import { CommonModule } from '@angular/common';
 import { getPortalUrl } from '@acklet/shared';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'lib-tool-footer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <footer class="tool-footer-root">
       <div class="tool-footer-inner">
         <div class="footer-left">
-          <span class="tool-copy">&copy; {{ currentYear }} {{ toolName() }}.</span>
+          <span class="tool-copy">{{ 'shell.toolFooter.copy' | transloco : { v0: (currentYear), v1: (toolName()) } }}</span>
           <span class="tool-powered">
-            {{ i18n.t('shell.footer.by') }} <a [href]="portalUrl" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Acklet</a> • {{ i18n.t('shell.footer.iconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Lordicon</a>
+            {{ i18n.t('shell.footer.by') }} <a [href]="portalUrl" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">Acklet</a> • {{ i18n.t('shell.footer.iconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="acklet-brand-link">{{ 'shell.tsAboutPanel.lordicon' | transloco }}</a>
           </span>
         </div>
         <div class="footer-right">

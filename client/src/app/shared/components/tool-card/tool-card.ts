@@ -1,15 +1,17 @@
 // client/src/app/shared/components/tool-card/tool-card.ts
-import { Component, input, computed, signal } from '@angular/core';
+import { Component, input, computed, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 import { Tool } from '../../../core/models/tool.model';
 import { IconComponent } from '../icon/icon';
 import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
 
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { hasI18nKey } from '@acklet/shared';
 @Component({
   selector: 'app-tool-card',
   standalone: true,
-  imports: [CommonModule, IconComponent, ToolMappedIconComponent],
+  imports: [CommonModule, IconComponent, ToolMappedIconComponent, TranslocoPipe],
   template: `
     <a
       [href]="toolUrl()"
@@ -21,9 +23,9 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
     >
       <!-- Top badges -->
       <div class="card-badges">
-        @if (tool().isNew) { <span class="badge badge-accent">New</span> }
-        @if (tool().isTrending) { <span class="badge badge-brand">Trending</span> }
-        @if (tool().isFeatured) { <span class="badge badge-warning">Featured</span> }
+        @if (tool().isNew) { <span class="badge badge-accent">{{ 'portal.toolDetail.new' | transloco }}</span> }
+        @if (tool().isTrending) { <span class="badge badge-brand">{{ 'portal.toolDetail.trending' | transloco }}</span> }
+        @if (tool().isFeatured) { <span class="badge badge-warning">{{ 'portal.toolCard.featured' | transloco }}</span> }
       </div>
 
       <!-- Icon -->
@@ -37,9 +39,9 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
 
       <!-- Content -->
       <div class="card-content">
-        <div class="card-category">{{ tool().categoryName || tool().category || 'Utility' }}</div>
-        <h3 class="card-title">{{ tool().name }}</h3>
-        <p class="card-desc">{{ tool().shortDescription || tool().description }}</p>
+        <div class="card-category">{{ resolvedCategory() }}</div>
+        <h3 class="card-title">{{ resolvedName() }}</h3>
+        <p class="card-desc">{{ resolvedDescription() }}</p>
       </div>
 
       <!-- Hover arrow -->
@@ -111,10 +113,31 @@ import { buildToolSubdomainUrl } from '../../../core/utils/subdomain.util';
   `],
 })
 export class ToolCardComponent {
+  private readonly transloco = inject(TranslocoService, { optional: true });
   readonly tool = input.required<Tool>();
   readonly hovered = signal<boolean>(false);
   readonly focused = signal<boolean>(false);
   readonly hasMappedIcon = computed(() => !!resolveToolIconEntry(this.tool().slug));
   readonly toolUrl = computed(() => buildToolSubdomainUrl(this.tool().slug));
+
+  resolvedName(): string {
+    const t = this.tool();
+    const key = `tools.${t.slug}.name`;
+    return this.transloco && hasI18nKey(key) ? this.transloco.translate(key) : t.name;
+  }
+
+  resolvedDescription(): string {
+    const t = this.tool();
+    const key = `tools.${t.slug}.shortDescription`;
+    if (this.transloco && hasI18nKey(key)) return this.transloco.translate(key);
+    return t.shortDescription || t.description || '';
+  }
+
+  resolvedCategory(): string {
+    const raw = this.tool().categoryName || this.tool().category || 'Utility';
+    const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const key = `portal.categories.${slug}`;
+    return this.transloco && hasI18nKey(key) ? this.transloco.translate(key) : raw;
+  }
 }
 

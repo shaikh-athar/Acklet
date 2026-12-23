@@ -39,12 +39,12 @@ describe('Device Studio Routes', () => {
 
   it('should configure lazy loading and titles for all 6 modules', () => {
     const expectedModules = [
-      { path: 'webcam', title: 'Webcam Test — Acklet Device Studio' },
-      { path: 'microphone', title: 'Microphone Test — Acklet Device Studio' },
-      { path: 'speaker', title: 'Speaker & Headphone Test — Acklet Device Studio' },
-      { path: 'speed', title: 'Internet Speed Test — Acklet Device Studio' },
-      { path: 'ip', title: 'Public IP Checker — Acklet Device Studio' },
-      { path: 'screen', title: 'Screen Sharing Test — Acklet Device Studio' }
+      { path: 'webcam', title: 'device-studio.routes.webcamTestAckletDeviceStudio' },
+      { path: 'microphone', title: 'device-studio.routes.microphoneTestAckletDeviceStudio' },
+      { path: 'speaker', title: 'device-studio.routes.speakerHeadphoneTestAckletDeviceStudio' },
+      { path: 'speed', title: 'device-studio.routes.internetSpeedTestAckletDeviceStudio' },
+      { path: 'ip', title: 'device-studio.routes.publicIpCheckerAckletDeviceStudio' },
+      { path: 'screen', title: 'device-studio.routes.screenSharingTestAckletDeviceStudio' }
     ];
 
     for (const expected of expectedModules) {
@@ -59,7 +59,7 @@ describe('Device Studio Routes', () => {
     const rootRoute = deviceStudioRoutes.find(r => r.path === '');
     expect(rootRoute).toBeDefined();
     expect(typeof rootRoute?.loadComponent).toBe('function');
-    expect(rootRoute?.title).toBe('Acklet Device Studio — Hardware & Network Diagnostics');
+    expect(rootRoute?.title).toBe('device-studio.routes.ackletDeviceStudioHardwareNetworkDiagnos');
   });
 });
 

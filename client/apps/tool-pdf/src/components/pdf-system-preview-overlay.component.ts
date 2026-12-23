@@ -12,6 +12,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { HlmButtonImports, TsIconComponent } from '@acklet/tool-shell';
 import { formatBytes } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PdfSystemPreviewTarget {
   title: string;
   url: string;
@@ -94,7 +95,7 @@ export class PdfSystemPreviewController {
 @Component({
   selector: 'app-pdf-system-preview-overlay',
   standalone: true,
-  imports: [CommonModule, HlmButtonImports, TsIconComponent],
+  imports: [CommonModule, HlmButtonImports, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (preview(); as item) {
@@ -117,12 +118,11 @@ export class PdfSystemPreviewController {
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="icon-sm"
               class="pdf-preview-close-btn"
-              aria-label="Close preview"
-              title="Close (Esc)"
+              [attr.aria-label]="'pdf.pdfSystemPreviewOverlay.closePreviewAria' | transloco"
+              [attr.title]="'pdf.pdfSystemPreviewOverlay.closeEscTitle' | transloco"
               (click)="closed.emit()"
             >
               <ts-icon name="x" [size]="16" />

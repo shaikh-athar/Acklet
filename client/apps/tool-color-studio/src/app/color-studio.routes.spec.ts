@@ -35,12 +35,12 @@ describe('Color Studio Routes', () => {
 
   it('should configure lazy loading and titles for all 6 modules', () => {
     const expectedModules = [
-      { path: 'color-picker', title: 'Color Picker — Acklet Color Studio' },
-      { path: 'image-extractor', title: 'Image Extractor — Acklet Color Studio' },
-      { path: 'gradient-generator', title: 'Gradient Generator — Acklet Color Studio' },
-      { path: 'contrast-checker', title: 'Contrast Checker — Acklet Color Studio' },
-      { path: 'palette-generator', title: 'Palette Generator — Acklet Color Studio' },
-      { path: 'vision-simulator', title: 'Vision Simulator — Acklet Color Studio' }
+      { path: 'color-picker', title: 'color-studio.routes.colorPickerAckletColorStudio' },
+      { path: 'image-extractor', title: 'color-studio.routes.imageExtractorAckletColorStudio' },
+      { path: 'gradient-generator', title: 'color-studio.routes.gradientGeneratorAckletColorStudio' },
+      { path: 'contrast-checker', title: 'color-studio.routes.contrastCheckerAckletColorStudio' },
+      { path: 'palette-generator', title: 'color-studio.routes.paletteGeneratorAckletColorStudio' },
+      { path: 'vision-simulator', title: 'color-studio.routes.visionSimulatorAckletColorStudio' }
     ];
 
     for (const expected of expectedModules) {
@@ -55,7 +55,7 @@ describe('Color Studio Routes', () => {
     const rootRoute = colorStudioRoutes.find(r => r.path === '');
     expect(rootRoute).toBeDefined();
     expect(typeof rootRoute?.loadComponent).toBe('function');
-    expect(rootRoute?.title).toBe('Acklet Color Studio — Professional Color Tools');
+    expect(rootRoute?.title).toBe('color-studio.routes.ackletColorStudioProfessionalColorTools');
   });
 
   it('should support /color-studio prefixed routes with child module routes', () => {

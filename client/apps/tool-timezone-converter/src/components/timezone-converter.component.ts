@@ -57,6 +57,7 @@ import { WorldClockTabComponent } from './world-clock/world-clock-tab.component'
 import { MeetingPlannerTabComponent } from './meeting-planner/meeting-planner-tab.component';
 import { TimezoneBadgeComponent } from './tz-badge/tz-badge.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type TimezoneTabId = 'convert' | 'clock' | 'planner';
 
 @Component({
@@ -76,7 +77,7 @@ export type TimezoneTabId = 'convert' | 'clock' | 'planner';
     ZonePickerComponent,
     WorldClockTabComponent,
     MeetingPlannerTabComponent,
-    TimezoneBadgeComponent,
+    TimezoneBadgeComponent, TranslocoPipe,
   ],
   templateUrl: './timezone-converter.component.html',
   styleUrls: ['./timezone-converter.component.css'],
@@ -294,10 +295,18 @@ export class TimezoneConverterComponent implements OnInit {
   }
 
   readonly userLocalInfo = computed(() => {
+    this.i18n?.locale();
     return getZoneRuntimeInfo(this.userLocalZone(), this.nowMs(), this.i18n?.intlLocale() ?? 'en-US');
   });
 
+  readonly resolvedOperation = computed(() => {
+    this.i18n?.locale();
+    if (!this.activeOperation) return null;
+    return this.i18n ? this.i18n.resolveOperationSeo(this.activeOperation) : this.activeOperation;
+  });
+
   readonly sourceLiveInfo = computed(() => {
+    this.i18n?.locale();
     const now = this.nowMs();
     const zone = this.sourceZone();
     const intlLocale = this.i18n?.intlLocale() ?? 'en-US';
@@ -325,6 +334,7 @@ export class TimezoneConverterComponent implements OnInit {
   });
 
   readonly convertedTargets = computed<ConvertedZoneResult[]>(() => {
+    this.i18n?.locale();
     const resolution = this.sourceResolution();
     if (!resolution.valid || resolution.epochMs === undefined) {
       return [];

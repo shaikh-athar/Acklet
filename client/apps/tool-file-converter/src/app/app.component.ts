@@ -1,15 +1,16 @@
 // apps/tool-file-converter/src/app/app.component.ts
-import { Component, ChangeDetectionStrategy, viewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Title } from '@angular/platform-browser';
+import { Component, ChangeDetectionStrategy, viewChild, inject, effect } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
-import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
+import { ToolLayoutComponent, ToolShellConfig, ToolI18nService } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { FileConverterComponent as ImageConverterToolComponent } from '../file-converter.component';
 import { FileConverterComponent as DocumentConverterToolComponent } from '../converter.component';
 import { ImageConverterV2Component } from '../image-converter-v2.component';
 import { TOOL_CONFIG } from '../tool.config';
+import { registerConverterI18n } from '../services/converter-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -18,7 +19,7 @@ import { TOOL_CONFIG } from '../tool.config';
     ToolLayoutComponent,
     ImageConverterToolComponent,
     DocumentConverterToolComponent,
-    ImageConverterV2Component
+    ImageConverterV2Component, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -36,7 +37,8 @@ import { TOOL_CONFIG } from '../tool.config';
   `
 })
 export class AppComponent {
-  private readonly titleService = inject(Title);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+  private readonly doc = inject(DOCUMENT);
 
   get isImageConverter(): boolean {
     if (typeof window === 'undefined') return false;
@@ -80,13 +82,25 @@ export class AppComponent {
   readonly converterComp = viewChild<ImageConverterToolComponent>('converterComp');
 
   constructor() {
-    const activeOp = resolveActiveOperationFromLocation();
-    if (activeOp) {
-      applyOperationSeoTags(activeOp);
-    } else {
-      const title = this.isImageConverter ? 'Image Converter | Acklet' : 'File Converter | Acklet';
-      this.titleService.setTitle(title);
-    }
+    registerConverterI18n(this.i18n);
+    effect(() => {
+      this.i18n?.locale();
+      const activeOp = resolveActiveOperationFromLocation();
+      if (activeOp) {
+        const seo = this.i18n ? this.i18n.resolveOperationSeo(activeOp) : activeOp;
+        applyOperationSeoTags(seo, this.doc);
+      } else if (this.i18n) {
+        const isImg = this.isImageConverter;
+        const slug = isImg ? 'image-converter' : 'file-converter';
+        const fallbackName = isImg ? 'Image Converter' : 'File Converter';
+        const toolName = this.i18n.resolveToolName({ slug, name: fallbackName });
+        this.i18n.applyDocumentMeta(
+          isImg ? 'image-converter.meta.title' : 'file-converter.meta.title',
+          isImg ? 'tools.image-converter.shortDescription' : 'tools.file-converter.shortDescription',
+          { tool: toolName }
+        );
+      }
+    });
   }
 }
 

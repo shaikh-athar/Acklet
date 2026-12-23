@@ -17,6 +17,7 @@ import { ToolLayoutComponent } from './ts-shell.component';
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { ToolInfoTabsComponent, ToolInfoTabId } from '../tool-suite/tool-info-tabs.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface MobileTabOption {
   id: ToolInfoTabId;
   labelKey: string;
@@ -37,7 +38,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
     CommonModule,
     ToolLayoutComponent,
     ToolAdSlotComponent,
-    ToolInfoTabsComponent
+    ToolInfoTabsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -68,7 +69,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
 
         <div class="ts-page-rails-grid">
           <!-- Left Empty / Reserved Ad Sidebar -->
-          <aside class="ts-page-ad-rail ts-ad-rail-left" aria-label="Left sidebar ad container">
+          <aside class="ts-page-ad-rail ts-ad-rail-left" [attr.aria-label]="'shell.tsToolShell.leftSidebarAdContainerAria' | transloco">
             <div class="ts-ad-rail-sticky">
               <ts-ad-slot placement="sidebar-left" size="skyscraper" />
             </div>
@@ -96,7 +97,7 @@ const TOOL_PAGE_TABS: MobileTabOption[] = [
           </div>
 
           <!-- Right Empty / Reserved Ad Sidebar -->
-          <aside class="ts-page-ad-rail ts-ad-rail-right" aria-label="Right sidebar ad container">
+          <aside class="ts-page-ad-rail ts-ad-rail-right" [attr.aria-label]="'shell.tsToolShell.rightSidebarAdContainerAria' | transloco">
             <div class="ts-ad-rail-sticky">
               <ts-ad-slot placement="sidebar-right" size="skyscraper" />
             </div>

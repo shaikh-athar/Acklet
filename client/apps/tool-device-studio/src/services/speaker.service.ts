@@ -1,5 +1,6 @@
 // apps/tool-device-studio/src/services/speaker.service.ts
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
+import { ToolI18nService } from '@acklet/tool-shell';
 import {
   MediaDeviceItem,
   SpeakerMetrics,
@@ -59,8 +60,26 @@ export class SpeakerService {
   private sweepTimer: ReturnType<typeof setInterval> | null = null;
   private alternatingTimer: ReturnType<typeof setInterval> | null = null;
   private deviceChangeListenerBound: (() => void) | null = null;
+  private readonly i18n: ToolI18nService | null = (() => {
+    try {
+      return inject(ToolI18nService, { optional: true });
+    } catch {
+      return null;
+    }
+  })();
 
-  public readonly metrics = signal<SpeakerMetrics>(DEFAULT_METRICS);
+  public readonly metrics = signal<SpeakerMetrics>({
+    ...DEFAULT_METRICS,
+    activeOutputDeviceLabel: this.tOrFallback(
+      'device-studio.speaker.defaultOutput',
+      DEFAULT_METRICS.activeOutputDeviceLabel ?? 'Default Audio Output'
+    )
+  });
+
+  private tOrFallback(key: string, fallback: string): string {
+    const translated = this.i18n?.t(key);
+    return translated && translated !== key ? translated : fallback;
+  }
   public readonly availableDevices = signal<MediaDeviceItem[]>([]);
   public readonly isSupported = computed(() => {
     return typeof window !== 'undefined' && (!!window.AudioContext || !!(window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
@@ -103,7 +122,7 @@ export class SpeakerService {
       if (outputDevices.length === 0) {
         outputDevices = [{
           deviceId: 'default',
-          label: 'Default Audio Output (Headphones / Speakers)',
+          label: this.tOrFallback('device-studio.speaker.defaultOutputHeadphones', 'Default Audio Output (Headphones / Speakers)'),
           kind: 'audiooutput'
         }];
       }

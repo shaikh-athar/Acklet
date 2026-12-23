@@ -1,6 +1,7 @@
 // client/apps/tool-file-converter/src/services/image-capability.registry.ts
 import { Injectable } from '@angular/core';
 import { FormatDescriptor } from '../models/converter.models';
+import { getConverterI18n, tfc } from './converter-i18n.util';
 
 export type CapabilityCategory =
   | 'common'
@@ -1222,10 +1223,32 @@ export class ImageCapabilityRegistry {
   }
 
   /**
-   * Returns the 9 mandated Purpose Categories in exact order.
+   * Returns the 10 mandated Purpose Categories in exact order.
    */
   getPurposeCategories(): PurposeCategory[] {
-    return PURPOSE_CATEGORIES;
+    const i18n = getConverterI18n();
+    const keyMap: Record<string, string> = {
+      'raster-web': 'rasterWeb',
+      'animated': 'animated',
+      'professional-print': 'professionalPrint',
+      'vector': 'vector',
+      'icons': 'icons',
+      'document': 'document',
+      'specialized-legacy': 'specializedLegacy',
+      'scientific-hdr': 'scientificHdr',
+      'design': 'design',
+      'cad-tech': 'cadTech'
+    };
+    return PURPOSE_CATEGORIES.map(c => {
+      const k = keyMap[c.id];
+      return k
+        ? {
+            ...c,
+            name: tfc(i18n, `image-converter.categories.${k}.name`),
+            description: tfc(i18n, `image-converter.categories.${k}.description`)
+          }
+        : c;
+    });
   }
 
   private readonly TARGET_RESTRICTIONS: Record<string, string[]> = {
@@ -1335,6 +1358,7 @@ export class ImageCapabilityRegistry {
    * Computes contextual warnings about quality or feature trade-offs for a specific conversion.
    */
   getConversionWarnings(sourceFormat: string, targetFormat: string): ConversionLossWarning[] {
+    const i18n = getConverterI18n();
     const src = this.resolveCanonicalFormat(sourceFormat);
     const tgt = this.resolveCanonicalFormat(targetFormat);
     const warnings: ConversionLossWarning[] = [];
@@ -1346,8 +1370,8 @@ export class ImageCapabilityRegistry {
     if (srcCap?.transparency && tgtCap && !tgtCap.transparency) {
       warnings.push({
         type: 'transparency',
-        title: 'Transparency Removal',
-        message: `${tgtCap.label} does not support transparency. Transparent areas will be rendered on a clean white background.`
+        title: tfc(i18n, 'image-converter.warnings.transparencyTitle'),
+        message: tfc(i18n, 'image-converter.warnings.transparencyMsg', { format: tgtCap.label })
       });
     }
 
@@ -1355,8 +1379,8 @@ export class ImageCapabilityRegistry {
     if (['hdr', 'exr', 'fits', 'fit'].includes(src)) {
       warnings.push({
         type: 'dynamic-range',
-        title: 'SDR Tone Mapping',
-        message: 'High dynamic range floating-point pixel data will be tone-mapped to 8-bit standard dynamic range (sRGB).'
+        title: tfc(i18n, 'image-converter.warnings.sdrTitle'),
+        message: tfc(i18n, 'image-converter.warnings.sdrMsg')
       });
     }
 
@@ -1364,8 +1388,8 @@ export class ImageCapabilityRegistry {
     if (['psd', 'psb', 'xcf', 'ora'].includes(src)) {
       warnings.push({
         type: 'layers',
-        title: 'Layer Flattening',
-        message: 'Multi-layer document artwork will be flattened into a single full-resolution composite image.'
+        title: tfc(i18n, 'image-converter.warnings.layersTitle'),
+        message: tfc(i18n, 'image-converter.warnings.layersMsg')
       });
     }
 
@@ -1373,8 +1397,8 @@ export class ImageCapabilityRegistry {
     if (['svg', 'svgz', 'eps', 'ai', 'wmf', 'emf', 'cdr', 'cmx', 'dxf'].includes(src)) {
       warnings.push({
         type: 'vector',
-        title: 'Vector Rasterization',
-        message: 'Vector artwork will be rendered into fixed raster pixels at original document dimensions.'
+        title: tfc(i18n, 'image-converter.warnings.vectorTitle'),
+        message: tfc(i18n, 'image-converter.warnings.vectorMsg')
       });
     }
 
@@ -1382,8 +1406,8 @@ export class ImageCapabilityRegistry {
     if ((src === 'gif' || src === 'apng') && tgt !== 'gif') {
       warnings.push({
         type: 'animation',
-        title: 'Static Frame Capture',
-        message: 'Animated image frames will be converted into a high-fidelity static image of the primary artwork frame.'
+        title: tfc(i18n, 'image-converter.warnings.animationTitle'),
+        message: tfc(i18n, 'image-converter.warnings.animationMsg')
       });
     }
 
@@ -1391,8 +1415,8 @@ export class ImageCapabilityRegistry {
     if (srcCap?.category === 'raw') {
       warnings.push({
         type: 'raw-sensor',
-        title: 'Camera Calibration',
-        message: 'Sensor RAW data will be rendered using camera-calibrated development settings and color science.'
+        title: tfc(i18n, 'image-converter.warnings.rawTitle'),
+        message: tfc(i18n, 'image-converter.warnings.rawMsg')
       });
     }
 

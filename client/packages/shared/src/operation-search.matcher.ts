@@ -9,6 +9,8 @@ import {
   ToolRouteConfig,
 } from './tools.config';
 import { getToolUrl, SubdomainConfig } from './subdomain.util';
+import { lookupI18nPath, tKey } from './i18n/translate.util';
+import { EN_TRANSLATIONS } from './i18n/en';
 
 export interface OperationMatchCandidate {
   operation: OperationConfig;
@@ -47,7 +49,6 @@ export type OperationSearchDecision =
 export interface MatchOperationOptions {
   operations?: readonly OperationConfig[];
   tools?: readonly ToolRouteConfig[];
-  includeAirvault?: boolean;
   urlConfig?: SubdomainConfig;
   maxDisambiguate?: number;
 }
@@ -89,7 +90,10 @@ function scoreOperation(
 ): OperationMatchCandidate | null {
   const candidates = new Set<string>();
   candidates.add(normalizeSearchQuery(op.operationSlug.replace(/-/g, ' ')));
-  candidates.add(normalizeSearchQuery(op.h1));
+  const resolvedH1 = tKey(op.h1);
+  if (resolvedH1) candidates.add(normalizeSearchQuery(resolvedH1));
+  const enH1 = lookupI18nPath(EN_TRANSLATIONS as unknown as Record<string, unknown>, op.h1);
+  if (typeof enH1 === 'string' && enH1 !== resolvedH1) candidates.add(normalizeSearchQuery(enH1));
   for (const kw of op.keywords) {
     const n = normalizeSearchQuery(kw);
     if (n) candidates.add(n);
@@ -188,8 +192,10 @@ function findMatchingTool(normQuery: string, tools: readonly ToolRouteConfig[]):
 
   for (const tool of tools) {
     if (tool.status === 'hidden') continue;
+    const enTitle = lookupI18nPath(EN_TRANSLATIONS as unknown as Record<string, unknown>, tool.title);
     const terms = [
-      normalizeSearchQuery(tool.title),
+      normalizeSearchQuery(tKey(tool.title)),
+      ...(typeof enTitle === 'string' ? [normalizeSearchQuery(enTitle)] : []),
       normalizeSearchQuery(tool.slug.replace(/-/g, ' ')),
       normalizeSearchQuery(tool.id.replace(/-/g, ' ')),
       ...tool.aliases.map(a => normalizeSearchQuery(a.replace(/-/g, ' '))),
@@ -230,11 +236,10 @@ export function matchOperationSearch(
     return { outcome: 'none', matches: [], query: rawQuery };
   }
 
-  const includeAirvault = options.includeAirvault ?? false;
   const operations = options.operations
     ? [...options.operations]
-    : getReadyOperations(includeAirvault);
-  const tools = options.tools ?? getActiveToolsConfig(includeAirvault);
+    : getReadyOperations();
+  const tools = options.tools ?? getActiveToolsConfig();
   const maxDisambiguate = Math.min(Math.max(options.maxDisambiguate ?? 5, 1), 5);
 
   const queryTokens = tokenizeNormalized(normQuery);
@@ -260,7 +265,7 @@ export function matchOperationSearch(
     return {
       outcome: 'tool',
       tool: toolMatch.tool,
-      url: getToolUrl(toolMatch.tool.slug, options.urlConfig, includeAirvault),
+      url: getToolUrl(toolMatch.tool.slug, options.urlConfig),
       matches: scored.slice(0, maxDisambiguate),
       query: rawQuery,
     };
@@ -311,7 +316,7 @@ export function matchOperationSearch(
     return {
       outcome: 'tool',
       tool: toolMatch.tool,
-      url: getToolUrl(toolMatch.tool.slug, options.urlConfig, includeAirvault),
+      url: getToolUrl(toolMatch.tool.slug, options.urlConfig),
       matches: scored.slice(0, maxDisambiguate),
       query: rawQuery,
     };

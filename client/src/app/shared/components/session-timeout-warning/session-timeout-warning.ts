@@ -4,10 +4,11 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { IconComponent } from '../icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-session-timeout-warning',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     @if (showModal()) {
       <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
@@ -17,23 +18,23 @@ import { IconComponent } from '../icon/icon';
               <app-icon name="shield-alert" class="size-6" />
             </div>
             <div>
-              <h3 class="text-base font-bold text-slate-900 dark:text-white">Session Timeout Warning</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Your security session is about to expire due to inactivity.</p>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">{{ 'portal.sessionTimeoutWarning.sessionTimeoutWarning' | transloco }}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ 'portal.sessionTimeoutWarning.yourSecuritySessionIsAboutTo' | transloco }}</p>
             </div>
           </div>
 
           <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-center">
-            <div class="text-xs text-amber-300 font-medium">Auto Sign-out in</div>
+            <div class="text-xs text-amber-300 font-medium">{{ 'portal.sessionTimeoutWarning.autoSignOutIn' | transloco }}</div>
             <div class="text-3xl font-mono font-bold text-amber-400 my-1">{{ remainingSeconds() }}s</div>
-            <div class="text-xxs text-slate-400">Click below to silently renew your workspace session.</div>
+            <div class="text-xxs text-slate-400">{{ 'portal.sessionTimeoutWarning.clickBelowToSilentlyRenewYour' | transloco }}</div>
           </div>
 
           <div class="flex items-center gap-3 pt-2">
             <button (click)="signOut()" class="btn btn-secondary flex-1 text-xs py-2 text-rose-400 border-rose-500/30 hover:bg-rose-500/10">
-              Sign Out
+              {{ 'portal.sessionTimeoutWarning.signOut' | transloco }}
             </button>
             <button (click)="extendSession()" class="btn btn-primary flex-1 text-xs py-2 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold shadow-lg shadow-cyan-600/20">
-              Extend Session
+              {{ 'portal.sessionTimeoutWarning.extendSession' | transloco }}
             </button>
           </div>
         </div>

@@ -11,9 +11,11 @@ import {
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { hasI18nKey } from '@acklet/shared';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { QrBrandIconComponent } from '../qr-brand-icon/qr-brand-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface QrSelectOption<T = any> {
   value: T;
   label: string;
@@ -24,7 +26,7 @@ export interface QrSelectOption<T = any> {
 @Component({
   selector: 'app-qr-select',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, QrBrandIconComponent],
+  imports: [CommonModule, TsIconComponent, QrBrandIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -40,7 +42,7 @@ export interface QrSelectOption<T = any> {
         [class.open]="isOpen()"
         [disabled]="disabled()"
         [attr.aria-expanded]="isOpen()"
-        [attr.aria-label]="ariaLabel() || selectedOption()?.label || placeholder()"
+        [attr.aria-label]="tr(ariaLabel() || selectedOption()?.label || placeholder())"
         aria-haspopup="listbox"
         (click)="toggleOpen()"
         (keydown)="onKeydown($event)"
@@ -52,7 +54,7 @@ export interface QrSelectOption<T = any> {
             <ts-icon [name]="iconName" class="select-leading-icon" />
           }
           <span class="selected-label" [class.placeholder]="!selectedOption()">
-            {{ selectedOption()?.label ?? placeholder() }}
+            {{ tr(selectedOption()?.label ?? placeholder()) }}
           </span>
         </div>
         <ts-icon name="chevron-down" class="select-chevron" [class.rotated]="isOpen()" />
@@ -83,9 +85,9 @@ export interface QrSelectOption<T = any> {
                 <ts-icon [name]="opt.icon" class="item-icon" />
               }
               <div class="item-text-group">
-                <span class="item-label">{{ opt.label }}</span>
+                <span class="item-label">{{ tr(opt.label) }}</span>
                 @if (opt.sublabel) {
-                  <span class="item-sublabel">{{ opt.sublabel }}</span>
+                  <span class="item-sublabel">{{ tr(opt.sublabel) }}</span>
                 }
               </div>
               @if (opt.value === value()) {
@@ -374,6 +376,12 @@ export interface QrSelectOption<T = any> {
 })
 export class QrSelectComponent {
   private readonly elementRef = inject(ElementRef);
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  tr(val?: string | null): string {
+    if (!val) return '';
+    return this.i18n && hasI18nKey(val) ? this.i18n.t(val) : val;
+  }
 
   readonly id = input<string>('');
   readonly ariaLabel = input<string>('');

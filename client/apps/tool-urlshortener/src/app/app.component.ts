@@ -5,10 +5,11 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { UrlShortenerComponent } from '../components/url-shortener.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, UrlShortenerComponent],
+  imports: [CommonModule, ToolLayoutComponent, UrlShortenerComponent, TranslocoPipe],
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">
       <app-url-shortener-tool />

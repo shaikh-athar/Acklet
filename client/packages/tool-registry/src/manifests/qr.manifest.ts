@@ -4,13 +4,13 @@ import { BLUE_ACCENT } from '../accent-presets';
 
 export const QR_MANIFEST: ToolRegistryItem = {
   id: 'qr',
-  name: 'QR Code Generator',
+  name: 'tools.qr-generator.name',
   slug: 'qr-generator',
   category: 'Utilities',
   categorySlug: 'utilities',
-  shortDescription: 'Create, customize, and download high-resolution QR codes locally in your browser.',
-  about: 'QR Generator is a lightweight, privacy-first utility to generate and customize QR codes for text, URLs, email addresses, and phone numbers. Everything is computed 100% client-side with zero telemetry.',
-  description: 'Create QR codes for websites, plain text, email messages, and phone numbers. Customize error correction and size, test color contrast, preview in real time, and download crisp PNG files without sending any data to a remote server.',
+  shortDescription: 'tools.qr-generator.shortDescription',
+  about: 'tools.qr-generator.about',
+  description: 'tools.qr-generator.description',
   icon: 'qr-code',
   version: '1.0.0',
   status: 'live',
@@ -43,59 +43,59 @@ export const QR_MANIFEST: ToolRegistryItem = {
     surfaceStyle: 'solid'
   },
   facts: [
-    { label: 'Privacy', value: '100% Client-Side' },
-    { label: 'Export', value: 'Lossless PNG' },
-    { label: 'Tracking', value: 'Zero Telemetry' }
+    { label: 'tools.qr-generator.facts.0.label', value: 'tools.qr-generator.facts.0.value' },
+    { label: 'tools.qr-generator.facts.1.label', value: 'tools.qr-generator.facts.1.value' },
+    { label: 'tools.qr-generator.facts.2.label', value: 'tools.qr-generator.facts.2.value' }
   ],
   highlights: [
-    { label: 'Privacy', value: '100% Local', tooltip: 'No server upload; generated entirely in-browser' },
-    { label: 'Payloads', value: '4 Formats', tooltip: 'Text, URL, Email, and Phone types supported' },
-    { label: 'Export', value: 'Crisp PNG', tooltip: 'Standard raster export ready for screens and print' }
+    { label: 'tools.qr-generator.highlights.0.label', value: 'tools.qr-generator.highlights.0.value', tooltip: 'tools.qr-generator.highlights.0.tooltip' },
+    { label: 'tools.qr-generator.highlights.1.label', value: 'tools.qr-generator.highlights.1.value', tooltip: 'tools.qr-generator.highlights.1.tooltip' },
+    { label: 'tools.qr-generator.highlights.2.label', value: 'tools.qr-generator.highlights.2.value', tooltip: 'tools.qr-generator.highlights.2.tooltip' }
   ],
   tabs: [
-    { id: 'create', label: 'Generator', icon: 'qr-code' }
+    { id: 'create', label: 'tools.qr-generator.tabs.create.label', icon: 'qr-code' }
   ],
   features: [
-    'Processed locally in your browser — zero tracking',
-    'Supports Text, URLs, mailto: emails, and tel: phone numbers',
-    'Instant real-time preview on every keystroke',
-    'One-click high-resolution PNG download',
-    'Clean dual-theme support (Dark & Light)'
+    'tools.qr-generator.features.0',
+    'tools.qr-generator.features.1',
+    'tools.qr-generator.features.2',
+    'tools.qr-generator.features.3',
+    'tools.qr-generator.features.4'
   ],
   howTo: [
-    'Select your content type: Text, URL, Email, or Phone.',
-    'Enter your text or link into the input canvas.',
-    'Check the live QR code preview on the right.',
-    'Click Download PNG to save your code instantly.'
+    'tools.qr-generator.howTo.0',
+    'tools.qr-generator.howTo.1',
+    'tools.qr-generator.howTo.2',
+    'tools.qr-generator.howTo.3'
   ],
   howItWorks: [
-    'Select content type to configure payload formatting automatically.',
-    'Type or paste your information in the input area.',
-    'The client engine renders the QR code matrix with 250ms debouncing.',
-    'Export the generated canvas as a PNG file directly to your downloads.'
+    'tools.qr-generator.howItWorks.0',
+    'tools.qr-generator.howItWorks.1',
+    'tools.qr-generator.howItWorks.2',
+    'tools.qr-generator.howItWorks.3'
   ],
   faqs: [
     {
       id: 'faq-privacy',
-      question: 'Does this QR Generator send my data to a server?',
-      answer: 'No. The entire QR generation process happens 100% client-side in your browser. No text, link, email, or phone number ever leaves your device.'
+      question: 'tools.qr-generator.faqs.0.question',
+      answer: 'tools.qr-generator.faqs.0.answer'
     },
     {
       id: 'faq-formats',
-      question: 'What content types are supported?',
-      answer: 'You can generate QR codes for plain text, website URLs, RFC 5322 email addresses (mailto:), and international phone numbers (tel:).'
+      question: 'tools.qr-generator.faqs.1.question',
+      answer: 'tools.qr-generator.faqs.1.answer'
     },
     {
       id: 'faq-commercial',
-      question: 'Can I use generated QR codes for commercial projects and print?',
-      answer: 'Yes! Generated QR codes are completely free and unencumbered for personal or commercial use.'
+      question: 'tools.qr-generator.faqs.2.question',
+      answer: 'tools.qr-generator.faqs.2.answer'
     }
   ],
   related: ['clipboard', 'json-formatter', 'image-converter', 'barcode'],
   suggestedTools: ['clipboard', 'json-formatter', 'image-converter', 'barcode'],
   seo: {
-    title: 'QR Code Generator — Free, Private & Instant | Acklet',
-    description: 'Generate customizable QR codes for text, URLs, email, and phone numbers directly in your browser. 100% private with no tracking.',
+    title: 'tools.qr-generator.seo.title',
+    description: 'tools.qr-generator.seo.description',
     keywords: ['qr generator', 'qr code maker', 'client-side qr', 'free qr code', 'private qr code']
   }
 };

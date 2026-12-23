@@ -1,6 +1,6 @@
 // apps/tool-image-compressor/src/services/download-report.util.ts
 import { ImageItem } from '../models/compressor.models';
-import { formatBytes } from './target-suggestion.util';
+import { formatLocalizedBytes, tc, tcNum, tcPlural, type CompressorI18nBridge } from './compressor-i18n.util';
 
 export interface BeforeDownloadReportData {
   totalOriginalBytes: number;
@@ -22,7 +22,10 @@ export interface BeforeDownloadReportData {
  * Builds the Before-You-Download report from the exact result objects
  * shared by the cards, preview modal, and download actions.
  */
-export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloadReportData {
+export function calculateBeforeDownloadReport(
+  items: ImageItem[],
+  i18n?: CompressorI18nBridge | null
+): BeforeDownloadReportData {
   const completed = items.filter(img => img.status === 'completed' && img.result);
   const totalFilesCount = completed.length;
 
@@ -33,12 +36,15 @@ export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloa
       totalSavedBytes: 0,
       savedPercentage: 0,
       totalFilesCount: 0,
-      line1Saved: 'You save 0 B across 0 files (0%).',
+      line1Saved: tcPlural(i18n, 0, 'image-compressor.downloadReportModal.line1', {
+        saved: formatLocalizedBytes(0, i18n, true),
+        percent: tcNum(i18n, 0)
+      }),
       alreadyOptimizedCount: 0,
       line2Kept: null,
       minQuality: 100,
       maxQuality: 100,
-      line3Quality: 'Visual quality: 100.',
+      line3Quality: tc(i18n, 'image-compressor.downloadReportModal.line3Single', { min: tcNum(i18n, 100) }),
       resizedCount: 0,
       line4Resized: null
     };
@@ -52,8 +58,10 @@ export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloa
     : 0;
 
   // Line 1: Total saved
-  const filesWord = totalFilesCount === 1 ? 'file' : 'files';
-  const line1Saved = `You save ${formatBytes(totalSavedBytes)} across ${totalFilesCount} ${filesWord} (${savedPercentage}%).`;
+  const line1Saved = tcPlural(i18n, totalFilesCount, 'image-compressor.downloadReportModal.line1', {
+    saved: formatLocalizedBytes(totalSavedBytes, i18n, true),
+    percent: tcNum(i18n, savedPercentage)
+  });
 
   // Line 2: Files kept as original
   const alreadyOptimizedItems = completed.filter(img => {
@@ -64,9 +72,11 @@ export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloa
   let line2Kept: string | null = null;
   if (alreadyOptimizedCount > 0) {
     if (alreadyOptimizedCount === 1) {
-      line2Kept = '1 file was already optimized and kept as it was.';
+      line2Kept = tc(i18n, 'image-compressor.downloadReportModal.line2Single');
     } else {
-      line2Kept = `${alreadyOptimizedCount} files were already optimized and kept as they were.`;
+      line2Kept = tc(i18n, 'image-compressor.downloadReportModal.line2Multiple', {
+        count: tcNum(i18n, alreadyOptimizedCount)
+      });
     }
   }
 
@@ -81,8 +91,11 @@ export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloa
   const minQuality = Math.min(...qualities);
   const maxQuality = Math.max(...qualities);
   const line3Quality = minQuality === maxQuality
-    ? `Visual quality: ${minQuality}.`
-    : `Visual quality: ${minQuality} to ${maxQuality}.`;
+    ? tc(i18n, 'image-compressor.downloadReportModal.line3Single', { min: tcNum(i18n, minQuality) })
+    : tc(i18n, 'image-compressor.downloadReportModal.line3Range', {
+        min: tcNum(i18n, minQuality),
+        max: tcNum(i18n, maxQuality)
+      });
 
   // Line 4: Resized files
   const resizedItems = completed.filter(img => {
@@ -95,7 +108,7 @@ export function calculateBeforeDownloadReport(items: ImageItem[]): BeforeDownloa
   const resizedCount = resizedItems.length;
   let line4Resized: string | null = null;
   if (resizedCount > 0) {
-    line4Resized = resizedCount === 1 ? '1 file resized.' : `${resizedCount} files resized.`;
+    line4Resized = tcPlural(i18n, resizedCount, 'image-compressor.downloadReportModal.line4');
   }
 
   return {

@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed } f
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../../app/shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface TabEmptyConfig {
   icon: string;
   title: string;
@@ -13,7 +14,7 @@ export interface TabEmptyConfig {
 @Component({
   selector: 'app-inspector-empty-state',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div
       class="inspector-empty-dropzone"

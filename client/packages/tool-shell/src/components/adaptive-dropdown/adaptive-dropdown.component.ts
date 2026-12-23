@@ -15,11 +15,12 @@ import { ResponsiveService } from '../../services/responsive.service';
 import { BottomSheetComponent } from '../bottom-sheet/bottom-sheet.component';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-adaptive-dropdown',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, BottomSheetComponent, TsIconComponent],
+  imports: [CommonModule, BottomSheetComponent, TsIconComponent, TranslocoPipe],
   template: `
     <!-- Trigger Button -->
     <div class="dropdown-trigger-wrapper" (click)="onTriggerWrapperClick($event)">

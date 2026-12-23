@@ -8,7 +8,7 @@ export const AUDIO_CONVERTER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-converter-landing.component').then(
         (m) => m.AudioConverterLandingComponent
       ),
-    title: 'Audio Converter — Acklet',
+    title: 'audio-converter.audioConverter.audioConverterAcklet',
   },
   {
     path: 'input',
@@ -16,7 +16,7 @@ export const AUDIO_CONVERTER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-converter-input.component').then(
         (m) => m.AudioConverterInputComponent
       ),
-    title: 'Audio Converter — Upload & Format | Acklet',
+    title: 'audio-converter.routes.audioConverterUploadFormatAcklet',
   },
   {
     path: 'output',
@@ -24,7 +24,7 @@ export const AUDIO_CONVERTER_SCREEN_ROUTES: Routes = [
       import('./pages/audio-converter-output.component').then(
         (m) => m.AudioConverterOutputComponent
       ),
-    title: 'Audio Converter — Output | Acklet',
+    title: 'audio-converter.routes.audioConverterOutputAcklet',
   },
   {
     path: ':operationSlug',

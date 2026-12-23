@@ -33,6 +33,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const EMAIL_CHECK_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const WRONG_CHOICE_OPTIONS: ReadonlyArray<{ value: FeedbackWrongChoice; labelKey: string }> = [
@@ -84,7 +85,7 @@ interface SubmittedSummary {
     FormsModule,
     TsIconComponent,
     TsAckletLogoComponent,
-    TsToolTileComponent,
+    TsToolTileComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

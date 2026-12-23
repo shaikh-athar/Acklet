@@ -2,6 +2,7 @@ import { Component, signal, inject, computed, HostListener, ElementRef } from '@
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../../shared/components/icon/icon';
+import { PortalMoreMenuComponent } from '../../shared/components/more-menu/portal-more-menu';
 import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 import { ToastComponent } from '../../shared/components/toast/toast';
 import { AuthService } from '../../core/services/auth.service';
@@ -10,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { WorkspaceStateService } from '../../core/services/workspace-state.service';
 import { ToastService } from '../../core/services/toast.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface SidebarLink {
   label: string;
   path: string;
@@ -29,6 +31,7 @@ interface SidebarLink {
     CommonModule,
     IconComponent,
     FormsModule,
+    PortalMoreMenuComponent, TranslocoPipe,
   ],
   template: `
     <div class="ws-container">
@@ -49,14 +52,14 @@ interface SidebarLink {
 
             <!-- Dropdown -->
             <div *ngIf="wsDropOpen()" class="ws-dropdown-menu">
-              <div class="ws-dropdown-label">Workspaces</div>
+              <div class="ws-dropdown-label">{{ 'portal.shell.workspaces' | transloco }}</div>
               <button (click)="selectWorkspace('Personal Workspace')" class="ws-dropdown-item">
-                <span class="ws-dropdown-name">Personal Workspace</span>
-                <span class="ws-dropdown-badge hobby">Hobby</span>
+                <span class="ws-dropdown-name">{{ 'portal.shell.personalWorkspace' | transloco }}</span>
+                <span class="ws-dropdown-badge hobby">{{ 'portal.shell.hobby' | transloco }}</span>
               </button>
               <button (click)="selectWorkspace('Acklet Engineering')" class="ws-dropdown-item">
-                <span class="ws-dropdown-name">Acklet Engineering</span>
-                <span class="ws-dropdown-badge pro">Pro</span>
+                <span class="ws-dropdown-name">{{ 'portal.shell.ackletEngineering' | transloco }}</span>
+                <span class="ws-dropdown-badge pro">{{ 'portal.shell.pro' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -69,7 +72,7 @@ interface SidebarLink {
               <div class="ws-nav-link ws-nav-disabled">
                 <app-icon [name]="link.icon" class="ws-nav-icon" />
                 <span *ngIf="!sidebarCollapsed()" class="ws-nav-label">{{ link.label }}</span>
-                <span *ngIf="!sidebarCollapsed()" class="ws-nav-soon">Soon</span>
+                <span *ngIf="!sidebarCollapsed()" class="ws-nav-soon">{{ 'portal.shell.soon' | transloco }}</span>
               </div>
             } @else {
               <a
@@ -88,7 +91,7 @@ interface SidebarLink {
           }
 
           <div class="ws-nav-divider" *ngIf="!sidebarCollapsed()"></div>
-          <div class="ws-nav-section-title" *ngIf="!sidebarCollapsed()">Publisher & Admin</div>
+          <div class="ws-nav-section-title" *ngIf="!sidebarCollapsed()">{{ 'portal.shell.publisherAdmin' | transloco }}</div>
 
           @for (link of roleNavLinks; track link.path) {
             <a [routerLink]="link.path" routerLinkActive="active-item" class="ws-nav-link">
@@ -124,7 +127,7 @@ interface SidebarLink {
           <div class="ws-breadcrumb">
             <a routerLink="/" class="ws-breadcrumb-link brand">Acklet</a>
             <span class="ws-breadcrumb-separator">/</span>
-            <a routerLink="/workspace" class="ws-breadcrumb-link current">Workspace</a>
+            <a routerLink="/workspace" class="ws-breadcrumb-link current">{{ 'portal.shell.workspace' | transloco }}</a>
           </div>
 
           <!-- Command Palette Input trigger -->
@@ -132,7 +135,7 @@ interface SidebarLink {
             <button (click)="openCmdPalette()" class="ws-search-trigger">
               <div class="ws-search-left">
                 <app-icon name="search" class="ws-search-icon" />
-                <span>Search tools, repositories, AI jobs...</span>
+                <span>{{ 'portal.shell.searchToolsRepositoriesAiJobs' | transloco }}</span>
               </div>
               <kbd class="ws-search-kbd">⌘K</kbd>
             </button>
@@ -142,7 +145,7 @@ interface SidebarLink {
             <a
               routerLink="/workspace/notifications"
               class="ws-header-notification"
-              title="Notifications"
+              [attr.title]="'portal.shell.notificationsTitle' | transloco"
             >
               <app-icon name="bell" class="ws-header-notification-icon" />
             </a>
@@ -151,7 +154,7 @@ interface SidebarLink {
             <div class="ws-import-dropdown-container">
               <button (click)="toggleImportDrop()" class="ws-import-btn">
                 <app-icon name="plus" class="ws-import-btn-icon" />
-                <span>Import</span>
+                <span>{{ 'portal.shell.import' | transloco }}</span>
                 <span class="ws-import-btn-arrow" style="margin-left: 4px; font-size: 10px;"
                   >▼</span
                 >
@@ -161,22 +164,22 @@ interface SidebarLink {
                 <a routerLink="/workspace/tools/import" (click)="importDropOpen.set(false)" class="ws-import-dropdown-item" style="text-decoration: none;">
                   <app-icon name="box" class="ws-import-item-icon blue" />
                   <div class="ws-import-item-text">
-                    <span class="ws-import-item-title">Add Tool</span>
-                    <span class="ws-import-item-desc">Import Git repository as a tool</span>
+                    <span class="ws-import-item-title">{{ 'portal.shell.addTool' | transloco }}</span>
+                    <span class="ws-import-item-desc">{{ 'portal.shell.importGitRepositoryAsATool' | transloco }}</span>
                   </div>
                 </a>
                 <button (click)="triggerModal('connect_repo')" class="ws-import-dropdown-item">
                   <app-icon name="git-branch" class="ws-import-item-icon purple" />
                   <div class="ws-import-item-text">
-                    <span class="ws-import-item-title">Connect Repo</span>
-                    <span class="ws-import-item-desc">Link a Git repository</span>
+                    <span class="ws-import-item-title">{{ 'portal.shell.connectRepo' | transloco }}</span>
+                    <span class="ws-import-item-desc">{{ 'portal.shell.linkAGitRepository' | transloco }}</span>
                   </div>
                 </button>
                 <button (click)="triggerModal('create_collection')" class="ws-import-dropdown-item">
                   <app-icon name="folder" class="ws-import-item-icon green" />
                   <div class="ws-import-item-text">
-                    <span class="ws-import-item-title">Create Collection</span>
-                    <span class="ws-import-item-desc">Group tools in folder</span>
+                    <span class="ws-import-item-title">{{ 'portal.shell.createCollection' | transloco }}</span>
+                    <span class="ws-import-item-desc">{{ 'portal.shell.groupToolsInFolder' | transloco }}</span>
                   </div>
                 </button>
               </div>
@@ -188,6 +191,8 @@ interface SidebarLink {
                 class="ws-theme-toggle-icon"
               />
             </button>
+
+            <app-portal-more-menu />
           </div>
         </header>
 
@@ -198,7 +203,7 @@ interface SidebarLink {
               <app-icon name="search" class="ws-modal-search-icon" />
               <input
                 type="text"
-                placeholder="Type to search projects, tools, docs..."
+                [placeholder]="'portal.shell.typeToSearchProjectsToolsDocs' | transloco"
                 class="ws-modal-input"
                 autofocus
               />
@@ -212,9 +217,9 @@ interface SidebarLink {
               >
                 <div class="ws-modal-item-left">
                   <app-icon name="folder-git-2" class="ws-modal-item-icon blue" />
-                  <span class="ws-modal-item-title">Projects</span>
+                  <span class="ws-modal-item-title">{{ 'portal.shell.projects' | transloco }}</span>
                 </div>
-                <span class="ws-modal-item-desc">View repositories</span>
+                <span class="ws-modal-item-desc">{{ 'portal.shell.viewRepositories' | transloco }}</span>
               </a>
               <a
                 routerLink="/workspace/ai-jobs"
@@ -223,9 +228,9 @@ interface SidebarLink {
               >
                 <div class="ws-modal-item-left">
                   <app-icon name="sparkles" class="ws-modal-item-icon purple" />
-                  <span class="ws-modal-item-title">AI Jobs</span>
+                  <span class="ws-modal-item-title">{{ 'portal.shell.aiJobs' | transloco }}</span>
                 </div>
-                <span class="ws-modal-item-desc">View background tasks</span>
+                <span class="ws-modal-item-desc">{{ 'portal.shell.viewBackgroundTasks' | transloco }}</span>
               </a>
             </div>
           </div>
@@ -241,50 +246,50 @@ interface SidebarLink {
         >
           <div class="ws-modal-card custom-modal" (click)="$event.stopPropagation()">
             <div class="ws-modal-header">
-              <h2 class="ws-modal-title">Connect Repository</h2>
-              <button (click)="stateSvc.closeModal()" class="ws-modal-close-btn">&times;</button>
+              <h2 class="ws-modal-title">{{ 'portal.shell.connectRepository' | transloco }}</h2>
+              <button (click)="stateSvc.closeModal()" class="ws-modal-close-btn">{{ 'portal.shell.times' | transloco }}</button>
             </div>
             <div class="ws-modal-body">
               <div class="ws-form-group">
-                <label>Repository Name (owner/repo) *</label>
-                <input type="text" [(ngModel)]="newRepoName" placeholder="e.g. facebook/react" />
+                <label>{{ 'portal.shell.repositoryNameOwnerRepo' | transloco }}</label>
+                <input type="text" [(ngModel)]="newRepoName" [placeholder]="'portal.shell.eGFacebookReactPlaceholder' | transloco" />
               </div>
               <div class="ws-form-row">
                 <div class="ws-form-group">
-                  <label>Git Provider</label>
+                  <label>{{ 'portal.shell.gitProvider' | transloco }}</label>
                   <select [(ngModel)]="newRepoProvider">
                     <option value="github">GitHub</option>
                     <option value="gitlab">GitLab</option>
-                    <option value="bitbucket">BitBucket</option>
+                    <option value="bitbucket">{{ 'portal.shell.bitbucket' | transloco }}</option>
                   </select>
                 </div>
                 <div class="ws-form-group">
-                  <label>Default Branch</label>
-                  <input type="text" [(ngModel)]="newRepoBranch" placeholder="e.g. main" />
+                  <label>{{ 'portal.shell.defaultBranch' | transloco }}</label>
+                  <input type="text" [(ngModel)]="newRepoBranch" [placeholder]="'portal.shell.eGMainPlaceholder' | transloco" />
                 </div>
               </div>
               <div class="ws-form-row">
                 <div class="ws-form-group">
-                  <label>Visibility</label>
+                  <label>{{ 'portal.shell.visibility' | transloco }}</label>
                   <select [(ngModel)]="newRepoVisibility">
-                    <option value="Public">Public</option>
-                    <option value="Private">Private</option>
+                    <option value="Public">{{ 'portal.shell.public' | transloco }}</option>
+                    <option value="Private">{{ 'portal.shell.private' | transloco }}</option>
                   </select>
                 </div>
                 <div class="ws-form-group">
-                  <label>Language</label>
-                  <input type="text" [(ngModel)]="newRepoLang" placeholder="e.g. TypeScript" />
+                  <label>{{ 'portal.shell.language' | transloco }}</label>
+                  <input type="text" [(ngModel)]="newRepoLang" [placeholder]="'portal.shell.eGTypescriptPlaceholder' | transloco" />
                 </div>
               </div>
             </div>
             <div class="ws-modal-footer">
-              <button (click)="stateSvc.closeModal()" class="ws-btn-secondary">Cancel</button>
+              <button (click)="stateSvc.closeModal()" class="ws-btn-secondary">{{ 'common.actions.cancel' | transloco }}</button>
               <button
                 (click)="submitConnectRepo()"
                 class="ws-btn-primary"
                 [disabled]="!newRepoName.trim()"
               >
-                Connect
+                {{ 'portal.shell.connect' | transloco }}
               </button>
             </div>
           </div>
@@ -298,27 +303,27 @@ interface SidebarLink {
         >
           <div class="ws-modal-card custom-modal" (click)="$event.stopPropagation()">
             <div class="ws-modal-header">
-              <h2 class="ws-modal-title">New Collection Folder</h2>
-              <button (click)="stateSvc.closeModal()" class="ws-modal-close-btn">&times;</button>
+              <h2 class="ws-modal-title">{{ 'portal.shell.newCollectionFolder' | transloco }}</h2>
+              <button (click)="stateSvc.closeModal()" class="ws-modal-close-btn">{{ 'portal.shell.times' | transloco }}</button>
             </div>
             <div class="ws-modal-body">
               <div class="ws-form-group">
-                <label>Collection Name *</label>
+                <label>{{ 'portal.shell.collectionName' | transloco }}</label>
                 <input
                   type="text"
                   [(ngModel)]="newCollName"
-                  placeholder="e.g. API Security Suite"
+                  [placeholder]="'portal.shell.eGApiSecuritySuitePlaceholder' | transloco"
                 />
               </div>
               <div class="ws-form-group">
-                <label>Description</label>
+                <label>{{ 'portal.shell.description' | transloco }}</label>
                 <textarea
                   [(ngModel)]="newCollDesc"
-                  placeholder="Brief summary of tools grouped here"
+                  [placeholder]="'portal.shell.briefSummaryOfToolsGroupedHere' | transloco"
                 ></textarea>
               </div>
               <div class="ws-form-group">
-                <label style="margin-bottom: 8px;">Folder Tag Color</label>
+                <label style="margin-bottom: 8px;">{{ 'portal.shell.folderTagColor' | transloco }}</label>
                 <div style="display: flex; gap: 12px; align-items: center;">
                   @for (c of availableColors; track c) {
                     <button
@@ -334,13 +339,13 @@ interface SidebarLink {
               </div>
             </div>
             <div class="ws-modal-footer">
-              <button (click)="stateSvc.closeModal()" class="ws-btn-secondary">Cancel</button>
+              <button (click)="stateSvc.closeModal()" class="ws-btn-secondary">{{ 'common.actions.cancel' | transloco }}</button>
               <button
                 (click)="submitCreateCollection()"
                 class="ws-btn-primary"
                 [disabled]="!newCollName.trim()"
               >
-                Create Folder
+                {{ 'portal.shell.createFolder' | transloco }}
               </button>
             </div>
           </div>

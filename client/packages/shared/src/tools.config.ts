@@ -31,7 +31,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'clipboard',
     slug: 'clipboard',
     route: '/clipboard',
-    title: 'Online Clipboard',
+    title: 'tools.clipboard.name',
     category: 'Utilities',
     status: 'live',
     aliases: ['online-clipboard'],
@@ -40,7 +40,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'qr',
     slug: 'qr-generator',
     route: '/qr-generator',
-    title: 'QR Code Generator',
+    title: 'tools.qr-generator.name',
     category: 'Utilities',
     status: 'live',
     aliases: ['qr'],
@@ -49,7 +49,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'datalens',
     slug: 'datalens',
     route: '/datalens',
-    title: 'DataLens',
+    title: 'tools.datalens.name',
     category: 'Developer',
     status: 'live',
     aliases: ['data-lens', 'json-formatter'],
@@ -58,7 +58,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'barcode',
     slug: 'barcode-generator',
     route: '/barcode-generator',
-    title: 'Barcode Generator',
+    title: 'tools.barcode-generator.name',
     category: 'Utilities',
     status: 'live',
     aliases: ['barcode'],
@@ -67,42 +67,42 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'colorstudio',
     slug: 'color-studio',
     route: '/color-studio',
-    title: 'Color Studio',
+    title: 'tools.color-studio.name',
     category: 'Design',
     status: 'live',
     aliases: ['colorstudio'],
     subTools: [
-      { slug: 'color-picker', route: '/color-studio/color-picker', title: 'Color Picker', aliases: ['picker'] },
-      { slug: 'image-extractor', route: '/color-studio/image-extractor', title: 'Image Extractor', aliases: ['extractor'] },
-      { slug: 'gradient-generator', route: '/color-studio/gradient-generator', title: 'Gradient Generator', aliases: ['gradient'] },
-      { slug: 'contrast-checker', route: '/color-studio/contrast-checker', title: 'Contrast Checker', aliases: ['contrast'] },
-      { slug: 'palette-generator', route: '/color-studio/palette-generator', title: 'Palette Generator', aliases: ['palette'] },
-      { slug: 'vision-simulator', route: '/color-studio/vision-simulator', title: 'Vision Simulator', aliases: ['simulator'] },
+      { slug: 'color-picker', route: '/color-studio/color-picker', title: 'tools.color-studio/color-picker.name', aliases: ['picker'] },
+      { slug: 'image-extractor', route: '/color-studio/image-extractor', title: 'tools.color-studio/image-extractor.name', aliases: ['extractor'] },
+      { slug: 'gradient-generator', route: '/color-studio/gradient-generator', title: 'tools.color-studio/gradient-generator.name', aliases: ['gradient'] },
+      { slug: 'contrast-checker', route: '/color-studio/contrast-checker', title: 'tools.color-studio/contrast-checker.name', aliases: ['contrast'] },
+      { slug: 'palette-generator', route: '/color-studio/palette-generator', title: 'tools.color-studio/palette-generator.name', aliases: ['palette'] },
+      { slug: 'vision-simulator', route: '/color-studio/vision-simulator', title: 'tools.color-studio/vision-simulator.name', aliases: ['simulator'] },
     ],
   },
   {
     id: 'devicestudio',
     slug: 'device-studio',
     route: '/device-studio',
-    title: 'Device Studio',
+    title: 'tools.device-studio.name',
     category: 'Diagnostics',
     status: 'live',
     aliases: ['devicestudio'],
     subTools: [
-      { slug: 'webcam', route: '/device-studio/webcam', title: 'Webcam Test', aliases: ['webcam-test', 'camera'] },
-      { slug: 'microphone', route: '/device-studio/microphone', title: 'Microphone Test', aliases: ['mic-test', 'microphone-test', 'mic'] },
-      { slug: 'speaker', route: '/device-studio/speaker', title: 'Speaker & Audio', aliases: ['speaker-test', 'audio-test', 'audio'] },
-      { slug: 'speed', route: '/device-studio/speed', title: 'Internet Speed', aliases: ['speed-test'] },
-      { slug: 'ip', route: '/device-studio/ip', title: 'Public IP Lookup', aliases: ['ip-lookup', 'ip-checker'] },
-      { slug: 'screen', route: '/device-studio/screen', title: 'Screen Sharing', aliases: ['screen-test', 'screenshare-test'] },
-      { slug: 'history', route: '/device-studio/history', title: 'Diagnostic History & Reports', aliases: ['reports', 'diagnostic-history'] },
+      { slug: 'webcam', route: '/device-studio/webcam', title: 'tools.device-studio/webcam.name', aliases: ['webcam-test', 'camera'] },
+      { slug: 'microphone', route: '/device-studio/microphone', title: 'tools.device-studio/microphone.name', aliases: ['mic-test', 'microphone-test', 'mic'] },
+      { slug: 'speaker', route: '/device-studio/speaker', title: 'tools.device-studio/speaker.name', aliases: ['speaker-test', 'audio-test', 'audio'] },
+      { slug: 'speed', route: '/device-studio/speed', title: 'tools.device-studio/speed.name', aliases: ['speed-test'] },
+      { slug: 'ip', route: '/device-studio/ip', title: 'tools.device-studio/ip.name', aliases: ['ip-lookup', 'ip-checker'] },
+      { slug: 'screen', route: '/device-studio/screen', title: 'tools.device-studio/screen.name', aliases: ['screen-test', 'screenshare-test'] },
+      { slug: 'history', route: '/device-studio/history', title: 'tools.device-studio/history.name', aliases: ['reports', 'diagnostic-history'] },
     ],
   },
   {
     id: 'temp-email',
     slug: 'temp-email',
     route: '/temp-email',
-    title: 'Temporary Email',
+    title: 'tools.temp-email.name',
     category: 'Utilities',
     status: 'live',
     aliases: ['temp-mail', 'tempmail', 'mail'],
@@ -111,7 +111,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'urlshortener',
     slug: 'url-shortener',
     route: '/url-shortener',
-    title: 'URL Shortener',
+    title: 'tools.url-shortener.name',
     category: 'Links/Web',
     status: 'live',
     aliases: ['urlshortener', 'short'],
@@ -120,7 +120,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'timezone-converter',
     slug: 'timezone-converter',
     route: '/timezone-converter',
-    title: 'Time Zone Converter',
+    title: 'tools.timezone-converter.name',
     category: 'Utilities',
     status: 'live',
     aliases: ['timezone', 'tz'],
@@ -129,7 +129,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'file-converter',
     slug: 'file-converter',
     route: '/file-converter',
-    title: 'File Converter',
+    title: 'tools.file-converter.name',
     category: 'Converters',
     status: 'live',
     aliases: ['converter', 'document-converter'],
@@ -138,7 +138,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'image-converter',
     slug: 'image-converter',
     route: '/image-converter',
-    title: 'Image Converter',
+    title: 'tools.image-converter.name',
     category: 'Converters',
     status: 'live',
     aliases: ['img-converter'],
@@ -147,16 +147,25 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'image-compressor',
     slug: 'image-compressor',
     route: '/image-compressor',
-    title: 'Image Compressor',
+    title: 'tools.image-compressor.name',
     category: 'Media',
     status: 'live',
     aliases: ['imagecompressor', 'img-compressor'],
   },
   {
+    id: 'background-remover',
+    slug: 'background-remover',
+    route: '/background-remover',
+    title: 'tools.background-remover.name',
+    category: 'Media',
+    status: 'live',
+    aliases: ['remove-bg'],
+  },
+  {
     id: 'watermark-remover',
     slug: 'watermark-remover',
     route: '/watermark-remover',
-    title: 'Watermark Remover',
+    title: 'tools.watermark-remover.name',
     category: 'Media',
     status: 'live',
     aliases: ['watermark'],
@@ -165,7 +174,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'passport-photo',
     slug: 'passport-photo',
     route: '/passport-photo',
-    title: 'Passport & ID Photo Resizer',
+    title: 'tools.passport-photo.name',
     category: 'Images & Media',
     status: 'live',
     aliases: ['passport', 'passport-resizer'],
@@ -174,7 +183,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'photo-metadata',
     slug: 'photo-metadata',
     route: '/photo-metadata',
-    title: 'Photo Metadata Viewer & Remover',
+    title: 'tools.photo-metadata.name',
     category: 'Images & Media',
     status: 'live',
     aliases: ['photo-metadata-viewer', 'metadata-remover', 'exif-remover'],
@@ -183,7 +192,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'pdf-merge',
     slug: 'pdf-merge',
     route: '/pdf-merge',
-    title: 'PDF Merge',
+    title: 'tools.pdf-merge.name',
     category: 'Documents',
     status: 'live',
     aliases: ['merge-pdf'],
@@ -192,7 +201,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'pdf-split',
     slug: 'pdf-split',
     route: '/pdf-split',
-    title: 'PDF Split',
+    title: 'tools.pdf-split.name',
     category: 'Documents',
     status: 'live',
     aliases: ['split-pdf'],
@@ -201,7 +210,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'pdf-compress',
     slug: 'pdf-compress',
     route: '/pdf-compress',
-    title: 'PDF Compress',
+    title: 'tools.pdf-compress.name',
     category: 'Documents',
     status: 'live',
     aliases: ['compress-pdf'],
@@ -210,7 +219,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'pdf-organize',
     slug: 'pdf-organize',
     route: '/pdf-organize',
-    title: 'PDF Organize',
+    title: 'tools.pdf-organize.name',
     category: 'Documents',
     status: 'live',
     aliases: ['organize-pdf'],
@@ -219,7 +228,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'pdf-crop',
     slug: 'pdf-crop',
     route: '/pdf-crop',
-    title: 'PDF Crop',
+    title: 'tools.pdf-crop.name',
     category: 'Documents',
     status: 'live',
     aliases: ['crop-pdf'],
@@ -228,7 +237,7 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'audio-trimmer',
     slug: 'audio-trimmer',
     route: '/audio-trimmer',
-    title: 'Audio Trimmer',
+    title: 'tools.audio-trimmer.name',
     category: 'Audio & Media',
     status: 'live',
     aliases: ['trim-audio'],
@@ -237,33 +246,22 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     id: 'audio-converter',
     slug: 'audio-converter',
     route: '/audio-converter',
-    title: 'Audio Converter',
+    title: 'tools.audio-converter.name',
     category: 'Audio & Media',
     status: 'live',
     aliases: [],
   },
 ];
 
-/** Soft-disabled legacy tool config (excluded unless AIRVAULT_ENABLED is true). */
-export const AIRVAULT_TOOL_CONFIG: ToolRouteConfig = {
-  id: 'airvault',
-  slug: 'airvault',
-  route: '/airvault',
-  title: 'AirVault',
-  category: 'Productivity',
-  status: 'hidden',
-  aliases: ['air-vault'],
-};
-
-export function getActiveToolsConfig(includeAirvault = false): readonly ToolRouteConfig[] {
-  return includeAirvault ? [...TOOLS_CONFIG, AIRVAULT_TOOL_CONFIG] : TOOLS_CONFIG;
+export function getActiveToolsConfig(): readonly ToolRouteConfig[] {
+  return TOOLS_CONFIG;
 }
 
-export function resolveToolConfig(slugOrAlias: string, includeAirvault = false): ToolRouteConfig | undefined {
+export function resolveToolConfig(slugOrAlias: string): ToolRouteConfig | undefined {
   const normalized = slugOrAlias.toLowerCase().trim().replace(/^\/+|\/+$/g, '');
   if (!normalized) return undefined;
 
-  const list = getActiveToolsConfig(includeAirvault);
+  const list = getActiveToolsConfig();
   for (const tool of list) {
     if (
       tool.slug === normalized ||
@@ -276,13 +274,13 @@ export function resolveToolConfig(slugOrAlias: string, includeAirvault = false):
   return undefined;
 }
 
-export function getCanonicalToolSlug(slugOrAlias: string, includeAirvault = false): string | undefined {
-  return resolveToolConfig(slugOrAlias, includeAirvault)?.slug;
+export function getCanonicalToolSlug(slugOrAlias: string): string | undefined {
+  return resolveToolConfig(slugOrAlias)?.slug;
 }
 
-export function getAllToolRoutes(includeSubTools = true, includeAirvault = false): string[] {
+export function getAllToolRoutes(includeSubTools = true): string[] {
   const routes: string[] = [];
-  for (const tool of getActiveToolsConfig(includeAirvault)) {
+  for (const tool of getActiveToolsConfig()) {
     routes.push(tool.route);
     if (includeSubTools && tool.subTools) {
       for (const sub of tool.subTools) {

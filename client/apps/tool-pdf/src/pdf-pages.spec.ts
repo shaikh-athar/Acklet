@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { PDFDocument, rgb } from 'pdf-lib';
 import JSZip from 'jszip';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import { getToolUrl, tKey } from '@acklet/shared';
 import { FileTransferService, buttonVariants } from '@acklet/tool-shell';
 import { resolveActivePdfToolId } from './app/app.component';
 import { PDF_AD_CONFIG, PDF_TOOL_LIMITS } from './config/pdf-tools.config';
@@ -348,8 +348,8 @@ describe('Tasks 2-6: PdfMergePageComponent Full Workflow', () => {
 describe('PdfSplitPageComponent & PdfCompressPageComponent (3-Page Flow & Session Memory Handoff)', () => {
   it('omits multi-file limits from PDF Split landing subtext', () => {
     const page = createInContext(() => new PdfSplitPageComponent());
-    expect(page.landing.subtext).toBe('Extract page ranges, split every N pages, or save each page separately.');
-    expect(page.landing.subtext).not.toContain('Up to 20 files');
+    expect(tKey(page.landing.subtext)).toBe('Extract page ranges, split every N pages, or save each page separately.');
+    expect(tKey(page.landing.subtext)).not.toContain('Up to 20 files');
   });
 
   it('runs full 3-page Split workflow: input preview/filename, range split/ZIP parts, output rename, Back, Split again, and handoff', async () => {

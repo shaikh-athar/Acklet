@@ -49,6 +49,7 @@ import {
   Wrench,
 } from '@animateicons/angular/lucide';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export const ANIMATED_LUCIDE_ICONS: Readonly<Record<string, IconData>> = {
   'sun-medium': SunMedium,
   moon: Moon,
@@ -89,7 +90,7 @@ export const ANIMATED_LUCIDE_ICONS: Readonly<Record<string, IconData>> = {
 @Component({
   selector: 'ts-animated-icon',
   standalone: true,
-  imports: [CommonModule, AnimateIcons],
+  imports: [CommonModule, AnimateIcons, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (iconData(); as icon) {

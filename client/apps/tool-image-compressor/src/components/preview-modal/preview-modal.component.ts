@@ -14,17 +14,19 @@ import {
   OnDestroy
 } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ImageItem } from '../../models/compressor.models';
 import { CompressorTelemetryService } from '../../services/compressor-telemetry.service';
 import { computeIsPixelMode, computeZoomIn, computeZoomOut } from './preview-scale.util';
+import { formatLocalizedBytes, tc, tcNum } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
 
 @Component({
   selector: 'app-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (item(); as image) {
@@ -34,7 +36,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
         (click)="requestClose()"
         role="dialog"
         aria-modal="true"
-        [attr.aria-label]="'Preview ' + image.originalName"
+        [attr.aria-label]="t('image-compressor.previewModal.ariaLabel', { name: image.originalName })"
       >
         <div
           class="modal-dialog"
@@ -46,16 +48,16 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
           <div class="modal-header">
             <div class="header-left">
               @if (image.result) {
-                <div class="view-mode-toggle" role="group" aria-label="Comparison View Mode">
+                <div class="view-mode-toggle" role="group" [attr.aria-label]="t('image-compressor.previewModal.viewModeAria')">
                   <button
                     type="button"
                     class="mode-toggle-btn"
                     [class.is-active]="viewMode() === 'split'"
                     (click)="viewMode.set('split')"
-                    title="Split Slider Comparison"
+                    [title]="t('image-compressor.previewModal.splitTitle')"
                   >
                     <ts-icon name="columns" [size]="13" />
-                    <span class="mode-text">Split</span>
+                    <span class="mode-text">{{ t('image-compressor.previewModal.splitBtn') }}</span>
                   </button>
 
                   <button
@@ -63,10 +65,10 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                     class="mode-toggle-btn"
                     [class.is-active]="viewMode() === 'side-by-side'"
                     (click)="viewMode.set('side-by-side')"
-                    title="Side by Side Comparison"
+                    [title]="t('image-compressor.previewModal.sideBySideTitle')"
                   >
                     <ts-icon name="layout-grid" [size]="13" />
-                    <span class="mode-text">Side by Side</span>
+                    <span class="mode-text">{{ t('image-compressor.previewModal.sideBySideBtn') }}</span>
                   </button>
                 </div>
               }
@@ -80,8 +82,8 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                   class="zoom-btn"
                   (click)="zoomOut()"
                   [disabled]="isFitMode() || zoomLevel() <= 0.5"
-                  title="Zoom Out"
-                  aria-label="Zoom out"
+                  [title]="t('image-compressor.previewModal.zoomOutTitle')"
+                  [attr.aria-label]="t('image-compressor.previewModal.zoomOutAria')"
                 >
                   <ts-icon name="minus" [size]="12" />
                 </button>
@@ -90,16 +92,16 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                   class="zoom-opt-btn"
                   [class.is-active]="isFitMode()"
                   (click)="toggleFitMode()"
-                  title="Fit image to viewport stage"
+                  [title]="t('image-compressor.previewModal.fitTitle')"
                 >
-                  Fit
+                  {{ t('image-compressor.previewModal.fitBtn') }}
                 </button>
                 <button
                   type="button"
                   class="zoom-opt-btn font-mono"
                   [class.is-active]="!isFitMode() && zoomLevel() === 1"
                   (click)="setZoom100()"
-                  title="100% natural pixel size"
+                  [title]="t('image-compressor.previewModal.zoom100Title')"
                 >
                   100%
                 </button>
@@ -108,8 +110,8 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                   class="zoom-btn"
                   (click)="zoomIn()"
                   [disabled]="isFitMode() || zoomLevel() >= 8"
-                  title="Zoom In"
-                  aria-label="Zoom in"
+                  [title]="t('image-compressor.previewModal.zoomInTitle')"
+                  [attr.aria-label]="t('image-compressor.previewModal.zoomInAria')"
                 >
                   <ts-icon name="plus" [size]="12" />
                 </button>
@@ -122,7 +124,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                 type="button"
                 class="icon-close-btn"
                 (click)="requestClose()"
-                aria-label="Close image preview"
+                [attr.aria-label]="t('image-compressor.previewModal.closeAria')"
               >
                 <ts-icon name="x" [size]="18" />
               </button>
@@ -150,8 +152,8 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                 type="button"
                 class="nav-arrow-btn prev-btn"
                 (click)="prev.emit()"
-                aria-label="Previous image"
-                title="Previous image (Left arrow)"
+                [attr.aria-label]="t('image-compressor.previewModal.prevAria')"
+                [title]="t('image-compressor.previewModal.prevTitle')"
               >
                 <ts-icon name="chevron-left" [size]="20" />
               </button>
@@ -170,8 +172,8 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
               @if (image.status === 'corrupted' || !image.capabilities.previewSupported) {
                 <div class="preview-error-state">
                   <ts-icon name="alert-triangle" [size]="48" class="error-icon" />
-                  <h4>Preview Unavailable</h4>
-                  <p>{{ image.error || 'This format cannot be previewed directly in the browser.' }}</p>
+                  <h4>{{ t('image-compressor.previewModal.unavailableTitle') }}</h4>
+                  <p>{{ image.error || t('image-compressor.previewModal.unavailableFallback') }}</p>
                 </div>
               } @else if (image.result) {
                 <!-- COMPRESSED STATE: RENDER COMPARISON ACCORDING TO VIEW MODE -->
@@ -192,7 +194,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                     <!-- Background: Original Image -->
                     <img
                       [src]="image.transformedPreviewUrl || image.previewUrl"
-                      [alt]="image.originalName + ' (Original)'"
+                      [alt]="t('image-compressor.previewModal.originalAlt', { name: image.originalName })"
                       class="compare-img original-layer"
                       draggable="false"
                     />
@@ -200,7 +202,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                     <!-- Foreground: Compressed Image overlaid with clipPath for 100% pixel alignment -->
                     <img
                       [src]="image.result.outputUrl"
-                      [alt]="image.originalName + ' (Compressed)'"
+                      [alt]="t('image-compressor.previewModal.compressedAlt', { name: image.originalName })"
                       class="compare-img compressed-layer"
                       [style.clipPath]="'inset(0 ' + (100 - splitPosition()) + '% 0 0)'"
                       draggable="false"
@@ -211,7 +213,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                       class="split-divider-line"
                       [style.left.%]="splitPosition()"
                     >
-                      <div class="split-handle-grip" title="Drag to compare before & after">
+                      <div class="split-handle-grip" [title]="t('image-compressor.previewModal.dragCompareTitle')">
                         <ts-icon name="columns" [size]="14" />
                       </div>
                     </div>
@@ -232,13 +234,13 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                         >
                           <img
                             [src]="image.transformedPreviewUrl || image.previewUrl"
-                            [alt]="image.originalName + ' Original'"
+                            [alt]="t('image-compressor.previewModal.paneOriginalAlt', { name: image.originalName })"
                             class="pane-img"
                             draggable="false"
                           />
                         </div>
                         <div class="pane-footer-bar font-mono">
-                          <span>{{ image.width }} × {{ image.height }} px</span>
+                          <span>{{ formattedOriginalDimensions() }}</span>
                           <span class="pane-footer-dot">•</span>
                           <span>{{ formattedOriginalSize() }}</span>
                         </div>
@@ -251,13 +253,13 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                         >
                           <img
                             [src]="image.result.outputUrl"
-                            [alt]="image.originalName + ' Output'"
+                            [alt]="t('image-compressor.previewModal.paneOutputAlt', { name: image.originalName })"
                             class="pane-img"
                             draggable="false"
                           />
                         </div>
                         <div class="pane-footer-bar font-mono">
-                          <span>{{ (image.result.outputWidth || image.width) }} × {{ (image.result.outputHeight || image.height) }} px</span>
+                          <span>{{ formattedOutputDimensions() }}</span>
                           <span class="pane-footer-dot">•</span>
                           <span>{{ formattedCompressedSize() }}</span>
                         </div>
@@ -278,10 +280,10 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                       [alt]="image.originalName"
                       class="toggle-img"
                       (click)="toggleFlipImage()"
-                      title="Click or press Spacebar to toggle between original & compressed"
+                      [title]="t('image-compressor.previewModal.toggleTitle')"
                     />
                     <div class="toggle-float-badge">
-                      <span>Showing: <strong>{{ showOriginalOnToggle() ? 'Original' : 'Compressed' }}</strong></span>
+                      <span>{{ t('image-compressor.previewModal.showingLabel') }} <strong>{{ showOriginalOnToggle() ? t('image-compressor.previewModal.originalWord') : t('image-compressor.previewModal.compressedWord') }}</strong></span>
                       <button
                         type="button"
                         class="toggle-action-pill"
@@ -289,7 +291,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                         (pointerup)="showOriginalOnToggle.set(false)"
                         (pointerleave)="showOriginalOnToggle.set(false)"
                       >
-                        Hold for Original (or Space)
+                        {{ t('image-compressor.previewModal.holdOriginal') }}
                       </button>
                     </div>
                   </div>
@@ -305,7 +307,7 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                     @if (image.result.visualQuality?.diffMapUrl; as diffUrl) {
                       <img
                         [src]="diffUrl"
-                        [alt]="image.originalName + ' Visual Difference Heatmap'"
+                        [alt]="t('image-compressor.previewModal.diffAlt', { name: image.originalName })"
                         class="diff-img"
                       />
                       <div class="diff-legend-float">
@@ -316,20 +318,20 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                           <span class="legend-color red"></span>
                         </div>
                         <div class="legend-labels font-mono">
-                          <span>0% Identical</span>
-                          <span>Amplified Quantization Difference</span>
-                          <span>High Loss</span>
+                          <span>{{ t('image-compressor.previewModal.diff0') }}</span>
+                          <span>{{ t('image-compressor.previewModal.diffMid') }}</span>
+                          <span>{{ t('image-compressor.previewModal.diffHigh') }}</span>
                         </div>
                         @if (image.result.visualQuality?.artifactScore !== undefined) {
                           <div class="diff-artifact-badge">
-                            Artifact Score: <strong>{{ image.result.visualQuality?.artifactScore }}/100</strong>
+                            {{ t('image-compressor.previewModal.artifactScoreLabel') }} <strong>{{ image.result.visualQuality?.artifactScore }}/100</strong>
                           </div>
                         }
                       </div>
                     } @else {
                       <div class="diff-fallback">
                         <ts-icon name="info" [size]="24" />
-                        <p>Visual difference map unavailable for this asset.</p>
+                        <p>{{ t('image-compressor.previewModal.diffUnavailable') }}</p>
                       </div>
                     }
                   </div>
@@ -357,8 +359,8 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                 type="button"
                 class="nav-arrow-btn next-btn"
                 (click)="next.emit()"
-                aria-label="Next image"
-                title="Next image (Right arrow)"
+                [attr.aria-label]="t('image-compressor.previewModal.nextAria')"
+                [title]="t('image-compressor.previewModal.nextTitle')"
               >
                 <ts-icon name="chevron-right" [size]="20" />
               </button>
@@ -390,11 +392,11 @@ export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
                   type="button"
                   class="footer-btn download-btn"
                   (click)="downloadRequested.emit(image.id)"
-                  title="Save compressed image"
-                  aria-label="Save compressed image"
+                  [title]="t('image-compressor.previewModal.saveTitle')"
+                  [attr.aria-label]="t('image-compressor.previewModal.saveAria')"
                 >
                   <ts-icon name="download" [size]="14" />
-                  <span>Save</span>
+                  <span>{{ t('common.actions.save') }}</span>
                 </button>
               }
             </div>
@@ -1985,28 +1987,32 @@ export class PreviewModalComponent implements OnInit, OnDestroy {
   }
 
   readonly formattedOriginalSize = computed(() => {
+    this.i18n?.locale();
     const item = this.item();
-    return item ? this.formatBytes(item.originalSize) : '0 B';
+    return item ? this.formatBytes(item.originalSize) : this.formatBytes(0);
   });
 
   readonly formattedCompressedSize = computed(() => {
+    this.i18n?.locale();
     const item = this.item();
     return item?.result ? this.formatBytes(item.result.compressedSize) : '—';
   });
 
   readonly formattedOriginalDimensions = computed(() => {
+    this.i18n?.locale();
     const item = this.item();
     if (!item) return '-';
     if (item.width > 0 && item.height > 0) {
-      return `${item.width} × ${item.height} px`;
+      return `${tcNum(this.i18n, item.width)} × ${tcNum(this.i18n, item.height)} ${this.t('common.units.px')}`;
     }
-    return 'Vector / Dynamic';
+    return this.t('image-compressor.card.vectorDynamic');
   });
 
   readonly formattedOutputDimensions = computed(() => {
+    this.i18n?.locale();
     const item = this.item();
     if (item?.result && item.result.outputWidth > 0 && item.result.outputHeight > 0) {
-      return `${item.result.outputWidth} × ${item.result.outputHeight} px`;
+      return `${tcNum(this.i18n, item.result.outputWidth)} × ${tcNum(this.i18n, item.result.outputHeight)} ${this.t('common.units.px')}`;
     }
     return this.formattedOriginalDimensions();
   });
@@ -2023,11 +2029,13 @@ export class PreviewModalComponent implements OnInit, OnDestroy {
     return this.formatBytes(bytes);
   }
 
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
+
   private formatBytes(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n);
   }
 }

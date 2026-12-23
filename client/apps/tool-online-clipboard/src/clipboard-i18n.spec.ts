@@ -37,9 +37,11 @@ describe('Online Clipboard i18n, Intl formatting & UGC safety', () => {
     document.documentElement.removeAttribute('dir');
     document.documentElement.removeAttribute('lang');
 
-    esDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'es.json'), 'utf8'));
-    jaDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'ja.json'), 'utf8'));
-    arDict = JSON.parse(readFileSync(resolve(I18N_DIR, 'ar.json'), 'utf8'));
+    const readLocale = (code: string) =>
+      JSON.parse(readFileSync(resolve(I18N_DIR, `${code}.json`), 'utf8'));
+    esDict = readLocale('es');
+    jaDict = readLocale('ja');
+    arDict = readLocale('ar');
   });
 
   it('reactively updates clipboard copy getters, Intl.RelativeTimeFormat, and type labels while preserving UGC', async () => {

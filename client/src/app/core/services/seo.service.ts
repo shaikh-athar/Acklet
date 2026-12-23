@@ -2,6 +2,7 @@ import { Injectable, inject, DOCUMENT } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { ToolManifest } from '../tool-registry';
 import { ToolKnowledgeHub } from '../models/tool-knowledge.model';
+import { hasI18nKey, tKey } from '@acklet/shared';
 
 @Injectable({
   providedIn: 'root'
@@ -11,9 +12,20 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
+  private resolveText(raw: string | undefined, fallback = ''): string {
+    if (!raw) return fallback;
+    return hasI18nKey(raw) ? tKey(raw) : raw;
+  }
+
   setToolSeo(manifest: ToolManifest, currentUrl: string): void {
-    const pageTitle = manifest.seo?.title || `${manifest.name} — Free Online Tool | Acklet`;
-    const description = manifest.seo?.description || manifest.description || manifest.shortDescription;
+    const resolvedName = this.resolveText(manifest.name, manifest.slug);
+    const pageTitle = manifest.seo?.title
+      ? this.resolveText(manifest.seo.title, resolvedName)
+      : `${resolvedName} | Acklet`;
+    const description = this.resolveText(
+      manifest.seo?.description || manifest.description || manifest.shortDescription,
+      resolvedName
+    );
 
     this.title.setTitle(pageTitle);
     this.meta.updateTag({ name: 'description', content: description });
@@ -80,8 +92,8 @@ export class SeoService {
       {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        'name': manifest.name,
-        'description': manifest.shortDescription || manifest.description,
+        'name': this.resolveText(manifest.name, manifest.slug),
+        'description': this.resolveText(manifest.shortDescription || manifest.description, manifest.slug),
         'applicationCategory': manifest.category || 'UtilitiesApplication',
         'operatingSystem': 'Web, Windows, macOS, Linux, Android, iOS',
         'url': url,
@@ -100,10 +112,10 @@ export class SeoService {
         '@type': 'FAQPage',
         'mainEntity': manifest.faqs.map(faq => ({
           '@type': 'Question',
-          'name': faq.question,
+          'name': this.resolveText(faq.question, faq.question),
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': faq.answer
+            'text': this.resolveText(faq.answer, faq.answer)
           }
         }))
       });

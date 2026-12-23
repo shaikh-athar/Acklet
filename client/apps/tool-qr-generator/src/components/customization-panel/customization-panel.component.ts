@@ -24,6 +24,7 @@ import { ErrorCorrectionSelectorComponent } from '../error-correction-selector/e
 import { DesignCustomizerComponent } from '../design-customizer/design-customizer.component';
 import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-customization-panel',
   standalone: true,
@@ -34,7 +35,7 @@ import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
     ErrorCorrectionSelectorComponent,
     DesignCustomizerComponent,
     TsIconComponent,
-    HlmBadge
+    HlmBadge, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -43,15 +44,15 @@ import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
       <div class="qr-card-header">
         <div class="header-title-group">
           <ts-icon name="palette" class="header-icon" />
-          <h2 class="qr-card-title">Customization & Export Settings</h2>
+          <h2 class="qr-card-title">{{ 'qr-generator.customizationPanel.customizationExportSettings' | transloco }}</h2>
         </div>
         <span hlmBadge variant="outline" class="qr-custom-badge">
-          SVG / PNG / JPEG
+          {{ 'qr-generator.customizationPanel.svgPngJpeg' | transloco }}
         </span>
       </div>
 
       <!-- Segment Tabs (General vs Design) -->
-      <div class="customizer-tabs" role="tablist" aria-label="Customization Categories">
+      <div class="customizer-tabs" role="tablist" [attr.aria-label]="'qr-generator.customizationPanel.customizationCategoriesAria' | transloco">
         <button
           type="button"
           role="tab"
@@ -61,7 +62,7 @@ import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
           (click)="activeTab.set('general')"
         >
           <ts-icon name="palette" class="tab-icon" />
-          <span>Colors & Sizing</span>
+          <span>{{ 'qr-generator.customizationPanel.colorsSizing' | transloco }}</span>
         </button>
         <button
           type="button"
@@ -72,7 +73,7 @@ import { TsIconComponent, HlmBadge } from '@acklet/tool-shell';
           (click)="activeTab.set('design')"
         >
           <ts-icon name="sparkles" class="tab-icon" />
-          <span>Shapes & Design</span>
+          <span>{{ 'qr-generator.customizationPanel.shapesDesign' | transloco }}</span>
           @if (hasCustomDesign()) {
             <span class="active-dot"></span>
           }

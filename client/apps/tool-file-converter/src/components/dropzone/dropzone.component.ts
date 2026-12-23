@@ -1,12 +1,14 @@
 // apps/tool-file-converter/src/components/dropzone/dropzone.component.ts
 import { Component, ChangeDetectionStrategy, input, output, signal, ViewChild, ElementRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
+import { TsIconComponent, FileTransferService, ToolI18nService } from '@acklet/tool-shell';
+import { tfc } from '../../services/converter-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-dropzone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -18,8 +20,7 @@ import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
       <input
         #fileInput
         type="file"
-        multiple
-        [accept]="acceptTypes()"
+        multiple [accept]="acceptTypes()"
         class="hidden-file-input"
         (change)="onFileInputChange($event)"
         aria-hidden="true"
@@ -31,16 +32,16 @@ import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
         @if (conversionPair(); as pair) {
           <div class="pair-pill">
             <span class="pair-dot"></span>
-            <span>Preselected: <strong>{{ pair.source | uppercase }}</strong> to <strong>{{ pair.target | uppercase }}</strong></span>
+            <span>{{ t('image-converter.dropzone.preselected') }} <strong>{{ pair.source | uppercase }}</strong> → <strong>{{ pair.target | uppercase }}</strong></span>
           </div>
-          <h1 class="hero-title">{{ pair.source | uppercase }} to {{ pair.target | uppercase }}</h1>
+          <h1 class="hero-title">{{ t('image-converter.dropzone.pairHeading', { source: pair.source.toUpperCase(), target: pair.target.toUpperCase() }) }}</h1>
           <p class="hero-desc">
-            Convert {{ pair.source | uppercase }} files to {{ pair.target | uppercase }} quickly and securely.
+            {{ t('image-converter.dropzone.pairDesc', { source: pair.source.toUpperCase(), target: pair.target.toUpperCase() }) }}
           </p>
         } @else {
-          <h1 class="hero-title">File Converter</h1>
+          <h1 class="hero-title">{{ t('image-converter.dropzone.defaultTitle') }}</h1>
           <p class="hero-desc">
-            Convert files between popular formats quickly and securely.
+            {{ t('image-converter.dropzone.defaultDesc') }}
           </p>
         }
 
@@ -50,18 +51,18 @@ import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
             type="button"
             class="primary-select-btn"
             (click)="fileInput.click()"
-            aria-label="Select files from device"
+            [attr.aria-label]="t('image-converter.dropzone.selectFromDeviceAria')"
           >
             <ts-icon name="arrow-left-right" [size]="19" class="btn-icon" />
-            <span class="btn-label">Select Files</span>
+            <span class="btn-label">{{ t('image-converter.dropzone.selectFiles') }}</span>
           </button>
-          <span class="drag-drop-text">or drop files here</span>
+          <span class="drag-drop-text">{{ t('image-converter.dropzone.dropHint') }}</span>
         </div>
 
         <!-- Subtle Supported Formats Note (Compact, clean presentation) -->
-        <div class="supported-formats-subtle" aria-label="Supported file categories">
-          <span class="formats-prefix">Supported:</span>
-          <span class="formats-text">Images (PNG, JPG, WebP, AVIF, SVG) · Subtitles (SRT, VTT) · Contacts (VCF, CSV)</span>
+        <div class="supported-formats-subtle" [attr.aria-label]="t('image-converter.dropzone.supportedAria')">
+          <span class="formats-prefix">{{ t('image-converter.dropzone.supportedPrefix') }}</span>
+          <span class="formats-text">{{ t('image-converter.dropzone.supportedList') }}</span>
         </div>
       </div>
     </div>
@@ -381,6 +382,11 @@ import { TsIconComponent, FileTransferService } from '@acklet/tool-shell';
 })
 export class DropzoneComponent {
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
 
   readonly conversionPair = input<{ source: string; target: string } | null>(null);
   readonly acceptTypes = input<string>('*/*');

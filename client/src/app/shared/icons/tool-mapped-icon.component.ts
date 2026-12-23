@@ -14,6 +14,7 @@ import {
 import { AnimateIcons } from '@animateicons/angular';
 import { resolveToolIconEntry } from './tool-icon-map';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Renders either a @animateicons/angular animated icon (single) or a custom
  * unified 24x24 composed SVG icon component (combined) from TOOL_ICON_MAP.
@@ -22,7 +23,7 @@ import { resolveToolIconEntry } from './tool-icon-map';
 @Component({
   selector: 'app-tool-mapped-icon',
   standalone: true,
-  imports: [CommonModule, NgComponentOutlet, AnimateIcons],
+  imports: [CommonModule, NgComponentOutlet, AnimateIcons, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (entry(); as item) {

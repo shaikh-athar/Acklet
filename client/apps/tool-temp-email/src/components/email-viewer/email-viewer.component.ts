@@ -5,10 +5,11 @@ import { TsIconComponent, EmptyDropStateComponent, ToolI18nService } from '@ackl
 import { MessageDetail, EmailScanResults, MessageAttachment } from '../../models/temp-email.models';
 import { TempEmailService } from '../../services/temp-email.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-email-viewer',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, EmptyDropStateComponent],
+  imports: [CommonModule, TsIconComponent, EmptyDropStateComponent, TranslocoPipe],
   template: `
     <div class="email-viewer-container" role="region" [attr.aria-label]="i18n.t('tempEmail.viewer.regionAria')">
       
@@ -117,7 +118,7 @@ import { TempEmailService } from '../../services/temp-email.service';
                     {{ message()!.from.name || message()!.from.address }}
                   </span>
                   <span class="sender-addr-text font-mono" dir="ltr">
-                    &lt;{{ message()!.from.address }}&gt;
+                    {{ 'tempEmail.emailViewer.ltGt' | transloco : { v0: (message()!.from.address) } }}
                   </span>
                   <span class="to-recipient-text">
                     {{ i18n.t('tempEmail.viewer.to') }} {{ getToAddresses() }}

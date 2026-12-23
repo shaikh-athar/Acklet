@@ -6,9 +6,11 @@ import {
   OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -23,8 +25,8 @@ import {
   PresetChipItem,
   ToolHeroComponent,
   ToolShellComponent,
+  ToastService,
   TsDropboxButtonComponent,
-  TsErrorBannerComponent,
   TsIconComponent,
   TsNextStepSuggestionsComponent,
   TsProgressBarComponent,
@@ -53,6 +55,7 @@ import {
 } from '../components/pdf-system-preview-overlay.component';
 import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-pdf-compress-page',
   standalone: true,
@@ -64,11 +67,10 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
     DropZoneDirective,
     TsIconComponent,
     TsDropboxButtonComponent,
-    TsErrorBannerComponent,
     TsProgressBarComponent,
     TsTooltipDirective,
     PdfSystemPreviewOverlayComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -98,7 +100,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           [subtext]="landing.subtext"
           [showPrivacyBadge]="false"
           [selectButtonLabel]="'Select files'"
-          [selectButtonAriaLabel]="'Select a PDF file to compress'"
+          [selectButtonAriaLabel]="'pdf.pages.selectToCompressAria' | transloco"
           [multiple]="false"
           [acceptedFormats]="limits.acceptedFormatsAttr"
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -107,12 +109,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           [maxFiles]="1"
           [dropOverlayText]="landing.dropOverlayText"
           [popularLabel]="landing.popularLabel"
-          popularAriaLabel="Popular PDF compression tasks"
+          [popularAriaLabel]="'pdf.pages.popularCompressAria' | transloco"
           [chipGroups]="landing.chipGroups"
           [chipCycleIntervalMs]="4000"
           [activeChipId]="selectedPresetId()"
           [openPickerOnChipSelect]="true"
-          [externalError]="fileValidationError()"
           (presetSelected)="onPresetSelected($event)"
           (filesSelected)="onFilesSelected($event)"
           (filesRejected)="onDropRejected($event)"
@@ -122,18 +123,17 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         <section
           class="pdf-result-view-card"
           role="region"
-          aria-label="Compressed PDF result"
+          [attr.aria-label]="'pdf.pdfCompressPage.compressedPdfResultAria' | transloco"
         >
           <div class="result-top-bar">
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               size="sm"
               (click)="backToWorkspace()"
             >
               <ts-icon name="arrow-left" [size]="15" />
-              <span>Back</span>
+              <span>{{ 'common.actions.back' | transloco }}</span>
             </button>
           </div>
 
@@ -142,33 +142,33 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
               type="button"
               class="result-cover-thumb"
               (click)="openOutputPreview()"
-              aria-label="Preview compressed PDF"
-              title="Preview compressed PDF"
+              [attr.aria-label]="'pdf.pdfCompressPage.previewCompressedPdfAria' | transloco"
+              [attr.title]="'pdf.pdfCompressPage.previewCompressedPdfAria' | transloco"
             >
               @if (outputThumbnailUrl(); as thumb) {
-                <img [src]="thumb" alt="Page 1 of compressed PDF" class="result-cover-img" />
+                <img [src]="thumb" [attr.alt]="'pdf.pdfCompressPage.page1OfCompressedPdf' | transloco" class="result-cover-img" />
               } @else {
                 <span class="file-thumb-fallback">PDF</span>
               }
             </button>
 
             <div class="result-heading-block">
-              <h2 class="result-ready-title">Your compressed PDF is ready</h2>
+              <h2 class="result-ready-title">{{ 'pdf.pdfCompressPage.yourCompressedPdfIsReady' | transloco }}</h2>
               <div class="result-stats-line">{{ res.message }}</div>
             </div>
           </div>
 
-          <div class="size-comparison-card" aria-label="Before and after file size">
+          <div class="size-comparison-card" [attr.aria-label]="'pdf.pdfCompressPage.beforeAndAfterFileSizeAria' | transloco">
             <div class="size-stat">
-              <span class="size-stat-label">Before</span>
+              <span class="size-stat-label">{{ 'pdf.pdfCompressPage.before' | transloco }}</span>
               <span class="size-stat-value">{{ formatSize(res.originalBytes) }}</span>
             </div>
             <div class="size-stat">
-              <span class="size-stat-label">After</span>
+              <span class="size-stat-label">{{ 'pdf.pdfCompressPage.after' | transloco }}</span>
               <span class="size-stat-value is-accent">{{ formatSize(res.compressedBytes) }}</span>
             </div>
             <div class="size-stat">
-              <span class="size-stat-label">Reduction</span>
+              <span class="size-stat-label">{{ 'pdf.pdfCompressPage.reduction' | transloco }}</span>
               <span class="size-stat-value">
                 {{ res.usedOriginalFallback ? 'Kept original (0%)' : '-' + res.savedPercent + '%' }}
               </span>
@@ -176,7 +176,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           </div>
 
           <div class="control-section">
-            <label class="control-label" for="compress-output-filename">Output file name</label>
+            <label class="control-label" for="compress-output-filename">{{ 'pdf.pdfCompressPage.outputFileName' | transloco }}</label>
             <div class="output-filename-group" [class.is-invalid]="!!filenameError()">
               <input
                 id="compress-output-filename"
@@ -186,7 +186,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [value]="outputFilenameBase()"
                 (input)="onOutputFilenameInput($any($event.target).value)"
                 (blur)="normalizeFilenameOnBlur()"
-                placeholder="compressed"
+                [placeholder]="'pdf.pdfCompressPage.compressedPlaceholder' | transloco"
                 aria-describedby="compress-output-ext-addon"
               />
               <span id="compress-output-ext-addon" class="output-filename-ext-addon">.pdf</span>
@@ -199,18 +199,16 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           <div class="result-actions-row">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="openOutputPreview()"
             >
               <ts-icon name="eye" [size]="16" />
-              <span>Preview</span>
+              <span>{{ 'pdf.pdfCompressPage.preview' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!!filenameError()"
               (click)="downloadResult()"
             >
@@ -238,23 +236,21 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               (click)="compressAgain()"
             >
               <ts-icon name="minimize-2" [size]="16" />
-              <span>Compress again</span>
+              <span>{{ 'pdf.pdfCompressPage.compressAgain' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="ghost"
+              hlmBtn variant="ghost"
               class="pdf-danger-outline-btn"
               (click)="startOver()"
             >
               <ts-icon name="rotate-ccw" [size]="16" />
-              <span>Start over</span>
+              <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
             </button>
           </div>
 
@@ -262,30 +258,28 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             <div class="downloaded-confirmation-box" role="status" aria-live="polite">
               <span class="downloaded-status-pill">
                 <ts-icon name="check-circle" [size]="16" />
-                <span>Downloaded</span>
+                <span>{{ 'pdf.pdfCompressPage.downloaded' | transloco }}</span>
               </span>
 
               <div class="downloaded-handoff-links">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-split')"
                 >
                   <ts-icon name="scissors" [size]="14" />
-                  <span>Split this PDF</span>
+                  <span>{{ 'pdf.pdfCompressPage.splitThisPdf' | transloco }}</span>
                 </button>
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   (click)="handoffToTool('pdf-merge')"
                 >
                   <ts-icon name="merge" [size]="14" />
-                  <span>Merge with PDFs</span>
+                  <span>{{ 'pdf.pdfCompressPage.mergeWithPdfs' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -308,7 +302,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         <section
           class="pdf-workspace-card"
           role="region"
-          aria-label="PDF Compress workspace"
+          [attr.aria-label]="'pdf.pdfCompressPage.pdfCompressWorkspaceAria' | transloco"
           [class.is-drag-over]="isWorkspaceDrag()"
           tsDropZone
           [acceptedExtensions]="limits.acceptedExtensions"
@@ -321,45 +315,36 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
         >
           <header class="workspace-header">
             <div class="workspace-title-group">
-              <h2 class="workspace-title">Compress PDF Workspace</h2>
+              <h2 class="workspace-title">{{ 'pdf.pdfCompressPage.compressPdfWorkspace' | transloco }}</h2>
               <span class="workspace-meta-line">
-                {{ doc.name }} &middot; {{ doc.sizeLabel }} &middot; {{ doc.pageCount }} pages
+                {{ 'pdf.pdfCompressPage.middotMiddotPages' | transloco : { v0: (doc.name), v1: (doc.sizeLabel), v2: (doc.pageCount) } }}
               </span>
             </div>
 
             <div class="workspace-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 [disabled]="isProcessing()"
                 (click)="openReplacePicker()"
               >
                 <ts-icon name="file-plus" [size]="14" />
-                <span>Change file</span>
+                <span>{{ 'pdf.pdfCompressPage.changeFile' | transloco }}</span>
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="sm"
                 class="pdf-danger-outline-btn"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
-                <span>Start over</span>
+                <span>{{ 'pdf.pdfCompressPage.startOver' | transloco }}</span>
               </button>
             </div>
           </header>
-
-          @if (operationError(); as err) {
-            <ts-error-banner [message]="err" (dismiss)="operationError.set(null)" />
-          }
-          @if (fileValidationError(); as fErr) {
-            <ts-error-banner [message]="fErr" (dismiss)="fileValidationError.set(null)" />
-          }
 
           <!-- Visible Input PDF Card with Thumbnail, Filename & Preview -->
           <div class="file-queue-row">
@@ -369,7 +354,7 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 class="file-thumb-btn"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                title="Click to preview PDF"
+                [attr.title]="'pdf.pdfCompressPage.clickToPreviewPdfTitle' | transloco"
               >
                 @if (inputThumbnailUrl(); as thumb) {
                   <img [src]="thumb" [alt]="'Page 1 of ' + doc.name" class="file-thumb-img" />
@@ -387,26 +372,24 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
             <div class="file-row-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 [disabled]="isProcessing()"
                 (click)="openInputPreview()"
                 [attr.aria-label]="'Preview ' + doc.name"
-                tsTooltip="Preview PDF"
+                [tsTooltip]="'pdf.pdfCompressPage.previewPdf' | transloco"
               >
                 <ts-icon name="eye" [size]="15" />
               </button>
               <button
                 type="button"
-                hlmBtn
-                variant="ghost"
+                hlmBtn variant="ghost"
                 size="icon-sm"
                 class="pdf-danger-outline-btn is-icon-only"
                 [disabled]="isProcessing()"
                 (click)="clearFile()"
-                aria-label="Remove file"
-                tsTooltip="Remove file"
+                [attr.aria-label]="'pdf.pdfCompressPage.removeFileAria' | transloco"
+                [tsTooltip]="'pdf.pdfCompressPage.removeFileAria' | transloco"
               >
                 <ts-icon name="x" [size]="15" />
               </button>
@@ -414,16 +397,16 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           </div>
 
           <div class="control-section">
-            <span class="control-label">Compression Level</span>
-            <div class="segmented-options-grid" role="radiogroup" aria-label="Compression level">
+            <span class="control-label">{{ 'pdf.pdfCompressPage.compressionLevel' | transloco }}</span>
+            <div class="segmented-options-grid" role="radiogroup" [attr.aria-label]="'pdf.compressPanel.compressionLevelAria' | transloco">
               <button
                 type="button"
                 class="option-card-btn"
                 [class.is-selected]="level() === 'low'"
                 (click)="setLevel('low')"
               >
-                <span class="option-title">Low</span>
-                <span class="option-subtitle">Lossless structure repack</span>
+                <span class="option-title">{{ 'pdf.pdfCompressPage.low' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfCompressPage.losslessStructureRepack' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -431,8 +414,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [class.is-selected]="level() === 'medium'"
                 (click)="setLevel('medium')"
               >
-                <span class="option-title">Medium</span>
-                <span class="option-subtitle">Balanced email size</span>
+                <span class="option-title">{{ 'pdf.pdfCompressPage.medium' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfCompressPage.balancedEmailSize' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -440,8 +423,8 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
                 [class.is-selected]="level() === 'high'"
                 (click)="setLevel('high')"
               >
-                <span class="option-title">High</span>
-                <span class="option-subtitle">Smallest possible PDF</span>
+                <span class="option-title">{{ 'pdf.pdfCompressPage.high' | transloco }}</span>
+                <span class="option-subtitle">{{ 'pdf.pdfCompressPage.smallestPossiblePdf' | transloco }}</span>
               </button>
             </div>
           </div>
@@ -451,12 +434,11 @@ import { PDF_WORKSPACE_SHARED_STYLES } from './pdf-workspace.styles';
           }
 
           <footer class="workspace-footer-actions">
-            <span class="output-summary-line">Original: {{ doc.sizeLabel }} &middot; Level: {{ level() }}</span>
+            <span class="output-summary-line">{{ 'pdf.pdfCompressPage.originalMiddotLevel' | transloco : { v0: (doc.sizeLabel), v1: (level()) } }}</span>
 
             <button
               type="button"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               [disabled]="!canCompress()"
               (click)="runCompress()"
             >
@@ -488,6 +470,7 @@ export class PdfCompressPageComponent implements OnInit, OnDestroy {
     : this.landing.headlines;
   readonly limits = PDF_TOOL_LIMITS;
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly toast = inject(ToastService, { optional: true });
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly sanitizer = inject(DomSanitizer, { optional: true });
@@ -514,6 +497,26 @@ export class PdfCompressPageComponent implements OnInit, OnDestroy {
   readonly hasDownloaded = signal<boolean>(false);
 
   private thumbAbortController: AbortController | null = null;
+
+  constructor() {
+    let prevVal: string | null = null;
+    effect(() => {
+      const msg = this.fileValidationError();
+      if (msg && msg !== prevVal) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevVal = msg;
+    });
+
+    let prevOp: string | null = null;
+    effect(() => {
+      const msg = this.operationError();
+      if (msg && msg !== prevOp) {
+        untracked(() => this.toast?.error(msg));
+      }
+      prevOp = msg;
+    });
+  }
 
   ngOnInit(): void {
     if (this.activeOperation?.toolSlug === 'pdf-compress') {

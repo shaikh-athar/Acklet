@@ -9,6 +9,7 @@ import {
   resolveOperationRouteFromPath,
   getCanonicalOperationUrl,
   applyOperationSeoTags,
+  tKey,
 } from './index';
 
 describe('operations.config (Single Source of Truth & SEO)', () => {
@@ -33,21 +34,21 @@ describe('operations.config (Single Source of Truth & SEO)', () => {
       expect(slugPairs.has(pair)).toBe(false);
       slugPairs.add(pair);
 
-      expect(titles.has(op.title)).toBe(false);
-      titles.add(op.title);
+      expect(titles.has(tKey(op.title))).toBe(false);
+      titles.add(tKey(op.title));
 
-      expect(h1s.has(op.h1)).toBe(false);
-      h1s.add(op.h1);
+      expect(h1s.has(tKey(op.h1))).toBe(false);
+      h1s.add(tKey(op.h1));
 
-      expect(metas.has(op.metaDescription)).toBe(false);
-      metas.add(op.metaDescription);
+      expect(metas.has(tKey(op.metaDescription))).toBe(false);
+      metas.add(tKey(op.metaDescription));
     }
   });
 
   it('never includes "Acklet" in any operation browser title or H1', () => {
     for (const op of OPERATIONS_CONFIG) {
-      expect(op.title.toLowerCase()).not.toContain('acklet');
-      expect(op.h1.toLowerCase()).not.toContain('acklet');
+      expect(tKey(op.title).toLowerCase()).not.toContain('acklet');
+      expect(tKey(op.h1).toLowerCase()).not.toContain('acklet');
     }
   });
 
@@ -134,9 +135,9 @@ describe('operations.config (Single Source of Truth & SEO)', () => {
     const op = readyOps[0];
     applyOperationSeoTags(op, document);
 
-    expect(document.title).toBe(op.title);
+    expect(document.title).toBe(tKey(op.title));
     expect(document.title.toLowerCase()).not.toContain('acklet');
-    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(op.metaDescription);
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(tKey(op.metaDescription));
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(getCanonicalOperationUrl(op));
   });
 

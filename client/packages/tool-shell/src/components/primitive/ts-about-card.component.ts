@@ -5,11 +5,12 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-about-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, RevealDirective],
+  imports: [CommonModule, TsIconComponent, RevealDirective, TranslocoPipe],
   template: `
     @if (tool(); as currentTool) {
       <div class="ts-about-card-root" appReveal [revealDelay]="0">

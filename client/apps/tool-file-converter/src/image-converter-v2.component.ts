@@ -12,9 +12,10 @@ import {
   OnDestroy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, createAnimatedDisclosure, type SuggestionResultContext } from '@acklet/tool-shell';
+import { TsIconComponent, TsNextStepSuggestionsComponent, FileTransferService, CloudDropboxService, CloudGoogleDriveService, CloudClipboardService, ToolI18nService, createAnimatedDisclosure, type SuggestionResultContext } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { resolveActiveOperationFromLocation } from '@acklet/shared';
+import { registerConverterI18n, tfc, tfcArray, tfcPlural } from './services/converter-i18n.util';
 import {
   ConverterStateV2Service,
   PopularConversionChip,
@@ -29,6 +30,7 @@ import { SOURCE_ICONS } from '../../tool-image-compressor/src/config/source-icon
 import { ConversionJob } from './models/converter.models';
 import { ImageItem } from '../../tool-image-compressor/src/models/compressor.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-image-converter-v2',
   standalone: true,
@@ -40,7 +42,7 @@ import { ImageItem } from '../../tool-image-compressor/src/models/compressor.mod
     ConverterPanelV2Component,
     ConverterCustomizeModalV2Component,
     PreviewModalComponent,
-    TsNextStepSuggestionsComponent
+    TsNextStepSuggestionsComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-converter-v2.component.html',
@@ -48,10 +50,23 @@ import { ImageItem } from '../../tool-image-compressor/src/models/compressor.mod
 })
 export class ImageConverterV2Component implements OnInit, OnDestroy {
   readonly state = inject(ConverterStateV2Service);
+  readonly i18n = inject(ToolI18nService, { optional: true });
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
   private readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   private readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   private readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
+
+  tPlural(count: number, keyPrefix: string, params?: Record<string, string | number>): string {
+    return tfcPlural(this.i18n, count, keyPrefix, params);
+  }
+
+  constructor() {
+    registerConverterI18n(this.i18n);
+  }
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -59,6 +74,12 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
     const op = resolveActiveOperationFromLocation();
     return op?.toolSlug === 'image-converter' ? op : null;
   })();
+
+  readonly activeOperationTitle = computed<string>(() => {
+    this.i18n?.locale();
+    if (!this.activeOperation) return '';
+    return this.i18n ? this.i18n.resolveOperationSeo(this.activeOperation).h1 : this.activeOperation.h1;
+  });
 
   readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
     if (this.state.currentScreen() !== 'output') return null;
@@ -76,12 +97,22 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
   });
 
   // Hero headline rotation
-  readonly heroRotatingWords = ['PNG to JPG', 'JPG to WebP', 'PNG to WebP', 'HEIC to JPG', 'AVIF to PNG', 'WebP to PNG'];
+  readonly heroRotatingWords = computed<readonly string[]>(() => {
+    this.i18n?.locale();
+    const localized = tfcArray<string>(this.i18n, 'image-converter.v2.heroRotatingWords');
+    return localized.length > 0
+      ? localized
+      : ['PNG to JPG', 'JPG to WebP', 'PNG to WebP', 'HEIC to JPG', 'AVIF to PNG', 'WebP to PNG'];
+  });
   readonly currentRotatingIndex = signal<number>(0);
   private rotatingInterval: any = null;
 
   // Popular chips
   readonly popularChips = POPULAR_CONVERTER_CHIPS;
+
+  chipLabel(chip: PopularConversionChip): string {
+    return this.t(chip.labelKey);
+  }
 
   // Source menu dropdown state (Select files)
   readonly sourceMenu = createAnimatedDisclosure(170);
@@ -126,11 +157,15 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
     return this.state.jobs().find(j => j.id === id) || null;
   });
 
-  readonly outputHeadline = computed<string>(() => 'Your images are converted.');
+  readonly outputHeadline = computed<string>(() => {
+    this.i18n?.locale();
+    return this.t('image-converter.v2.outputHeadline');
+  });
 
   readonly outputSummary = computed<string>(() => {
+    this.i18n?.locale();
     const count = this.state.completedCount();
-    return `${count} of ${count} images successfully converted.`;
+    return this.t('image-converter.v2.outputSummary', { count });
   });
 
   ngOnInit(): void {
@@ -144,7 +179,8 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
       // Rotating headline timer (disabled on dedicated operation pages)
       if (!this.activeOperation) {
         this.rotatingInterval = setInterval(() => {
-          this.currentRotatingIndex.update(idx => (idx + 1) % this.heroRotatingWords.length);
+          const words = this.heroRotatingWords();
+          this.currentRotatingIndex.update(idx => (idx + 1) % words.length);
         }, 2500);
       }
 
@@ -233,7 +269,7 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
     } else if (source === 'clipboard') {
       if (this.cloudClipboard) {
         const files = await this.cloudClipboard.openImportPicker({
-          title: 'Import images from Clipboard',
+          title: this.t('image-converter.hero.sources.importClipboardTitle'),
           acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'heic', 'bmp', 'svg', 'tiff', 'ico'],
           multiple: true
         });
@@ -245,7 +281,7 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
       }
     } else if (source === 'dropbox' && this.isDropboxConfigured && this.cloudDropbox) {
       const files = await this.cloudDropbox.openImportPicker({
-        title: 'Import images from Dropbox',
+        title: this.t('image-converter.hero.sources.importDropboxTitle'),
         acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'heic', 'bmp', 'svg', 'tiff', 'ico'],
         multiple: true
       });
@@ -254,7 +290,7 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
       }
     } else if (source === 'drive' && this.cloudGoogleDrive?.isPickerConfigured()) {
       const files = await this.cloudGoogleDrive.openImportPicker({
-        title: 'Import images from Google Drive',
+        title: this.t('image-converter.hero.sources.importDriveTitle'),
         acceptExtensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'heic', 'bmp', 'svg', 'tiff', 'ico'],
         multiple: true
       });
@@ -316,9 +352,9 @@ export class ImageConverterV2Component implements OnInit, OnDestroy {
         }));
       if (files.length === 0) return;
       if (dest === 'dropbox' && this.isDropboxConfigured && this.cloudDropbox) {
-        await this.cloudDropbox.openExportModal({ title: 'Save converted images to Dropbox', files });
+        await this.cloudDropbox.openExportModal({ title: this.t('image-converter.v2.exportDropboxTitle'), files });
       } else if (dest === 'drive' && this.isGoogleDriveConfigured && this.cloudGoogleDrive) {
-        await this.cloudGoogleDrive.openExportModal({ title: 'Save converted images to Google Drive', files });
+        await this.cloudGoogleDrive.openExportModal({ title: this.t('image-converter.v2.exportDriveTitle'), files });
       }
     }
   }

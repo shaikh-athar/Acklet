@@ -13,7 +13,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TsIconComponent, ResponsiveService, EmptyDropStateComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ResponsiveService, EmptyDropStateComponent, ToolI18nService } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 import { firstValueFrom } from 'rxjs';
 import {
   BarcodeDesignOptions,
@@ -39,10 +40,11 @@ import { TEMP_CODE_CONFIG } from '../../config/temp-code.config';
 import { PayloadMode, TempContentType } from '../../models/temp-code.models';
 import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-bulk-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, BarcodeFormatPickerComponent, EmptyDropStateComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, BarcodeFormatPickerComponent, EmptyDropStateComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bulk-flow-body" [class.is-running-locked]="isRunning()">
@@ -54,9 +56,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
           <div class="run-header">
             <div class="run-title-row">
               <ts-icon name="refresh-cw" [size]="16" class="spin-animation" />
-              <span class="run-title">Bulk generation in progress</span>
+              <span class="run-title">{{ 'barcode-generator.bulkPanel.bulkGenerationInProgress' | transloco }}</span>
             </div>
-            <button type="button" class="cancel-run-btn" (click)="onCancel()">Cancel</button>
+            <button type="button" class="cancel-run-btn" (click)="onCancel()">{{ 'common.actions.cancel' | transloco }}</button>
           </div>
           <div class="progress-bar-wrap">
             <div class="progress-bar-fill" [style.width.%]="progress()?.percent || 0"></div>
@@ -69,7 +71,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               <span class="run-current mono-font">{{ progress()?.currentValue }}</span>
             }
           </div>
-          <p class="run-locked-note">Settings are locked while generating to prevent resetting.</p>
+          <p class="run-locked-note">{{ 'barcode-generator.bulkPanel.settingsAreLockedWhileGeneratingTo' | transloco }}</p>
         </div>
       }
 
@@ -80,7 +82,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="section-header-row">
           <div class="section-title-wrap">
             <span class="step-num">1</span>
-            <h3 id="sec-source-title" class="section-title">Source</h3>
+            <h3 id="sec-source-title" class="section-title">{{ 'barcode-generator.bulkPanel.source' | transloco }}</h3>
           </div>
           <span class="section-summary-chip">{{ sourceSummaryText() }}</span>
         </div>
@@ -93,7 +95,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             [class.active]="state.sourceMode() === 'list'"
             (click)="state.sourceMode.set('list')"
           >
-            List
+            {{ 'barcode-generator.bulkPanel.list' | transloco }}
           </button>
           <button
             type="button"
@@ -102,7 +104,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             [class.active]="state.sourceMode() === 'csv'"
             (click)="state.sourceMode.set('csv')"
           >
-            CSV file
+            {{ 'barcode-generator.bulkPanel.csvFile' | transloco }}
           </button>
         </div>
       </section>
@@ -114,7 +116,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="section-header-row">
           <div class="section-title-wrap">
             <span class="step-num">2</span>
-            <h3 id="sec-format-title" class="section-title">Format</h3>
+            <h3 id="sec-format-title" class="section-title">{{ 'barcode-generator.bulkPanel.format' | transloco }}</h3>
           </div>
           @if (formatItem()?.label; as lbl) {
             <span class="section-summary-chip">{{ lbl }}</span>
@@ -124,12 +126,12 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="form-row">
           <div class="form-label-row">
             <label class="form-label">
-              <span>Barcode format</span>
+              <span>{{ 'barcode-generator.bulkPanel.barcodeFormat' | transloco }}</span>
               @if (formatRuleSummary(); as rule) {
                 <span class="format-rule-badge">{{ rule }}</span>
               }
             </label>
-            <span class="label-hint">{{ formatItem()?.category || 'Standard' }}</span>
+            <span class="label-hint">{{ categoryKey(formatItem()?.category || 'Standard') | transloco }}</span>
           </div>
           <app-format-picker
             [value]="state.formatId()"
@@ -151,8 +153,8 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <!-- Switch after Format: Make these barcodes temporary -->
         <div class="temporary-toggle-row">
           <div class="toggle-text-col">
-            <label for="bulk-temp-toggle" class="toggle-title-label">Make these barcodes temporary</label>
-            <span class="toggle-helper-text">Stops working after the time you set. Stored on Acklet until it expires.</span>
+            <label for="bulk-temp-toggle" class="toggle-title-label">{{ 'barcode-generator.bulkPanel.makeTheseBarcodesTemporary' | transloco }}</label>
+            <span class="toggle-helper-text">{{ 'barcode-generator.bulkPanel.stopsWorkingAfterTheTimeYou' | transloco }}</span>
           </div>
           <label class="ts-switch">
             <input
@@ -172,9 +174,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <!-- 1. Show each value when checked -->
             <div class="form-row">
               <label class="form-label">
-                <span>Show each value when checked</span>
+                <span>{{ 'barcode-generator.bulkPanel.showEachValueWhenCheckedAria' | transloco }}</span>
               </label>
-              <div class="segmented-control" role="radiogroup" aria-label="Show each value when checked">
+              <div class="segmented-control" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.showEachValueWhenCheckedAria' | transloco">
                 <button
                   type="button"
                   role="radio"
@@ -185,7 +187,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   (click)="tempContentType.set('MESSAGE')"
                 >
                   <ts-icon name="message-square" [size]="14" />
-                  <span>Value as message</span>
+                  <span>{{ 'barcode-generator.bulkPanel.valueAsMessage' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -197,11 +199,11 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   (click)="tempContentType.set('REFERENCE_ONLY')"
                 >
                   <ts-icon name="shield-check" [size]="14" />
-                  <span>Reference only</span>
+                  <span>{{ 'barcode-generator.bulkPanel.referenceOnly' | transloco }}</span>
                 </button>
               </div>
               <p class="field-hint-text">
-                {{ tempContentType() === 'MESSAGE' ? 'Each value is displayed as text on its check page while valid.' : 'The check page confirms validity without showing the value.' }}
+                {{ (tempContentType() === 'MESSAGE' ? 'barcode-generator.bulkPanel.tempMessageHint' : 'barcode-generator.bulkPanel.tempRefOnlyHint') | transloco }}
               </p>
             </div>
 
@@ -209,14 +211,14 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             @if (tempContentType() === 'REFERENCE_ONLY') {
               <div class="form-row">
                 <label for="bulk-temp-ref" class="form-label">
-                  <span>Reference text</span>
-                  <span class="label-hint">Optional</span>
+                  <span>{{ 'barcode-generator.bulkPanel.referenceText' | transloco }}</span>
+                  <span class="label-hint">{{ 'barcode-generator.bulkPanel.optional' | transloco }}</span>
                 </label>
                 <input
                   id="bulk-temp-ref"
                   type="text"
                   class="ts-input-field"
-                  placeholder="Bulk upload"
+                  [placeholder]="'barcode-generator.bulkPanel.bulkUploadPlaceholder' | transloco"
                   maxlength="64"
                   [disabled]="isRunning()"
                   [ngModel]="tempReference()"
@@ -228,10 +230,10 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <!-- 2. Encode as -->
             <div class="form-row">
               <label class="form-label">
-                <span>Encode as</span>
-                <span class="label-hint">What the barcodes encode</span>
+                <span>{{ 'barcode-generator.bulkPanel.encodeAsAria' | transloco }}</span>
+                <span class="label-hint">{{ 'barcode-generator.bulkPanel.whatTheBarcodesEncode' | transloco }}</span>
               </label>
-              <div class="segmented-control" role="radiogroup" aria-label="Encode as">
+              <div class="segmented-control" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.encodeAsAria' | transloco">
                 <button
                   type="button"
                   role="radio"
@@ -242,7 +244,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   (click)="setTempPayloadMode('LINK')"
                 >
                   <ts-icon name="link" [size]="14" />
-                  <span>Link (verification URL)</span>
+                  <span>{{ 'barcode-generator.bulkPanel.linkVerificationUrl' | transloco }}</span>
                 </button>
                 <button
                   type="button"
@@ -254,7 +256,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   (click)="setTempPayloadMode('CODE')"
                 >
                   <ts-icon name="hash" [size]="14" />
-                  <span>Code (token only)</span>
+                  <span>{{ 'barcode-generator.bulkPanel.codeTokenOnly' | transloco }}</span>
                 </button>
               </div>
             </div>
@@ -263,9 +265,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <div class="form-row">
               <div class="form-label-row">
                 <label class="form-label">
-                  <span>Expires after</span>
+                  <span>{{ 'barcode-generator.bulkPanel.expiresAfter' | transloco }}</span>
                 </label>
-                <div class="expiry-mode-toggle" role="radiogroup" aria-label="Expiry style">
+                <div class="expiry-mode-toggle" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.expiryStyleAria' | transloco">
                   <button
                     type="button"
                     class="mini-seg-btn"
@@ -273,7 +275,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     [class.active]="tempExpiryMode() === 'preset'"
                     (click)="tempExpiryMode.set('preset')"
                   >
-                    Presets
+                    {{ 'barcode-generator.bulkPanel.presets' | transloco }}
                   </button>
                   <button
                     type="button"
@@ -282,13 +284,13 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     [class.active]="tempExpiryMode() === 'custom'"
                     (click)="tempExpiryMode.set('custom')"
                   >
-                    Custom
+                    {{ 'common.status.custom' | transloco }}
                   </button>
                 </div>
               </div>
 
               @if (tempExpiryMode() === 'preset') {
-                <div class="presets-grid" role="radiogroup" aria-label="Expires after presets">
+                <div class="presets-grid" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.expiresAfterPresetsAria' | transloco">
                   @for (preset of presets; track preset.id) {
                     <button
                       type="button"
@@ -305,7 +307,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                 </div>
               } @else {
                 <div class="custom-expiry-wrap">
-                  <div class="segmented-control" role="radiogroup" aria-label="Custom expiry style">
+                  <div class="segmented-control" role="radiogroup" [attr.aria-label]="'barcode-generator.bulkPanel.customExpiryStyleAria' | transloco">
                     <button
                       type="button"
                       role="radio"
@@ -315,7 +317,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                       [attr.aria-checked]="customSubMode() === 'duration'"
                       (click)="customSubMode.set('duration')"
                     >
-                      <span>Duration</span>
+                      <span>{{ 'barcode-generator.bulkPanel.duration' | transloco }}</span>
                     </button>
                     <button
                       type="button"
@@ -326,7 +328,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                       [attr.aria-checked]="customSubMode() === 'until'"
                       (click)="customSubMode.set('until')"
                     >
-                      <span>Until</span>
+                      <span>{{ 'barcode-generator.bulkPanel.until' | transloco }}</span>
                     </button>
                   </div>
 
@@ -347,9 +349,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                         [ngModel]="customDurationUnit()"
                         (ngModelChange)="onCustomDurationUnitChange($event)"
                       >
-                        <option value="minutes">Minutes</option>
-                        <option value="hours">Hours</option>
-                        <option value="days">Days</option>
+                        <option value="minutes">{{ 'barcode-generator.bulkPanel.minutes' | transloco }}</option>
+                        <option value="hours">{{ 'barcode-generator.bulkPanel.hours' | transloco }}</option>
+                        <option value="days">{{ 'barcode-generator.bulkPanel.days' | transloco }}</option>
                       </select>
                     </div>
                   } @else {
@@ -378,8 +380,8 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               <div class="density-warning-banner slide-fade-in" role="alert">
                 <ts-icon name="circle-alert" [size]="15" class="warning-icon" />
                 <div class="warning-text-col">
-                  <span class="warning-title">Barcode density warning</span>
-                  <span class="warning-desc">Switch to QR Code or choose a larger label preset.</span>
+                  <span class="warning-title">{{ 'barcode-generator.bulkPanel.barcodeDensityWarning' | transloco }}</span>
+                  <span class="warning-desc">{{ 'barcode-generator.bulkPanel.switchToQrCodeOrChoose' | transloco }}</span>
                 </div>
                 <button
                   type="button"
@@ -387,7 +389,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [disabled]="isRunning()"
                   (click)="onFormatChange('qrcode')"
                 >
-                  Switch to QR Code
+                  {{ 'barcode-generator.bulkPanel.switchToQrCode' | transloco }}
                 </button>
               </div>
             }
@@ -395,21 +397,21 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <!-- Notice: Stored on Acklet -->
             <div class="plain-notice-box" role="note">
               <ts-icon name="info" [size]="14" class="notice-icon" />
-              <span>These codes are stored on Acklet until they expire and are then deleted.</span>
+              <span>{{ 'barcode-generator.bulkPanel.theseCodesAreStoredOnAcklet' | transloco }}</span>
             </div>
           </div>
         }
 
         <!-- Customize link -->
         <div class="customize-link-row">
-          <span class="hint-text">Colors and text style come from the Customize tab. Size is set by the label.</span>
+          <span class="hint-text">{{ 'barcode-generator.bulkPanel.colorsAndTextStyleComeFrom' | transloco }}</span>
           <button
             type="button"
             class="link-action-btn"
             [disabled]="isRunning()"
             (click)="switchToCustomize.emit()"
           >
-            <span>Customize</span>
+            <span>{{ 'barcode-generator.barcodeGenerator.customize' | transloco }}</span>
             <ts-icon name="arrow-right" [size]="12" />
           </button>
         </div>
@@ -422,7 +424,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="section-header-row">
           <div class="section-title-wrap">
             <span class="step-num">3</span>
-            <h3 id="sec-data-title" class="section-title">Data</h3>
+            <h3 id="sec-data-title" class="section-title">{{ 'barcode-generator.bulkPanel.data' | transloco }}</h3>
           </div>
           <span class="item-counter" [class.is-limit]="rawRecords().length >= maxItems">
             {{ rawRecords().length }} / {{ maxItems }}
@@ -436,14 +438,14 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               id="bulk-list-textarea"
               class="ts-textarea mono-input"
               rows="5"
-              placeholder="Paste one value per line&#10;ITEM-1001&#10;ITEM-1002&#10;ITEM-1003"
+              [placeholder]="'barcode-generator.bulkPanel.pasteOneValuePerLine10' | transloco"
               [disabled]="isRunning()"
               [ngModel]="listRawText()"
               (ngModelChange)="onListTextChange($event)"
               spellcheck="false"
             ></textarea>
             <div class="list-meta-bar">
-              <span class="field-helper">{{ listParsedResult().totalFound }} records found</span>
+              <span class="field-helper">{{ 'barcode-generator.bulkPanel.recordsFound' | transloco : { v0: (listParsedResult().totalFound) } }}</span>
               @if (listParsedResult().suggestsCommaSplit) {
                 <button
                   type="button"
@@ -451,7 +453,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [disabled]="isRunning()"
                   (click)="listSeparator.set('comma')"
                 >
-                  <span>Looks like columns separated by commas. Split into columns?</span>
+                  <span>{{ 'barcode-generator.bulkPanel.looksLikeColumnsSeparatedByCommas' | transloco }}</span>
                 </button>
               }
               @if (listParsedResult().suggestsSemicolonSplit) {
@@ -461,7 +463,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [disabled]="isRunning()"
                   (click)="listSeparator.set('semicolon')"
                 >
-                  <span>Looks like columns separated by semicolons. Split into columns?</span>
+                  <span>{{ 'barcode-generator.bulkPanel.looksLikeColumnsSeparatedBySemicolons' | transloco }}</span>
                 </button>
               }
             </div>
@@ -469,17 +471,17 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <!-- Separator Select -->
             <div class="row-two-col">
               <div class="sub-field">
-                <label class="sub-label"><span>Separator</span></label>
+                <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.separator' | transloco }}</span></label>
                 <select
                   class="ts-select"
                   [disabled]="isRunning()"
                   [ngModel]="listSeparator()"
                   (ngModelChange)="listSeparator.set($event)"
                 >
-                  <option value="newline">New line only</option>
-                  <option value="comma">Comma</option>
-                  <option value="semicolon">Semicolon</option>
-                  <option value="tab">Tab</option>
+                  <option value="newline">{{ 'barcode-generator.bulkPanel.newLineOnly' | transloco }}</option>
+                  <option value="comma">{{ 'barcode-generator.bulkPanel.comma' | transloco }}</option>
+                  <option value="semicolon">{{ 'barcode-generator.bulkPanel.semicolon' | transloco }}</option>
+                  <option value="tab">{{ 'barcode-generator.bulkPanel.tab' | transloco }}</option>
                 </select>
               </div>
 
@@ -492,7 +494,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                       [ngModel]="listHasHeader()"
                       (ngModelChange)="listHasHeader.set($event)"
                     />
-                    <span>First line is a header</span>
+                    <span>{{ 'barcode-generator.bulkPanel.firstLineIsAHeader' | transloco }}</span>
                   </label>
                 </div>
               }
@@ -501,7 +503,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             <!-- List Preview Chips -->
             @if (rawRecords().length > 0) {
               <div class="preview-mini-strip">
-                <span class="strip-label">First 5 records:</span>
+                <span class="strip-label">{{ 'barcode-generator.bulkPanel.first5Records' | transloco }}</span>
                 <div class="chip-row">
                   @for (r of rawRecords().slice(0, 5); track r.value) {
                     <span class="record-chip">{{ r.value }}</span>
@@ -520,9 +522,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                 leftIcon="file-text"
                 centerIcon="barcode"
                 rightIcon="scan-barcode"
-                heading="Add anything"
-                subtext="Drop files, folders or text to get started."
-                actionLabel="Browse CSV or TSV"
+                heading="shell.emptyDropState.addAnything"
+                subtext="shell.emptyDropState.defaultSubtext"
+                actionLabel="barcode-generator.bulkPanel.browseCsvTsv"
                 (action)="fileInput.click()"
                 (filesDropped)="onFilesDroppedFromEmptyState($event)"
               />
@@ -542,7 +544,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     <span class="file-name">{{ csvFileName() }}</span>
                   </div>
                   <span class="file-stats">
-                    {{ csvParsedResult().totalRows }} data rows found • {{ csvParsedResult().headers.length }} columns
+                    {{ 'barcode-generator.bulkPanel.dataRowsFoundColumns' | transloco : { v0: (csvParsedResult().totalRows), v1: (csvParsedResult().headers.length) } }}
                   </span>
                 </div>
                 <div class="file-actions">
@@ -552,7 +554,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     [disabled]="isRunning()"
                     (click)="fileInput.click()"
                   >
-                    <span>Replace</span>
+                    <span>{{ 'barcode-generator.bulkPanel.replace' | transloco }}</span>
                   </button>
                   <button
                     type="button"
@@ -560,7 +562,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     [disabled]="isRunning()"
                     (click)="onRemoveCsvFile()"
                   >
-                    <span>Remove</span>
+                    <span>{{ 'barcode-generator.bulkPanel.remove' | transloco }}</span>
                   </button>
                   <input
                     #fileInput
@@ -582,14 +584,14 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     [ngModel]="csvHasHeader()"
                     (ngModelChange)="onCsvHasHeaderChange($event)"
                   />
-                  <span>First row is a header</span>
+                  <span>{{ 'barcode-generator.bulkPanel.firstRowIsAHeader' | transloco }}</span>
                 </label>
               </div>
 
               <!-- Column Selectors -->
               <div class="row-two-col">
                 <div class="sub-field">
-                  <label class="sub-label"><span>Which column holds the barcode value?</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.whichColumnHoldsTheBarcodeValue' | transloco }}</span></label>
                   <select
                     class="ts-select"
                     [disabled]="isRunning()"
@@ -597,22 +599,22 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     (ngModelChange)="onCsvValueColChange($event)"
                   >
                     @for (h of csvParsedResult().headers; track h; let i = $index) {
-                      <option [ngValue]="i">{{ h }} (Column {{ i + 1 }})</option>
+                      <option [ngValue]="i">{{ 'barcode-generator.bulkPanel.column' | transloco : { v0: (h), v1: (i + 1) } }}</option>
                     }
                   </select>
                 </div>
 
                 <div class="sub-field">
-                  <label class="sub-label"><span>Which column is the label text? (optional)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.whichColumnIsTheLabelText' | transloco }}</span></label>
                   <select
                     class="ts-select"
                     [disabled]="isRunning()"
                     [ngModel]="csvCaptionColIdx()"
                     (ngModelChange)="onCsvCaptionColChange($event)"
                   >
-                    <option [ngValue]="-1">None (use barcode value)</option>
+                    <option [ngValue]="-1">{{ 'barcode-generator.bulkPanel.noneUseBarcodeValue' | transloco }}</option>
                     @for (h of csvParsedResult().headers; track h; let i = $index) {
-                      <option [ngValue]="i">{{ h }} (Column {{ i + 1 }})</option>
+                      <option [ngValue]="i">{{ 'barcode-generator.bulkPanel.column' | transloco : { v0: (h), v1: (i + 1) } }}</option>
                     }
                   </select>
                 </div>
@@ -622,9 +624,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               @if (csvParsedResult().totalRows > 0) {
                 <div class="csv-table-wrapper">
                   <div class="csv-table-top-bar">
-                    <span class="csv-table-title">CSV Data Table</span>
+                    <span class="csv-table-title">{{ 'barcode-generator.bulkPanel.csvDataTable' | transloco }}</span>
                     <span class="csv-table-count">
-                      {{ csvParsedResult().totalRows }} data rows • {{ csvParsedResult().headers.length }} columns
+                      {{ 'barcode-generator.bulkPanel.dataRowsColumns' | transloco : { v0: (csvParsedResult().totalRows), v1: (csvParsedResult().headers.length) } }}
                     </span>
                   </div>
 
@@ -632,7 +634,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     <table class="review-table csv-table">
                       <thead>
                         <tr>
-                          <th class="col-row sticky-col">Row</th>
+                          <th class="col-row sticky-col">{{ 'barcode-generator.bulkPanel.row' | transloco }}</th>
                           @for (h of csvParsedResult().headers; track h; let colIdx = $index) {
                             <th
                               [class.is-value-col]="colIdx === csvValueColIdx()"
@@ -641,9 +643,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                               <div class="th-content">
                                 <span class="th-name">{{ h }}</span>
                                 @if (colIdx === csvValueColIdx()) {
-                                  <span class="col-role-pill is-value">Value</span>
+                                  <span class="col-role-pill is-value">{{ 'barcode-generator.bulkPanel.value' | transloco }}</span>
                                 } @else if (colIdx === csvCaptionColIdx()) {
-                                  <span class="col-role-pill is-caption">Caption</span>
+                                  <span class="col-role-pill is-caption">{{ 'barcode-generator.bulkPanel.caption' | transloco }}</span>
                                 }
                               </div>
                             </th>
@@ -675,7 +677,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   @if (csvParsedResult().totalRows > 10) {
                     <div class="table-pagination-bar">
                       <span class="pag-info">
-                        Showing {{ (csvPage() - 1) * 10 + 1 }}–{{ Math.min(csvPage() * 10, csvParsedResult().totalRows) }} of {{ csvParsedResult().totalRows }}
+                        {{ 'barcode-generator.bulkPanel.showingRowsRange' | transloco : { start: (csvPage() - 1) * 10 + 1, end: Math.min(csvPage() * 10, csvParsedResult().totalRows), total: csvParsedResult().totalRows } }}
                       </span>
                       <div class="pag-btn-group">
                         <button
@@ -684,7 +686,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                           [disabled]="isRunning() || csvPage() <= 1"
                           (click)="csvPage.update(p => p - 1)"
                         >
-                          Previous
+                          {{ 'barcode-generator.bulkPanel.previous' | transloco }}
                         </button>
                         <button
                           type="button"
@@ -692,7 +694,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                           [disabled]="isRunning() || csvPage() * 10 >= csvParsedResult().totalRows"
                           (click)="csvPage.update(p => p + 1)"
                         >
-                          Next
+                          {{ 'barcode-generator.bulkPanel.next' | transloco }}
                         </button>
                       </div>
                     </div>
@@ -711,7 +713,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="section-header-row">
           <div class="section-title-wrap">
             <span class="step-num">4</span>
-            <h3 id="sec-review-title" class="section-title">Review</h3>
+            <h3 id="sec-review-title" class="section-title">{{ 'barcode-generator.bulkPanel.review' | transloco }}</h3>
           </div>
           <span
             class="review-summary-chip"
@@ -724,14 +726,14 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <!-- Format Suggestion Chip if available -->
         @if (reviewResult().suggestedFormat; as altFmt) {
           <div class="suggestion-chip-banner">
-            <span class="suggestion-text">Values match {{ formatRegistry.getFormat(altFmt)?.label || altFmt }}</span>
+            <span class="suggestion-text">{{ 'barcode-generator.bulkPanel.valuesMatchFormat' | transloco : { label: (formatRegistry.getFormat(altFmt)?.label || altFmt) } }}</span>
             <button
               type="button"
               class="suggestion-switch-btn"
               [disabled]="isRunning()"
               (click)="onFormatChange(altFmt)"
             >
-              Switch to {{ formatRegistry.getFormat(altFmt)?.label || altFmt }}
+              {{ 'barcode-generator.bulkPanel.switchToFormat' | transloco : { label: (formatRegistry.getFormat(altFmt)?.label || altFmt) } }}
             </button>
           </div>
         }
@@ -741,10 +743,10 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
           <table class="review-table">
             <thead>
               <tr>
-                <th class="col-row">Row</th>
-                <th class="col-val">Value</th>
-                <th class="col-enc">Encoded as</th>
-                <th class="col-status">Status</th>
+                <th class="col-row">{{ 'barcode-generator.bulkPanel.row' | transloco }}</th>
+                <th class="col-val">{{ 'barcode-generator.bulkPanel.value' | transloco }}</th>
+                <th class="col-enc">{{ 'barcode-generator.bulkPanel.encodedAs' | transloco }}</th>
+                <th class="col-status">{{ 'barcode-generator.bulkPanel.status' | transloco }}</th>
               </tr>
             </thead>
             <tbody>
@@ -757,10 +759,10 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                     @if (rec.status === 'valid') {
                       <span class="status-pill is-valid">
                         <ts-icon name="check" [size]="11" />
-                        <span>Valid</span>
+                        <span>{{ 'barcode-generator.bulkPanel.valid' | transloco }}</span>
                       </span>
                     } @else if (rec.status === 'duplicate') {
-                      <span class="status-pill is-dup">Duplicate</span>
+                      <span class="status-pill is-dup">{{ 'barcode-generator.bulkPanel.duplicate' | transloco }}</span>
                     } @else {
                       <span class="status-pill is-invalid" [title]="rec.errorMessage || 'Invalid'">
                         <ts-icon name="circle-alert" [size]="11" />
@@ -772,7 +774,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               }
               @if (reviewResult().records.length === 0) {
                 <tr>
-                  <td colspan="4" class="empty-table-cell">No records to review.</td>
+                  <td colspan="4" class="empty-table-cell">{{ 'barcode-generator.bulkPanel.noRecordsToReview' | transloco }}</td>
                 </tr>
               }
             </tbody>
@@ -792,7 +794,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                 [disabled]="isRunning() || reviewPage() <= 1"
                 (click)="reviewPage.update(p => p - 1)"
               >
-                Previous
+                {{ 'barcode-generator.bulkPanel.previous' | transloco }}
               </button>
               <button
                 type="button"
@@ -800,7 +802,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                 [disabled]="isRunning() || reviewPage() * 10 >= reviewResult().records.length"
                 (click)="reviewPage.update(p => p + 1)"
               >
-                Next
+                {{ 'barcode-generator.bulkPanel.next' | transloco }}
               </button>
             </div>
           </div>
@@ -816,9 +818,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               (ngModelChange)="state.skipInvalidRows.set($event)"
             />
             <span>
-              Skip invalid rows
+              {{ 'barcode-generator.bulkPanel.skipInvalidRows' | transloco }}
               @if (reviewResult().invalidCount > 0) {
-                <span class="count-badge">({{ reviewResult().invalidCount }} found)</span>
+                <span class="count-badge">{{ 'barcode-generator.bulkPanel.found' | transloco : { v0: (reviewResult().invalidCount) } }}</span>
               }
             </span>
           </label>
@@ -831,9 +833,9 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               (ngModelChange)="state.removeDuplicates.set($event)"
             />
             <span>
-              Remove duplicate values
+              {{ 'barcode-generator.bulkPanel.removeDuplicateValues' | transloco }}
               @if (reviewResult().duplicateCount > 0) {
-                <span class="count-badge">({{ reviewResult().duplicateCount }} found)</span>
+                <span class="count-badge">{{ 'barcode-generator.bulkPanel.found' | transloco : { v0: (reviewResult().duplicateCount) } }}</span>
               }
             </span>
           </label>
@@ -846,7 +848,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               (click)="onDownloadErrorReport()"
             >
               <ts-icon name="download" [size]="13" />
-              <span>Download error report (CSV)</span>
+              <span>{{ 'barcode-generator.bulkPanel.downloadErrorReportCsv' | transloco }}</span>
             </button>
           }
         </div>
@@ -859,7 +861,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="section-header-row">
           <div class="section-title-wrap">
             <span class="step-num">5</span>
-            <h3 id="sec-output-title" class="section-title">Output</h3>
+            <h3 id="sec-output-title" class="section-title">{{ 'barcode-generator.bulkPanel.output' | transloco }}</h3>
           </div>
           <span class="section-summary-chip">{{ outputSummaryText() }}</span>
         </div>
@@ -872,13 +874,13 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [disabled]="isRunning()"
               [ngModel]="state.outputType()"
               (ngModelChange)="state.outputType.set($event)"
-              aria-label="Output format"
+              [attr.aria-label]="'barcode-generator.bulkPanel.outputFormatAria' | transloco"
             >
-              <option value="print-sheet">Print sheet (PDF)</option>
-              <option value="label-roll">Label roll (PDF)</option>
-              <option value="zip-png">ZIP of PNG</option>
-              <option value="zip-svg">ZIP of SVG</option>
-              <option value="sheet-png">Sheet images (PNG)</option>
+              <option value="print-sheet">{{ 'barcode-generator.bulkPanel.printSheetPdf' | transloco }}</option>
+              <option value="label-roll">{{ 'barcode-generator.bulkPanel.labelRollPdf' | transloco }}</option>
+              <option value="zip-png">{{ 'barcode-generator.bulkPanel.zipOfPng' | transloco }}</option>
+              <option value="zip-svg">{{ 'barcode-generator.bulkPanel.zipOfSvg' | transloco }}</option>
+              <option value="sheet-png">{{ 'barcode-generator.bulkPanel.sheetImagesPng' | transloco }}</option>
             </select>
           </div>
         } @else {
@@ -890,7 +892,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [class.active]="state.outputType() === 'print-sheet'"
               (click)="state.outputType.set('print-sheet')"
             >
-              Print sheet (PDF)
+              {{ 'barcode-generator.bulkPanel.printSheetPdf' | transloco }}
             </button>
             <button
               type="button"
@@ -899,7 +901,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [class.active]="state.outputType() === 'label-roll'"
               (click)="state.outputType.set('label-roll')"
             >
-              Label roll (PDF)
+              {{ 'barcode-generator.bulkPanel.labelRollPdf' | transloco }}
             </button>
             <button
               type="button"
@@ -908,7 +910,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [class.active]="state.outputType() === 'zip-png'"
               (click)="state.outputType.set('zip-png')"
             >
-              ZIP of PNG
+              {{ 'barcode-generator.bulkPanel.zipOfPng' | transloco }}
             </button>
             <button
               type="button"
@@ -917,7 +919,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [class.active]="state.outputType() === 'zip-svg'"
               (click)="state.outputType.set('zip-svg')"
             >
-              ZIP of SVG
+              {{ 'barcode-generator.bulkPanel.zipOfSvg' | transloco }}
             </button>
             <button
               type="button"
@@ -926,7 +928,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               [class.active]="state.outputType() === 'sheet-png'"
               (click)="state.outputType.set('sheet-png')"
             >
-              Sheet images (PNG)
+              {{ 'barcode-generator.bulkPanel.sheetImagesPng' | transloco }}
             </button>
           </div>
         }
@@ -936,20 +938,20 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
           <div class="output-settings-form">
             <div class="row-two-col">
               <div class="sub-field">
-                <label class="sub-label"><span>Page size</span></label>
+                <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.pageSize' | transloco }}</span></label>
                 <select
                   class="ts-select"
                   [disabled]="isRunning()"
                   [ngModel]="state.pageSize()"
                   (ngModelChange)="onPageSizeChange($event)"
                 >
-                  <option value="a4">A4 (210 × 297 mm)</option>
-                  <option value="letter">US Letter (8.5 × 11 in)</option>
+                  <option value="a4">{{ 'barcode-generator.bulkPanel.a4210297Mm' | transloco }}</option>
+                  <option value="letter">{{ 'barcode-generator.bulkPanel.usLetter8511In' | transloco }}</option>
                 </select>
               </div>
 
               <div class="sub-field">
-                <label class="sub-label"><span>Label layout</span></label>
+                <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.labelLayout' | transloco }}</span></label>
                 <select
                   class="ts-select"
                   [disabled]="isRunning()"
@@ -967,35 +969,35 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             @if (state.selectedPresetId() === 'custom') {
               <div class="custom-dims-grid">
                 <div class="sub-field">
-                  <label class="sub-label"><span>Cols</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.cols' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="1" max="10" [disabled]="isRunning()" [ngModel]="state.customPreset().cols" (ngModelChange)="updateCustomCols($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>Rows</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.rows' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="1" max="30" [disabled]="isRunning()" [ngModel]="state.customPreset().rows" (ngModelChange)="updateCustomRows($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>Width (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.widthMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="5" max="210" [disabled]="isRunning()" [ngModel]="state.customPreset().labelWidthMm" (ngModelChange)="updateCustomWidth($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>Height (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.heightMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="5" max="297" [disabled]="isRunning()" [ngModel]="state.customPreset().labelHeightMm" (ngModelChange)="updateCustomHeight($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>H Gap (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.hGapMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="0" max="50" [disabled]="isRunning()" [ngModel]="state.customPreset().gapHMm" (ngModelChange)="updateCustomGapH($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>V Gap (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.vGapMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="0" max="50" [disabled]="isRunning()" [ngModel]="state.customPreset().gapVMm" (ngModelChange)="updateCustomGapV($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>Left margin (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.leftMarginMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="0" max="50" [disabled]="isRunning()" [ngModel]="state.customPreset().leftMarginMm" (ngModelChange)="updateCustomMarginLeft($event)" />
                 </div>
                 <div class="sub-field">
-                  <label class="sub-label"><span>Top margin (mm)</span></label>
+                  <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.topMarginMm' | transloco }}</span></label>
                   <input type="number" class="ts-input" min="0" max="50" [disabled]="isRunning()" [ngModel]="state.customPreset().topMarginMm" (ngModelChange)="updateCustomMarginTop($event)" />
                 </div>
               </div>
@@ -1016,7 +1018,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [ngModel]="state.showCutGuides()"
                   (ngModelChange)="state.showCutGuides.set($event); state.savePageSetup()"
                 />
-                <span>Show cut guides</span>
+                <span>{{ 'barcode-generator.bulkPanel.showCutGuides' | transloco }}</span>
               </label>
 
               <label class="toggle-checkbox-label">
@@ -1026,13 +1028,13 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [ngModel]="state.showLabelText()"
                   (ngModelChange)="state.showLabelText.set($event)"
                 />
-                <span>Show label text from caption column</span>
+                <span>{{ 'barcode-generator.bulkPanel.showLabelTextFromCaptionColumn' | transloco }}</span>
               </label>
             </div>
 
             <div class="print-actual-size-notice">
               <ts-icon name="info" [size]="13" />
-              <span>Print at 100%, actual size. Do not use Fit to page.</span>
+              <span>{{ 'barcode-generator.bulkPanel.printAt100ActualSizeDo' | transloco }}</span>
             </div>
           </div>
         }
@@ -1041,7 +1043,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         @if (state.outputType() === 'label-roll') {
           <div class="output-settings-form">
             <div class="sub-field">
-              <label class="sub-label"><span>Roll label size</span></label>
+              <label class="sub-label"><span>{{ 'barcode-generator.bulkPanel.rollLabelSize' | transloco }}</span></label>
               <select
                 class="ts-select"
                 [disabled]="isRunning()"
@@ -1062,11 +1064,11 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
                   [ngModel]="state.showLabelText()"
                   (ngModelChange)="state.showLabelText.set($event)"
                 />
-                <span>Show label text from caption column</span>
+                <span>{{ 'barcode-generator.bulkPanel.showLabelTextFromCaptionColumn' | transloco }}</span>
               </label>
             </div>
 
-            <p class="field-helper">Printer resolution: 203 or 300 DPI supported natively.</p>
+            <p class="field-helper">{{ 'barcode-generator.bulkPanel.printerResolution203Or300Dpi' | transloco }}</p>
           </div>
         }
       </section>
@@ -1081,13 +1083,13 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
               <ts-icon name="check" [size]="16" />
             </div>
             <div class="success-text-col">
-              <span class="success-headline">Generation complete</span>
+              <span class="success-headline">{{ 'barcode-generator.bulkPanel.generationComplete' | transloco }}</span>
               <span class="success-subtext">{{ progress()?.resultSummary }}</span>
             </div>
           </div>
           <button type="button" class="btn-redownload" [disabled]="isRunning()" (click)="onDownloadExport()">
             <ts-icon name="download" [size]="13" />
-            <span>Download {{ outputTypeLabel() }}</span>
+            <span>{{ 'barcode-generator.bulkPanel.download' | transloco : { v0: (outputTypeLabel()) } }}</span>
           </button>
         </div>
       }
@@ -1108,10 +1110,10 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         >
           @if (isRunning()) {
             <ts-icon name="refresh-cw" [size]="16" class="spin-animation" />
-            <span>Generating barcodes...</span>
+            <span>{{ 'barcode-generator.bulkPanel.generatingBarcodes' | transloco }}</span>
           } @else {
             <ts-icon name="layers" [size]="16" />
-            <span>Generate {{ state.activeValidRecords().length }} barcodes</span>
+            <span>{{ 'barcode-generator.bulkPanel.generateBarcodes' | transloco : { v0: (state.activeValidRecords().length) } }}</span>
           }
         </button>
       </div>
@@ -1121,7 +1123,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
         <div class="batch-completed-summary slide-fade-in" role="status">
           <div class="summary-info-row">
             <ts-icon name="check" [size]="16" class="summary-check-icon" />
-            <span class="summary-text">{{ bSummary.count }} temporary barcodes generated. Batch expires {{ bSummary.expiryFormatted }}.</span>
+            <span class="summary-text">{{ 'barcode-generator.bulkPanel.temporaryBarcodesGeneratedBatchExpires' | transloco : { v0: (bSummary.count), v1: (bSummary.expiryFormatted) } }}</span>
           </div>
           <button
             type="button"
@@ -1129,7 +1131,7 @@ import { BarcodeFormatPickerComponent } from '../format-picker/format-picker.com
             (click)="onViewBatchInDashboard()"
           >
             <ts-icon name="layout-dashboard" [size]="14" />
-            <span>View batch in dashboard</span>
+            <span>{{ 'barcode-generator.bulkPanel.viewBatchInDashboard' | transloco }}</span>
           </button>
         </div>
       }
@@ -3222,57 +3224,89 @@ export class BarcodeBulkPanelComponent implements OnInit {
     }
     switch (f) {
       case 'ean13':
-        return '12 or 13 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleEan13');
       case 'ean8':
-        return '7 or 8 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleEan8');
       case 'upca':
-        return '11 or 12 digits · GS1 checksum';
+        return tKey('barcode-generator.contentPanel.ruleUpca');
       case 'upce':
-        return '6, 7 or 8 digits';
+        return tKey('barcode-generator.contentPanel.ruleUpce');
       case 'itf14':
-        return '13 or 14 digits · Bearer bars';
+        return tKey('barcode-generator.contentPanel.ruleItf14');
       case 'itf':
-        return 'Even number of digits';
+        return tKey('barcode-generator.contentPanel.ruleItf');
       case 'isbn':
-        return '10 or 13 digits (978 or 979)';
+        return tKey('barcode-generator.contentPanel.ruleIsbn');
       case 'code39':
-        return 'A-Z, 0-9, - . $ / + % · Max 43';
+        return tKey('barcode-generator.contentPanel.ruleCode39');
       case 'code93':
-        return 'A-Z, 0-9, - . $ / + % · Max 50';
+        return tKey('barcode-generator.contentPanel.ruleCode93');
       case 'codabar':
-        return '0-9, - $ : / . + · Guards A-D';
+        return tKey('barcode-generator.contentPanel.ruleCodabar');
       case 'code128':
-        return 'Any ASCII text · Max 80';
+        return tKey('barcode-generator.contentPanel.ruleCode128');
       default:
         if (item.length?.fixed) {
-          return `${item.length.fixed} ${item.inputMode === 'numeric' ? 'digits' : 'characters'}`;
+          return tKey(
+            item.inputMode === 'numeric'
+              ? 'barcode-generator.contentPanel.ruleFixedDigits'
+              : 'barcode-generator.contentPanel.ruleFixedChars',
+            { count: item.length.fixed }
+          );
         }
-        return `${item.length?.min || 1} to ${item.length?.max || 80} ${item.inputMode === 'numeric' ? 'digits' : 'characters'}`;
+        return tKey(
+          item.inputMode === 'numeric'
+            ? 'barcode-generator.contentPanel.ruleRangeDigits'
+            : 'barcode-generator.contentPanel.ruleRangeChars',
+          { min: item.length?.min || 1, max: item.length?.max || 80 }
+        );
     }
   });
+
+  categoryKey(cat: string): string {
+    switch (cat) {
+      case 'Popular': return 'barcode-generator.categories.popular';
+      case 'Retail': return 'barcode-generator.categories.retail';
+      case 'General and logistics': return 'barcode-generator.categories.generalAndLogistics';
+      case 'Industrial': return 'barcode-generator.categories.industrial';
+      case '2D': return 'barcode-generator.categories.2d';
+      case 'GS1 DataBar': return 'barcode-generator.categories.gs1Databar';
+      case 'Healthcare': return 'barcode-generator.categories.healthcare';
+      case 'Postal': return 'barcode-generator.categories.postal';
+      case 'Payments': return 'barcode-generator.categories.payments';
+      case 'General': return 'barcode-generator.categories.general';
+      default: return 'barcode-generator.categories.standard';
+    }
+  }
 
   readonly availablePresets = computed<LabelSheetPreset[]>(() => {
     const sz = this.state.pageSize();
     return LABEL_SHEET_PRESETS.filter(p => p.pageSize === sz || p.isAutoGrid || p.isCustom);
   });
 
+  private readonly bulkI18n = inject(ToolI18nService, { optional: true });
+
   // Source summaries
   readonly sourceSummaryText = computed<string>(() => {
+    this.bulkI18n?.locale();
     const m = this.state.sourceMode();
     if (m === 'list') {
-      return `List (${this.rawRecords().length} items)`;
+      return tKey('barcode-generator.bulkPanel.listItemsSummary', { v0: this.rawRecords().length });
     } else {
-      return this.csvFileName() ? `CSV (${this.csvFileName()})` : 'CSV file';
+      return this.csvFileName()
+        ? tKey('barcode-generator.bulkPanel.csvFileNamedSummary', { v0: this.csvFileName() })
+        : tKey('barcode-generator.bulkPanel.csvFileSummary');
     }
   });
 
   readonly outputSummaryText = computed<string>(() => {
+    this.bulkI18n?.locale();
     const o = this.state.outputType();
-    if (o === 'print-sheet' || o === 'pdf-labels') return `Print sheet (${this.state.currentPreset().name})`;
-    if (o === 'label-roll') return `Label roll (${this.state.currentRollPreset().name})`;
-    if (o === 'zip-png') return 'ZIP of PNG';
-    if (o === 'zip-svg') return 'ZIP of SVG';
-    return 'Sheet images (PNG)';
+    if (o === 'print-sheet' || o === 'pdf-labels') return tKey('barcode-generator.bulkPanel.printSheetSummary', { v0: this.state.currentPreset().name });
+    if (o === 'label-roll') return tKey('barcode-generator.bulkPanel.labelRollSummary', { v0: this.state.currentRollPreset().name });
+    if (o === 'zip-png') return tKey('barcode-generator.bulkPanel.zipPngSummary');
+    if (o === 'zip-svg') return tKey('barcode-generator.bulkPanel.zipSvgSummary');
+    return tKey('barcode-generator.bulkPanel.sheetImagesSummary');
   });
 
   // Parsers
@@ -3358,14 +3392,15 @@ export class BarcodeBulkPanelComponent implements OnInit {
   });
 
   readonly reviewSummaryText = computed<string>(() => {
+    this.bulkI18n?.locale();
     const rev = this.reviewResult();
     const parts: string[] = [];
-    parts.push(`${rev.validCount} valid`);
+    parts.push(tKey('barcode-generator.bulkPanel.validCountSummary', { v0: rev.validCount }));
     if (rev.invalidCount > 0) {
-      parts.push(`${rev.invalidCount} need attention`);
+      parts.push(tKey('barcode-generator.bulkPanel.needAttentionCountSummary', { v0: rev.invalidCount }));
     }
     if (rev.duplicateCount > 0) {
-      parts.push(`${rev.duplicateCount} duplicates`);
+      parts.push(tKey('barcode-generator.bulkPanel.duplicateCountSummary', { v0: rev.duplicateCount }));
     }
     return parts.join(', ');
   });

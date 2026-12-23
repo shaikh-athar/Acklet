@@ -5,8 +5,9 @@ import {
   DropZoneRejectedFile,
   FileTransferService,
   PresetChipItem,
-  TsErrorBannerComponent,
+  ToastService,
   ToolHeroComponent,
+  ToolI18nService,
 } from '@acklet/tool-shell';
 import {
   AUDIO_LIMITS,
@@ -18,22 +19,13 @@ import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-trimmer-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsErrorBannerComponent],
+  imports: [ToolHeroComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (store.deepLinkNotice(); as notice) {
-      <div style="max-width: 720px; margin: 12px auto 0; padding: 0 16px;">
-        <ts-error-banner
-          variant="info"
-          title="No Audio Loaded"
-          [message]="notice"
-          (dismiss)="store.clearDeepLinkNotice()"
-        />
-      </div>
-    }
     <ts-tool-hero
       headingId="audio-trimmer-hero-heading"
       [headlines]="heroHeadlines"
@@ -56,7 +48,6 @@ import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@ackl
       [chipCycleIntervalMs]="4000"
       [activeChipId]="state.selectedChipId()"
       [openPickerOnChipSelect]="true"
-      [externalError]="state.errorMessage()"
       (presetSelected)="onPresetSelected($event)"
       (filesSelected)="onFilesSelected($event)"
       (filesRejected)="onFilesRejected($event)"
@@ -66,6 +57,8 @@ import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@ackl
 export class AudioTrimmerLandingComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly store = inject(AudioFileStoreService);
   readonly state = inject(AudioTrimmerStateService);
 
@@ -94,6 +87,27 @@ export class AudioTrimmerLandingComponent implements OnInit {
       if (handoff) {
         untracked(() => {
           void this.handleIncomingAndNavigate(handoff);
+        });
+      }
+    });
+
+    effect(() => {
+      const notice = this.store.deepLinkNotice();
+      if (notice) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-trimmer.audioTrimmerLanding.noAudioLoadedTitle') || 'No Audio Loaded';
+          this.toast?.info(notice, title);
+          this.store.clearDeepLinkNotice();
+        });
+      }
+    });
+
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          this.toast?.error(err);
+          this.state.errorMessage.set(null);
         });
       }
     });

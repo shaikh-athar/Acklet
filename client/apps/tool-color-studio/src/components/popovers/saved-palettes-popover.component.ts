@@ -2,22 +2,24 @@
 import { Component, inject, signal, output, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { translatePaletteName } from '../../utils/color-i18n';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { SavedPalette } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-saved-palettes-popover',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="popover-backdrop" (click)="close.emit()"></div>
-    <div class="popover-panel animate-scale-in" role="dialog" aria-label="Saved Palettes">
+    <div class="popover-panel animate-scale-in" role="dialog" [attr.aria-label]="'color-studio.imageExtractorModule.savedPalettesTitle' | transloco">
       <div class="popover-header">
         <div class="popover-title-row">
           <ts-icon name="palette" [size]="15" class="popover-icon" />
-          <h4 class="popover-title">Saved Palettes</h4>
+          <h4 class="popover-title">{{ 'color-studio.imageExtractorModule.savedPalettesTitle' | transloco }}</h4>
           <span class="count-badge">{{ state.savedPalettes().length }}</span>
         </div>
         <div class="header-actions">
@@ -26,16 +28,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button" 
               class="text-action-btn danger" 
               (click)="state.clearSavedPalettes()"
-              title="Clear all saved palettes"
+              [attr.title]="'color-studio.savedPalettesPopover.clearAllSavedPalettesTitle' | transloco"
             >
-              Clear All
+              {{ 'color-studio.savedPalettesPopover.clearAll' | transloco }}
             </button>
           }
           <button 
             type="button" 
             class="close-btn" 
             (click)="close.emit()" 
-            aria-label="Close popover"
+            [attr.aria-label]="'color-studio.colorHistoryPopover.closePopoverAria' | transloco"
           >
             <ts-icon name="x" [size]="14" />
           </button>
@@ -46,8 +48,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         @if (state.savedPalettes().length === 0) {
           <div class="empty-state">
             <ts-icon name="palette" [size]="28" class="empty-icon" />
-            <p class="empty-text">No saved palettes yet.</p>
-            <span class="empty-subtext">Extract colors from an image and click "Save Palette" to store palettes here.</span>
+            <p class="empty-text">{{ 'color-studio.savedPalettesPopover.noSavedPalettesYet' | transloco }}</p>
+            <span class="empty-subtext">{{ 'color-studio.savedPalettesPopover.extractColorsFromAnImageAnd' | transloco }}</span>
           </div>
         } @else {
           <div class="palettes-list">
@@ -66,21 +68,21 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         maxlength="32"
                         autofocus
                       />
-                      <button type="button" class="icon-tiny-btn confirm" (click)="commitEdit(pal.id)" title="Save name">
+                      <button type="button" class="icon-tiny-btn confirm" (click)="commitEdit(pal.id)" [attr.title]="'color-studio.savedColorsPopover.saveNameTitle' | transloco">
                         <ts-icon name="check" [size]="12" />
                       </button>
-                      <button type="button" class="icon-tiny-btn" (click)="cancelEdit()" title="Cancel">
+                      <button type="button" class="icon-tiny-btn" (click)="cancelEdit()" [attr.title]="'common.actions.cancel' | transloco">
                         <ts-icon name="x" [size]="12" />
                       </button>
                     </div>
                   } @else {
                     <div class="name-line">
-                      <span class="palette-name" [title]="pal.name">{{ pal.name }}</span>
+                      <span class="palette-name" [title]="translatePaletteName(pal.name)">{{ translatePaletteName(pal.name) }}</span>
                       <button 
                         type="button" 
                         class="icon-tiny-btn rename-btn" 
                         (click)="startEdit(pal, $event)" 
-                        title="Rename palette"
+                        [attr.title]="'color-studio.savedPalettesPopover.renamePaletteTitle' | transloco"
                       >
                         <ts-icon name="pencil" [size]="11" />
                       </button>
@@ -93,7 +95,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                       <div 
                         class="mini-swatch" 
                         [style.background-color]="hex" 
-                        [title]="hex + ' (click to select)'"
+                        [title]="'color-studio.savedPalettesPopover.hexClickToSelectTitle' | transloco : { v0: hex }"
                         (click)="state.setSelectedColor(hex)"
                       ></div>
                     }
@@ -105,16 +107,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="action-pill-btn" 
                     (click)="loadIntoShared(pal)"
-                    title="Load into Shared Working Palette"
+                    [attr.title]="'color-studio.savedPalettesPopover.loadIntoSharedWorkingPaletteTitle' | transloco"
                   >
                     <ts-icon name="layers" [size]="12" />
-                    <span>Load</span>
+                    <span>{{ 'color-studio.savedPalettesPopover.load' | transloco }}</span>
                   </button>
                   <button 
                     type="button" 
                     class="icon-tiny-btn danger" 
                     (click)="state.deleteSavedPalette(pal.id)"
-                    title="Delete palette"
+                    [attr.title]="'color-studio.savedPalettesPopover.deletePaletteTitle' | transloco"
                   >
                     <ts-icon name="trash-2" [size]="12" />
                   </button>
@@ -494,6 +496,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
 export class SavedPalettesPopoverComponent {
   public state = inject(ColorStudioStateService);
   public close = output<void>();
+  public readonly translatePaletteName = translatePaletteName;
 
   public editingPaletteId = signal<string | null>(null);
   public editingPaletteName = '';

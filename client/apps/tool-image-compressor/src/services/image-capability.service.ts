@@ -7,12 +7,17 @@ import {
   normalizeFormatKey,
   FormatCapabilityEntry
 } from '../config/format-registry.config';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ImageCapabilityService {
   private readonly probedEncoders = new Map<string, boolean>();
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor() {
     this.probeBrowserEncoders();
@@ -64,7 +69,7 @@ export class ImageCapabilityService {
       supportsLossless: false,
       supportsTransparency: false,
       supportsAnimation: false,
-      description: 'Unknown image format'
+      description: tc(this.i18n, 'image-compressor.validation.unknownFormat')
     };
   }
 

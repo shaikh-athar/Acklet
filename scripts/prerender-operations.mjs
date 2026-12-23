@@ -9,6 +9,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadReadyOperations, REPO_ROOT } from './load-operations-config.mjs';
 
+const EN_DICT_PATH = path.join(REPO_ROOT, 'client', 'public', 'assets', 'i18n', 'en.json');
+let cachedEnDict = null;
+function resolveEnKey(keyOrValue) {
+  if (!keyOrValue || typeof keyOrValue !== 'string' || !keyOrValue.includes('.')) return keyOrValue;
+  if (!cachedEnDict && fs.existsSync(EN_DICT_PATH)) {
+    cachedEnDict = JSON.parse(fs.readFileSync(EN_DICT_PATH, 'utf-8'));
+  }
+  let cur = cachedEnDict;
+  for (const part of keyOrValue.split('.')) {
+    if (!cur || typeof cur !== 'object') return keyOrValue;
+    cur = cur[part];
+  }
+  return typeof cur === 'string' ? cur : keyOrValue;
+}
+
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -19,9 +34,9 @@ function escapeHtml(value) {
 
 export function renderOperationHtml(templateHtml, op) {
   const canonicalUrl = `https://tools.acklet.com/${op.toolSlug}/${op.operationSlug}`;
-  const safeTitle = escapeHtml(op.title);
-  const safeDesc = escapeHtml(op.metaDescription);
-  const safeH1 = escapeHtml(op.h1);
+  const safeTitle = escapeHtml(resolveEnKey(op.title));
+  const safeDesc = escapeHtml(resolveEnKey(op.metaDescription));
+  const safeH1 = escapeHtml(resolveEnKey(op.h1));
 
   let html = templateHtml;
 

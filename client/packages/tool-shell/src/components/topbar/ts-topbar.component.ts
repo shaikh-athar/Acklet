@@ -22,7 +22,8 @@ import { ToolSidebarService } from '../../services/tool-sidebar.service';
 import { SidebarStateService } from '../../services/sidebar-state.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
-import { getToolsHubUrl, getPortalUrl } from '@acklet/shared';
+import { EN_TRANSLATIONS } from '../../i18n/en';
+import { getToolsHubUrl, getPortalUrl, hasI18nKey } from '@acklet/shared';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
@@ -32,6 +33,7 @@ import { TsHeaderUtilityBarComponent } from './ts-header-utility-bar.component';
 import { HlmKbdImports } from '../../helm/kbd';
 import { FAVORITES_KEY } from '../sidebar/ts-tool-list.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface SectionNavLink {
   id: string;
   label: string;
@@ -46,7 +48,7 @@ export interface SectionNavLink {
     TsIconComponent,
     TsAckletLogoComponent,
     TsHeaderUtilityBarComponent,
-    HlmKbdImports
+    HlmKbdImports, TranslocoPipe
   ],
   template: `
     <header class="ts-topbar-card" [class.has-openin]="!!openInCtx()" role="banner">
@@ -548,7 +550,7 @@ export interface SectionNavLink {
     .ts-nav-panel {
       position: absolute;
       top: calc(100% + 8px);
-      left: 16px;
+      inset-inline-start: 16px;
       width: 250px;
       border-radius: 16px;
       background: var(--bg-card, var(--card, #ffffff));
@@ -566,8 +568,8 @@ export interface SectionNavLink {
     }
 
     .ts-nav-panel.has-openin {
-      left: auto;
-      right: 16px;
+      inset-inline-start: auto;
+      inset-inline-end: 16px;
       width: 280px;
     }
 
@@ -615,7 +617,7 @@ export interface SectionNavLink {
     .ts-openin-dropdown {
       position: absolute;
       top: calc(100% + 8px);
-      right: 0;
+      inset-inline-end: 0;
       min-width: 268px;
       max-width: 320px;
       border-radius: 14px;
@@ -631,6 +633,10 @@ export interface SectionNavLink {
       box-sizing: border-box;
       transform-origin: top right;
       animation: tsTopbarPopoverOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    :host-context([dir='rtl']) .ts-openin-dropdown {
+      transform-origin: top left;
     }
 
     .ts-openin-dropdown.is-closing {
@@ -709,7 +715,7 @@ export interface SectionNavLink {
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      text-align: left;
+      text-align: start;
       box-sizing: border-box;
       overflow: hidden;
       transition: background-color 140ms ease, color 140ms ease;
@@ -989,7 +995,7 @@ export interface SectionNavLink {
       font-size: 14px;
       font-weight: 500;
       cursor: pointer;
-      text-align: left;
+      text-align: start;
       transition: background-color 150ms ease, color 150ms ease;
       user-select: none;
     }
@@ -1649,12 +1655,29 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     const t = this.tool();
     if (!sub) return '';
     if (t) {
-      const matched = (t.subItems || []).find(s => s.label === sub || s.id === sub);
+      const enLookup = (key: string): string | null => {
+        const parts = key.split('.');
+        let cur: any = EN_TRANSLATIONS;
+        for (const p of parts) {
+          if (!cur || typeof cur !== 'object') return null;
+          cur = cur[p];
+        }
+        return typeof cur === 'string' ? cur : null;
+      };
+      const matched = (t.subItems || []).find(s =>
+        s.label === sub ||
+        s.id === sub ||
+        enLookup(s.label) === sub ||
+        this.i18n.t(s.label) === sub
+      );
       if (matched) {
+        if (this.i18n.hasKey(matched.label)) {
+          return this.i18n.t(matched.label);
+        }
         return this.i18n.resolveToolName({ slug: t.slug + matched.path, name: matched.label });
       }
     }
-    return sub;
+    return this.i18n.hasKey(sub) ? this.i18n.t(sub) : sub;
   });
   readonly portalUrl = getPortalUrl();
   readonly hubUrl = getToolsHubUrl();
@@ -2083,7 +2106,10 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Custom nav links from registry if provided
     if (t.navLinks && t.navLinks.length > 0) {
-      return t.navLinks;
+      return t.navLinks.map(l => ({
+        ...l,
+        label: l.label === 'Tool' ? this.i18n.t('shell.nav.tool') : (hasI18nKey(l.label) ? this.i18n.t(l.label) : l.label),
+      }));
     }
 
     const links: SectionNavLink[] = [

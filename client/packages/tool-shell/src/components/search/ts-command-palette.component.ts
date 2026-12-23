@@ -10,6 +10,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { resolveToolIconEntry, ToolMappedIconComponent } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface CommandAction {
   id: string;
   title: string;
@@ -23,7 +24,7 @@ export interface CommandAction {
 @Component({
   selector: 'ts-command-palette',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div 

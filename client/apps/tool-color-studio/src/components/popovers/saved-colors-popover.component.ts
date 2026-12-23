@@ -5,18 +5,19 @@ import { FormsModule } from '@angular/forms';
 import { ColorStudioStateService } from '../../services/color-studio-state.service';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-saved-colors-popover',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="popover-backdrop" (click)="close.emit()"></div>
-    <div class="popover-panel animate-scale-in" role="dialog" aria-label="Saved Colors">
+    <div class="popover-panel animate-scale-in" role="dialog" [attr.aria-label]="'color-studio.savedColorsPopover.savedColorsAria' | transloco">
       <div class="popover-header">
         <div class="popover-title-row">
           <ts-icon name="bookmark" [size]="15" class="popover-icon" />
-          <h4 class="popover-title">Saved Colors</h4>
+          <h4 class="popover-title">{{ 'color-studio.savedColorsPopover.savedColorsAria' | transloco }}</h4>
           <span class="count-badge">{{ state.savedColorItems().length }}</span>
         </div>
         <div class="header-actions">
@@ -25,16 +26,16 @@ import { TsIconComponent } from '@acklet/tool-shell';
               type="button" 
               class="text-action-btn danger" 
               (click)="state.clearSavedColors()"
-              title="Clear all saved colors"
+              [attr.title]="'color-studio.savedColorsPopover.clearAllSavedColorsTitle' | transloco"
             >
-              Clear
+              {{ 'common.actions.clear' | transloco }}
             </button>
           }
           <button 
             type="button" 
             class="close-btn" 
             (click)="close.emit()" 
-            aria-label="Close popover"
+            [attr.aria-label]="'color-studio.colorHistoryPopover.closePopoverAria' | transloco"
           >
             <ts-icon name="x" [size]="14" />
           </button>
@@ -48,7 +49,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
           type="text" 
           class="save-name-input" 
           [(ngModel)]="colorName" 
-          placeholder="Name current color..." 
+          [placeholder]="'color-studio.savedColorsPopover.nameCurrentColorPlaceholder' | transloco" 
           maxlength="24"
           (keydown.enter)="saveCurrent()"
         />
@@ -56,10 +57,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
           type="button" 
           class="save-current-btn" 
           (click)="saveCurrent()"
-          title="Save active color to bookmarks"
+          [attr.title]="'color-studio.savedColorsPopover.saveActiveColorToBookmarksTitle' | transloco"
         >
           <ts-icon name="plus" [size]="14" />
-          <span>Save</span>
+          <span>{{ 'common.actions.save' | transloco }}</span>
         </button>
       </div>
 
@@ -67,8 +68,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
         @if (state.savedColorItems().length === 0) {
           <div class="empty-state">
             <ts-icon name="bookmark" [size]="24" class="empty-icon" />
-            <p class="empty-text">No saved colors yet.</p>
-            <span class="empty-subtext">Bookmark swatches above to quickly reuse them across modules.</span>
+            <p class="empty-text">{{ 'color-studio.savedColorsPopover.noSavedColorsYet' | transloco }}</p>
+            <span class="empty-subtext">{{ 'color-studio.savedColorsPopover.bookmarkSwatchesAboveToQuicklyReuse' | transloco }}</span>
           </div>
         } @else {
           <div class="saved-list">
@@ -81,7 +82,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                   class="saved-swatch"
                   [style.background-color]="item.hex"
                   (click)="selectColor(item.hex)"
-                  [title]="'Select ' + item.name"
+                  [title]="'color-studio.sharedColorBar.selectColorTooltip' | transloco : { v0: item.name }"
                   role="button"
                   tabindex="0"
                 ></div>
@@ -97,10 +98,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         (keydown.escape)="cancelEdit($event)"
                         maxlength="24"
                       />
-                      <button type="button" class="icon-tiny-btn confirm" (click)="commitEdit(item.id, $event)" title="Save name">
+                      <button type="button" class="icon-tiny-btn confirm" (click)="commitEdit(item.id, $event)" [attr.title]="'color-studio.savedColorsPopover.saveNameTitle' | transloco">
                         <ts-icon name="check" [size]="12" />
                       </button>
-                      <button type="button" class="icon-tiny-btn" (click)="cancelEdit($event)" title="Cancel">
+                      <button type="button" class="icon-tiny-btn" (click)="cancelEdit($event)" [attr.title]="'common.actions.cancel' | transloco">
                         <ts-icon name="x" [size]="12" />
                       </button>
                     </div>
@@ -111,8 +112,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
                         type="button" 
                         class="rename-trigger-btn" 
                         (click)="startEdit(item, $event)"
-                        title="Rename color"
-                        aria-label="Rename color"
+                        [attr.title]="'color-studio.savedColorsPopover.renameColorTitle' | transloco"
+                        [attr.aria-label]="'color-studio.savedColorsPopover.renameColorTitle' | transloco"
                       >
                         <ts-icon name="pencil" [size]="11" />
                       </button>
@@ -126,7 +127,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="icon-btn" 
                     (click)="copyHex(item.hex)"
-                    title="Copy HEX"
+                    [attr.title]="'color-studio.imageExtractorModule.copyHexTitle' | transloco"
                   >
                     <ts-icon name="copy" [size]="12" />
                   </button>
@@ -134,7 +135,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
                     type="button" 
                     class="icon-btn danger" 
                     (click)="state.removeSavedColor(item.id)"
-                    title="Delete bookmark"
+                    [attr.title]="'color-studio.savedColorsPopover.deleteBookmarkTitle' | transloco"
                   >
                     <ts-icon name="trash" [size]="12" />
                   </button>

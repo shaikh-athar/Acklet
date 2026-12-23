@@ -9,19 +9,20 @@ import { CommunityService, DiscussionRequest } from '../../../core/services/comm
 import { ToastService } from '../../../core/services/toast.service';
 import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-community-discussions',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, IconComponent, FallbackStateComponent, LoadingSkeletonComponent],
+  imports: [RouterLink, CommonModule, FormsModule, IconComponent, FallbackStateComponent, LoadingSkeletonComponent, TranslocoPipe],
   template: `
     <div class="community-root page-enter">
       <!-- Hero -->
       <section class="community-hero gradient-mesh">
         <div class="orb orb-brand" style="width:400px;height:400px;top:-10%;left:5%"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">Acklet Forum</span>
-          <h1 class="hero-title">Community Discussions</h1>
-          <p class="hero-subtitle">Discuss offline workflows, share integrations, and help other developers.</p>
+          <span class="badge badge-brand mb-3">{{ 'portal.discussions.ackletForum' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.discussions.communityDiscussions' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.discussions.discussOfflineWorkflowsShareIntegrations' | transloco }}</p>
         </div>
       </section>
 
@@ -30,7 +31,7 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
         <div class="container-main content-grid">
           <!-- Filters & Sidebar -->
           <div class="sidebar">
-            <h3 class="sidebar-title">Categories</h3>
+            <h3 class="sidebar-title">{{ 'portal.categories.categories' | transloco }}</h3>
             <div class="category-list">
               @for (cat of categories; track cat.id) {
                 <button class="cat-btn" [class.active]="selectedCat() === cat.id" (click)="selectedCat.set(cat.id)">
@@ -44,17 +45,17 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
           <!-- Threads List -->
           <div class="threads-pane">
             <div class="pane-header mb-6">
-              <h2 class="pane-title">Active Threads</h2>
+              <h2 class="pane-title">{{ 'portal.discussions.activeThreads' | transloco }}</h2>
               <button (click)="showModal.set(true)" class="btn btn-primary btn-sm flex items-center gap-2">
                 <app-icon name="plus" size="16"></app-icon>
-                Start Discussion
+                {{ 'portal.discussions.startDiscussion' | transloco }}
               </button>
             </div>
 
             @if (loading()) {
               <app-loading-skeleton type="card" [count]="3"></app-loading-skeleton>
             } @else if (filteredThreads().length === 0) {
-              <app-fallback-state type="EMPTY" title="No Discussions Found" message="Be the first to start a conversation in this category."></app-fallback-state>
+              <app-fallback-state type="EMPTY" [title]="'portal.discussions.noDiscussionsFoundTitle' | transloco" message="Be the first to start a conversation in this category."></app-fallback-state>
             } @else {
               <div class="threads-list">
                 @for (thread of filteredThreads(); track thread.id || thread.slug) {
@@ -92,7 +93,7 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
           <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-white/10 p-6 shadow-2xl space-y-6">
             <div class="flex items-center justify-between border-b border-white/5 pb-4">
-              <h3 class="text-lg font-bold text-white">Start New Discussion</h3>
+              <h3 class="text-lg font-bold text-white">{{ 'portal.discussions.startNewDiscussion' | transloco }}</h3>
               <button (click)="showModal.set(false)" class="text-slate-400 hover:text-white">
                 <app-icon name="x" size="20"></app-icon>
               </button>
@@ -100,33 +101,33 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
 
             <form (submit)="createDiscussion($event)" class="space-y-4">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Title *</label>
-                <input [(ngModel)]="newTitle" name="newTitle" type="text" placeholder="e.g. Best practices for offline WASM plugins" required class="w-full px-4 py-2.5 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+                <label class="block text-xs font-medium text-slate-300 mb-1">{{ 'portal.discussions.title' | transloco }}</label>
+                <input [(ngModel)]="newTitle" name="newTitle" type="text" [placeholder]="'portal.discussions.eGBestPracticesForOffline' | transloco" required class="w-full px-4 py-2.5 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Category *</label>
+                <label class="block text-xs font-medium text-slate-300 mb-1">{{ 'portal.discussions.category' | transloco }}</label>
                 <select [(ngModel)]="newCategory" name="newCategory" class="w-full px-4 py-2.5 text-sm rounded-xl bg-slate-800 border border-white/10 text-white focus:outline-none focus:border-cyan-500">
-                  <option value="general">General</option>
-                  <option value="help">Help & Support</option>
-                  <option value="ideas">Ideas & Feedback</option>
-                  <option value="showcase">Showcase</option>
+                  <option value="general">{{ 'portal.discussions.general' | transloco }}</option>
+                  <option value="help">{{ 'portal.discussions.helpSupport' | transloco }}</option>
+                  <option value="ideas">{{ 'portal.discussions.ideasFeedback' | transloco }}</option>
+                  <option value="showcase">{{ 'portal.discussions.showcase' | transloco }}</option>
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Content *</label>
-                <textarea [(ngModel)]="newContent" name="newContent" rows="4" placeholder="Detail your thoughts or questions..." required class="w-full px-4 py-2.5 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"></textarea>
+                <label class="block text-xs font-medium text-slate-300 mb-1">{{ 'portal.discussions.content' | transloco }}</label>
+                <textarea [(ngModel)]="newContent" name="newContent" rows="4" [placeholder]="'portal.discussions.detailYourThoughtsOrQuestionsPlaceholder' | transloco" required class="w-full px-4 py-2.5 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"></textarea>
               </div>
 
               <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/5">
-                <button type="button" (click)="showModal.set(false)" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancel</button>
+                <button type="button" (click)="showModal.set(false)" class="px-4 py-2 text-sm text-slate-400 hover:text-white">{{ 'common.actions.cancel' | transloco }}</button>
                 <button type="submit" [disabled]="submitting()" class="btn btn-primary px-5 py-2.5 text-sm font-medium rounded-xl flex items-center gap-2">
                   @if (submitting()) {
                     <app-icon name="loader" size="16" class="animate-spin"></app-icon>
-                    Posting...
+                    {{ 'portal.discussionDetails.posting' | transloco }}
                   } @else {
-                    Publish Discussion
+                    {{ 'portal.discussions.publishDiscussion' | transloco }}
                   }
                 </button>
               </div>

@@ -14,10 +14,11 @@ import { RemovalOptions } from '../../engine/metadata.models';
 import { formatByteSize } from '../../engine/binary-reader.util';
 import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-metadata-output',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmBadge, TsDropboxButtonComponent],
+  imports: [CommonModule, TsIconComponent, HlmBadge, TsDropboxButtonComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pm-output-wrapper pm-screen-enter">
@@ -28,17 +29,17 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
             @if (failedCount() === 0 && verifiedItems().length > 0) {
               <span class="pm-verified-pill is-verified">
                 <ts-icon name="shield-check" [size]="14" />
-                <span>Second-reader verified</span>
+                <span>{{ 'photo-metadata.metadataOutput.secondReaderVerified' | transloco }}</span>
               </span>
             } @else if (failedCount() > 0 && verifiedItems().length === 0) {
               <span class="pm-verified-pill is-fail">
                 <ts-icon name="alert-triangle" [size]="14" />
-                <span>Verification failed</span>
+                <span>{{ 'photo-metadata.metadataOutput.verificationFailed' | transloco }}</span>
               </span>
             } @else {
               <span class="pm-verified-pill is-warn">
                 <ts-icon name="alert-triangle" [size]="14" />
-                <span>Partial verification</span>
+                <span>{{ 'photo-metadata.metadataOutput.partialVerification' | transloco }}</span>
               </span>
             }
           </div>
@@ -55,7 +56,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
               (click)="downloadSingle.emit(verifiedItems()[0])"
             >
               <ts-icon name="download" [size]="16" class="pm-dl-icon" />
-              <span>Download</span>
+              <span>{{ 'common.actions.download' | transloco }}</span>
             </button>
           } @else if (verifiedItems().length > 1) {
             <button
@@ -92,7 +93,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
             (click)="backToInput.emit()"
           >
             <ts-icon name="arrow-left" [size]="15" class="pm-back-arrow" />
-            <span>Back to Review</span>
+            <span>{{ 'photo-metadata.metadataOutput.backToReview' | transloco }}</span>
           </button>
 
           <button
@@ -101,13 +102,13 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
             (click)="startOver.emit()"
           >
             <ts-icon name="refresh-cw" [size]="14" class="pm-reset-icon" />
-            <span>Start Over</span>
+            <span>{{ 'photo-metadata.metadataOutput.startOver' | transloco }}</span>
           </button>
         </div>
       </header>
 
       <!-- Output Cards Grid -->
-      <div class="pm-output-grid" role="list" aria-label="Cleaned photos">
+      <div class="pm-output-grid" role="list" [attr.aria-label]="'photo-metadata.metadataOutput.cleanedPhotosAria' | transloco">
         @for (item of items(); track item.id; let idx = $index) {
           <article
             class="pm-output-card"
@@ -140,7 +141,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                   </div>
                 } @else {
                   <div class="pm-card-sizes font-mono">
-                    Original: {{ formatBytes(item.fileSize) }}
+                    {{ 'photo-metadata.metadataOutput.original' | transloco : { v0: (formatBytes(item.fileSize)) } }}
                   </div>
                 }
               </div>
@@ -162,7 +163,7 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                   [attr.aria-expanded]="isExpanded(item.id)"
                   (click)="toggleDetails(item.id)"
                 >
-                  <span>Verification &amp; details</span>
+                  <span>{{ 'photo-metadata.metadataOutput.verificationAmpDetails' | transloco }}</span>
                   <ts-icon
                     name="chevron-down"
                     [size]="14"
@@ -186,15 +187,15 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
 
                       <div class="pm-card-detail-rows">
                         <div class="pm-detail-row">
-                          <span>Removed fields</span>
+                          <span>{{ 'photo-metadata.metadataOutput.removedFields' | transloco }}</span>
                           <strong>{{ res.removedTags.length }}</strong>
                         </div>
                         <div class="pm-detail-row">
-                          <span>Retained fields</span>
+                          <span>{{ 'photo-metadata.metadataOutput.retainedFields' | transloco }}</span>
                           <strong>{{ res.retainedTags.length }}</strong>
                         </div>
                         <div class="pm-detail-row">
-                          <span>Color profile preserved</span>
+                          <span>{{ 'photo-metadata.metadataOutput.colorProfilePreserved' | transloco }}</span>
                           <strong>{{ options().keepColorProfileAndOrientation && item.parsed.hasColorProfile ? 'Yes' : 'No' }}</strong>
                         </div>
                       </div>
@@ -209,9 +210,9 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                     type="button"
                     class="pm-card-preview-btn"
                     (click)="downloadCleanPreview.emit(item)"
-                    title="Extract & clean embedded JPEG preview for sharing"
+                    [attr.title]="'photo-metadata.metadataOutput.extractCleanEmbeddedJpegPreviewFor' | transloco"
                   >
-                    <span>Clean JPEG Preview</span>
+                    <span>{{ 'photo-metadata.metadataOutput.cleanJpegPreview' | transloco }}</span>
                   </button>
                 }
                 <button
@@ -220,14 +221,14 @@ import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
                   (click)="downloadSingle.emit(item)"
                 >
                   <ts-icon name="download" [size]="14" class="pm-dl-icon" />
-                  <span>Download</span>
+                  <span>{{ 'common.actions.download' | transloco }}</span>
                 </button>
               </div>
             } @else {
               <div class="pm-card-status-error" role="alert">
                 <ts-icon name="alert-triangle" [size]="16" class="pm-status-ico" />
                 <div class="pm-status-copy">
-                  <strong>Download blocked</strong>
+                  <strong>{{ 'photo-metadata.metadataOutput.downloadBlocked' | transloco }}</strong>
                   <span>{{ item.errorMessage || 'Verification failed: metadata still detected in output.' }}</span>
                 </div>
               </div>

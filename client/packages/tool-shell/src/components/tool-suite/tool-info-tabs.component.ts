@@ -11,6 +11,7 @@ import { TsFaqComponent } from '../primitive/ts-faq.component';
 import { ToolAdSlotComponent } from '../ad-slot/tool-ad-slot.component';
 import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
 
 @Component({
@@ -24,7 +25,7 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
     TsIconComponent,
     TsFaqComponent,
     ToolAdSlotComponent,
-    TsHelpfulRatingRowComponent
+    TsHelpfulRatingRowComponent, TranslocoPipe
   ],
   template: `
     @if (tool(); as currentTool) {

@@ -6,16 +6,19 @@ import {
   EventEmitter,
   ChangeDetectionStrategy,
   computed,
+  inject,
   signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UiTheme, SemanticToken } from '../../models/theme.models';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
+import { translateThemeName, translateSwatchRole } from '../../utils/color-i18n';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-theme-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -28,40 +31,40 @@ import { TsIconComponent } from '@acklet/tool-shell';
       tabindex="0"
       (keydown.enter)="onCardClick($event)"
       (keydown.space)="$event.preventDefault(); onCardClick($event)"
-      [attr.aria-label]="'View ' + theme.name + ' color palette'"
+      [attr.aria-label]="'color-studio.themeCard.viewPaletteAria' | transloco : { v0: translateThemeName(theme.name) }"
     >
       
       <!-- Card Header -->
       <div class="card-header">
         <div class="header-info">
           <div class="name-row">
-            <h3 class="theme-name" [title]="theme.name">{{ theme.name }}</h3>
+            <h3 class="theme-name" [title]="translateThemeName(theme.name)">{{ translateThemeName(theme.name) }}</h3>
           </div>
           <div class="meta-row">
-            <span class="category-tag">{{ theme.category }}</span>
+            <span class="category-tag">{{ categoryKey(theme.category) | transloco }}</span>
             <span class="style-dot">•</span>
-            <span class="style-tag">{{ theme.style }}</span>
+            <span class="style-tag">{{ styleKey(theme.style) | transloco }}</span>
           </div>
         </div>
 
         <div class="header-badges-actions">
-          <span *ngIf="isSaved || theme.favorite" class="saved-pill-badge" title="Saved to your library">
+          <span *ngIf="isSaved || theme.favorite" class="saved-pill-badge" [attr.title]="'color-studio.themeCard.savedToYourLibraryTitle' | transloco">
             <ts-icon name="bookmark" [size]="10" />
-            <span>Saved</span>
+            <span>{{ 'color-studio.themeCard.saved' | transloco }}</span>
           </span>
           <span class="mode-badge" [class.dark]="theme.mode === 'dark'">
-            {{ theme.mode === 'dark' ? 'Dark' : 'Light' }}
+            {{ (theme.mode === 'dark' ? 'color-studio.paletteModule.dark' : 'color-studio.paletteModule.light') | transloco }}
           </span>
         </div>
       </div>
 
       <!-- Color Composition Swatches -->
-      <div class="swatches-strip" title="Key semantic colors">
+      <div class="swatches-strip" [attr.title]="'color-studio.themeCard.keySemanticColorsTitle' | transloco">
         <div 
           *ngFor="let swatch of keySwatches()" 
           class="swatch-dot"
           [style.background-color]="swatch.hex"
-          [title]="swatch.name + ': ' + swatch.hex"
+          [title]="translateSwatchRole(swatch.name) + ': ' + swatch.hex"
         ></div>
       </div>
 
@@ -101,7 +104,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
               <!-- Mini Action Row -->
               <div class="mini-action-row">
                 <div class="mini-btn-primary">
-                  <span>Action</span>
+                  <span>{{ 'color-studio.themeCard.action' | transloco }}</span>
                 </div>
                 <div class="mini-btn-secondary"></div>
               </div>
@@ -116,10 +119,10 @@ import { TsIconComponent } from '@acklet/tool-shell';
           type="button" 
           class="action-btn view-btn"
           (click)="view.emit(theme)"
-          title="Open complete color system & live playground"
+          [attr.title]="'color-studio.themeCard.openCompleteColorSystemLivePlayground' | transloco"
         >
           <ts-icon name="eye" [size]="13" />
-          <span>View Theme</span>
+          <span>{{ 'color-studio.themeCard.viewTheme' | transloco }}</span>
         </button>
 
         <div class="secondary-actions">
@@ -128,8 +131,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
             class="action-btn icon-btn"
             [class.saved]="isSaved || theme.favorite"
             (click)="onSave($event)"
-            [title]="(isSaved || theme.favorite) ? 'Saved in library (click to unsave)' : 'Save theme to library'"
-            aria-label="Save theme"
+            [title]="((isSaved || theme.favorite) ? 'color-studio.themeCard.savedInLibraryTitle' : 'color-studio.themeCard.saveToLibraryTitle') | transloco"
+            [attr.aria-label]="'color-studio.themeCard.saveThemeAria' | transloco"
           >
             <ts-icon name="bookmark" [size]="13" />
           </button>
@@ -138,8 +141,8 @@ import { TsIconComponent } from '@acklet/tool-shell';
             type="button" 
             class="action-btn icon-btn"
             (click)="onExport($event)"
-            title="Export theme tokens"
-            aria-label="Export theme"
+            [attr.title]="'color-studio.themeCard.exportThemeTokensTitle' | transloco"
+            [attr.aria-label]="'color-studio.themeCard.exportThemeAria' | transloco"
           >
             <ts-icon name="download" [size]="13" />
           </button>
@@ -734,5 +737,18 @@ export class ThemeCardComponent {
     event.stopPropagation();
     this.toggleFavorite.emit(this.theme.id);
   }
+
+  public categoryKey(category?: string): string {
+    const slug = (category || 'modern-saas').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `color-studio.paletteModule.categories.${slug}`;
+  }
+
+  public styleKey(style?: string): string {
+    const slug = (style || 'modern').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `color-studio.paletteModule.styles.${slug}`;
+  }
+
+  public readonly translateThemeName = translateThemeName;
+  public readonly translateSwatchRole = translateSwatchRole;
 }
 

@@ -14,6 +14,7 @@ import { ColorValidatorService } from '../../services/color-validator.service';
 import { QrGradientOptions, DEFAULT_GRADIENT_OPTIONS } from '../../models/qr-generator.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PremiumPalette {
   id: string;
   name: string;
@@ -49,7 +50,7 @@ export interface GradientPreset {
 @Component({
   selector: 'app-color-customizer',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="color-customizer-root">
@@ -57,16 +58,16 @@ export interface GradientPreset {
       <div class="customizer-header">
         <label class="customizer-label">
           <ts-icon name="palette" class="section-icon" />
-          <span>Colors & Contrast</span>
+          <span>{{ 'qr-generator.colorCustomizer.colorsContrast' | transloco }}</span>
         </label>
         <button
           type="button"
           class="swap-btn"
-          title="Swap foreground and background colors"
+          [attr.title]="'qr-generator.colorCustomizer.swapForegroundAndBackgroundColorsTitle' | transloco"
           (click)="swapColors()"
         >
           <ts-icon name="arrow-left-right" class="swap-icon" />
-          <span>Swap</span>
+          <span>{{ 'qr-generator.colorCustomizer.swap' | transloco }}</span>
         </button>
       </div>
 
@@ -75,7 +76,7 @@ export interface GradientPreset {
         <!-- Target 1: Foreground Modules -->
         <div class="color-target-card">
           <div class="target-card-header">
-            <span class="target-title">Foreground Modules</span>
+            <span class="target-title">{{ 'qr-generator.colorCustomizer.foregroundModules' | transloco }}</span>
           </div>
           <div class="picker-input-row">
             <input
@@ -83,7 +84,7 @@ export interface GradientPreset {
               class="native-color-picker"
               [value]="foregroundColor()"
               (change)="onFgPickerChange($event)"
-              aria-label="Foreground color picker"
+              [attr.aria-label]="'qr-generator.colorCustomizer.foregroundColorPickerAria' | transloco"
             />
             <input
               type="text"
@@ -92,7 +93,7 @@ export interface GradientPreset {
               (ngModelChange)="onFgTextChange($event)"
               placeholder="#000000"
               maxlength="7"
-              aria-label="Foreground hex code"
+              [attr.aria-label]="'qr-generator.colorCustomizer.foregroundHexCodeAria' | transloco"
             />
           </div>
         </div>
@@ -100,7 +101,7 @@ export interface GradientPreset {
         <!-- Target 2: Background Canvas -->
         <div class="color-target-card">
           <div class="target-card-header">
-            <span class="target-title">Background Canvas</span>
+            <span class="target-title">{{ 'qr-generator.colorCustomizer.backgroundCanvas' | transloco }}</span>
           </div>
           <div class="picker-input-row">
             <input
@@ -108,7 +109,7 @@ export interface GradientPreset {
               class="native-color-picker"
               [value]="backgroundColor()"
               (change)="onBgPickerChange($event)"
-              aria-label="Background color picker"
+              [attr.aria-label]="'qr-generator.colorCustomizer.backgroundColorPickerAria' | transloco"
             />
             <input
               type="text"
@@ -117,7 +118,7 @@ export interface GradientPreset {
               (ngModelChange)="onBgTextChange($event)"
               placeholder="#FFFFFF"
               maxlength="7"
-              aria-label="Background hex code"
+              [attr.aria-label]="'qr-generator.colorCustomizer.backgroundHexCodeAria' | transloco"
             />
           </div>
         </div>
@@ -128,9 +129,9 @@ export interface GradientPreset {
         <!-- Group 1: Classic and Light -->
         <div class="palette-category-block">
           <div class="section-sub-header">
-            <span class="presets-caption">Classic and Light ({{ classicPalettes.length }})</span>
+            <span class="presets-caption">{{ 'qr-generator.colorCustomizer.classicAndLight' | transloco : { v0: (classicPalettes.length) } }}</span>
           </div>
-          <div class="palettes-grid" role="region" aria-label="Classic and Light color palette presets">
+          <div class="palettes-grid" role="region" [attr.aria-label]="'qr-generator.colorCustomizer.classicAndLightColorPalettePresets' | transloco">
             @for (palette of classicPalettes; track palette.id) {
               <button
                 type="button"
@@ -145,7 +146,7 @@ export interface GradientPreset {
                 <div class="palette-preview-wrap" [innerHTML]="palette.safeThumbnail"></div>
                 <span class="palette-title">{{ palette.name }}</span>
                 @if (isPaletteActive(palette)) {
-                  <div class="palette-check-badge" aria-label="Selected">
+                  <div class="palette-check-badge" [attr.aria-label]="'qr-generator.colorCustomizer.selectedAria' | transloco">
                     <ts-icon name="check" class="check-pip-icon" />
                   </div>
                 }
@@ -158,11 +159,11 @@ export interface GradientPreset {
         <div class="palette-category-block">
           <div class="section-sub-header">
             <div class="category-title-wrap">
-              <span class="presets-caption">Dark premium</span>
-              <span class="dark-tag-pill">Dark premium</span>
+              <span class="presets-caption">{{ 'qr-generator.colorCustomizer.darkPremium' | transloco }}</span>
+              <span class="dark-tag-pill">{{ 'qr-generator.colorCustomizer.darkPremium' | transloco }}</span>
             </div>
           </div>
-          <div class="palettes-grid" role="region" aria-label="Dark premium color palette presets">
+          <div class="palettes-grid" role="region" [attr.aria-label]="'qr-generator.colorCustomizer.darkPremiumColorPalettePresetsAria' | transloco">
             @for (palette of darkPremiumPalettes; track palette.id) {
               <button
                 type="button"
@@ -177,7 +178,7 @@ export interface GradientPreset {
                 <div class="palette-preview-wrap" [innerHTML]="palette.safeThumbnail"></div>
                 <span class="palette-title">{{ palette.name }}</span>
                 @if (isPaletteActive(palette)) {
-                  <div class="palette-check-badge" aria-label="Selected">
+                  <div class="palette-check-badge" [attr.aria-label]="'qr-generator.colorCustomizer.selectedAria' | transloco">
                     <ts-icon name="check" class="check-pip-icon" />
                   </div>
                 }
@@ -191,7 +192,7 @@ export interface GradientPreset {
       @if (isDarkPremiumActive()) {
         <div class="inverted-info-row slide-fade-up" role="note">
           <ts-icon name="info" class="info-icon" />
-          <span class="info-text">Inverted code: works on most modern phones; test before printing.</span>
+          <span class="info-text">{{ 'qr-generator.colorCustomizer.invertedCodeWorksOnMostModern' | transloco }}</span>
         </div>
       }
 
@@ -200,13 +201,13 @@ export interface GradientPreset {
         <div class="warning-alert-row slide-fade-up" role="alert">
           <ts-icon name="alert-triangle" class="alert-icon" />
           <span class="warning-text">
-            Low scanner contrast ({{ contrast().ratio.toFixed(1) }}:1): Ensure modules are clearly distinct from the background for faster camera scanning.
+            {{ 'qr-generator.colorCustomizer.lowScannerContrast1EnsureModules' | transloco : { v0: (contrast().ratio.toFixed(1)) } }}
           </span>
         </div>
       } @else {
         <div class="contrast-ok-row slide-fade-up">
           <ts-icon name="check-circle" class="check-icon" />
-          <span class="ok-text">Optimal Contrast ({{ contrast().ratio.toFixed(1) }}:1): High scan reliability across all mobile cameras</span>
+          <span class="ok-text">{{ 'qr-generator.colorCustomizer.optimalContrast1HighScanReliability' | transloco : { v0: (contrast().ratio.toFixed(1)) } }}</span>
         </div>
       }
     </div>

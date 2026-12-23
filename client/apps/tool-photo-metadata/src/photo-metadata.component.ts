@@ -12,11 +12,10 @@ import {
 import { CommonModule } from '@angular/common';
 import {
   TsIconComponent,
-  ToolToastComponent,
   FileTransferService,
   CloudClipboardService,
 } from '@acklet/tool-shell';
-import { resolveActiveOperationFromLocation } from '@acklet/shared';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import { ACCEPTED_IMAGE_MIMES, FILE_PICKER_ACCEPT } from './engine/binary-reader.util';
 import { PhotoMetadataStateService } from './services/photo-metadata-state.service';
 import { MetadataUploadLandingComponent } from './components/upload-landing/metadata-upload-landing.component';
@@ -25,17 +24,17 @@ import { RemovalPanelComponent } from './components/removal-panel/removal-panel.
 import { MetadataOutputComponent } from './components/metadata-output/metadata-output.component';
 import { PopularMetadataTaskChip } from './config/hero-lines.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-photo-metadata-tool',
   standalone: true,
   imports: [
     CommonModule,
     TsIconComponent,
-    ToolToastComponent,
     MetadataUploadLandingComponent,
     MetadataReviewComponent,
     RemovalPanelComponent,
-    MetadataOutputComponent,
+    MetadataOutputComponent, TranslocoPipe,
   ],
   host: {
     '[class.has-items]': 'state.currentScreen() !== "landing"',
@@ -111,7 +110,7 @@ export class PhotoMetadataComponent {
     }
 
     if (typeof navigator === 'undefined' || !navigator.clipboard?.read) {
-      this.state.showToast('Press Ctrl+V (or ⌘V) to paste an image from your clipboard.', 'info');
+      this.state.showToast(tKey('photo-metadata.photoMetadata.pressCtrlVOrVTo'), 'info');
       return;
     }
 
@@ -130,10 +129,10 @@ export class PhotoMetadataComponent {
       if (files.length > 0) {
         await this.handleIncomingFiles(files);
       } else {
-        this.state.showToast('No supported image found in clipboard.', 'warning');
+        this.state.showToast(tKey('photo-metadata.photoMetadata.noSupportedImageFoundInClipboard'), 'warning');
       }
     } catch {
-      this.state.showToast('Press Ctrl+V (or ⌘V) to paste an image from your clipboard.', 'info');
+      this.state.showToast(tKey('photo-metadata.photoMetadata.pressCtrlVOrVTo'), 'info');
     }
   }
 

@@ -4,10 +4,11 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { LinkPreviewData } from '../../models/temp-email.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-link-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="modal-backdrop animate-fade-in" (click)="close.emit()" role="dialog" aria-modal="true" aria-labelledby="preview-title">
       <div class="modal-dialog" (click)="$event.stopPropagation()">

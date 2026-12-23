@@ -23,10 +23,11 @@ import {
   DynamicMultiUrlContent
 } from '../../models/qr-generator.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-landing-viewer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="landing-container">
@@ -35,7 +36,7 @@ import {
         <a routerLink="/qr-generator" class="landing-brand">
           <span class="brand-badge">Acklet</span>
           <span class="brand-divider">/</span>
-          <span class="brand-title">QR Hub</span>
+          <span class="brand-title">{{ 'qr-generator.landingViewer.qrHub' | transloco }}</span>
         </a>
       </header>
 
@@ -44,8 +45,8 @@ import {
         @if (isLoading()) {
           <div class="status-card loading-card">
             <div class="spinner" aria-hidden="true"></div>
-            <h2 class="status-title">Loading Destination...</h2>
-            <p class="status-desc">Fetching hosted content for this QR code.</p>
+            <h2 class="status-title">{{ 'qr-generator.landingViewer.loadingDestination' | transloco }}</h2>
+            <p class="status-desc">{{ 'qr-generator.landingViewer.fetchingHostedContentForThisQr' | transloco }}</p>
           </div>
         }
 
@@ -53,11 +54,11 @@ import {
         @else if (error()) {
           <div class="status-card error-card">
             <ts-icon name="alert-triangle" class="status-icon error-icon" />
-            <h2 class="status-title">QR Code Not Found</h2>
+            <h2 class="status-title">{{ 'qr-generator.landingViewer.qrCodeNotFound' | transloco }}</h2>
             <p class="status-desc">{{ error() }}</p>
             <a routerLink="/qr-generator" class="btn-primary">
               <ts-icon name="arrow-left" />
-              <span>Go to QR Generator</span>
+              <span>{{ 'qr-generator.landingViewer.goToQrGenerator' | transloco }}</span>
             </a>
           </div>
         }
@@ -66,9 +67,9 @@ import {
         @else if (isPaused()) {
           <div class="status-card warning-card">
             <ts-icon name="pause-circle" class="status-icon warn-icon" />
-            <h2 class="status-title">This QR Code is Temporarily Paused</h2>
+            <h2 class="status-title">{{ 'qr-generator.landingViewer.thisQrCodeIsTemporarilyPaused' | transloco }}</h2>
             <p class="status-desc">
-              The owner of this link has temporarily paused traffic. Please check back later.
+              {{ 'qr-generator.landingViewer.theOwnerOfThisLinkHas' | transloco }}
             </p>
           </div>
         }
@@ -77,9 +78,9 @@ import {
         @else if (isExpired()) {
           <div class="status-card warning-card">
             <ts-icon name="clock" class="status-icon warn-icon" />
-            <h2 class="status-title">This QR Code has Expired</h2>
+            <h2 class="status-title">{{ 'qr-generator.landingViewer.thisQrCodeHasExpired' | transloco }}</h2>
             <p class="status-desc">
-              The campaign or temporary link associated with this QR code has reached its expiration date.
+              {{ 'qr-generator.landingViewer.theCampaignOrTemporaryLinkAssociated' | transloco }}
             </p>
           </div>
         }
@@ -88,9 +89,9 @@ import {
         @else if (isPasswordGateOpen()) {
           <div class="status-card auth-card">
             <ts-icon name="lock" class="status-icon auth-icon" />
-            <h2 class="status-title">Protected Content</h2>
+            <h2 class="status-title">{{ 'qr-generator.landingViewer.protectedContent' | transloco }}</h2>
             <p class="status-desc">
-              Please enter the passcode or PIN set by the creator to view this content.
+              {{ 'qr-generator.landingViewer.pleaseEnterThePasscodeOrPin' | transloco }}
             </p>
 
             <form class="auth-form" (ngSubmit)="submitPassword()">
@@ -98,7 +99,7 @@ import {
                 <input
                   type="password"
                   class="auth-input"
-                  placeholder="Enter passcode..."
+                  [placeholder]="'qr-generator.landingViewer.enterPasscodePlaceholder' | transloco"
                   [value]="passwordInput()"
                   (input)="onPasswordInput($event)"
                   autocomplete="current-password"
@@ -153,7 +154,7 @@ import {
                       rel="noopener noreferrer"
                     >
                       <ts-icon name="download" />
-                      <span>Download PDF</span>
+                      <span>{{ 'qr-generator.landingViewer.downloadPdf' | transloco }}</span>
                     </a>
                   </div>
 
@@ -162,12 +163,12 @@ import {
                       <iframe
                         [src]="sanitizedPdfUrl()"
                         class="pdf-iframe"
-                        title="Embedded PDF Document"
+                        [attr.title]="'qr-generator.landingViewer.embeddedPdfDocumentTitle' | transloco"
                       ></iframe>
                     </div>
                   }
                 } @else {
-                  <p class="no-asset-msg">No PDF file is currently attached to this QR code.</p>
+                  <p class="no-asset-msg">{{ 'qr-generator.landingViewer.noPdfFileIsCurrentlyAttached' | transloco }}</p>
                 }
               </div>
             }
@@ -185,10 +186,10 @@ import {
 
                 <!-- Dietary Legend -->
                 <div class="dietary-legend">
-                  <span class="legend-pill"><span class="dot vegan"></span>Vegan</span>
-                  <span class="legend-pill"><span class="dot veg"></span>Vegetarian</span>
-                  <span class="legend-pill"><span class="dot gf"></span>Gluten-Free</span>
-                  <span class="legend-pill"><span class="dot spicy"></span>Spicy</span>
+                  <span class="legend-pill"><span class="dot vegan"></span>{{ 'qr-generator.landingViewer.vegan' | transloco }}</span>
+                  <span class="legend-pill"><span class="dot veg"></span>{{ 'qr-generator.landingViewer.vegetarian' | transloco }}</span>
+                  <span class="legend-pill"><span class="dot gf"></span>{{ 'qr-generator.landingViewer.glutenFree' | transloco }}</span>
+                  <span class="legend-pill"><span class="dot spicy"></span>{{ 'qr-generator.landingViewer.spicy' | transloco }}</span>
                 </div>
 
                 <!-- Menu Sections -->
@@ -233,7 +234,7 @@ import {
                   <h1 class="coupon-title">{{ couponContent().title || data.title }}</h1>
                   
                   <div class="promo-code-box">
-                    <span class="promo-label">Use Promo Code:</span>
+                    <span class="promo-label">{{ 'qr-generator.landingViewer.usePromoCode' | transloco }}</span>
                     <div class="code-copy-row">
                       <code class="promo-code">{{ couponContent().couponCode }}</code>
                       <button
@@ -250,7 +251,7 @@ import {
                   @if (couponContent().validUntil) {
                     <p class="validity-text">
                       <ts-icon name="calendar" class="val-icon" />
-                      <span>Valid until: <strong>{{ couponContent().validUntil }}</strong></span>
+                      <span>{{ 'qr-generator.landingViewer.validUntil' | transloco }} <strong>{{ couponContent().validUntil }}</strong></span>
                     </p>
                   }
 
@@ -268,7 +269,7 @@ import {
 
                   @if (couponContent().terms) {
                     <div class="terms-box">
-                      <h4 class="terms-title">Terms & Conditions</h4>
+                      <h4 class="terms-title">{{ 'qr-generator.landingViewer.termsConditions' | transloco }}</h4>
                       <p class="terms-text">{{ couponContent().terms }}</p>
                     </div>
                   }
@@ -291,7 +292,7 @@ import {
                   @if (vcardContent().title || vcardContent().company) {
                     <p class="vcard-role">
                       {{ vcardContent().title }}
-                      @if (vcardContent().title && vcardContent().company) { &bull; }
+                      @if (vcardContent().title && vcardContent().company) { {{ 'qr-generator.landingViewer.bull' | transloco }} }
                       {{ vcardContent().company }}
                     </p>
                   }
@@ -305,7 +306,7 @@ import {
                     (click)="downloadVcf()"
                   >
                     <ts-icon name="user-plus" />
-                    <span>Save Contact to Phone</span>
+                    <span>{{ 'qr-generator.landingViewer.saveContactToPhone' | transloco }}</span>
                   </button>
                 </div>
 
@@ -315,7 +316,7 @@ import {
                     <a [href]="'tel:' + vcardContent().phone" class="contact-link-row">
                       <div class="link-icon-box"><ts-icon name="phone" /></div>
                       <div class="link-info">
-                        <span class="link-label">Phone</span>
+                        <span class="link-label">{{ 'qr-generator.landingViewer.phone' | transloco }}</span>
                         <span class="link-value">{{ vcardContent().phone }}</span>
                       </div>
                     </a>
@@ -325,7 +326,7 @@ import {
                     <a [href]="'mailto:' + vcardContent().email" class="contact-link-row">
                       <div class="link-icon-box"><ts-icon name="mail" /></div>
                       <div class="link-info">
-                        <span class="link-label">Email</span>
+                        <span class="link-label">{{ 'qr-generator.dynamicManager.email' | transloco }}</span>
                         <span class="link-value">{{ vcardContent().email }}</span>
                       </div>
                     </a>
@@ -335,7 +336,7 @@ import {
                     <a [href]="vcardContent().website" target="_blank" rel="noopener noreferrer" class="contact-link-row">
                       <div class="link-icon-box"><ts-icon name="globe" /></div>
                       <div class="link-info">
-                        <span class="link-label">Website</span>
+                        <span class="link-label">{{ 'qr-generator.dynamicManager.website' | transloco }}</span>
                         <span class="link-value">{{ vcardContent().website }}</span>
                       </div>
                     </a>
@@ -345,7 +346,7 @@ import {
                     <div class="contact-link-row">
                       <div class="link-icon-box"><ts-icon name="map-pin" /></div>
                       <div class="link-info">
-                        <span class="link-label">Address</span>
+                        <span class="link-label">{{ 'qr-generator.landingViewer.address' | transloco }}</span>
                         <span class="link-value">{{ vcardContent().address }}</span>
                       </div>
                     </div>
@@ -389,9 +390,9 @@ import {
               <div class="viewer-card redirect-card">
                 <ts-icon name="link-2" class="redirect-icon" />
                 <h1 class="redirect-title">{{ data.title }}</h1>
-                <p class="redirect-sub">Click below to proceed to the destination:</p>
+                <p class="redirect-sub">{{ 'qr-generator.landingViewer.clickBelowToProceedToThe' | transloco }}</p>
                 <a [href]="data.targetUrl" class="btn-primary btn-cta">
-                  <span>Open Destination</span>
+                  <span>{{ 'qr-generator.landingViewer.openDestination' | transloco }}</span>
                   <ts-icon name="arrow-right" />
                 </a>
               </div>
@@ -401,7 +402,7 @@ import {
       </main>
 
       <footer class="landing-footer">
-        <p>Powered by <a [href]="portalUrl" class="footer-link">Acklet</a> &bull; Privacy-First Online Tools</p>
+        <p>{{ 'qr-generator.landingViewer.poweredBy' | transloco }} <a [href]="portalUrl" class="footer-link">Acklet</a> {{ 'qr-generator.landingViewer.bullPrivacyFirstOnlineTools' | transloco }}</p>
       </footer>
     </div>
   `,
@@ -412,7 +413,7 @@ import {
       min-height: 100vh;
       background: var(--bg-surface-canvas, #09090b);
       color: var(--text-color-primary, #f4f4f5);
-      font-family: var(--font-body, system-ui, -apple-system, sans-serif);
+      font-family: var(--ts-font-sans, 'Scoutie Sans', sans-serif);
       --accent: #3b82f6;
       --accent-strong: #2563eb;
       --accent-soft: rgba(59, 130, 246, 0.12);

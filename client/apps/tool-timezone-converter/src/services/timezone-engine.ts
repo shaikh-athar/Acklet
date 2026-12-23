@@ -1,4 +1,5 @@
 // apps/tool-timezone-converter/src/services/timezone-engine.ts
+import { getActiveI18nLocale, hasI18nKey, tKey } from '@acklet/shared';
 import {
   ConvertedZoneResult,
   DstTransitionStatus,
@@ -212,7 +213,22 @@ export function getSupportedIanaZones(): string[] {
   return [...FALLBACK_ZONES];
 }
 
+export function toTimezoneCityKey(zoneId: string): string {
+  if (zoneId === 'UTC' || zoneId === 'Etc/UTC') return 'utc';
+  const modern = CLDR_MODERN_ZONE_MAP[zoneId] ?? zoneId;
+  return modern.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+export function toTimezoneRegionKey(zoneId: string): string {
+  if (zoneId === 'UTC' || zoneId === 'Etc/UTC') return 'universal';
+  const parts = zoneId.split('/');
+  if (parts.length <= 1) return zoneId.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  return parts.slice(0, -1).join('_').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
 export function formatZoneCity(zoneId: string): string {
+  const key = `timezone.cities.${toTimezoneCityKey(zoneId)}`;
+  if (hasI18nKey(key)) return tKey(key);
   if (zoneId === 'UTC' || zoneId === 'Etc/UTC') return 'UTC';
   const parts = zoneId.split('/');
   const leaf = parts[parts.length - 1] || zoneId;
@@ -220,22 +236,27 @@ export function formatZoneCity(zoneId: string): string {
 }
 
 export function formatZoneRegion(zoneId: string): string {
+  const key = `timezone.regions.${toTimezoneRegionKey(zoneId)}`;
+  if (hasI18nKey(key)) return tKey(key);
   if (zoneId === 'UTC' || zoneId === 'Etc/UTC') return 'Universal';
   const parts = zoneId.split('/');
   if (parts.length <= 1) return zoneId;
   return parts.slice(0, -1).join(' / ').replace(/_/g, ' ');
 }
 
-let cachedCatalog: ZoneCatalogEntry[] | null = null;
+const catalogByLocale = new Map<string, ZoneCatalogEntry[]>();
 
 export function getZoneCatalog(): ZoneCatalogEntry[] {
-  if (cachedCatalog) return cachedCatalog;
+  const loc = getActiveI18nLocale();
+  const cached = catalogByLocale.get(loc);
+  if (cached) return cached;
   const zones = getSupportedIanaZones();
-  cachedCatalog = zones.map((id) => {
+  const built = zones.map((id) => {
     const city = formatZoneCity(id);
     const region = formatZoneRegion(id);
+    const rawLeaf = (id === 'UTC' || id === 'Etc/UTC') ? 'UTC' : (id.split('/').pop() || id).replace(/_/g, ' ');
     const aliases = ZONE_SEARCH_ALIASES[id] ?? [];
-    const searchTokens = [id, city, region, ...aliases].join(' ').toLowerCase();
+    const searchTokens = [id, city, rawLeaf, region, ...aliases].join(' ').toLowerCase();
     return {
       id,
       city,
@@ -244,7 +265,8 @@ export function getZoneCatalog(): ZoneCatalogEntry[] {
       aliases,
     };
   });
-  return cachedCatalog;
+  catalogByLocale.set(loc, built);
+  return built;
 }
 
 export function getZonedWallParts(epochMs: number, timeZone: string): ZonedWallParts {
@@ -610,8 +632,12 @@ export function resolveSourceDateTime(
   };
 }
 
-export function formatMinutesDifference(diffMinutes: number, zeroLabel = 'Same time'): string {
-  if (diffMinutes === 0) return zeroLabel;
+export function formatMinutesDifference(diffMinutes: number, zeroLabel?: string): string {
+  if (diffMinutes === 0) {
+    if (zeroLabel === 'Same as source') return tKey('timezone.convert.sameAsSource');
+    if (zeroLabel === 'Your zone') return tKey('timezone.common.yourZone');
+    return zeroLabel ?? tKey('timezone.common.sameTime');
+  }
   const sign = diffMinutes > 0 ? '+' : '-';
   const abs = Math.abs(diffMinutes);
   const hours = Math.floor(abs / 60);
@@ -677,10 +703,12 @@ export function computeCalendarDayDelta(
 }
 
 export function formatDayDeltaLabel(dayDelta: number): string {
-  if (dayDelta === 0) return 'Same day';
-  if (dayDelta === 1) return '+1 day (Next day)';
-  if (dayDelta === -1) return '-1 day (Previous day)';
-  return dayDelta > 0 ? `+${dayDelta} days` : `${dayDelta} days`;
+  if (dayDelta === 0) return tKey('timezone.convert.sameDay');
+  if (dayDelta === 1) return tKey('timezone.convert.nextDayLong');
+  if (dayDelta === -1) return tKey('timezone.convert.prevDayLong');
+  return dayDelta > 0
+    ? tKey('timezone.convert.daysPlus', { count: dayDelta })
+    : tKey('timezone.convert.daysMinus', { count: Math.abs(dayDelta) });
 }
 
 export function convertToTargetZone(

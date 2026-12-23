@@ -1,6 +1,7 @@
 // apps/tool-image-compressor/src/services/compressor-validation.service.ts
 import { Injectable, inject } from '@angular/core';
 import { getFileFingerprint as sharedFileFingerprint } from '@acklet/shared';
+import { getCompressorI18n, tc } from './compressor-i18n.util';
 import {
   FormatCapabilities,
   ImageItem,
@@ -36,6 +37,10 @@ for (const [key, entry] of Object.entries(FORMAT_REGISTRY)) {
 })
 export class CompressorValidationService {
   private readonly decoder: ImageDecoderService;
+
+  private get i18n() {
+    return getCompressorI18n();
+  }
 
   constructor() {
     try {
@@ -162,7 +167,7 @@ export class CompressorValidationService {
           }
         };
         img.onerror = () => {
-          reject(new Error(`Failed to decode image "${file.name}". The file may be corrupted or unsupported.`));
+          reject(new Error(tc(this.i18n, 'image-compressor.validation.decodeCorrupted', { name: file.name })));
         };
         img.src = previewUrl;
       });
@@ -194,7 +199,10 @@ export class CompressorValidationService {
         previewUrlOverride
       };
     } catch (err: any) {
-      throw new Error(`Failed to decode image "${file.name}": ${err.message || 'Corrupted or unsupported stream.'}`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.decodeFailedWithReason', {
+        name: file.name,
+        reason: err.message || tc(this.i18n, 'image-compressor.validation.corruptedStream')
+      }));
     }
   }
 
@@ -203,17 +211,17 @@ export class CompressorValidationService {
    */
   validateDimensions(width: number, height: number): void {
     if (width <= 0 || height <= 0) {
-      throw new Error(`Invalid image dimensions: ${width}×${height}px.`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.invalidDimensions', { width, height }));
     }
 
     if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-      throw new Error(`Dimensions (${width}×${height}px) exceed maximum allowed edge limit of ${MAX_DIMENSION}px.`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.maxEdgeExceeded', { width, height, max: MAX_DIMENSION }));
     }
 
     const totalPixels = width * height;
     if (totalPixels > MAX_PIXELS) {
       throw new Error(
-        `Total image pixels (${(totalPixels / 1000000).toFixed(1)} MP) exceed decompression safety limit of 100 MP.`
+        tc(this.i18n, 'image-compressor.validation.maxMegapixelsExceeded', { mp: (totalPixels / 1000000).toFixed(1) })
       );
     }
   }
@@ -223,12 +231,12 @@ export class CompressorValidationService {
    */
   validateFile(file: File): void {
     if (file.size === 0) {
-      throw new Error(`"${file.name}" is an empty file (0 bytes).`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.emptyFile', { name: file.name }));
     }
 
     if (file.size > MAX_FILE_SIZE) {
       const mb = (file.size / (1024 * 1024)).toFixed(1);
-      throw new Error(`"${file.name}" (${mb} MB) exceeds maximum file size limit of 50 MB.`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.maxFileSizeExceeded', { name: file.name, mb }));
     }
   }
 
@@ -244,14 +252,14 @@ export class CompressorValidationService {
     const detected = await this.detectFormat(file);
 
     if (detected.isExecutable) {
-      throw new Error(`Security violation: "${file.name}" is an executable binary disguised as media.`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.securityExecutable', { name: file.name }));
     }
 
     const normFormat = normalizeFormatKey(detected.format);
     const entry = getFormatCapability(normFormat);
 
     if (!entry || !entry.fileAccepted) {
-      throw new Error(`Format ".${detected.extension}" is not a supported image format.`);
+      throw new Error(tc(this.i18n, 'image-compressor.validation.unsupportedExtension', { ext: detected.extension }));
     }
 
     const caps: FormatCapabilities = {
@@ -281,7 +289,7 @@ export class CompressorValidationService {
         status = 'ready';
       } else {
         status = 'corrupted';
-        errorMessage = err.message || 'Image decoding failed.';
+        errorMessage = err.message || tc(this.i18n, 'image-compressor.validation.imageDecodingFailed');
       }
     }
 
@@ -290,7 +298,7 @@ export class CompressorValidationService {
 
     let formatConversionWarning: string | undefined = undefined;
     if (entry.requiresConversionToOptimize) {
-      formatConversionWarning = `${entry.label} will be converted to WebP for modern web delivery.`;
+      formatConversionWarning = tc(this.i18n, 'image-compressor.validation.convertedToWebpNotice', { label: entry.label });
     }
 
     return {
@@ -351,7 +359,7 @@ export class CompressorValidationService {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as ArrayBuffer);
-      reader.onerror = () => reject(new Error('Failed to read file slice.'));
+      reader.onerror = () => reject(new Error(tc(this.i18n, 'image-compressor.validation.readSliceFailed')));
       reader.readAsArrayBuffer(blob);
     });
   }

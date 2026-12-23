@@ -10,10 +10,11 @@ import { Tool } from '../../core/models/tool.model';
 import { ToolKnowledgeHub } from '../../core/models/tool-knowledge.model';
 import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-detail',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent],
+  imports: [RouterLink, CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="tool-detail-page page-enter">
       @if (tool()) {
@@ -23,9 +24,9 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
           <div class="container-main td-hero-inner">
             <!-- Breadcrumb -->
             <div class="breadcrumb">
-              <a routerLink="/">Home</a>
+              <a routerLink="/">{{ 'portal.toolDetail.home' | transloco }}</a>
               <app-icon name="chevron-right" class="size-3 text-neutral-600 mx-1" />
-              <a routerLink="/tools">Solutions</a>
+              <a routerLink="/tools">{{ 'portal.toolDetail.solutions' | transloco }}</a>
               <app-icon name="chevron-right" class="size-3 text-neutral-600 mx-1" />
               <a [routerLink]="['/tools']" [queryParams]="{category: getCategorySlug()}">{{ tool()!.categoryName }}</a>
               <app-icon name="chevron-right" class="size-3 text-neutral-600 mx-1" />
@@ -39,11 +40,11 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
               <div class="td-hero-text">
                 <div class="td-meta">
                   <span class="badge badge-neutral">{{ tool()!.categoryName }}</span>
-                  @if (tool()!.isNew) { <span class="badge badge-accent">New</span> }
-                  @if (tool()!.isTrending) { <span class="badge badge-brand">Trending</span> }
+                  @if (tool()!.isNew) { <span class="badge badge-accent">{{ 'portal.toolDetail.new' | transloco }}</span> }
+                  @if (tool()!.isTrending) { <span class="badge badge-brand">{{ 'portal.toolDetail.trending' | transloco }}</span> }
                   @if (knowledge()?.verifiedBadge) {
                     <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1">
-                      <app-icon name="shield-check" class="size-3" /> Verified Author
+                      <app-icon name="shield-check" class="size-3" /> {{ 'portal.toolDetail.verifiedAuthor' | transloco }}
                     </span>
                   }
                 </div>
@@ -52,7 +53,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                 <div class="td-stats-row">
                   <span class="badge badge-brand flex items-center gap-1">
                     <app-icon name="shield" class="size-3.5 text-brand-300 mr-1.5" />
-                    Private Sandbox
+                    {{ 'portal.toolDetail.privateSandbox' | transloco }}
                   </span>
                   <span class="td-divider">·</span>
                   <span class="td-usage-stat">
@@ -67,11 +68,11 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
             <div class="td-hero-cta">
               <button class="btn btn-primary btn-lg" (click)="useTool()">
                 <app-icon name="zap" class="size-4 mr-1.5 fill-current" />
-                Launch Sandbox
+                {{ 'portal.toolDetail.launchSandbox' | transloco }}
               </button>
               <button class="btn btn-secondary" (click)="copyLink()">
                 <app-icon name="arrow-up-right" class="size-4 mr-1.5" />
-                Share
+                {{ 'portal.toolDetail.share' | transloco }}
               </button>
               <button class="btn btn-ghost" (click)="toggleFavorite()" [class.favorited]="isFavorited()">
                 <app-icon name="heart" class="size-4 mr-1.5" [class.fill-current]="isFavorited()" />
@@ -87,10 +88,10 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-xl font-bold flex items-center gap-2">
                 <app-icon name="wrench" class="text-brand-400 size-5" />
-                Interactive Sandbox
+                {{ 'portal.toolDetail.interactiveSandbox' | transloco }}
               </h2>
               <button class="btn btn-ghost btn-sm" (click)="closeSandbox()">
-                <app-icon name="x" class="size-4 mr-1" /> Close Sandbox
+                <app-icon name="x" class="size-4 mr-1" /> {{ 'portal.toolDetail.closeSandbox' | transloco }}
               </button>
             </div>
             
@@ -98,7 +99,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
               @if (loadError()) {
                 <div class="flex flex-col items-center justify-center p-8 text-center text-rose-400 gap-3">
                   <app-icon name="shield-alert" class="size-12 text-rose-500" />
-                  <h3 class="font-bold text-lg">Sandbox Loading Error</h3>
+                  <h3 class="font-bold text-lg">{{ 'portal.toolDetail.sandboxLoadingError' | transloco }}</h3>
                   <p class="text-sm max-w-md text-neutral-400">{{ loadError() }}</p>
                 </div>
               } @else if (dynamicComponent()) {
@@ -106,7 +107,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
               } @else {
                 <div class="flex flex-col items-center justify-center p-8 text-neutral-500 gap-2">
                   <app-icon name="clock" class="size-8 animate-spin" />
-                  <p class="text-sm">Launching secure sandbox environment...</p>
+                  <p class="text-sm">{{ 'portal.toolDetail.launchingSecureSandboxEnvironment' | transloco }}</p>
                 </div>
               }
             </div>
@@ -118,7 +119,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
           <div class="td-main">
             <!-- Overview -->
             <section id="overview" class="td-section">
-              <h2 class="td-section-title">Overview</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.overview' | transloco }}</h2>
               <p class="td-desc">{{ knowledge()?.overview || tool()!.description }}</p>
 
               <!-- Advantages & Limitations side-by-side -->
@@ -126,14 +127,14 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                 <div class="adv-card">
                   <h3 class="adv-card-title">
                     <app-icon name="check-circle" class="size-4 mr-1.5 text-emerald-400" />
-                    Advantages
+                    {{ 'portal.toolDetail.advantages' | transloco }}
                   </h3>
                   <p class="adv-card-desc">{{ knowledge()?.advantages || 'Immediate performance, fully client-side calculations.' }}</p>
                 </div>
                 <div class="lim-card">
                   <h3 class="lim-card-title">
                     <app-icon name="x-circle" class="size-4 mr-1.5 text-rose-400" />
-                    Limitations
+                    {{ 'portal.toolDetail.limitations' | transloco }}
                   </h3>
                   <p class="lim-card-desc">{{ knowledge()?.limitations || 'Memory segment bounds within the browser runtime.' }}</p>
                 </div>
@@ -142,14 +143,14 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
             <!-- Technical details -->
             <section id="technical" class="td-section">
-              <h2 class="td-section-title">Technical Specifications</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.technicalSpecifications' | transloco }}</h2>
               <div class="specs-grid-container">
                 <div class="spec-tile">
-                  <span class="spec-tile-label">Inputs Expected</span>
+                  <span class="spec-tile-label">{{ 'portal.toolDetail.inputsExpected' | transloco }}</span>
                   <span class="spec-tile-val">{{ knowledge()?.expectedInputs || 'Raw Minified Payload' }}</span>
                 </div>
                 <div class="spec-tile">
-                  <span class="spec-tile-label">Outputs Expected</span>
+                  <span class="spec-tile-label">{{ 'portal.toolDetail.outputsExpected' | transloco }}</span>
                   <span class="spec-tile-val">{{ knowledge()?.expectedOutputs || 'Structured Indented Format' }}</span>
                 </div>
                 @for (spec of getTechnicalSpecs(); track spec.key) {
@@ -163,14 +164,14 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
             <!-- Privacy audit -->
             <section id="privacy" class="td-section">
-              <h2 class="td-section-title">Security & Privacy Audit</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.securityPrivacyAudit' | transloco }}</h2>
               <div class="privacy-box">
                 <div class="privacy-box-header">
                   <app-icon name="shield" class="size-5 text-emerald-400" />
-                  <h3>Zero Telemetry Sandbox Guarantee</h3>
+                  <h3>{{ 'portal.toolDetail.zeroTelemetrySandboxGuarantee' | transloco }}</h3>
                 </div>
                 <p class="privacy-box-desc">
-                  Acklet runs tools using secure client-side code compilers. Data is transformed in browser memory space without any tracking, endpoint leakage, or remote cloud database serialization.
+                  {{ 'portal.toolDetail.ackletRunsToolsUsingSecureClient' | transloco }}
                 </p>
                 <div class="privacy-details-list">
                   @for (priv of getPrivacyDetails(); track priv.key) {
@@ -185,11 +186,11 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
             <!-- Pricing & Licenses -->
             <section id="pricing" class="td-section">
-              <h2 class="td-section-title">Pricing & Licensing</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.pricingLicensing' | transloco }}</h2>
               <div class="specs-grid-container">
                 <div class="spec-tile">
-                  <span class="spec-tile-label">Pricing Model</span>
-                  <span class="spec-tile-val text-indigo-400 font-bold">Free / Freemium</span>
+                  <span class="spec-tile-label">{{ 'portal.toolDetail.pricingModel' | transloco }}</span>
+                  <span class="spec-tile-val text-indigo-400 font-bold">{{ 'portal.toolDetail.freeFreemium' | transloco }}</span>
                 </div>
                 @for (p of getPricingDetails(); track p.key) {
                   <div class="spec-tile">
@@ -202,7 +203,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
             <!-- Compatibility Matrix -->
             <section id="compatibility" class="td-section">
-              <h2 class="td-section-title">Compatibility Matrix</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.compatibilityMatrix' | transloco }}</h2>
               <div class="compat-grid">
                 @for (env of getCompatibilitySpecs(); track env.key) {
                   <div class="compat-tile">
@@ -215,7 +216,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
 
             <!-- Version Log / History -->
             <section id="versions" class="td-section">
-              <h2 class="td-section-title">Release Version Log</h2>
+              <h2 class="td-section-title">{{ 'portal.toolDetail.releaseVersionLog' | transloco }}</h2>
               <div class="version-log-list">
                 @if (knowledge()?.versionHistory && knowledge()!.versionHistory.length > 0) {
                   @for (v of knowledge()!.versionHistory; track v.version) {
@@ -231,9 +232,9 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                   <div class="version-log-item">
                     <div class="version-log-header">
                       <span class="version-num">v1.0.0</span>
-                      <span class="version-date">Initial Release</span>
+                      <span class="version-date">{{ 'portal.toolDetail.initialRelease' | transloco }}</span>
                     </div>
-                    <p class="version-notes">Official production-grade stable release launch.</p>
+                    <p class="version-notes">{{ 'portal.toolDetail.officialProductionGradeStableReleaseLaun' | transloco }}</p>
                   </div>
                 }
               </div>
@@ -243,21 +244,21 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
           <!-- Sidebar -->
           <aside class="td-sidebar">
             <div class="td-info-card glass">
-              <h3 class="info-card-title">Technical Specifications</h3>
+              <h3 class="info-card-title">{{ 'portal.toolDetail.technicalSpecifications' | transloco }}</h3>
               <div class="info-rows">
-                <div class="info-row"><span class="info-label">Category</span><span class="info-val">{{ tool()!.categoryName }}</span></div>
-                <div class="info-row"><span class="info-label">Latency</span><span class="info-val">Sub-10ms</span></div>
-                <div class="info-row"><span class="info-label">Privacy State</span><span class="info-val">Fully Offline</span></div>
-                <div class="info-row"><span class="info-label">Executions</span><span class="info-val">{{ formatCount(tool()!.usageCount) }}</span></div>
+                <div class="info-row"><span class="info-label">{{ 'portal.toolDetail.category' | transloco }}</span><span class="info-val">{{ tool()!.categoryName }}</span></div>
+                <div class="info-row"><span class="info-label">{{ 'portal.toolDetail.latency' | transloco }}</span><span class="info-val">{{ 'portal.toolDetail.sub10ms' | transloco }}</span></div>
+                <div class="info-row"><span class="info-label">{{ 'portal.toolDetail.privacyState' | transloco }}</span><span class="info-val">{{ 'portal.toolDetail.fullyOffline' | transloco }}</span></div>
+                <div class="info-row"><span class="info-label">{{ 'portal.toolDetail.executions' | transloco }}</span><span class="info-val">{{ formatCount(tool()!.usageCount) }}</span></div>
                 @if (knowledge()?.officialWebsite) {
-                  <div class="info-row"><span class="info-label">Publisher</span><span class="info-val">{{ knowledge()?.maintainer || 'Acklet' }}</span></div>
+                  <div class="info-row"><span class="info-label">{{ 'portal.toolDetail.publisher' | transloco }}</span><span class="info-val">{{ knowledge()?.maintainer || 'Acklet' }}</span></div>
                 }
               </div>
             </div>
 
             <!-- Resources -->
             <div class="related-section">
-              <h3 class="related-title">Official Resources</h3>
+              <h3 class="related-title">{{ 'portal.toolDetail.officialResources' | transloco }}</h3>
               <div class="related-list">
                 @if (knowledge()?.officialWebsite) {
                   <a [href]="knowledge()!.officialWebsite" target="_blank" class="related-item glass">
@@ -265,8 +266,8 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                       <app-icon name="external-link" class="size-4" />
                     </div>
                     <div class="related-info">
-                      <div class="related-name">Official Website</div>
-                      <div class="related-cat">Main Site</div>
+                      <div class="related-name">{{ 'portal.toolDetail.officialWebsite' | transloco }}</div>
+                      <div class="related-cat">{{ 'portal.toolDetail.mainSite' | transloco }}</div>
                     </div>
                   </a>
                 }
@@ -276,8 +277,8 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                       <app-icon name="book" class="size-4" />
                     </div>
                     <div class="related-info">
-                      <div class="related-name">Documentation</div>
-                      <div class="related-cat">Developer Reference</div>
+                      <div class="related-name">{{ 'portal.toolDetail.documentation' | transloco }}</div>
+                      <div class="related-cat">{{ 'portal.toolDetail.developerReference' | transloco }}</div>
                     </div>
                   </a>
                 }
@@ -287,8 +288,8 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
                       <app-icon name="github" class="size-4" />
                     </div>
                     <div class="related-info">
-                      <div class="related-name">GitHub Repository</div>
-                      <div class="related-cat">Source Code</div>
+                      <div class="related-name">{{ 'portal.toolDetail.githubRepository' | transloco }}</div>
+                      <div class="related-cat">{{ 'portal.toolDetail.sourceCode' | transloco }}</div>
                     </div>
                   </a>
                 }
@@ -298,7 +299,7 @@ import { TOOL_COMPONENTS } from '../../core/tool-registry';
             <!-- Related Tools -->
             @if (relatedTools().length > 0) {
               <div class="related-section">
-                <h3 class="related-title">Related Tools</h3>
+                <h3 class="related-title">{{ 'portal.toolDetail.relatedTools' | transloco }}</h3>
                 <div class="related-list">
                   @for (rt of relatedTools(); track rt.id) {
                     <a [routerLink]="['/tools', rt.slug]" class="related-item glass">

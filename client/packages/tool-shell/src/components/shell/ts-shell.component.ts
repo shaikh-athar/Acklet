@@ -23,12 +23,14 @@ import { TsDropboxModalComponent } from '../cloud/ts-dropbox-modal.component';
 import { TsSecondaryDrawerComponent } from '../topbar/ts-secondary-drawer.component';
 import { TsFeedbackDialogComponent } from '../feedback/ts-feedback-dialog.component';
 import { TsPostActionFeedbackToastComponent } from '../feedback/ts-post-action-feedback-toast.component';
+import { ToastContainerComponent } from '../primitive/ts-toast.component';
 import { ToolAuthService } from '../../services/tool-auth.service';
 import { FeedbackContextService } from '../../services/feedback-context.service';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
 import { FileTransferService } from '../../services/file-transfer.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-shell, lib-tool-layout',
   standalone: true,
@@ -48,7 +50,8 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     TsDropboxModalComponent,
     TsSecondaryDrawerComponent,
     TsFeedbackDialogComponent,
-    TsPostActionFeedbackToastComponent
+    TsPostActionFeedbackToastComponent,
+    ToastContainerComponent, TranslocoPipe
   ],
   template: `
     <div 
@@ -68,7 +71,10 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       <a href="#main-content" class="ts-skip-to-content">{{ i18n.t('shell.a11y.skipToContent') }}</a>
 
       <!-- Background Ambient Glow (Contained within viewport, non-scrolling) -->
-      <ts-backdrop [accentHue]="tool()?.accentHue ?? null" />
+      <ts-backdrop
+        [accentHue]="tool()?.accentHue ?? null"
+        [variant]="!showTopbar() && !showSidebar() ? 'hub' : null"
+      />
 
       <!-- Far-left Hot Zone for Peek Reveal (Hidden when pinned or on touch) -->
       @if (showSidebar() && !sidebarState.isPinned() && sidebarState.canHover() && sidebarState.isHoverEnabled()) {
@@ -145,7 +151,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
           >
             <!-- Visually hidden heading for screen readers and document outline -->
             @if (tool(); as currentTool) {
-              <h1 class="sr-only">{{ currentTool.name }}</h1>
+              <h1 class="sr-only">{{ i18n.resolveToolName(currentTool) }}</h1>
             }
 
             <div class="ts-main-scroll-container" #scrollContainer [class.full-bleed]="isFullBleed()" [class.is-tab-switching]="isTabSwitching()">
@@ -224,6 +230,9 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       <!-- Global Two-Scope Feedback Dialog & Post-Action Toast -->
       <ts-feedback-dialog />
       <ts-post-action-feedback-toast />
+
+      <!-- Global Shared Toast Overlay Container -->
+      <ts-toast-container />
 
       <!-- Universal Full-Screen Drag-and-Drop Overlay (ChatGPT exact match) -->
       @if (isUniversalDragActive()) {
@@ -380,7 +389,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     .ts-skip-to-content {
       position: absolute;
       top: -60px;
-      left: 16px;
+      inset-inline-start: 16px;
       background: var(--text);
       color: var(--bg);
       padding: 8px 16px;
@@ -446,7 +455,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     /* Far-left Hot Zone for Peek Hover Reveal */
     .ts-sidebar-hotzone {
       position: fixed;
-      left: 0;
+      inset-inline-start: 0;
       top: 0;
       bottom: 0;
       width: 24px;
@@ -460,7 +469,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 
     .ts-sidebar-hotzone-indicator {
       position: absolute;
-      left: 2px;
+      inset-inline-start: 2px;
       top: 50%;
       transform: translateY(-50%) scaleY(0.7);
       width: 3px;
@@ -487,7 +496,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     /* First-Visit Left Edge Hint */
     .ts-sidebar-edge-hint {
       position: fixed;
-      left: 16px;
+      inset-inline-start: 16px;
       bottom: 20px;
       top: auto;
       z-index: 60;
@@ -641,14 +650,19 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       border-radius: 0 !important;
       box-shadow: none !important;
       border: none !important;
-      background: var(--page-bg, #F7F8F8) !important;
+      background: transparent !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
 
     :host-context([data-theme="dark"]) .ts-root.no-topbar.no-sidebar .ts-main-content-card,
     .ts-root[data-theme="dark"].no-topbar.no-sidebar .ts-main-content-card {
-      background: var(--page-bg, #0F1011) !important;
+      background: transparent !important;
+    }
+
+    .ts-root.no-topbar.no-sidebar .ts-main-scroll-container.full-bleed {
+      overflow-y: hidden !important;
+      scrollbar-gutter: auto;
     }
 
     .ts-main-scroll-container {
@@ -777,7 +791,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     .ts-goto-tool-btn {
       position: absolute;
       bottom: 28px;
-      right: 32px;
+      inset-inline-end: 32px;
       z-index: 90;
       width: 44px;
       height: 44px;
@@ -914,7 +928,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       }
       .ts-goto-tool-btn {
         bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-        right: 16px;
+        inset-inline-end: 16px;
       }
     }
 
@@ -1310,14 +1324,15 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   private universalDragCounter = 0;
 
   readonly universalDragSubtitle = computed(() => {
+    this.i18n.locale();
     const name = this.tool()?.name;
     if (name) {
       if (name.toLowerCase().includes('clipboard')) {
-        return 'Drop any file here to add it to the clipboard';
+        return this.i18n.t('shell.emptyDropState.dropClipboard');
       }
-      return `Drop any file here to add it to ${name}`;
+      return this.i18n.t('shell.emptyDropState.dropIntoTool', { name });
     }
-    return 'Drop files, folders or text to get started.';
+    return this.i18n.t('shell.emptyDropState.defaultSubtext');
   });
 
   private hasFilesBeingDragged(event: DragEvent): boolean {
@@ -1661,8 +1676,19 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       const currentTool = this.tool();
       if (currentTool && currentTool.slug !== 'temp-email' && typeof document !== 'undefined') {
         const activeOp = resolveActiveOperationFromLocation();
-        if (!activeOp) {
-          document.title = `${this.i18n.resolveToolName(currentTool)} — Acklet`;
+        if (activeOp) {
+          applyOperationSeoTags(this.i18n.resolveOperationSeo(activeOp), document);
+        } else {
+          const titleKey = `${currentTool.slug}.meta.title`;
+          const descKey = `tools.${currentTool.slug}.shortDescription`;
+          const resolvedToolName = this.i18n.resolveToolName(currentTool);
+          if (this.i18n.hasKey(titleKey)) {
+            this.i18n.applyDocumentMeta(titleKey, descKey, { tool: resolvedToolName });
+          } else if (currentTool.seo?.title && this.i18n.hasKey(currentTool.seo.title)) {
+            document.title = this.i18n.t(currentTool.seo.title);
+          } else {
+            document.title = `${resolvedToolName} — Acklet`;
+          }
         }
       }
     });
@@ -1673,7 +1699,7 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.feedbackContext.syncFromRoute(this.tool());
     const activeOperation = resolveActiveOperationFromLocation();
     if (activeOperation && typeof document !== 'undefined') {
-      applyOperationSeoTags(activeOperation, document);
+      applyOperationSeoTags(this.i18n.resolveOperationSeo(activeOperation), document);
     }
 
     const currentTool = this.tool();
@@ -1831,10 +1857,10 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         tabs.push({ id: tab.id, label: tab.label, icon: tab.icon, badge: tab.badge });
       });
     } else {
-      tabs.push({ id: 'tool', label: t.name, icon: t.icon });
+      tabs.push({ id: 'tool', label: this.i18n.resolveToolName(t), icon: t.icon });
     }
 
-    tabs.push({ id: 'about', label: 'About', icon: 'info' });
+    tabs.push({ id: 'about', label: this.i18n.t('shell.nav.about'), icon: 'info' });
     return tabs;
   });
 

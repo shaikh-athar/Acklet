@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed, ViewChild, HostListener, OnInit, inject, effect, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ToolThemeService } from '@acklet/tool-shell';
+import { ToastService, ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { DataLensService, JsonLensOptions, JsonLensResult, DiffResult } from './services/data-lens.service';
 import { DataLensHistoryService, HistoryGroup, HistoryItem } from './services/data-lens-history.service';
@@ -14,13 +14,13 @@ import { JsonLensInspectorComponent } from './components/data-lens-inspector.com
 import { JsonLensPrivacyModalComponent } from './components/data-lens-privacy-modal.component';
 import { JsonLensHistoryDrawerComponent } from './components/data-lens-history-drawer.component';
 import { JsonLensCommandPaletteComponent } from './components/data-lens-command-palette.component';
-import { JsonLensToastContainerComponent } from './components/data-lens-toast-container.component';
 import { JsonLensSettingsDrawerComponent, JsonLensSettings } from './components/data-lens-settings-drawer.component';
 import { JsonLensSeoFooterComponent } from './components/data-lens-seo-footer.component';
 import { JsonLensDiffComponent } from './components/data-lens-diff.component';
 
 import { DataLensFeedbackModalComponent as FeedbackModalComponent } from './components/data-lens-feedback-modal.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens',
   standalone: true,
@@ -34,10 +34,9 @@ import { DataLensFeedbackModalComponent as FeedbackModalComponent } from './comp
     JsonLensPrivacyModalComponent,
     JsonLensHistoryDrawerComponent,
     JsonLensCommandPaletteComponent,
-    JsonLensToastContainerComponent,
     JsonLensSettingsDrawerComponent,
     JsonLensSeoFooterComponent,
-    FeedbackModalComponent
+    FeedbackModalComponent, TranslocoPipe
   ],
   templateUrl: './data-lens.component.html',
   styleUrls: ['./data-lens.component.css'],
@@ -48,13 +47,14 @@ export class JsonLensComponent implements OnInit {
   @ViewChild(JsonLensInspectorComponent) inspectorComponent!: JsonLensInspectorComponent;
   @ViewChild('inspectorComp') inspectorComp?: JsonLensInspectorComponent;
   @ViewChild('editorComp') editorComp?: JsonLensEditorComponent;
-  @ViewChild(JsonLensToastContainerComponent) toastContainer?: JsonLensToastContainerComponent;
   @ViewChild(JsonLensPrivacyModalComponent) privacyModal!: JsonLensPrivacyModalComponent;
 
   readonly externalActiveTab = input<string>('format');
   readonly activeTabChange = output<string>();
 
   private readonly toolThemeService = inject(ToolThemeService, { optional: true });
+  private readonly toastService = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly localTheme = signal<'dark' | 'light'>('dark');
   readonly theme = computed<'dark' | 'light'>(() => {
     return this.toolThemeService ? this.toolThemeService.effectiveTheme() : this.localTheme();
@@ -76,9 +76,15 @@ export class JsonLensComponent implements OnInit {
 
   getIndentLabel(): string {
     const val = this.indent();
-    if (val === '\t') return 'Tabs';
-    if (typeof val === 'number') return `${val} ${val === 1 ? 'space' : 'spaces'}`;
-    return '2 spaces';
+    const tr = (k: string, fb: string, p?: Record<string, string | number>) =>
+      this.i18n ? this.i18n.t(k, p) : fb;
+    if (val === '\t') return tr('datalens.dataLens.indentTabs', 'Tabs');
+    if (typeof val === 'number') {
+      return val === 1
+        ? tr('datalens.dataLens.indentOneSpace', '1 space')
+        : tr('datalens.dataLens.indentSpaces', `${val} spaces`, { v0: val });
+    }
+    return tr('datalens.dataLens.indentTwoSpaces', '2 spaces');
   }
 
   selectIndent(val: number | string) {
@@ -100,13 +106,13 @@ export class JsonLensComponent implements OnInit {
   showFontSizeMenu = signal<boolean>(false);
 
   readonly fontSizes = [
-    { size: 11, label: '11px (Compact)' },
-    { size: 12, label: '12px (Small)' },
-    { size: 13, label: '13px (Default)' },
-    { size: 14, label: '14px (Medium)' },
-    { size: 15, label: '15px (Large)' },
-    { size: 16, label: '16px (Extra Large)' },
-    { size: 18, label: '18px (Huge)' }
+    { size: 11, label: 'datalens.dataLens.fontCompact' },
+    { size: 12, label: 'datalens.dataLens.fontSmall' },
+    { size: 13, label: 'datalens.dataLens.fontDefault' },
+    { size: 14, label: 'datalens.dataLens.fontMedium' },
+    { size: 15, label: 'datalens.dataLens.fontLarge' },
+    { size: 16, label: 'datalens.dataLens.fontExtraLarge' },
+    { size: 18, label: 'datalens.dataLens.fontHuge' }
   ];
 
   getFontSizeLabel(): string {
@@ -850,25 +856,25 @@ export class JsonLensComponent implements OnInit {
         this.triggerToast('⚡ Normalized YAML booleans and nulls');
         return;
       } else if (opId === 'yamlToJson') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(JSON.stringify(res.parsedData, null, 2));
         this.setFormat('json');
         this.triggerToast('⚡ Converted YAML → JSON');
         return;
       } else if (opId === 'yamlToXml') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToXml(res.parsedData));
         this.setFormat('xml');
         this.triggerToast('⚡ Converted YAML → XML');
         return;
       } else if (opId === 'yamlToToml') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToToml(res.parsedData));
         this.setFormat('toml');
         this.triggerToast('⚡ Converted YAML → TOML');
         return;
       } else if (opId === 'yamlToCsv') {
-        if (!res?.parsedData) throw new Error('Valid YAML payload required');
+        if (!res?.parsedData) throw new Error(this.i18n ? this.i18n.t('datalens.dataLens.validYamlRequired') : 'Valid YAML payload required');
         this.rawInput.set(this.jsonLensService.jsonToCsv(res.parsedData));
         this.setFormat('csv');
         this.triggerToast('⚡ Converted YAML → CSV');
@@ -1442,9 +1448,7 @@ export class JsonLensComponent implements OnInit {
   }
 
   triggerToast(msg: string, type: 'success' | 'info' | 'warning' = 'success') {
-    if (this.toastContainer) {
-      this.toastContainer.showToast(msg, type);
-    }
+    this.toastService?.show(type, msg);
   }
 
   async restoreHistoryItem(item: HistoryItem) {

@@ -24,6 +24,9 @@ import {
   HarmonyPopoverComponent
 } from '../popovers';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+import { tKey } from '@acklet/shared';
+import { translateGrade } from '../../utils/color-i18n';
 @Component({
   selector: 'app-color-picker-module',
   standalone: true,
@@ -35,7 +38,7 @@ import {
     ColorHistoryPopoverComponent,
     SavedColorsPopoverComponent,
     WorkingPalettePopoverComponent,
-    HarmonyPopoverComponent
+    HarmonyPopoverComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -44,22 +47,22 @@ import {
       <!-- Consolidated Workspace Module Header -->
       <div class="workspace-module-header">
         <div class="header-titles">
-          <h2 class="workspace-title">Color Picker</h2>
-          <p class="workspace-subtitle">Choose and convert colors across HEX, RGB, HSL, HSV and CMYK.</p>
+          <h2 class="workspace-title">{{ 'color-studio.colorPickerModule.colorPicker' | transloco }}</h2>
+          <p class="workspace-subtitle">{{ 'color-studio.colorPickerModule.chooseAndConvertColorsAcrossHex' | transloco }}</p>
         </div>
 
-        <div class="workspace-actions" role="toolbar" aria-label="Color Picker Tools">
+        <div class="workspace-actions" role="toolbar" [attr.aria-label]="'color-studio.colorPickerModule.colorPickerToolsAria' | transloco">
           <!-- Sample (if Eyedropper supported) -->
           @if (hasEyedropper) {
             <button 
               type="button" 
               class="toolbar-action-btn" 
               (click)="openEyeDropper()"
-              title="Sample pixel from screen (Eyedropper API)"
-              aria-label="Sample pixel"
+              [attr.title]="'color-studio.colorPickerModule.samplePixelFromScreenEyedropperApi' | transloco"
+              [attr.aria-label]="'color-studio.colorPickerModule.samplePixelAria' | transloco"
             >
               <ts-icon name="pipette" [size]="14" />
-              <span>Sample</span>
+              <span>{{ 'color-studio.colorPickerModule.sample' | transloco }}</span>
             </button>
           }
 
@@ -68,11 +71,11 @@ import {
             type="button" 
             class="toolbar-action-btn" 
             (click)="state.randomizeActiveColor()"
-            title="Generate random vibrant color"
-            aria-label="Random color"
+            [attr.title]="'color-studio.colorPickerModule.generateRandomVibrantColorTitle' | transloco"
+            [attr.aria-label]="'color-studio.colorPickerModule.randomColorAria' | transloco"
           >
             <ts-icon name="sparkles" [size]="14" />
-            <span>Random</span>
+            <span>{{ 'color-studio.gradientModule.random' | transloco }}</span>
           </button>
 
           <!-- Undo Color Change -->
@@ -81,11 +84,11 @@ import {
             class="toolbar-action-btn" 
             [disabled]="!state.canUndo()"
             (click)="state.undo()"
-            title="Undo color change"
-            aria-label="Undo"
+            [attr.title]="'color-studio.colorPickerModule.undoColorChangeTitle' | transloco"
+            [attr.aria-label]="'color-studio.gradientModule.undoAria' | transloco"
           >
             <ts-icon name="rotate-ccw" [size]="14" />
-            <span>Undo</span>
+            <span>{{ 'color-studio.gradientModule.undoAria' | transloco }}</span>
           </button>
 
           <!-- Redo Color Change -->
@@ -94,11 +97,11 @@ import {
             class="toolbar-action-btn" 
             [disabled]="!state.canRedo()"
             (click)="state.redo()"
-            title="Redo color change"
-            aria-label="Redo"
+            [attr.title]="'color-studio.colorPickerModule.redoColorChangeTitle' | transloco"
+            [attr.aria-label]="'color-studio.gradientModule.redoAria' | transloco"
           >
             <ts-icon name="rotate-cw" [size]="14" />
-            <span>Redo</span>
+            <span>{{ 'color-studio.gradientModule.redoAria' | transloco }}</span>
           </button>
 
           <div class="toolbar-divider" aria-hidden="true"></div>
@@ -110,12 +113,12 @@ import {
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'history'"
               (click)="togglePopover('history')"
-              title="Recent color history"
-              aria-label="Color history"
+              [attr.title]="'color-studio.colorPickerModule.recentColorHistoryTitle' | transloco"
+              [attr.aria-label]="'color-studio.colorPickerModule.colorHistoryAria' | transloco"
               [attr.aria-expanded]="activePopover() === 'history'"
             >
               <ts-icon name="clock" [size]="14" />
-              <span>History</span>
+              <span>{{ 'color-studio.colorPickerModule.history' | transloco }}</span>
               @if (state.recentlyUsedColors().length > 0) {
                 <span class="btn-dot-indicator"></span>
               }
@@ -133,12 +136,12 @@ import {
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'saved'"
               (click)="togglePopover('saved')"
-              title="Saved colors and bookmarks"
-              aria-label="Saved colors"
+              [attr.title]="'color-studio.colorPickerModule.savedColorsAndBookmarksTitle' | transloco"
+              [attr.aria-label]="'color-studio.colorStudioHeader.savedColorsTitle' | transloco"
               [attr.aria-expanded]="activePopover() === 'saved'"
             >
               <ts-icon name="bookmark" [size]="14" />
-              <span class="label-text">Saved<span class="mobile-break"><br></span><span class="mobile-break-space"> </span>Colors</span>
+              <span class="label-text">{{ 'color-studio.themeCard.saved' | transloco }}<span class="mobile-break"><br></span><span class="mobile-break-space"> </span>{{ 'color-studio.colorPickerModule.colors' | transloco }}</span>
               @if (state.savedColorItems().length > 0) {
                 <span class="btn-count-pill">{{ state.savedColorItems().length }}</span>
               }
@@ -156,12 +159,12 @@ import {
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'palette'"
               (click)="togglePopover('palette')"
-              title="Shared working palette"
-              aria-label="Working palette"
+              [attr.title]="'color-studio.colorPickerModule.sharedWorkingPaletteTitle' | transloco"
+              [attr.aria-label]="'color-studio.imageExtractorModule.workingPaletteAria' | transloco"
               [attr.aria-expanded]="activePopover() === 'palette'"
             >
               <ts-icon name="layers" [size]="14" />
-              <span class="label-text">Working<span class="mobile-break"><br></span><span class="mobile-break-space"> </span>Palette</span>
+              <span class="label-text">{{ 'color-studio.colorPickerModule.working' | transloco }}<span class="mobile-break"><br></span><span class="mobile-break-space"> </span>{{ 'color-studio.colorPickerModule.palette' | transloco }}</span>
             </button>
 
             @if (activePopover() === 'palette') {
@@ -176,12 +179,12 @@ import {
               class="toolbar-action-btn"
               [class.active]="activePopover() === 'harmony'"
               (click)="togglePopover('harmony')"
-              title="Color harmonies"
-              aria-label="Color harmonies"
+              [attr.title]="'color-studio.colorStudioHeader.colorHarmoniesTitle' | transloco"
+              [attr.aria-label]="'color-studio.colorStudioHeader.colorHarmoniesTitle' | transloco"
               [attr.aria-expanded]="activePopover() === 'harmony'"
             >
               <ts-icon name="sparkles" [size]="14" />
-              <span>Harmonies</span>
+              <span>{{ 'color-studio.colorStudioHeader.harmoniesAria' | transloco }}</span>
             </button>
 
             @if (activePopover() === 'harmony') {
@@ -208,7 +211,7 @@ import {
               [style.background-color]="huePureHex()"
               (mousedown)="onSpectrumStart($event)"
               (touchstart)="onSpectrumTouchStart($event)"
-              aria-label="2D color saturation and brightness picker"
+              [attr.aria-label]="'color-studio.colorPickerModule.k2dColorSaturationAndBrightnessPicker' | transloco"
               role="slider"
               [attr.aria-valuenow]="satPercent() + ',' + valPercent()"
               tabindex="0"
@@ -229,7 +232,7 @@ import {
               
               <!-- Hue Slider Row -->
               <div class="slider-row">
-                <span class="slider-label">Hue</span>
+                <span class="slider-label">{{ 'color-studio.colorPickerModule.hue' | transloco }}</span>
                 <input 
                   type="range" 
                   class="hue-range" 
@@ -238,7 +241,7 @@ import {
                   step="1"
                   [ngModel]="currentHue()" 
                   (ngModelChange)="onHueSliderChange($event)"
-                  aria-label="Hue spectrum slider (0-360 degrees)"
+                  [attr.aria-label]="'color-studio.colorPickerModule.hueSpectrumSlider0360Degrees' | transloco"
                 />
                 <div class="slider-num-input">
                   <input 
@@ -248,7 +251,7 @@ import {
                     [ngModel]="currentHue()" 
                     (ngModelChange)="onHueNumChange($event)"
                     (blur)="onHueBlur()"
-                    aria-label="Hue numeric input"
+                    [attr.aria-label]="'color-studio.colorPickerModule.hueNumericInputAria' | transloco"
                   />
                   <span class="unit-symbol">°</span>
                 </div>
@@ -256,7 +259,7 @@ import {
 
               <!-- Alpha / Opacity Slider Row -->
               <div class="slider-row">
-                <span class="slider-label">Alpha</span>
+                <span class="slider-label">{{ 'color-studio.colorPickerModule.alpha' | transloco }}</span>
                 <div class="alpha-track-wrapper">
                   <input 
                     type="range" 
@@ -267,7 +270,7 @@ import {
                     [style.--alpha-solid-color]="solidHex()"
                     [ngModel]="currentAlphaPercent()" 
                     (ngModelChange)="onAlphaSliderChange($event)"
-                    aria-label="Alpha opacity slider (0-100%)"
+                    [attr.aria-label]="'color-studio.colorPickerModule.alphaOpacitySlider0100Aria' | transloco"
                   />
                 </div>
                 <div class="slider-num-input">
@@ -278,7 +281,7 @@ import {
                     [ngModel]="currentAlphaPercent()" 
                     (ngModelChange)="onAlphaNumChange($event)"
                     (blur)="onAlphaBlur()"
-                    aria-label="Alpha numeric input"
+                    [attr.aria-label]="'color-studio.colorPickerModule.alphaNumericInputAria' | transloco"
                   />
                   <span class="unit-symbol">%</span>
                 </div>
@@ -288,8 +291,8 @@ import {
 
             <!-- Compact Before / After Comparison Bar -->
             <div class="compact-comparison-bar">
-              <div class="compact-swatch-box" (click)="state.setSelectedColor(initialColor())" title="Click to restore initial color">
-                <span class="compact-badge">Initial</span>
+              <div class="compact-swatch-box" (click)="state.setSelectedColor(initialColor())" [attr.title]="'color-studio.colorPickerModule.clickToRestoreInitialColorTitle' | transloco">
+                <span class="compact-badge">{{ 'color-studio.colorPickerModule.initial' | transloco }}</span>
                 <div class="compact-swatch">
                   <div class="checkerboard-bg"></div>
                   <div class="swatch-fill" [style.background-color]="initialColor()"></div>
@@ -301,8 +304,8 @@ import {
                 <ts-icon name="arrow-right" [size]="14" />
               </div>
 
-              <div class="compact-swatch-box current" (click)="copyActiveHex()" title="Current active color (Click to copy HEX)">
-                <span class="compact-badge active">Current</span>
+              <div class="compact-swatch-box current" (click)="copyActiveHex()" [attr.title]="'color-studio.colorPickerModule.currentActiveColorClickToCopy' | transloco">
+                <span class="compact-badge active">{{ 'color-studio.colorPickerModule.current' | transloco }}</span>
                 <div class="compact-swatch">
                   <div class="checkerboard-bg"></div>
                   <div class="swatch-fill" [style.background-color]="state.activeColor()"></div>
@@ -319,11 +322,11 @@ import {
                 type="button" 
                 class="compact-revert-btn" 
                 (click)="revertToInitial()"
-                title="Revert back to initial color"
-                aria-label="Revert to initial color"
+                [attr.title]="'color-studio.colorPickerModule.revertBackToInitialColorTitle' | transloco"
+                [attr.aria-label]="'color-studio.colorPickerModule.revertToInitialColorAria' | transloco"
               >
                 <ts-icon name="rotate-ccw" [size]="12" />
-                <span>Revert</span>
+                <span>{{ 'color-studio.colorPickerModule.revert' | transloco }}</span>
               </button>
             </div>
 
@@ -333,8 +336,8 @@ import {
           <div class="picker-panel-card combinations-card">
             <div class="card-section-header">
               <div>
-                <h3 class="section-heading">Color Readability & Combinations</h3>
-                <p class="section-subtext">Live accessibility preview of foreground and background pairings</p>
+                <h3 class="section-heading">{{ 'color-studio.colorPickerModule.colorReadabilityCombinations' | transloco }}</h3>
+                <p class="section-subtext">{{ 'color-studio.colorPickerModule.liveAccessibilityPreviewOfForegroundAnd' | transloco }}</p>
               </div>
             </div>
 
@@ -347,13 +350,13 @@ import {
                 style="color: #0F172A;"
               >
                 <div class="combo-top">
-                  <span class="combo-title">Dark on Color</span>
+                  <span class="combo-title">{{ 'color-studio.colorPickerModule.darkOnColor' | transloco }}</span>
                   <span class="ratio-badge" [class.pass]="darkOnColorCompliance().aaNormal">
-                    {{ darkOnColorCompliance().ratioString }} {{ darkOnColorCompliance().grade }}
+                    {{ darkOnColorCompliance().ratioString }} {{ translateGrade(darkOnColorCompliance().grade) }}
                   </span>
                 </div>
-                <div class="combo-text-sample">Aa Heading 18px</div>
-                <div class="combo-subtext">The quick brown fox jumps over the lazy dog.</div>
+                <div class="combo-text-sample">{{ 'color-studio.colorPickerModule.aaHeading18px' | transloco }}</div>
+                <div class="combo-subtext">{{ 'color-studio.colorPickerModule.theQuickBrownFoxJumpsOver' | transloco }}</div>
               </div>
 
               <!-- 2. Light Text on Color Surface -->
@@ -363,13 +366,13 @@ import {
                 style="color: #FFFFFF;"
               >
                 <div class="combo-top">
-                  <span class="combo-title">Light on Color</span>
+                  <span class="combo-title">{{ 'color-studio.colorPickerModule.lightOnColor' | transloco }}</span>
                   <span class="ratio-badge" [class.pass]="lightOnColorCompliance().aaNormal">
-                    {{ lightOnColorCompliance().ratioString }} {{ lightOnColorCompliance().grade }}
+                    {{ lightOnColorCompliance().ratioString }} {{ translateGrade(lightOnColorCompliance().grade) }}
                   </span>
                 </div>
-                <div class="combo-text-sample">Aa Heading 18px</div>
-                <div class="combo-subtext">The quick brown fox jumps over the lazy dog.</div>
+                <div class="combo-text-sample">{{ 'color-studio.colorPickerModule.aaHeading18px' | transloco }}</div>
+                <div class="combo-subtext">{{ 'color-studio.colorPickerModule.theQuickBrownFoxJumpsOver' | transloco }}</div>
               </div>
 
               <!-- 3. Color Text on Dark Surface -->
@@ -378,13 +381,13 @@ import {
                 [style.color]="solidHex()"
               >
                 <div class="combo-top">
-                  <span class="combo-title">Accent on Dark</span>
+                  <span class="combo-title">{{ 'color-studio.colorPickerModule.accentOnDark' | transloco }}</span>
                   <span class="ratio-badge" [class.pass]="colorOnDarkCompliance().aaNormal">
-                    {{ colorOnDarkCompliance().ratioString }} {{ colorOnDarkCompliance().grade }}
+                    {{ colorOnDarkCompliance().ratioString }} {{ translateGrade(colorOnDarkCompliance().grade) }}
                   </span>
                 </div>
-                <div class="combo-text-sample">Aa Heading 18px</div>
-                <div class="combo-subtext">Interactive UI elements and high-contrast labels.</div>
+                <div class="combo-text-sample">{{ 'color-studio.colorPickerModule.aaHeading18px' | transloco }}</div>
+                <div class="combo-subtext">{{ 'color-studio.colorPickerModule.interactiveUiElementsAndHighContrast' | transloco }}</div>
               </div>
 
               <!-- 4. Color Text on Light Surface -->
@@ -393,13 +396,13 @@ import {
                 [style.color]="solidHex()"
               >
                 <div class="combo-top">
-                  <span class="combo-title">Accent on Light</span>
+                  <span class="combo-title">{{ 'color-studio.colorPickerModule.accentOnLight' | transloco }}</span>
                   <span class="ratio-badge" [class.pass]="colorOnLightCompliance().aaNormal">
-                    {{ colorOnLightCompliance().ratioString }} {{ colorOnLightCompliance().grade }}
+                    {{ colorOnLightCompliance().ratioString }} {{ translateGrade(colorOnLightCompliance().grade) }}
                   </span>
                 </div>
-                <div class="combo-text-sample">Aa Heading 18px</div>
-                <div class="combo-subtext">Interactive UI elements and high-contrast labels.</div>
+                <div class="combo-text-sample">{{ 'color-studio.colorPickerModule.aaHeading18px' | transloco }}</div>
+                <div class="combo-subtext">{{ 'color-studio.colorPickerModule.interactiveUiElementsAndHighContrast' | transloco }}</div>
               </div>
 
             </div>
@@ -412,25 +415,25 @@ import {
           
           <div class="side-panel-card formats-master-card">
             <div class="panel-header">
-              <h3 class="panel-title">All Formats</h3>
+              <h3 class="panel-title">{{ 'color-studio.colorPickerModule.allFormats' | transloco }}</h3>
               <button 
                 type="button" 
                 class="panel-action-btn primary" 
                 (click)="state.copyAllFormats()"
-                title="Copy all color formats to clipboard"
-                aria-label="Copy all formats"
+                [attr.title]="'color-studio.colorPickerModule.copyAllColorFormatsToClipboard' | transloco"
+                [attr.aria-label]="'color-studio.colorPickerModule.copyAllFormatsAria' | transloco"
               >
                 <ts-icon name="copy" [size]="13" />
-                <span>Copy All</span>
+                <span>{{ 'color-studio.colorPickerModule.copyAll' | transloco }}</span>
               </button>
             </div>
 
             <!-- Format Editing Section -->
             <div class="format-edit-section">
               <div class="format-tabs-header">
-                <span class="format-edit-label">Format Channel Editor</span>
+                <span class="format-edit-label">{{ 'color-studio.colorPickerModule.formatChannelEditor' | transloco }}</span>
                 <!-- Format Mode Tabs -->
-                <div class="format-tabs" role="tablist" aria-label="Color format channel selector">
+                <div class="format-tabs" role="tablist" [attr.aria-label]="'color-studio.colorPickerModule.colorFormatChannelSelectorAria' | transloco">
                   @for (fmt of formatModes; track fmt) {
                     <button 
                       type="button" 
@@ -452,7 +455,7 @@ import {
                 <!-- HEX Channel Input -->
                 @if (activeFormat() === 'hex') {
                   <div class="channel-group full-width">
-                    <label class="channel-label" for="hex-channel-input">HEX (3, 6 or 8 digits with alpha)</label>
+                    <label class="channel-label" for="hex-channel-input">{{ 'color-studio.colorPickerModule.hex36Or8Digits' | transloco }}</label>
                     <div class="hex-input-wrap">
                       <span class="hex-prefix">#</span>
                       <input 
@@ -463,7 +466,7 @@ import {
                         (ngModelChange)="onHexInputChange($event)"
                         (blur)="onHexInputBlur()"
                         maxlength="9" 
-                        placeholder="E11D48 or E11D48FF"
+                        [placeholder]="'color-studio.colorPickerModule.e11d48OrE11d48ffPlaceholder' | transloco"
                       />
                     </div>
                   </div>
@@ -508,7 +511,7 @@ import {
                     />
                   </div>
                   <div class="channel-group">
-                    <label class="channel-label">Alpha (%)</label>
+                    <label class="channel-label">{{ 'color-studio.colorPickerModule.alpha2' | transloco }}</label>
                     <input 
                       type="number" 
                       min="0" 
@@ -560,7 +563,7 @@ import {
                     />
                   </div>
                   <div class="channel-group">
-                    <label class="channel-label">Alpha (%)</label>
+                    <label class="channel-label">{{ 'color-studio.colorPickerModule.alpha2' | transloco }}</label>
                     <input 
                       type="number" 
                       min="0" 
@@ -612,7 +615,7 @@ import {
                     />
                   </div>
                   <div class="channel-group">
-                    <label class="channel-label">Alpha (%)</label>
+                    <label class="channel-label">{{ 'color-studio.colorPickerModule.alpha2' | transloco }}</label>
                     <input 
                       type="number" 
                       min="0" 
@@ -684,7 +687,7 @@ import {
 
             <!-- All Formats Quick-Copy Rows -->
             <div class="formats-list-wrap">
-              <span class="format-list-heading">Quick Copy Formats</span>
+              <span class="format-list-heading">{{ 'color-studio.colorPickerModule.quickCopyFormats' | transloco }}</span>
               <app-format-copy-row label="HEX" [value]="color().hex" />
               <app-format-copy-row label="RGB" [value]="color().rgbString" />
               <app-format-copy-row label="HSL" [value]="color().hslString" />
@@ -698,8 +701,8 @@ import {
           <div class="side-panel-card tints-shades-card">
             <div class="card-section-header">
               <div>
-                <h3 class="section-heading">Tints & Shades</h3>
-                <p class="section-subtext">Stepped lightness and darkness variations</p>
+                <h3 class="section-heading">{{ 'color-studio.colorPickerModule.tintsShades' | transloco }}</h3>
+                <p class="section-subtext">{{ 'color-studio.colorPickerModule.steppedLightnessAndDarknessVariations' | transloco }}</p>
               </div>
             </div>
             <div class="shades-strip-wrap">
@@ -708,24 +711,24 @@ import {
                   <div 
                     class="strip-swatch" 
                     [style.background-color]="tint" 
-                    [title]="'Tint: ' + tint"
+                    [title]="'color-studio.colorPickerModule.tintTooltip' | transloco : { v0: tint }"
                     (click)="state.setActiveColor(tint)"
                   ></div>
                 }
-                <div class="strip-swatch base" [style.background-color]="solidHex()" title="Active Base Color"></div>
+                <div class="strip-swatch base" [style.background-color]="solidHex()" [attr.title]="'color-studio.colorPickerModule.activeBaseColorTitle' | transloco"></div>
                 @for (shade of tintsAndShades().shades; track shade) {
                   <div 
                     class="strip-swatch" 
                     [style.background-color]="shade" 
-                    [title]="'Shade: ' + shade"
+                    [title]="'color-studio.colorPickerModule.shadeTooltip' | transloco : { v0: shade }"
                     (click)="state.setActiveColor(shade)"
                   ></div>
                 }
               </div>
               <div class="shades-legend">
-                <span>100% Light</span>
-                <span>Base</span>
-                <span>100% Dark</span>
+                <span>{{ 'color-studio.colorPickerModule.k100Light' | transloco }}</span>
+                <span>{{ 'color-studio.colorPickerModule.base' | transloco }}</span>
+                <span>{{ 'color-studio.colorPickerModule.k100Dark' | transloco }}</span>
               </div>
             </div>
           </div>
@@ -2212,6 +2215,7 @@ import {
 })
 export class ColorPickerModuleComponent implements AfterViewInit, OnDestroy {
   @ViewChild('spectrumBox') public spectrumBoxRef!: ElementRef<HTMLDivElement>;
+  public readonly translateGrade = translateGrade;
 
   public state = inject(ColorStudioStateService);
   private engine = inject(ColorEngineService);
@@ -2453,7 +2457,7 @@ export class ColorPickerModuleComponent implements AfterViewInit, OnDestroy {
   // ── Revert to Initial Color ───────────────────────────────────────────────
   public revertToInitial(): void {
     this.state.setSelectedColor(this.initialColor());
-    this.state.showToast('Reverted to initial color', this.initialColor());
+    this.state.showToast(tKey('color-studio.colorPickerModule.revertedToInitialColor'), this.initialColor());
   }
 
   // ── Format Editing Handlers with Auto-Reset on Invalid ────────────────────

@@ -1,15 +1,17 @@
 // apps/tool-file-converter/src/components/converter-customize-modal-v2/converter-customize-modal-v2.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal, OnInit, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, OnInit, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { ConversionJob } from '../../models/converter.models';
 import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.service';
+import { formatConverterBytes, tfc } from '../../services/converter-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-converter-customize-modal-v2',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (job(); as currentJob) {
@@ -18,18 +20,18 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
         (click)="cancel()"
         role="dialog"
         aria-modal="true"
-        [attr.aria-label]="'Customize ' + currentJob.file.name"
+        [attr.aria-label]="t('image-converter.v2.customizeModal.ariaLabel', { name: currentJob.file.name })"
       >
         <div class="modal-dialog" (click)="$event.stopPropagation()">
           <!-- Header -->
           <div class="modal-header">
-            <h3 class="modal-title">Customize Conversion</h3>
+            <h3 class="modal-title">{{ t('image-converter.v2.customizeModal.title') }}</h3>
             <button
               type="button"
               class="modal-close-btn"
               (click)="cancel()"
-              title="Close modal"
-              aria-label="Close modal"
+              [title]="t('image-converter.v2.customizeModal.closeAria')"
+              [attr.aria-label]="t('image-converter.v2.customizeModal.closeAria')"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -39,23 +41,23 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
           <div class="modal-body">
             <!-- Original Data Card -->
             <div class="original-data-card">
-              <span class="original-badge font-mono font-bold">ORIGINAL DATA</span>
+              <span class="original-badge font-mono font-bold">{{ t('image-converter.v2.customizeModal.originalBadge') }}</span>
               <div class="original-data-grid">
                 <div class="data-item">
-                  <span class="data-label">File Name</span>
+                  <span class="data-label">{{ t('image-converter.v2.customizeModal.fileName') }}</span>
                   <span class="data-value font-medium" [title]="currentJob.file.name">{{ currentJob.file.name }}</span>
                 </div>
                 <div class="data-item">
-                  <span class="data-label">Original Format</span>
+                  <span class="data-label">{{ t('image-converter.v2.customizeModal.originalFormat') }}</span>
                   <span class="data-value font-mono font-bold">{{ origFormatUpper() }}</span>
                 </div>
                 <div class="data-item">
-                  <span class="data-label">Original Size</span>
+                  <span class="data-label">{{ t('image-converter.v2.customizeModal.originalSize') }}</span>
                   <span class="data-value font-mono">{{ formattedOrigSize() }}</span>
                 </div>
                 @if (dimensionsText()) {
                   <div class="data-item">
-                    <span class="data-label">Original Dimensions</span>
+                    <span class="data-label">{{ t('image-converter.v2.customizeModal.originalDimensions') }}</span>
                     <span class="data-value font-mono">{{ dimensionsText() }}</span>
                   </div>
                 }
@@ -65,7 +67,7 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
             <!-- Custom Target Output Settings -->
             <div class="custom-settings-form">
               <div class="form-group">
-                <label for="customTargetFormat" class="form-label">Target Format for this image</label>
+                <label for="customTargetFormat" class="form-label">{{ t('image-converter.v2.customizeModal.targetFormatLabel') }}</label>
                 <select
                   id="customTargetFormat"
                   class="custom-select font-mono"
@@ -74,7 +76,7 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
                 >
                   @for (fmt of availableFormats; track fmt.value) {
                     <option [value]="fmt.value">
-                      {{ fmt.label }}{{ fmt.badge ? ' (' + fmt.badge + ')' : '' }}
+                      {{ fmt.label }}{{ fmt.isRecommended ? ' (' + t('image-converter.v2.panel.recommendedBadge') + ')' : '' }}
                     </option>
                   }
                 </select>
@@ -83,7 +85,7 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
               @if (supportsQuality()) {
                 <div class="form-group animate-fade-in">
                   <div class="form-label-row">
-                    <label for="customQuality" class="form-label">Quality</label>
+                    <label for="customQuality" class="form-label">{{ t('image-converter.v2.panel.qualityLabel') }}</label>
                     <span class="quality-badge font-mono font-bold">{{ selectedQuality() }}%</span>
                   </div>
                   <input
@@ -108,14 +110,14 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
               class="modal-btn btn-secondary"
               (click)="cancel()"
             >
-              Cancel
+              {{ t('common.actions.cancel') }}
             </button>
             <button
               type="button"
               class="modal-btn btn-primary"
               (click)="save()"
             >
-              Apply to this image
+              {{ t('image-converter.v2.customizeModal.applyBtn') }}
             </button>
           </div>
         </div>
@@ -125,6 +127,12 @@ import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.serv
   styleUrls: ['./converter-customize-modal-v2.component.css']
 })
 export class ConverterCustomizeModalV2Component implements OnInit {
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
+
   readonly job = input.required<ConversionJob | null>();
   readonly initialFormat = input<string>('webp');
   readonly initialQuality = input<number>(85);
@@ -157,10 +165,8 @@ export class ConverterCustomizeModalV2Component implements OnInit {
   });
 
   readonly formattedOrigSize = computed(() => {
-    const bytes = this.job()?.file.size || 0;
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    this.i18n?.locale();
+    return formatConverterBytes(this.job()?.file.size || 0, this.i18n);
   });
 
   readonly dimensionsText = computed(() => {

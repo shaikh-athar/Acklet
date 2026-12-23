@@ -24,6 +24,7 @@ import { QRGeneratorService } from '../../services/qr-generator.service';
 import { QrAssembleEffectComponent } from '../qr-assemble-effect/qr-assemble-effect.component';
 import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-preview-panel',
   standalone: true,
@@ -31,7 +32,7 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
     CommonModule,
     TsIconComponent,
     QrAssembleEffectComponent,
-    AdvancedModalComponent
+    AdvancedModalComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -42,16 +43,16 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
           <div class="preview-header-left">
             <ts-icon name="qr-code" class="header-icon" />
             <div class="preview-title-block">
-              <span class="preview-title">{{ qrName() || 'Live Preview' }}</span>
+              <span class="preview-title">{{ (qrName() === 'My QR Code' ? ('qr-generator.previewPanel.myQrCode' | transloco) : qrName()) || ('qr-generator.previewPanel.livePreview' | transloco) }}</span>
               @if (qrName()) {
-                <span class="preview-subtitle">Live Preview</span>
+                <span class="preview-subtitle">{{ 'qr-generator.previewPanel.livePreview' | transloco }}</span>
               }
             </div>
             @if (isTemporary()) {
               <div class="header-status-badges fade-in-badges">
                 @if (temporaryRecord()) {
                   <span class="preview-status-pill">
-                    <span class="live-dot"></span> Active
+                    <span class="live-dot"></span> {{ 'qr-generator.designCustomizer.active' | transloco }}
                   </span>
                   @if (temporaryCountdown()) {
                     <span class="countdown-chip">
@@ -61,7 +62,7 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                   }
                 } @else if (qrDataUrl() && !isGenerating()) {
                   <span class="preview-status-pill">
-                    <span class="live-dot"></span> Ready
+                    <span class="live-dot"></span> {{ 'qr-generator.previewPanel.ready' | transloco }}
                   </span>
                 }
               </div>
@@ -70,14 +71,14 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 @if (isSmartLink()) {
                   <span
                     class="smart-link-chip"
-                    title="Long content is stored securely and the QR opens it. Short QR, easy to scan."
+                    [attr.title]="'qr-generator.previewPanel.longContentIsStoredSecurelyAnd' | transloco"
                   >
                     <ts-icon name="link" class="chip-icon" />
-                    <span>Smart link</span>
+                    <span>{{ 'qr-generator.previewPanel.smartLink' | transloco }}</span>
                   </span>
                 }
                 <span class="preview-status-pill">
-                  <span class="live-dot"></span> Ready
+                  <span class="live-dot"></span> {{ 'qr-generator.previewPanel.ready' | transloco }}
                 </span>
               </div>
             }
@@ -92,8 +93,8 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 class="header-icon-btn"
                 [class.active]="isHistoryOpen()"
                 (click)="isHistoryOpen.set(!isHistoryOpen())"
-                title="Recent QR codes"
-                aria-label="Recent QR codes"
+                [attr.title]="'qr-generator.previewPanel.recentQrCodesTitle' | transloco"
+                [attr.aria-label]="'qr-generator.previewPanel.recentQrCodesTitle' | transloco"
               >
                 <ts-icon name="history" [size]="18" />
                 @if (historyItems().length > 0) {
@@ -109,8 +110,8 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
               class="header-icon-btn"
               [class.active]="isAdvancedOpen()"
               (click)="isAdvancedOpen.set(true)"
-              title="Advanced settings"
-              aria-label="Advanced settings"
+              [attr.title]="'qr-generator.previewPanel.advancedSettingsTitle' | transloco"
+              [attr.aria-label]="'qr-generator.previewPanel.advancedSettingsTitle' | transloco"
             >
               <ts-icon name="settings" [size]="18" />
             </button>
@@ -125,7 +126,7 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 <div class="fallback-notice-banner slide-fade-up">
                   <ts-icon name="info" [size]="14" class="notice-icon" />
                   <span>{{ fallbackNotice() }}</span>
-                  <button type="button" class="fallback-retry-btn" (click)="retryClick.emit()">Retry</button>
+                  <button type="button" class="fallback-retry-btn" (click)="retryClick.emit()">{{ 'common.actions.retry' | transloco }}</button>
                 </div>
               }
 
@@ -133,11 +134,11 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 <div class="qr-tile-wrapper is-error" role="alert">
                   <div class="qr-state-box qr-error-state">
                     <ts-icon name="alert-triangle" class="state-icon error-icon" />
-                    <h3 class="state-title">Generation Error</h3>
+                    <h3 class="state-title">{{ 'qr-generator.previewPanel.generationError' | transloco }}</h3>
                     <p class="state-desc">{{ error() }}</p>
                     <button type="button" class="retry-btn" (click)="retryClick.emit()">
                       <ts-icon name="refresh-cw" [size]="14" />
-                      <span>Retry</span>
+                      <span>{{ 'common.actions.retry' | transloco }}</span>
                     </button>
                   </div>
                 </div>
@@ -333,11 +334,11 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 <!-- Status text below tile: reserved height to prevent vertical jitter -->
                 <div class="qr-status-caption-zone">
                   @if (isCreatingHostedLink()) {
-                    <span class="skeleton-text animate-fade-in">Creating link...</span>
+                    <span class="skeleton-text animate-fade-in">{{ 'qr-generator.previewPanel.creatingLink' | transloco }}</span>
                   } @else if (isGenerating()) {
-                    <span class="skeleton-text animate-fade-in">Generating QR code...</span>
+                    <span class="skeleton-text animate-fade-in">{{ 'qr-generator.previewPanel.generatingQrCode' | transloco }}</span>
                   } @else if (!qrDataUrl()) {
-                    <p class="placeholder-caption">Your QR code will appear here</p>
+                    <p class="placeholder-caption">{{ 'qr-generator.previewPanel.yourQrCodeWillAppearHere' | transloco }}</p>
                   }
                 </div>
               }
@@ -354,7 +355,7 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 class="primary-create-temp-btn"
                 [disabled]="!canCreateTemporary() || isCreatingTemporary()"
                 (click)="createTemporary.emit()"
-                aria-label="Create temporary QR code"
+                [attr.aria-label]="'qr-generator.previewPanel.createTemporaryQrCodeAria' | transloco"
               >
                 <ts-icon [name]="isCreatingTemporary() ? 'loader' : 'clock'" [class.spin-animation]="isCreatingTemporary()" class="btn-icon" />
                 <span>{{ isCreatingTemporary() ? 'Creating...' : 'Create temporary QR code' }}</span>
@@ -369,19 +370,19 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                   class="split-primary-btn"
                   [disabled]="!qrDataUrl() || isGenerating()"
                   (click)="onDownload('png')"
-                  [title]="!qrDataUrl() ? 'Enter content to download' : 'Download high-resolution PNG'"
-                  aria-label="Download high-resolution PNG"
+                  [title]="(!qrDataUrl() ? 'qr-generator.previewPanel.enterContentToDownload' : 'qr-generator.previewPanel.downloadHighResPngTitle') | transloco"
+                  [attr.aria-label]="'qr-generator.previewPanel.downloadHighResolutionPngAria' | transloco"
                 >
                   <ts-icon name="download" class="btn-icon" />
-                  <span>Download PNG</span>
+                  <span>{{ 'qr-generator.previewPanel.downloadPng' | transloco }}</span>
                 </button>
                 <button
                   type="button"
                   class="split-arrow-btn"
                   (click)="toggleFormatMenu($event)"
                   [attr.aria-expanded]="isFormatMenuOpen()"
-                  title="Export in other formats (SVG, JPEG, Copy)"
-                  aria-label="Export in other formats"
+                  [attr.title]="'qr-generator.previewPanel.exportInOtherFormatsSvgJpeg' | transloco"
+                  [attr.aria-label]="'qr-generator.previewPanel.exportInOtherFormatsAria' | transloco"
                 >
                   <ts-icon name="chevron-down" class="btn-chevron" />
                 </button>
@@ -392,36 +393,36 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                     <button type="button" role="menuitem" class="split-menu-item" (click)="onDownload('svg'); isFormatMenuOpen.set(false)">
                       <ts-icon name="file-code" />
                       <div class="menu-item-info">
-                        <span class="menu-item-name">SVG Vector</span>
-                        <span class="menu-item-desc">Infinite scaling, perfect for print</span>
+                        <span class="menu-item-name">{{ 'qr-generator.previewPanel.svgVector' | transloco }}</span>
+                        <span class="menu-item-desc">{{ 'qr-generator.previewPanel.infiniteScalingPerfectForPrint' | transloco }}</span>
                       </div>
                     </button>
                     <button type="button" role="menuitem" class="split-menu-item" (click)="onDownload('jpeg'); isFormatMenuOpen.set(false)">
                       <ts-icon name="image" />
                       <div class="menu-item-info">
-                        <span class="menu-item-name">JPEG Image</span>
-                        <span class="menu-item-desc">Standard compressed raster</span>
+                        <span class="menu-item-name">{{ 'qr-generator.previewPanel.jpegImage' | transloco }}</span>
+                        <span class="menu-item-desc">{{ 'qr-generator.previewPanel.standardCompressedRaster' | transloco }}</span>
                       </div>
                     </button>
                     <button type="button" role="menuitem" class="split-menu-item" (click)="copyImageToClipboard(); isFormatMenuOpen.set(false)">
                       <ts-icon [name]="copiedImage() ? 'check' : 'clipboard'" />
                       <div class="menu-item-info">
-                        <span class="menu-item-name">{{ copiedImage() ? 'Copied to Clipboard!' : 'Copy Image' }}</span>
-                        <span class="menu-item-desc">Direct paste into Figma, docs, chats</span>
+                        <span class="menu-item-name">{{ (copiedImage() ? 'qr-generator.previewPanel.copiedToClipboard' : 'qr-generator.previewPanel.copyImage') | transloco }}</span>
+                        <span class="menu-item-desc">{{ 'qr-generator.previewPanel.directPasteIntoFigmaDocsChats' | transloco }}</span>
                       </div>
                     </button>
                     @if (!isTemporary()) {
                       <button type="button" role="menuitem" class="split-menu-item" (click)="onShare(); isFormatMenuOpen.set(false)">
                         <ts-icon name="share-2" />
                         <div class="menu-item-info">
-                          <span class="menu-item-name">Share QR Code</span>
-                          <span class="menu-item-desc">Share via system apps or copy</span>
+                          <span class="menu-item-name">{{ 'qr-generator.previewPanel.shareQrCode' | transloco }}</span>
+                          <span class="menu-item-desc">{{ 'qr-generator.previewPanel.shareViaSystemAppsOrCopy' | transloco }}</span>
                         </div>
                       </button>
                     }
                     <div class="print-recommendation-note">
                       <ts-icon name="info" class="print-icon" />
-                      <span>Recommended print size: &ge; 3.5 &times; 3.5 cm (1.4 &times; 1.4 in) for guaranteed camera readability.</span>
+                      <span>{{ 'qr-generator.previewPanel.recommendedPrintSizeGe35' | transloco }}</span>
                     </div>
                   </div>
                 }
@@ -433,8 +434,8 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                 class="quick-svg-btn"
                 [disabled]="!qrDataUrl() || isGenerating()"
                 (click)="onDownload('svg')"
-                [title]="!qrDataUrl() ? 'Enter content to download' : 'Download vector SVG'"
-                aria-label="Download vector SVG"
+                [title]="(!qrDataUrl() ? 'qr-generator.previewPanel.enterContentToDownload' : 'qr-generator.previewPanel.downloadVectorSvgTitle') | transloco"
+                [attr.aria-label]="'qr-generator.previewPanel.downloadVectorSvgAria' | transloco"
               >
                 <ts-icon name="file-code" class="btn-icon" />
                 <span>SVG</span>
@@ -447,21 +448,21 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                   class="quick-share-btn"
                   [disabled]="!qrDataUrl() || isGenerating()"
                   (click)="onShare()"
-                  [title]="!qrDataUrl() ? 'Enter content to share' : (copiedShare() ? 'Link / image copied!' : 'Share QR code')"
-                  aria-label="Share QR code"
+                  [title]="(!qrDataUrl() ? 'qr-generator.previewPanel.enterContentToShare' : (copiedShare() ? 'qr-generator.previewPanel.linkImageCopied' : 'qr-generator.previewPanel.shareQrCode')) | transloco"
+                  [attr.aria-label]="'qr-generator.previewPanel.shareQrCodeAria' | transloco"
                 >
                   <ts-icon [name]="copiedShare() ? 'check' : 'share-2'" class="btn-icon" />
-                  <span>{{ copiedShare() ? 'Copied' : 'Share' }}</span>
+                  <span>{{ (copiedShare() ? 'common.actions.copied' : 'common.actions.share') | transloco }}</span>
                 </button>
               } @else if (temporaryRecord()) {
                 <button
                   type="button"
                   class="view-dashboard-btn"
                   (click)="viewInDashboard.emit()"
-                  title="View in dashboard"
+                  [attr.title]="'qr-generator.previewPanel.viewInDashboardTitle' | transloco"
                 >
                   <ts-icon name="layout-dashboard" [size]="15" />
-                  <span>View in dashboard</span>
+                  <span>{{ 'qr-generator.previewPanel.viewInDashboardTitle' | transloco }}</span>
                 </button>
               }
             </div>
@@ -495,19 +496,19 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
 
         <!-- History Popover/Drawer Overlay -->
         @if (isHistoryOpen()) {
-          <div class="history-overlay-panel slide-fade-up" role="dialog" aria-label="Recent QR Codes">
+          <div class="history-overlay-panel slide-fade-up" role="dialog" [attr.aria-label]="'qr-generator.previewPanel.recentQrCodesAria' | transloco">
             <div class="history-panel-header">
               <div class="history-title-box">
                 <ts-icon name="history" class="history-title-icon" />
-                <h3 class="history-panel-title">Recent QR Codes ({{ historyItems().length }})</h3>
+                <h3 class="history-panel-title">{{ 'qr-generator.previewPanel.recentQrCodes' | transloco : { v0: (historyItems().length) } }}</h3>
               </div>
               <div class="history-header-btns">
                 @if (historyItems().length > 0) {
-                  <button type="button" class="history-clear-btn" (click)="clearHistory.emit()" title="Clear history">
-                    Clear
+                  <button type="button" class="history-clear-btn" (click)="clearHistory.emit()" [attr.title]="'qr-generator.previewPanel.clearHistoryTitle' | transloco">
+                    {{ 'common.actions.clear' | transloco }}
                   </button>
                 }
-                <button type="button" class="history-close-btn" (click)="isHistoryOpen.set(false)" aria-label="Close history">
+                <button type="button" class="history-close-btn" (click)="isHistoryOpen.set(false)" [attr.aria-label]="'qr-generator.previewPanel.closeHistoryAria' | transloco">
                   <ts-icon name="x" />
                 </button>
               </div>
@@ -517,7 +518,7 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
               @if (historyItems().length === 0) {
                 <div class="history-empty-box">
                   <ts-icon name="history" class="history-empty-icon" />
-                  <p class="history-empty-text">No recent QR codes in this session.</p>
+                  <p class="history-empty-text">{{ 'qr-generator.previewPanel.noRecentQrCodesInThis' | transloco }}</p>
                 </div>
               } @else {
                 <div class="history-list" role="list">
@@ -528,10 +529,10 @@ import { AdvancedModalComponent } from '../advanced-modal/advanced-modal.compone
                       tabindex="0"
                       (click)="restoreItem.emit(item); isHistoryOpen.set(false)"
                       (keydown.enter)="restoreItem.emit(item); isHistoryOpen.set(false)"
-                      title="Click to restore this QR code"
+                      [attr.title]="'qr-generator.previewPanel.clickToRestoreThisQrCode' | transloco"
                     >
                       <div class="history-thumb-box">
-                        <img [src]="item.dataUrl" alt="Thumbnail" class="history-thumb-img" />
+                        <img [src]="item.dataUrl" [attr.alt]="'qr-generator.previewPanel.thumbnail' | transloco" class="history-thumb-img" />
                       </div>
                       <div class="history-item-meta-info">
                         <div class="history-item-top">

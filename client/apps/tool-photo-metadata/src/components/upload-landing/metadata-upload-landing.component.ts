@@ -25,10 +25,11 @@ import {
   PopularMetadataTaskChip,
 } from '../../config/hero-lines.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-metadata-upload-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, MetadataRotatingHeadingComponent],
+  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, MetadataRotatingHeadingComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -41,10 +42,9 @@ import {
       <input
         #fileInput
         type="file"
-        multiple
-        [attr.accept]="fileAccept"
+        multiple [attr.accept]="fileAccept"
         class="sr-only"
-        aria-label="Choose photos to inspect and clean"
+        [attr.aria-label]="'photo-metadata.metadataUploadLanding.choosePhotosToInspectAndClean' | transloco"
         (change)="onFileInputChange($event)"
       />
 
@@ -64,14 +64,14 @@ import {
               class="pm-hero-select-btn"
               (click)="openPicker()"
               [disabled]="isLoading()"
-              aria-label="Select files from this device"
+              [attr.aria-label]="'photo-metadata.metadataUploadLanding.selectFilesFromThisDeviceAria' | transloco"
             >
               @if (isLoading()) {
                 <span class="pm-btn-spinner" aria-hidden="true"></span>
-                <span>Reading photos…</span>
+                <span>{{ 'photo-metadata.metadataUploadLanding.readingPhotos' | transloco }}</span>
               } @else {
                 <ts-icon name="plus" [size]="17" />
-                <span>Select files</span>
+                <span>{{ 'photo-metadata.metadataUploadLanding.selectFiles' | transloco }}</span>
               }
             </button>
 
@@ -84,8 +84,8 @@ import {
               [disabled]="isLoading()"
               [attr.aria-expanded]="isMenuOpen()"
               aria-haspopup="menu"
-              aria-label="More file sources"
-              title="More sources"
+              [attr.aria-label]="'photo-metadata.metadataUploadLanding.moreFileSourcesAria' | transloco"
+              [attr.title]="'photo-metadata.metadataUploadLanding.moreSourcesTitle' | transloco"
             >
               <ts-icon
                 name="chevron-down"
@@ -97,24 +97,24 @@ import {
           </div>
 
           @if (sourceMenu.rendered()) {
-            <div class="pm-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" aria-label="Choose photo source">
+            <div class="pm-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" [attr.aria-label]="'photo-metadata.metadataUploadLanding.choosePhotoSourceAria' | transloco">
               <button
                 type="button"
                 class="pm-menu-item"
                 role="menuitem"
-                title="Choose photos from this device"
+                [attr.title]="'photo-metadata.metadataUploadLanding.choosePhotosFromThisDeviceTitle' | transloco"
                 (click)="onSelectFromDevice()"
               >
                 <ts-icon name="hard-drive" [size]="16" class="pm-menu-icon" />
-                <span class="pm-menu-label">This device</span>
+                <span class="pm-menu-label">{{ 'common.sources.thisDevice' | transloco }}</span>
               </button>
 
               <ts-cloud-source-item
                 provider="google"
                 label="Google Drive"
                 [isConfigured]="isGoogleDriveConfigured()"
-                unconfiguredBadge="Setup needed"
-                tooltip="Import photos from Google Drive"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'photo-metadata.metadataUploadLanding.importPhotosFromGoogleDrive' | transloco"
                 [itemIndex]="1"
                 (pickDefault)="onSelectFromGoogleDrive()"
                 (pickAccount)="onSelectFromGoogleDrive($event.id)"
@@ -125,8 +125,8 @@ import {
                 provider="dropbox"
                 label="Dropbox"
                 [isConfigured]="isDropboxConfigured()"
-                unconfiguredBadge="Setup needed"
-                tooltip="Import photos from Dropbox"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'photo-metadata.metadataUploadLanding.importPhotosFromDropbox' | transloco"
                 [itemIndex]="2"
                 (pickDefault)="onSelectFromDropbox()"
                 (pickAccount)="onSelectFromDropbox($event.id)"
@@ -137,7 +137,7 @@ import {
                 type="button"
                 class="pm-menu-item"
                 role="menuitem"
-                title="Paste an image from your clipboard (Ctrl+V / ⌘V)"
+                [attr.title]="'photo-metadata.metadataUploadLanding.pasteAnImageFromYourClipboard' | transloco"
                 (pointerenter)="clipboardItemHovered.set(true)"
                 (pointerleave)="clipboardItemHovered.set(false)"
                 (focusin)="clipboardItemHovered.set(true)"
@@ -145,15 +145,15 @@ import {
                 (click)="onSelectFromClipboard()"
               >
                 <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardItemHovered()" class="pm-menu-icon" />
-                <span class="pm-menu-label">Clipboard</span>
-                <span class="pm-menu-shortcut">Ctrl+V</span>
+                <span class="pm-menu-label">{{ 'common.sources.clipboard' | transloco }}</span>
+                <span class="pm-menu-shortcut">{{ 'photo-metadata.metadataUploadLanding.ctrlV' | transloco }}</span>
               </button>
             </div>
           }
         </div>
 
         <p class="pm-hero-subtitle">
-        Works with JPEG, PNG, APNG, WebP, GIF, BMP, SVG, TIFF, AVIF, HEIC, JXL, ICO &amp; RAW.
+        {{ 'photo-metadata.metadataUploadLanding.worksWithJpegPngApngWebp' | transloco }}
         </p>
       </div>
 
@@ -165,14 +165,14 @@ import {
         (focusin)="onPopularHover(true)"
         (focusout)="onPopularHover(false)"
       >
-        <span class="pm-popular-label">Popular tasks</span>
+        <span class="pm-popular-label">{{ 'photo-metadata.metadataUploadLanding.popularTasks' | transloco }}</span>
 
-        <div class="pm-popular-stage" role="region" aria-label="Popular photo metadata tasks">
+        <div class="pm-popular-stage" role="region" [attr.aria-label]="'photo-metadata.metadataUploadLanding.popularPhotoMetadataTasksAria' | transloco">
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="pm-popular-grid is-exiting" aria-hidden="true">
               @for (chip of popularGroups[previousGroupIndex()!]; track chip.id) {
                 <button type="button" tabindex="-1" class="pm-popular-chip">
-                  <span>{{ chip.label }}</span>
+                  <span>{{ chip.label | transloco }}</span>
                 </button>
               }
             </div>
@@ -187,9 +187,9 @@ import {
                 type="button"
                 class="pm-popular-chip"
                 (click)="onChipClick(chip)"
-                [title]="'Start &quot;' + chip.label + '&quot; and select photos'"
+                [title]="chip.label | transloco"
               >
-                <span>{{ chip.label }}</span>
+                <span>{{ chip.label | transloco }}</span>
               </button>
             }
           </div>
@@ -199,7 +199,7 @@ import {
       @if (isDragOver()) {
         <div class="pm-landing-drop-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="30" />
-          <span>Drop photos (JPEG, PNG, WebP, GIF, SVG, TIFF, AVIF, HEIC, RAW) to inspect &amp; clean</span>
+          <span>{{ 'photo-metadata.metadataUploadLanding.dropPhotosJpegPngWebpGif' | transloco }}</span>
         </div>
       }
     </div>

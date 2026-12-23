@@ -26,6 +26,7 @@ import { HlmButton } from '../../helm/button/hlm-button';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 type PickerTab = 'online' | 'recent' | 'device';
 
 interface SelectableRemoteItem {
@@ -71,7 +72,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
 @Component({
   selector: 'acklet-clipboard-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton, ToolMappedIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog
@@ -183,8 +184,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
                         </div>
                         <button
                           type="button"
-                          hlmBtn
-                          size="sm"
+                          hlmBtn size="sm"
                           [disabled]="m.status === 'EXPIRED' || m.status === 'NOT_FOUND' || m.status === 'UNAUTHORIZED'"
                           (click)="loadClipboardByCode(m.code)"
                         >
@@ -394,8 +394,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
               @if (activeTab() === 'device') {
                 <button
                   type="button"
-                  hlmBtn
-                  size="sm"
+                  hlmBtn size="sm"
                   [disabled]="selectedDeviceCount() === 0 || isImporting()"
                   (click)="importSelectedFromDevice()"
                 >
@@ -404,8 +403,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
               } @else {
                 <button
                   type="button"
-                  hlmBtn
-                  size="sm"
+                  hlmBtn size="sm"
                   [disabled]="selectedRemoteIds().size === 0 || isImporting()"
                   (click)="importSelectedFromOnlineClipboard()"
                 >

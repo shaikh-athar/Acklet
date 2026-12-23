@@ -9,10 +9,11 @@ import { TsFaqComponent } from '../primitive/ts-faq.component';
 import { TsScrollAreaComponent } from '../primitive/ts-scroll-area.component';
 import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-about-panel',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsFaqComponent, TsScrollAreaComponent, TsHelpfulRatingRowComponent],
+  imports: [CommonModule, TsIconComponent, TsFaqComponent, TsScrollAreaComponent, TsHelpfulRatingRowComponent, TranslocoPipe],
   template: `
     @if (isOpen() && tool()) {
       <div class="ts-about-modal-backdrop" (click)="close.emit()">
@@ -91,7 +92,7 @@ import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.c
                 <!-- Footer (Reference Style) -->
                 <footer class="ts-panel-footer">
                   <div class="ts-footer-copyright">
-                    © {{ currentYear }} Acklet. {{ i18n.t('shell.footer.animatedIconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="hover:underline opacity-80">Lordicon</a>.
+                    © {{ currentYear }} Acklet. {{ i18n.t('shell.footer.animatedIconsBy') }} <a href="https://lordicon.com/" target="_blank" rel="noopener noreferrer" class="hover:underline opacity-80">{{ 'shell.tsAboutPanel.lordicon' | transloco }}</a>.
                   </div>
                   <div class="ts-footer-links">
                     <a [href]="portalUrl" class="ts-footer-link" target="_blank" rel="noopener noreferrer">Acklet</a>

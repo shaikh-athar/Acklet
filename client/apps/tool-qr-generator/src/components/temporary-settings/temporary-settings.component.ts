@@ -13,27 +13,28 @@ import { TsIconComponent } from '@acklet/tool-shell';
 import { ExpiryMode, TempQrRecord } from '../../models/temp-qr.models';
 import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-qr-temporary-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="temporary-settings-block slide-fade-in" aria-label="Temporary QR code expiry configuration">
+    <div class="temporary-settings-block slide-fade-in" [attr.aria-label]="'qr-generator.temporarySettings.temporaryQrCodeExpiryConfigurationAria' | transloco">
       <!-- Expires after -->
       <div class="form-row">
         <div class="form-label-row">
           <label class="form-label">
-            <span>Expires after</span>
+            <span>{{ 'qr-generator.temporarySettings.expiresAfter' | transloco }}</span>
           </label>
-          <div class="expiry-mode-toggle" role="radiogroup" aria-label="Expiry style">
+          <div class="expiry-mode-toggle" role="radiogroup" [attr.aria-label]="'qr-generator.temporarySettings.expiryStyleAria' | transloco">
             <button
               type="button"
               class="mini-seg-btn"
               [class.active]="expiryMode() === 'preset'"
               (click)="expiryMode.set('preset')"
             >
-              Presets
+              {{ 'qr-generator.temporarySettings.presets' | transloco }}
             </button>
             <button
               type="button"
@@ -41,13 +42,13 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
               [class.active]="expiryMode() === 'custom'"
               (click)="expiryMode.set('custom')"
             >
-              Custom
+              {{ 'common.status.custom' | transloco }}
             </button>
           </div>
         </div>
 
         @if (expiryMode() === 'preset') {
-          <div class="presets-grid" role="radiogroup" aria-label="Expires after presets">
+          <div class="presets-grid" role="radiogroup" [attr.aria-label]="'qr-generator.temporarySettings.expiresAfterPresetsAria' | transloco">
             @for (p of presets; track p.id) {
               <button
                 type="button"
@@ -64,7 +65,7 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
         } @else {
           <!-- Custom: Duration vs Until -->
           <div class="custom-expiry-wrap">
-            <div class="segmented-control" role="radiogroup" aria-label="Custom expiry style">
+            <div class="segmented-control" role="radiogroup" [attr.aria-label]="'qr-generator.temporarySettings.customExpiryStyleAria' | transloco">
               <button
                 type="button"
                 role="radio"
@@ -73,7 +74,7 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
                 [attr.aria-checked]="customStyle() === 'duration'"
                 (click)="customStyle.set('duration')"
               >
-                <span>Duration</span>
+                <span>{{ 'qr-generator.temporarySettings.duration' | transloco }}</span>
               </button>
               <button
                 type="button"
@@ -83,7 +84,7 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
                 [attr.aria-checked]="customStyle() === 'until'"
                 (click)="customStyle.set('until')"
               >
-                <span>Until</span>
+                <span>{{ 'qr-generator.temporarySettings.until' | transloco }}</span>
               </button>
             </div>
 
@@ -102,9 +103,9 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
                   [ngModel]="customDurationUnit()"
                   (ngModelChange)="onDurationUnitChange($event)"
                 >
-                  <option value="minutes">Minutes</option>
-                  <option value="hours">Hours</option>
-                  <option value="days">Days</option>
+                  <option value="minutes">{{ 'qr-generator.temporarySettings.minutes' | transloco }}</option>
+                  <option value="hours">{{ 'qr-generator.temporarySettings.hours' | transloco }}</option>
+                  <option value="days">{{ 'qr-generator.temporarySettings.days' | transloco }}</option>
                 </select>
               </div>
             } @else {
@@ -145,10 +146,10 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
             [checked]="showExpiryOnLabel()"
             (change)="toggleShowExpiryOnLabel()"
           />
-          <span class="toggle-text">Show expiry on the label</span>
+          <span class="toggle-text">{{ 'qr-generator.temporarySettings.showExpiryOnTheLabel' | transloco }}</span>
         </label>
         <span class="label-subnote">
-          Adds "Valid until ..." under the QR code. If you extend the code later, the printed text does not change.
+          {{ 'qr-generator.temporarySettings.addsValidUntilUnderTheQr' | transloco }}
         </span>
       </div>
 
@@ -166,7 +167,7 @@ import { TEMP_QR_CONFIG } from '../../config/temp-qr.config';
             (click)="createAnother.emit()"
           >
             <ts-icon name="plus" [size]="15" />
-            <span>Create another temporary QR code</span>
+            <span>{{ 'qr-generator.temporarySettings.createAnotherTemporaryQrCode' | transloco }}</span>
           </button>
         </div>
       }

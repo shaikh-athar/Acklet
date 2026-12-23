@@ -1,12 +1,12 @@
 /* packages/tool-shell/src/styles/tokens.css */
-@import url('https://fonts.googleapis.com/css2?family=Scoutie+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import "../../../shared/src/i18n/script-fonts.css";
 
 :root,
 html[data-theme="dark"],
 .ts-root,
 .ts-root[data-theme="dark"] {
   /* ══ UNIFIED TOOL SUITE DESIGN TOKENS (Tool Standard) ══════════════ */
-  --tool-font-family: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --tool-font-family: var(--ts-font-sans, 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   --tool-font-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Type Scale */
@@ -93,9 +93,19 @@ html[data-theme="dark"],
   --ts-modal-ease-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ts-modal-dur-reduced: 80ms;
 
-  /* ══ TYPOGRAPHY (Single Unified Tool Font: Scoutie Sans) ═══════════ */
-  --ts-font-sans: 'Scoutie Sans', sans-serif;
-  --ts-font-heading: 'Scoutie Sans', sans-serif;
+  /* ══ TYPOGRAPHY (Shared Script Stacks — Latin & Per-Script) ═════════ */
+  --ts-font-latin: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ts-font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', 'Nirmala UI', 'Scoutie Sans', system-ui, sans-serif;
+  --ts-font-arabic: 'Geeza Pro', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --ts-font-japanese: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  --ts-font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, sans-serif;
+  --ts-font-cjk-sc: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --ts-font-cjk-tc: 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', system-ui, sans-serif;
+  --ts-font-thai: 'Thonburi', 'Sukhumvit Set', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+
+  --ts-font-sans: var(--ts-font-latin);
+  --ts-font-heading: var(--ts-font-latin);
+  --ts-font-active: var(--ts-font-latin);
   --ts-font-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* ══ TYPE SCALE ═════════════════════════════════════════════════════
@@ -1538,13 +1548,13 @@ html[data-theme="light"],
 body.is-tool-page {
   font-family: var(--ts-font-sans, "Scoutie Sans", sans-serif);
   font-optical-sizing: auto;
-  --font-heading: "Scoutie Sans", sans-serif;
-  --font-body: "Scoutie Sans", sans-serif;
-  --font-sans: "Scoutie Sans", sans-serif;
+  --font-heading: var(--ts-font-heading);
+  --font-body: var(--ts-font-sans);
+  --font-sans: var(--ts-font-sans);
 }
 
 .scoutie-sans {
-  font-family: "Scoutie Sans", sans-serif;
+  font-family: var(--ts-font-sans, "Scoutie Sans", sans-serif);
   font-optical-sizing: auto;
   font-style: normal;
 }

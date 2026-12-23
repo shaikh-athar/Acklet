@@ -8,6 +8,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon';
 import { ApiResponse } from '../../../../core/services/tools.service';
 import { environment } from '../../../../../environments/environment';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface DraftTool {
   id: string;
   name: string;
@@ -27,26 +28,26 @@ interface DraftTool {
 @Component({
   selector: 'app-publish-preview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="pp-root">
       <div class="pp-header">
         <div class="pp-breadcrumb">
-          <a routerLink="/workspace/projects" class="pp-bc-link">Projects</a>
+          <a routerLink="/workspace/projects" class="pp-bc-link">{{ 'portal.shell.projects' | transloco }}</a>
           <app-icon name="chevron-right" class="pp-bc-sep" />
-          <span class="pp-bc-current">Review & Publish</span>
+          <span class="pp-bc-current">{{ 'portal.publishPreview.reviewPublish' | transloco }}</span>
         </div>
         <div class="pp-header-actions">
           <button class="pp-btn pp-btn-ghost" (click)="saveDraft()" [disabled]="saving()">
-            @if (saving()) { <div class="pp-spinner-sm"></div> } @else { Save Draft }
+            @if (saving()) { <div class="pp-spinner-sm"></div> } @else { {{ 'portal.publishPreview.saveDraft' | transloco }} }
           </button>
           <button class="pp-btn pp-btn-primary" (click)="publish()" [disabled]="publishing() || !tool()">
             @if (publishing()) {
               <div class="pp-spinner-sm light"></div>
-              <span>Publishing…</span>
+              <span>{{ 'portal.publishPreview.publishing' | transloco }}</span>
             } @else {
               <app-icon name="rocket" class="pp-btn-icon" />
-              <span>Publish Tool</span>
+              <span>{{ 'portal.publishPreview.publishTool' | transloco }}</span>
             }
           </button>
         </div>
@@ -55,7 +56,7 @@ interface DraftTool {
       @if (loading()) {
         <div class="pp-loading">
           <div class="pp-spinner"></div>
-          <p>Loading tool data…</p>
+          <p>{{ 'portal.publishPreview.loadingToolData' | transloco }}</p>
         </div>
       } @else if (tool()) {
 
@@ -65,8 +66,8 @@ interface DraftTool {
             <!-- Tool identity -->
             <div class="pp-card">
               <div class="pp-card-head">
-                <h2 class="pp-section-title">Tool Identity</h2>
-                <span class="pp-badge pp-badge-draft">DRAFT</span>
+                <h2 class="pp-section-title">{{ 'portal.publishPreview.toolIdentity' | transloco }}</h2>
+                <span class="pp-badge pp-badge-draft">{{ 'portal.publishPreview.draft' | transloco }}</span>
               </div>
 
               <div class="pp-logo-row">
@@ -74,35 +75,35 @@ interface DraftTool {
                   <app-icon name="package" class="pp-logo-icon" />
                 </div>
                 <div class="pp-logo-meta">
-                  <div class="pp-field-label">Logo</div>
-                  <button class="pp-btn pp-btn-sm pp-btn-outline">Upload Logo</button>
+                  <div class="pp-field-label">{{ 'portal.publishPreview.logo' | transloco }}</div>
+                  <button class="pp-btn pp-btn-sm pp-btn-outline">{{ 'portal.publishPreview.uploadLogo' | transloco }}</button>
                 </div>
               </div>
 
               <div class="pp-field">
-                <label class="pp-field-label">Tool Name *</label>
+                <label class="pp-field-label">{{ 'portal.publishPreview.toolName' | transloco }}</label>
                 <input type="text" class="pp-input" [(ngModel)]="editName" />
               </div>
               <div class="pp-field">
-                <label class="pp-field-label">Tagline</label>
-                <input type="text" class="pp-input" [(ngModel)]="editTagline" placeholder="One-line description" />
+                <label class="pp-field-label">{{ 'portal.publishPreview.tagline' | transloco }}</label>
+                <input type="text" class="pp-input" [(ngModel)]="editTagline" [placeholder]="'portal.publishPreview.oneLineDescriptionPlaceholder' | transloco" />
               </div>
               <div class="pp-field">
-                <label class="pp-field-label">Description</label>
-                <textarea class="pp-textarea" [(ngModel)]="editDescription" rows="4" placeholder="What does this tool do?"></textarea>
+                <label class="pp-field-label">{{ 'portal.shell.description' | transloco }}</label>
+                <textarea class="pp-textarea" [(ngModel)]="editDescription" rows="4" [placeholder]="'portal.publishPreview.whatDoesThisToolDoPlaceholder' | transloco"></textarea>
               </div>
               <div class="pp-field-row">
                 <div class="pp-field">
-                  <label class="pp-field-label">Version</label>
+                  <label class="pp-field-label">{{ 'portal.publishPreview.version' | transloco }}</label>
                   <input type="text" class="pp-input" [(ngModel)]="editVersion" />
                 </div>
                 <div class="pp-field">
-                  <label class="pp-field-label">Pricing</label>
+                  <label class="pp-field-label">{{ 'portal.publishPreview.pricing' | transloco }}</label>
                   <select class="pp-select" [(ngModel)]="editPricing">
-                    <option value="FREE">Free</option>
-                    <option value="FREEMIUM">Freemium</option>
-                    <option value="PAID">Paid</option>
-                    <option value="OPEN_SOURCE">Open Source</option>
+                    <option value="FREE">{{ 'portal.categories.free' | transloco }}</option>
+                    <option value="FREEMIUM">{{ 'portal.publishPreview.freemium' | transloco }}</option>
+                    <option value="PAID">{{ 'portal.publishPreview.paid' | transloco }}</option>
+                    <option value="OPEN_SOURCE">{{ 'portal.publishPreview.openSource' | transloco }}</option>
                   </select>
                 </div>
               </div>
@@ -110,16 +111,16 @@ interface DraftTool {
 
             <!-- Links -->
             <div class="pp-card">
-              <h2 class="pp-section-title">Links</h2>
+              <h2 class="pp-section-title">{{ 'portal.publishPreview.links' | transloco }}</h2>
               <div class="pp-field">
-                <label class="pp-field-label">GitHub Repository</label>
+                <label class="pp-field-label">{{ 'portal.toolDetail.githubRepository' | transloco }}</label>
                 <div class="pp-input-group">
                   <app-icon name="github" class="pp-input-icon" />
                   <input type="text" class="pp-input pp-input-with-icon" [(ngModel)]="editGithubUrl" />
                 </div>
               </div>
               <div class="pp-field">
-                <label class="pp-field-label">Website / Docs URL</label>
+                <label class="pp-field-label">{{ 'portal.publishPreview.websiteDocsUrl' | transloco }}</label>
                 <div class="pp-input-group">
                   <app-icon name="globe" class="pp-input-icon" />
                   <input type="text" class="pp-input pp-input-with-icon" [(ngModel)]="editWebsiteUrl" />
@@ -135,7 +136,7 @@ interface DraftTool {
               <div class="pp-card pp-github-card">
                 <div class="pp-card-head">
                   <app-icon name="github" class="pp-gh-icon" />
-                  <h3 class="pp-section-title">GitHub Repository</h3>
+                  <h3 class="pp-section-title">{{ 'portal.toolDetail.githubRepository' | transloco }}</h3>
                 </div>
                 <a [href]="tool()!.githubUrl" target="_blank" class="pp-gh-link">
                   {{ tool()!.githubUrl?.replace('https://github.com/', '') }}
@@ -143,7 +144,7 @@ interface DraftTool {
                 </a>
                 <div class="pp-gh-badges">
                   @if (tool()!.isOpenSource) {
-                    <span class="pp-badge pp-badge-green">Open Source</span>
+                    <span class="pp-badge pp-badge-green">{{ 'portal.publishPreview.openSource' | transloco }}</span>
                   }
                   <span class="pp-badge pp-badge-blue">{{ tool()!.version }}</span>
                 </div>
@@ -152,54 +153,54 @@ interface DraftTool {
 
             <!-- Checklist -->
             <div class="pp-card">
-              <h2 class="pp-section-title">Readiness Checklist</h2>
+              <h2 class="pp-section-title">{{ 'portal.publishPreview.readinessChecklist' | transloco }}</h2>
               <div class="pp-checklist">
                 <div class="pp-check-item" [class.ok]="!!editName">
                   <app-icon [name]="editName ? 'check-circle' : 'circle'" class="pp-check-icon" />
-                  <span>Tool name</span>
+                  <span>{{ 'portal.publishPreview.toolName2' | transloco }}</span>
                 </div>
                 <div class="pp-check-item" [class.ok]="!!editDescription">
                   <app-icon [name]="editDescription ? 'check-circle' : 'circle'" class="pp-check-icon" />
-                  <span>Description</span>
+                  <span>{{ 'portal.shell.description' | transloco }}</span>
                 </div>
                 <div class="pp-check-item" [class.ok]="!!editTagline">
                   <app-icon [name]="editTagline ? 'check-circle' : 'circle'" class="pp-check-icon" />
-                  <span>Tagline</span>
+                  <span>{{ 'portal.publishPreview.tagline' | transloco }}</span>
                 </div>
                 <div class="pp-check-item" [class.ok]="!!editGithubUrl">
                   <app-icon [name]="editGithubUrl ? 'check-circle' : 'circle'" class="pp-check-icon" />
-                  <span>GitHub URL</span>
+                  <span>{{ 'portal.publishPreview.githubUrl' | transloco }}</span>
                 </div>
               </div>
             </div>
 
             <!-- AI scores -->
             <div class="pp-card">
-              <h2 class="pp-section-title">AI Analysis Scores</h2>
+              <h2 class="pp-section-title">{{ 'portal.publishPreview.aiAnalysisScores' | transloco }}</h2>
               <div class="pp-scores">
                 <div class="pp-score-row">
-                  <span class="pp-score-label">Repository Quality</span>
+                  <span class="pp-score-label">{{ 'portal.publishPreview.repositoryQuality' | transloco }}</span>
                   <div class="pp-score-bar-wrap">
                     <div class="pp-score-bar" style="width: 72%"></div>
                   </div>
                   <span class="pp-score-val">72</span>
                 </div>
                 <div class="pp-score-row">
-                  <span class="pp-score-label">Documentation</span>
+                  <span class="pp-score-label">{{ 'portal.toolDetail.documentation' | transloco }}</span>
                   <div class="pp-score-bar-wrap">
                     <div class="pp-score-bar" style="width: 55%"></div>
                   </div>
                   <span class="pp-score-val">55</span>
                 </div>
                 <div class="pp-score-row">
-                  <span class="pp-score-label">Security</span>
+                  <span class="pp-score-label">{{ 'portal.publishPreview.security' | transloco }}</span>
                   <div class="pp-score-bar-wrap">
                     <div class="pp-score-bar" style="width: 88%"></div>
                   </div>
                   <span class="pp-score-val">88</span>
                 </div>
               </div>
-              <p class="pp-scores-note">Scores are generated automatically and updated on every sync.</p>
+              <p class="pp-scores-note">{{ 'portal.publishPreview.scoresAreGeneratedAutomaticallyAndUpdate' | transloco }}</p>
             </div>
 
             <!-- Success toast -->
@@ -214,8 +215,8 @@ interface DraftTool {
       } @else {
         <div class="pp-loading">
           <app-icon name="alert-circle" class="pp-err-icon" />
-          <p>Tool not found or you don't have access.</p>
-          <a routerLink="/workspace/projects" class="pp-btn pp-btn-outline" style="margin-top:12px">Back to Projects</a>
+          <p>{{ 'portal.publishPreview.toolNotFoundOrYouDon' | transloco }}</p>
+          <a routerLink="/workspace/projects" class="pp-btn pp-btn-outline" style="margin-top:12px">{{ 'portal.publishPreview.backToProjects' | transloco }}</a>
         </div>
       }
     </div>

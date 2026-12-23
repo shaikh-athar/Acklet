@@ -1,14 +1,16 @@
 // apps/tool-file-converter/src/components/conversion-item/conversion-item.component.ts
-import { Component, ChangeDetectionStrategy, input, output, computed, signal, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
+import { formatConverterBytes, tfc } from '../../services/converter-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-conversion-item',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -23,7 +25,7 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
       <div
         class="card-thumb-frame"
         (click)="onPreviewClick()"
-        [title]="canPreviewResult() ? 'Click to preview image' : ''"
+        [title]="canPreviewResult() ? t('image-converter.item.previewTitle') : ''"
         [class.is-clickable]="canPreviewResult()"
       >
         @if (isPdfTarget()) {
@@ -64,8 +66,8 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
               (click)="toggleDropdown($event)"
               [disabled]="job().status === 'converting'"
               [attr.aria-expanded]="isDropdownOpen()"
-              aria-label="Change target format"
-              title="Change output format for this image"
+              [attr.aria-label]="t('image-converter.item.changeFormatAria')"
+              [title]="t('image-converter.item.changeFormatTitle')"
             >
               <span class="selected-target-text">{{ (job().targetFormat.format || '...') | uppercase }}</span>
               <ts-icon name="chevron-down" [size]="8" class="card-dropdown-chevron" [class.rotated]="isDropdownOpen()" />
@@ -99,8 +101,8 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
           class="card-remove-btn"
           (click)="$event.stopPropagation(); onRemoveClick()"
           [disabled]="job().status === 'converting' || isRemoving()"
-          title="Remove image from batch"
-          aria-label="Remove image"
+          [title]="t('image-converter.item.removeTitle')"
+          [attr.aria-label]="t('image-converter.item.removeAria')"
         >
           <ts-icon name="x" [size]="13" />
         </button>
@@ -110,7 +112,7 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
           <div class="converting-overlay">
             <span class="spinner-circle-sm"></span>
             <span class="converting-pct font-mono">{{ job().progress }}%</span>
-            <span class="converting-stage">{{ job().progressStage || 'Converting' }}</span>
+            <span class="converting-stage">{{ job().progressStage || t('image-converter.item.convertingFallback') }}</span>
           </div>
         }
       </div>
@@ -127,8 +129,8 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
                 type="button"
                 class="filename-edit-btn"
                 (click)="startEditing($event)"
-                title="Rename file (extension remains {{ nameParts().ext }})"
-                aria-label="Rename file"
+                [title]="t('image-converter.item.renameTitle', { ext: nameParts().ext })"
+                [attr.aria-label]="t('image-converter.item.renameAria')"
               >
                 <ts-icon name="pencil" [size]="11" />
               </button>
@@ -145,18 +147,18 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
                   (keydown.enter)="commitEdit()"
                   (keydown.escape)="cancelEdit()"
                   (blur)="onInputBlur()"
-                  placeholder="File name"
-                  aria-label="File name (without extension)"
+                  [placeholder]="t('image-converter.item.fileNamePlaceholder')"
+                  [attr.aria-label]="t('image-converter.item.fileNameAria')"
                 />
-                <span class="inline-fixed-ext" title="Extension cannot be modified">{{ nameParts().ext }}</span>
+                <span class="inline-fixed-ext" [title]="t('image-converter.item.extLockedTitle')">{{ nameParts().ext }}</span>
               </div>
               <div class="inline-edit-actions">
                 <button
                   type="button"
                   class="inline-action-btn btn-save"
                   (mousedown)="commitEdit()"
-                  title="Save (Enter)"
-                  aria-label="Save file name"
+                  [title]="t('image-converter.item.saveEnterTitle')"
+                  [attr.aria-label]="t('image-converter.item.saveNameAria')"
                 >
                   <ts-icon name="check" [size]="11" />
                 </button>
@@ -164,8 +166,8 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
                   type="button"
                   class="inline-action-btn btn-cancel"
                   (mousedown)="cancelEdit()"
-                  title="Cancel (Esc)"
-                  aria-label="Cancel editing"
+                  [title]="t('image-converter.item.cancelEscTitle')"
+                  [attr.aria-label]="t('image-converter.item.cancelEditAria')"
                 >
                   <ts-icon name="x" [size]="11" />
                 </button>
@@ -175,7 +177,7 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
         </div>
 
         <div class="card-meta-row font-mono">
-          <span class="verified-dot" title="Status"></span>
+          <span class="verified-dot" [title]="t('image-converter.item.statusDotTitle')"></span>
         </div>
 
         <!-- Completed Actions (View & Save) -->
@@ -186,7 +188,8 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
                 type="button"
                 class="card-view-btn"
                 (click)="previewRequested.emit(job())"
-                title="Preview full image"
+                [title]="t('image-converter.item.previewFullTitle')"
+                [attr.aria-label]="t('image-converter.item.previewFullTitle')"
               >
                 <ts-icon name="eye" [size]="12" />
               </button>
@@ -195,23 +198,23 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
               type="button"
               class="card-download-btn"
               (click)="download.emit(job().id)"
-              title="Download converted file"
+              [title]="t('image-converter.item.downloadConvertedTitle')"
             >
               <ts-icon name="download" [size]="12" />
-              <span class="action-btn-text">Save</span>
+              <span class="action-btn-text">{{ t('common.actions.save') }}</span>
             </button>
           </div>
         } @else if (job().status === 'error') {
           <div class="card-error-box">
-            <span class="card-error-label" [title]="job().errorMessage || 'Conversion failed'">Failed</span>
+            <span class="card-error-label" [title]="job().errorMessage || t('image-converter.item.failedDefaultTitle')">{{ t('common.status.failed') }}</span>
             <button
               type="button"
               class="card-retry-btn"
               (click)="convert.emit(job().id)"
-              title="Retry conversion"
+              [title]="t('image-converter.item.retryTitle')"
             >
               <ts-icon name="rotate-ccw" [size]="11" />
-              <span>Retry</span>
+              <span>{{ t('common.actions.retry') }}</span>
             </button>
           </div>
         }
@@ -1184,6 +1187,12 @@ import { ConversionJob, FormatDescriptor } from '../../models/converter.models';
   `]
 })
 export class ConversionItemComponent {
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
+
   readonly job = input.required<ConversionJob>();
 
   readonly convert = output<string>();
@@ -1415,10 +1424,6 @@ export class ConversionItemComponent {
   }
 
   formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+    return formatConverterBytes(bytes, this.i18n);
   }
 }

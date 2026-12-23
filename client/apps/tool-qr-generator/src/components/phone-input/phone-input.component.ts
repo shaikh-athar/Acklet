@@ -29,6 +29,7 @@ import {
   getCountryByCode
 } from '../../utils/phone-countries.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface PhoneInputValue {
   e164: string;
   digitsOnly: string;
@@ -41,7 +42,7 @@ export interface PhoneInputValue {
 @Component({
   selector: 'app-phone-input',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="phone-input-wrapper">
@@ -61,7 +62,7 @@ export interface PhoneInputValue {
             class="country-trigger-btn"
             [attr.aria-expanded]="isDropdownOpen()"
             (click)="toggleDropdown($event)"
-            title="Select country code"
+            [attr.title]="'qr-generator.phoneInput.selectCountryCodeTitle' | transloco"
           >
             <span class="country-badge">{{ selectedCountry().code }}</span>
             <span class="country-dial-code">{{ selectedCountry().dialCode }}</span>
@@ -76,7 +77,7 @@ export interface PhoneInputValue {
                 <input
                   type="text"
                   class="search-input"
-                  placeholder="Search country or dial code..."
+                  [placeholder]="'qr-generator.phoneInput.searchCountryOrDialCodePlaceholder' | transloco"
                   [ngModel]="searchQuery()"
                   (ngModelChange)="searchQuery.set($event)"
                   (keydown)="onSearchKeydown($event)"
@@ -91,7 +92,7 @@ export interface PhoneInputValue {
 
               <div class="dropdown-list" role="listbox">
                 @if (!searchQuery() && popularList().length > 0) {
-                  <div class="list-section-header">Popular</div>
+                  <div class="list-section-header">{{ 'qr-generator.phoneInput.popular' | transloco }}</div>
                   @for (country of popularList(); track country.code) {
                     <button
                       type="button"
@@ -107,7 +108,7 @@ export interface PhoneInputValue {
                     </button>
                   }
                   <div class="list-divider"></div>
-                  <div class="list-section-header">All Countries</div>
+                  <div class="list-section-header">{{ 'qr-generator.phoneInput.allCountries' | transloco }}</div>
                 }
 
                 @for (country of filteredCountries(); track country.code) {
@@ -124,7 +125,7 @@ export interface PhoneInputValue {
                     <span class="item-dial">{{ country.dialCode }}</span>
                   </button>
                 } @empty {
-                  <div class="empty-results">No countries matching "{{ searchQuery() }}"</div>
+                  <div class="empty-results">{{ 'qr-generator.phoneInput.noCountriesMatching' | transloco : { v0: (searchQuery()) } }}</div>
                 }
               </div>
             </div>

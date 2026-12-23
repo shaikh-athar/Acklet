@@ -42,7 +42,6 @@ export interface ShortenerConfig {
     maxShortensPerWindow: number;
     windowDurationMs: number;
   };
-  toastDurationMs: number;
 }
 
 export const SHORTENER_CONFIG: ShortenerConfig = {
@@ -152,6 +151,5 @@ export const SHORTENER_CONFIG: ShortenerConfig = {
   rateLimit: {
     maxShortensPerWindow: 20,
     windowDurationMs: 60 * 1000 // 1 minute
-  },
-  toastDurationMs: 4000
+  }
 };

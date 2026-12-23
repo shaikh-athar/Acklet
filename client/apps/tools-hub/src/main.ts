@@ -1,9 +1,11 @@
 // apps/tools-hub/src/main.ts
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideAckletI18n } from '@acklet/tool-shell';
 import { getPortalUrl } from '@acklet/shared';
 import { AppComponent } from './app/app.component';
 
-bootstrapApplication(AppComponent).catch(err => {
+bootstrapApplication(AppComponent, { providers: [provideHttpClient(withFetch()), ...provideAckletI18n()] }).catch(err => {
   console.error('[ToolsHub Bootstrap Error]', err);
   const root = document.querySelector('app-root');
   if (root) {

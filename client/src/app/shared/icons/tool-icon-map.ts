@@ -11,6 +11,7 @@ import {
   Gauge,
   Globe,
   History,
+  Layers,
   Link,
   MailClock,
   Mic,
@@ -21,7 +22,6 @@ import {
   Rainbow,
   ScreenShare,
   Shrink,
-  Vault,
   Webcam,
 } from '@animateicons/angular/lucide';
 import { Passport } from '@animateicons/angular/huge';
@@ -439,6 +439,18 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     aliases: ['color-studio:simulator'],
   },
   {
+    toolId: 'background-remover',
+    displayName: 'Background Remover',
+    category: 'Design',
+    baseIcon: 'Layers',
+    compositionType: 'single',
+    accentColor: 'blue',
+    source: '@animateicons/angular/lucide',
+    animateIcon: Layers,
+    durationMultiplier: 0.45,
+    aliases: ['remove-bg'],
+  },
+  {
     toolId: 'watermark-remover',
     displayName: 'Watermark Remover',
     category: 'Design',
@@ -586,19 +598,6 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     source: 'ng-animated-icons',
     composedComponent: PhotoMetadataIconComponent,
     aliases: ['photo-metadata-viewer', 'metadata-remover', 'exif-remover'],
-  },
-  {
-    toolId: 'airvault',
-    displayName: 'AirVault',
-    category: 'Security',
-    baseIcon: 'Vault',
-    compositionType: 'single',
-    accentColor: 'red',
-    source: '@animateicons/angular/lucide',
-    animateIcon: Vault,
-    durationMultiplier: 0.45,
-    aliases: ['air-vault'],
-    isHiddenTool: true,
   },
 ];
 

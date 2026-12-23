@@ -10,20 +10,21 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent, HlmButton } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-pdf-unlock-prompt',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton],
+  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="pdf-unlock-card" role="region" aria-label="Unlock password-protected PDF">
+    <div class="pdf-unlock-card" role="region" [attr.aria-label]="'pdf.pdfUnlockPrompt.unlockPasswordProtectedPdfAria' | transloco">
       <div class="pdf-unlock-header">
         <div class="pdf-unlock-icon" aria-hidden="true">
           <ts-icon name="lock" [size]="18" />
         </div>
         <div class="pdf-unlock-copy">
-          <strong class="pdf-unlock-title">{{ filename() }} is password-protected</strong>
-          <span class="pdf-unlock-sub">Enter the password to unlock it in your browser.</span>
+          <strong class="pdf-unlock-title">{{ 'pdf.pdfUnlockPrompt.isPasswordProtected' | transloco : { v0: (filename()) } }}</strong>
+          <span class="pdf-unlock-sub">{{ 'pdf.pdfUnlockPrompt.enterThePasswordToUnlockIt' | transloco }}</span>
         </div>
       </div>
 
@@ -34,15 +35,14 @@ import { TsIconComponent, HlmButton } from '@acklet/tool-shell';
           [ngModel]="password()"
           (ngModelChange)="password.set($event)"
           name="pdfPassword"
-          placeholder="PDF password"
+          [placeholder]="'pdf.pdfUnlockPrompt.pdfPasswordPlaceholder' | transloco"
           autocomplete="off"
           [disabled]="isUnlocking()"
-          aria-label="PDF password"
+          [attr.aria-label]="'pdf.pdfUnlockPrompt.pdfPasswordPlaceholder' | transloco"
         />
         <button
           type="submit"
-          hlmBtn
-          class="pdf-unlock-btn"
+          hlmBtn class="pdf-unlock-btn"
           [disabled]="isUnlocking() || !password().trim()"
         >
           <ts-icon name="unlock" [size]="15" />
@@ -54,7 +54,7 @@ import { TsIconComponent, HlmButton } from '@acklet/tool-shell';
           [disabled]="isUnlocking()"
           (click)="cancel.emit()"
         >
-          Cancel
+          {{ 'common.actions.cancel' | transloco }}
         </button>
       </form>
     </div>

@@ -7,6 +7,7 @@ import { ColorStudioTab } from '../../models/color.models';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { ToolMappedIconComponent } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface UtilityModuleCard {
   id: ColorStudioTab;
   route: string;
@@ -18,19 +19,19 @@ interface UtilityModuleCard {
 @Component({
   selector: 'app-color-studio-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="landing-page-container">
       
       <!-- Minimal Page Heading -->
       <header class="landing-header">
-        <h1 class="landing-title">Color Studio</h1>
-        <p class="landing-description">Everything you need to choose, create and test colors.</p>
+        <h1 class="landing-title">{{ 'color-studio.colorStudioLanding.colorStudio' | transloco }}</h1>
+        <p class="landing-description">{{ 'color-studio.colorStudioLanding.everythingYouNeedToChooseCreate' | transloco }}</p>
       </header>
 
       <!-- Six Module Cards Grid -->
-      <div class="modules-grid" role="list" aria-label="Color Studio Tools">
+      <div class="modules-grid" role="list" [attr.aria-label]="'color-studio.colorStudioLanding.colorStudioToolsAria' | transloco">
         @for (card of modules; track card.id) {
           <div 
             class="module-card"
@@ -52,12 +53,12 @@ interface UtilityModuleCard {
             </div>
 
             <div class="card-content">
-              <h2 class="card-title">{{ card.title }}</h2>
-              <p class="card-desc">{{ card.description }}</p>
+              <h2 class="card-title">{{ card.title | transloco }}</h2>
+              <p class="card-desc">{{ card.description | transloco }}</p>
             </div>
 
             <div class="card-action">
-              <span class="action-text">Open {{ card.title }}</span>
+              <span class="action-text">{{ 'color-studio.colorStudioLanding.open' | transloco : { v0: (card.title | transloco) } }}</span>
               <ts-icon name="arrow-right" [size]="14" class="action-icon" />
             </div>
           </div>
@@ -226,44 +227,44 @@ export class ColorStudioLandingComponent {
     {
       id: 'picker',
       route: 'color-picker',
-      title: 'Color Picker',
+      title: 'tools.color-studio/color-picker.name',
       icon: 'pipette',
-      description: 'Choose a color and adjust its brightness and transparency.'
+      description: 'tools.color-studio/color-picker.shortDescription'
     },
     {
       id: 'extractor',
       route: 'image-extractor',
-      title: 'Image Extractor',
+      title: 'tools.color-studio/image-extractor.name',
       icon: 'image',
-      description: 'Upload an image to extract its main colors.'
+      description: 'tools.color-studio/image-extractor.shortDescription'
     },
     {
       id: 'gradient',
       route: 'gradient-generator',
-      title: 'Gradient Generator',
+      title: 'tools.color-studio/gradient-generator.name',
       icon: 'layers',
-      description: 'Create linear, radial, and conic CSS gradients.'
+      description: 'tools.color-studio/gradient-generator.shortDescription'
     },
     {
       id: 'contrast',
       route: 'contrast-checker',
-      title: 'Contrast Checker',
+      title: 'tools.color-studio/contrast-checker.name',
       icon: 'check-circle',
-      description: 'Check color contrast and evaluate WCAG accessibility compliance.'
+      description: 'tools.color-studio/contrast-checker.shortDescription'
     },
     {
       id: 'palette',
       route: 'palette-generator',
-      title: 'Palette Generator',
+      title: 'tools.color-studio/palette-generator.name',
       icon: 'sliders',
-      description: 'Generate color palettes using color wheel harmony rules.'
+      description: 'tools.color-studio/palette-generator.shortDescription'
     },
     {
       id: 'simulator',
       route: 'vision-simulator',
-      title: 'Vision Simulator',
+      title: 'tools.color-studio/vision-simulator.name',
       icon: 'eye',
-      description: 'Simulate color vision deficiencies on images and palettes.'
+      description: 'tools.color-studio/vision-simulator.shortDescription'
     }
   ];
 

@@ -17,7 +17,8 @@ import { Router } from '@angular/router';
 import {
   FileTransferService,
   HlmButton,
-  TsErrorBannerComponent,
+  ToastService,
+  ToolI18nService,
   TsIconComponent,
   TsProgressBarComponent,
   TsTooltipDirective,
@@ -44,6 +45,7 @@ import {
   AudioConverterStateService,
 } from '../services/audio-converter-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-converter-input',
   standalone: true,
@@ -52,10 +54,9 @@ import {
     HlmButton,
     TsIconComponent,
     TsProgressBarComponent,
-    TsErrorBannerComponent,
     TsTooltipDirective,
     AckletAudioPlayerComponent,
-    AudioFormatSelectorComponent,
+    AudioFormatSelectorComponent, TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -73,8 +74,7 @@ import {
     <input
       #addFilesInput
       type="file"
-      multiple
-      [accept]="limits.acceptedFormatsAttr"
+      multiple [accept]="limits.acceptedFormatsAttr"
       class="aw-hidden-input"
       (change)="onAddFilesSelected($event)"
       aria-hidden="true"
@@ -99,13 +99,12 @@ import {
         (drop)="onWorkspaceDrop($event)"
       >
         <!-- Left Stage: Single File or Batch Queue -->
-        <main class="aw-card ac-stage-card" aria-label="Audio file queue">
+        <main class="aw-card ac-stage-card" [attr.aria-label]="'audio-converter.audioConverterInput.audioFileQueueAria' | transloco">
           <div class="aw-top-nav">
             <div class="ac-bar-left">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 class="aw-back-btn"
                 [disabled]="state.isProcessing()"
@@ -116,9 +115,7 @@ import {
               </button>
               <span class="ac-stage-heading">
                 {{
-                  state.queue().length > 1
-                    ? content.input.batchStageHeading + ' (' + state.queue().length + ')'
-                    : content.input.stageHeading
+                  state.queue().length > 1 ? content.input.batchStageHeading + ' (' + state.queue().length + ')' : content.input.stageHeading
                 }}
               </span>
             </div>
@@ -126,8 +123,7 @@ import {
             <div class="aw-header-actions">
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 class="aw-secondary-btn"
                 [disabled]="state.isProcessing() || state.queue().length >= limits.maxBatchFiles"
@@ -140,8 +136,7 @@ import {
               @if (state.queue().length === 1) {
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   class="aw-secondary-btn"
                   [disabled]="state.isProcessing()"
@@ -154,8 +149,7 @@ import {
 
               <button
                 type="button"
-                hlmBtn
-                variant="outline"
+                hlmBtn variant="outline"
                 size="sm"
                 class="aw-danger-outline-btn"
                 [disabled]="state.isProcessing()"
@@ -166,15 +160,6 @@ import {
               </button>
             </div>
           </div>
-
-          @if (state.errorMessage(); as err) {
-            <ts-error-banner
-              variant="error"
-              title="Audio Error"
-              [message]="err"
-              (dismiss)="state.errorMessage.set(null)"
-            />
-          }
 
           @if (state.queue().length === 1) {
             @let audio = state.queue()[0];
@@ -189,7 +174,7 @@ import {
                     <div class="aw-file-stats">
                       <span class="aw-format-badge font-mono">{{ audio.extension | uppercase }}</span>
                       <span class="font-mono">{{ formatSize(audio.file.size) }}</span>
-                      <span class="aw-meta-dot" aria-hidden="true">&middot;</span>
+                      <span class="aw-meta-dot" aria-hidden="true">{{ 'audio-converter.audioConverterInput.middot' | transloco }}</span>
                       <span class="font-mono">{{ formatDuration(audio.durationSec) }}</span>
                     </div>
                   </div>
@@ -202,12 +187,12 @@ import {
                 <acklet-audio-player
                   [src]="audio.previewObjectUrl ?? audio.objectUrl"
                   [durationHintSec]="audio.durationSec"
-                  ariaLabel="Source audio preview"
+                  [ariaLabel]="'audio-converter.audioConverterInput.sourceAudioPreviewAria' | transloco"
                 />
               </div>
             </div>
           } @else {
-            <div class="ac-batch-list" role="list" aria-label="Queued audio files">
+            <div class="ac-batch-list" role="list" [attr.aria-label]="'audio-converter.audioConverterInput.queuedAudioFilesAria' | transloco">
               @for (item of state.queue(); track item.id; let i = $index) {
                 <div class="ac-batch-row" role="listitem">
                   <div class="ac-batch-row-top">
@@ -217,7 +202,7 @@ import {
                       <div class="aw-file-stats">
                         <span class="aw-format-badge font-mono">{{ item.extension | uppercase }}</span>
                         <span class="font-mono">{{ formatSize(item.file.size) }}</span>
-                        <span class="aw-meta-dot" aria-hidden="true">&middot;</span>
+                        <span class="aw-meta-dot" aria-hidden="true">{{ 'audio-converter.audioConverterInput.middot' | transloco }}</span>
                         <span class="font-mono">{{ formatDuration(item.durationSec) }}</span>
                         <span class="ac-target-summary-pill font-mono">{{ describeTrackTarget(item) }}</span>
                       </div>
@@ -228,7 +213,7 @@ import {
                         class="ac-move-item-btn"
                         [disabled]="state.isProcessing() || i === 0"
                         (click)="state.moveBatchItem(i, i - 1)"
-                        tsTooltip="Move up"
+                        [tsTooltip]="'audio-converter.audioConverterInput.moveUp' | transloco"
                         [attr.aria-label]="'Move ' + item.file.name + ' up'"
                       >
                         <ts-icon name="arrow-up" [size]="14" />
@@ -238,7 +223,7 @@ import {
                         class="ac-move-item-btn"
                         [disabled]="state.isProcessing() || i === state.queue().length - 1"
                         (click)="state.moveBatchItem(i, i + 1)"
-                        tsTooltip="Move down"
+                        [tsTooltip]="'audio-converter.audioConverterInput.moveDown' | transloco"
                         [attr.aria-label]="'Move ' + item.file.name + ' down'"
                       >
                         <ts-icon name="arrow-down" [size]="14" />
@@ -248,7 +233,7 @@ import {
                         class="ac-replace-item-btn"
                         [disabled]="state.isProcessing()"
                         (click)="openReplaceBatchItemPicker(i)"
-                        tsTooltip="Replace file"
+                        [tsTooltip]="'audio-converter.audioConverterInput.replaceFile' | transloco"
                         [attr.aria-label]="'Replace ' + item.file.name"
                       >
                         <ts-icon name="refresh-cw" [size]="14" />
@@ -258,7 +243,7 @@ import {
                         class="ac-remove-item-btn"
                         [disabled]="state.isProcessing()"
                         (click)="removeItem(i)"
-                        tsTooltip="Remove file"
+                        [tsTooltip]="'audio-converter.audioConverterInput.removeFile' | transloco"
                         [attr.aria-label]="'Remove ' + item.file.name"
                       >
                         <ts-icon name="x" [size]="14" />
@@ -279,7 +264,7 @@ import {
         </main>
 
         <!-- Right Sidebar: Conversion Settings & Convert CTA -->
-        <aside class="aw-card ac-settings-sidebar" aria-label="Conversion settings">
+        <aside class="aw-card ac-settings-sidebar" [attr.aria-label]="'audio-converter.audioConverterInput.conversionSettingsAria' | transloco">
           <div class="ac-sidebar-header">
             <ts-icon name="sliders-horizontal" [size]="16" />
             <h3 class="ac-sidebar-title">{{ content.input.settingsHeading }}</h3>
@@ -405,7 +390,7 @@ import {
                       [style.left.px]="dropdownPlacement().left"
                       [style.width.px]="dropdownPlacement().width"
                       role="listbox"
-                      aria-label="Apply output format to all files"
+                      [attr.aria-label]="'audio-converter.audioConverterInput.applyOutputFormatToAllFiles' | transloco"
                     >
                       @for (fmt of converterFormats; track fmt.id) {
                         <button
@@ -437,7 +422,7 @@ import {
                           [disabled]="state.isProcessing()"
                           (click)="state.applySettingsToAll({ keepOriginalBitrate: true })"
                         >
-                          Original
+                          {{ 'common.formats.original' | transloco }}
                         </button>
                       }
                       @for (kbps of lossyBitrates; track kbps) {
@@ -488,7 +473,7 @@ import {
                         [disabled]="state.isProcessing()"
                         (click)="state.applySettingsToAll({ channelMode: 'stereo' })"
                       >
-                        Stereo
+                        {{ 'audio-converter.audioConverterInput.stereo' | transloco }}
                       </button>
                       <button
                         type="button"
@@ -497,7 +482,7 @@ import {
                         [disabled]="state.isProcessing()"
                         (click)="state.applySettingsToAll({ channelMode: 'mono' })"
                       >
-                        Mono
+                        {{ 'audio-converter.audioConverterInput.mono' | transloco }}
                       </button>
                     </div>
 
@@ -522,7 +507,7 @@ import {
               <div class="ac-each-section">
                 <span class="ac-section-label">{{ content.input.convertEachFileLabel }}</span>
 
-                <div class="ac-file-targets-list" role="list" aria-label="Per-file conversion settings">
+                <div class="ac-file-targets-list" role="list" [attr.aria-label]="'audio-converter.audioConverterInput.perFileConversionSettingsAria' | transloco">
                   @for (item of state.queue(); track item.id) {
                     <div
                       class="ac-file-target-card"
@@ -600,7 +585,7 @@ import {
                                 [disabled]="state.isProcessing()"
                                 (click)="state.updateTrackSettings(item.id, { keepOriginalBitrate: true })"
                               >
-                                Orig ({{ state.getTrackSourceBitrateKbps(item) }}k)
+                                {{ 'audio-converter.audioConverterInput.origK' | transloco : { v0: (state.getTrackSourceBitrateKbps(item)) } }}
                               </button>
                             }
                             @for (kbps of lossyBitrates; track kbps) {
@@ -651,7 +636,7 @@ import {
                               [disabled]="state.isProcessing()"
                               (click)="state.updateTrackSettings(item.id, { channelMode: 'stereo' })"
                             >
-                              Stereo
+                              {{ 'audio-converter.audioConverterInput.stereo' | transloco }}
                             </button>
                             <button
                               type="button"
@@ -660,7 +645,7 @@ import {
                               [disabled]="state.isProcessing()"
                               (click)="state.updateTrackSettings(item.id, { channelMode: 'mono' })"
                             >
-                              Mono
+                              {{ 'audio-converter.audioConverterInput.mono' | transloco }}
                             </button>
                           </div>
 
@@ -710,27 +695,25 @@ import {
                       <ts-progress-bar
                         [value]="state.progressPercent()"
                         [label]="state.progressLabel()"
-                        ariaLabel="Audio conversion progress"
+                        [ariaLabel]="'audio-converter.audioConverterInput.audioConversionProgressAria' | transloco"
                       />
                     </div>
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       class="aw-danger-outline-btn aw-cancel-btn"
                       (click)="state.cancelProcessing()"
-                      aria-label="Cancel audio conversion"
+                      [attr.aria-label]="'audio-converter.audioConverterInput.cancelAudioConversionAria' | transloco"
                     >
                       <ts-icon name="x" [size]="14" />
-                      <span>Cancel</span>
+                      <span>{{ 'common.actions.cancel' | transloco }}</span>
                     </button>
                   </div>
                 } @else {
                   <button
                     type="button"
-                    hlmBtn
-                    class="aw-primary-cta ac-full-cta"
+                    hlmBtn class="aw-primary-cta ac-full-cta"
                     (click)="convert()"
                   >
                     <ts-icon name="arrow-left-right" [size]="16" />
@@ -747,27 +730,25 @@ import {
                     <ts-progress-bar
                       [value]="state.progressPercent()"
                       [label]="state.progressLabel()"
-                      ariaLabel="Audio conversion progress"
+                      [ariaLabel]="'audio-converter.audioConverterInput.audioConversionProgressAria' | transloco"
                     />
                   </div>
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     class="aw-danger-outline-btn aw-cancel-btn"
                     (click)="state.cancelProcessing()"
-                    aria-label="Cancel audio conversion"
+                    [attr.aria-label]="'audio-converter.audioConverterInput.cancelAudioConversionAria' | transloco"
                   >
                     <ts-icon name="x" [size]="14" />
-                    <span>Cancel</span>
+                    <span>{{ 'common.actions.cancel' | transloco }}</span>
                   </button>
                 </div>
               } @else {
                 <button
                   type="button"
-                  hlmBtn
-                  class="aw-primary-cta ac-full-cta"
+                  hlmBtn class="aw-primary-cta ac-full-cta"
                   (click)="convert()"
                 >
                   <ts-icon name="arrow-left-right" [size]="16" />
@@ -1519,7 +1500,21 @@ export class AudioConverterInputComponent implements OnInit {
     );
   });
 
+  private readonly toast = inject(ToastService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
+
   constructor() {
+    effect(() => {
+      const err = this.state.errorMessage();
+      if (err) {
+        untracked(() => {
+          const title = this.i18n?.t('audio-converter.audioConverterInput.audioErrorTitle') || 'Audio Error';
+          this.toast?.error(err, title);
+          this.state.errorMessage.set(null);
+        });
+      }
+    });
+
     effect(() => {
       const pending = this.fileTransfer.consumePendingFiles();
       if (pending.length > 0) {

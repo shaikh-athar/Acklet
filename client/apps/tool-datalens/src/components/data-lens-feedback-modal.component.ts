@@ -5,10 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { IconComponent } from './icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-feedback-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -18,9 +19,9 @@ import { IconComponent } from './icon.component';
           <div class="feedback-modal-header">
             <div class="header-title-box">
               <app-icon name="message-square" class="icon-sm text-accent"></app-icon>
-              <h3>Share Tool Feedback</h3>
+              <h3>{{ 'datalens.dataLensFeedbackModal.shareToolFeedback' | transloco }}</h3>
             </div>
-            <button class="close-btn" (click)="onClose()" title="Close (Esc)">
+            <button class="close-btn" (click)="onClose()" [attr.title]="'datalens.dataLensFeedbackModal.closeEscTitle' | transloco">
               <app-icon name="x" class="icon-xs"></app-icon>
             </button>
           </div>
@@ -32,14 +33,14 @@ import { IconComponent } from './icon.component';
                 <div class="success-icon-box">
                   <app-icon name="shield-check" class="icon-lg text-accent"></app-icon>
                 </div>
-                <h4>Thank You for Your Feedback!</h4>
-                <p>Your input helps us improve Acklet tools and build better experiences.</p>
-                <button class="feedback-btn-primary" (click)="onClose()">Done</button>
+                <h4>{{ 'datalens.dataLensFeedbackModal.thankYouForYourFeedback' | transloco }}</h4>
+                <p>{{ 'datalens.dataLensFeedbackModal.yourInputHelpsUsImproveAcklet' | transloco }}</p>
+                <button class="feedback-btn-primary" (click)="onClose()">{{ 'common.status.done' | transloco }}</button>
               </div>
             } @else {
               <!-- Star Rating Selection -->
               <div class="feedback-section">
-                <label class="section-label">How was your experience with {{ toolName() }}?</label>
+                <label class="section-label">{{ 'datalens.dataLensFeedbackModal.howWasYourExperienceWith' | transloco : { v0: (toolName()) } }}</label>
                 <div class="star-rating-row">
                   @for (star of [1, 2, 3, 4, 5]; track star) {
                     <button
@@ -58,7 +59,7 @@ import { IconComponent } from './icon.component';
 
               <!-- Feedback Category Chips -->
               <div class="feedback-section">
-                <label class="section-label">Category</label>
+                <label class="section-label">{{ 'datalens.dataLensFeedbackModal.category' | transloco }}</label>
                 <div class="category-chips">
                   @for (cat of categories; track cat.id) {
                     <button
@@ -75,11 +76,11 @@ import { IconComponent } from './icon.component';
 
               <!-- Message Textarea -->
               <div class="feedback-section">
-                <label class="section-label">What can we improve or add?</label>
+                <label class="section-label">{{ 'datalens.dataLensFeedbackModal.whatCanWeImproveOrAdd' | transloco }}</label>
                 <textarea
                   class="feedback-textarea"
                   rows="4"
-                  placeholder="Tell us what you liked, bugs you found, or format/feature ideas..."
+                  [placeholder]="'datalens.dataLensFeedbackModal.tellUsWhatYouLikedBugs' | transloco"
                   [(ngModel)]="messageText"
                   maxlength="2000"
                 ></textarea>
@@ -88,11 +89,11 @@ import { IconComponent } from './icon.component';
 
               <!-- Optional Email -->
               <div class="feedback-section">
-                <label class="section-label">Email (Optional)</label>
+                <label class="section-label">{{ 'datalens.dataLensFeedbackModal.emailOptional' | transloco }}</label>
                 <input
                   type="email"
                   class="feedback-input"
-                  placeholder="your-email@example.com (only if you want a response)"
+                  [placeholder]="'datalens.dataLensFeedbackModal.yourEmailExampleComOnlyIf' | transloco"
                   [(ngModel)]="emailText"
                 />
               </div>
@@ -109,7 +110,7 @@ import { IconComponent } from './icon.component';
           <!-- Modal Footer -->
           @if (!submittedSuccess()) {
             <div class="feedback-modal-footer">
-              <button class="feedback-btn-secondary" (click)="onClose()">Cancel</button>
+              <button class="feedback-btn-secondary" (click)="onClose()">{{ 'common.actions.cancel' | transloco }}</button>
               <button
                 class="feedback-btn-primary"
                 [disabled]="isSubmitting() || !messageText.trim()"
@@ -117,9 +118,9 @@ import { IconComponent } from './icon.component';
               >
                 @if (isSubmitting()) {
                   <span class="spinner-sm"></span>
-                  <span>Sending...</span>
+                  <span>{{ 'datalens.dataLensFeedbackModal.sending' | transloco }}</span>
                 } @else {
-                  <span>Send Feedback</span>
+                  <span>{{ 'datalens.dataLensFeedbackModal.sendFeedback' | transloco }}</span>
                 }
               </button>
             </div>

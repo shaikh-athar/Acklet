@@ -6,10 +6,11 @@ import { getToolUrl } from '@acklet/shared';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from './ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-row',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (isComingSoon()) {
       <div 
@@ -23,7 +24,7 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
         <div class="ts-card-info">
           <div class="ts-card-title-line">
             <span class="ts-card-name">{{ tool().name }}</span>
-            <span class="ts-badge ts-badge-soon">Soon</span>
+            <span class="ts-badge ts-badge-soon">{{ 'shell.tsToolRow.soon' | transloco }}</span>
           </div>
           @if (tool().shortDescription) {
             <p class="ts-card-desc">{{ tool().shortDescription }}</p>
@@ -68,7 +69,7 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
           <button 
             type="button" 
             class="ts-action-btn-circle" 
-            aria-label="Open tool"
+            [attr.aria-label]="'shell.tsToolRow.openToolAria' | transloco"
             tabindex="-1"
             (click)="onPlusClick($event)"
           >

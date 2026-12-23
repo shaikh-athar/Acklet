@@ -5,10 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   template: `
     <div class="ts-search-field-wrap">
       <ts-icon name="search" [size]="14" class="ts-search-input-icon" />

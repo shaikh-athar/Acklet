@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface FileCardData {
   id: string;
   name: string;
@@ -32,7 +33,7 @@ export interface FileCardData {
 @Component({
   selector: 'app-file-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
@@ -131,12 +132,12 @@ export interface FileCardData {
             <span class="card-error-text">{{ item().errorMessage || i18n.t('shell.fileCard.failed') }}</span>
           } @else if (item().status === 'completed' && item().formattedOutputSize) {
             <span class="meta-size font-mono">{{ item().formattedOriginalSize }}</span>
-            <span class="meta-arrow">&rarr;</span>
+            <span class="meta-arrow">{{ 'shell.fileCard.rarr' | transloco }}</span>
             <span class="meta-new-size font-mono">{{ item().formattedOutputSize }}</span>
           } @else {
             <span class="meta-size font-mono">{{ item().formattedOriginalSize || '' }}</span>
             @if (item().dimensions) {
-              <span class="meta-sep">&bull;</span>
+              <span class="meta-sep">{{ 'shell.fileCard.bull' | transloco }}</span>
               <span class="meta-dim font-mono">{{ item().dimensions }}</span>
             }
           }

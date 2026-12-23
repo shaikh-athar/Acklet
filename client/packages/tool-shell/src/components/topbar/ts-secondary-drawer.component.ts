@@ -31,10 +31,11 @@ import {
   SecondaryDrawerItemConfig,
 } from './ts-secondary-drawer.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-secondary-drawer',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (auth.authNotice(); as notice) {
       <div
@@ -410,7 +411,7 @@ import {
             @if (effectivePanel() === 'languages') {
               <div class="ts-drawer-subpanel">
                 <div class="ts-drawer-lang-list" role="radiogroup" [attr.aria-label]="i18n.t('shell.drawer.languagesTitle')">
-                  @for (lang of i18n.languages; track lang.code) {
+                  @for (lang of i18n.visibleLanguages(); track lang.code) {
                     <button
                       type="button"
                       role="radio"
@@ -659,7 +660,8 @@ import {
 
     :host-context([dir='rtl']) .ts-bento-header-left ts-icon,
     :host-context([dir='rtl']) .ts-strip-all-btn ts-animated-icon,
-    :host-context([dir='rtl']) .ts-drawer-back-btn ts-icon {
+    :host-context([dir='rtl']) .ts-drawer-back-btn ts-icon,
+    :host-context([dir='rtl']) .ts-more-tools-btn ts-animated-icon {
       transform: scaleX(-1);
     }
 
@@ -1583,7 +1585,7 @@ import {
       margin: 0;
       color: var(--text);
       font-weight: 600;
-      text-align: right;
+      text-align: end;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;

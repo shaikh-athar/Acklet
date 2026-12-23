@@ -53,6 +53,9 @@ http://image-converter.localhost:3000, http://img-converter.localhost:3000 {
 http://imagecompressor.localhost:3000, http://image-compressor.localhost:3000, http://img-compressor.localhost:3000 {
     redir http://tools.localhost:3000/image-compressor{uri} permanent
 }
+http://background-remover.localhost:3000, http://remove-bg.localhost:3000 {
+    redir http://tools.localhost:3000/background-remover{uri} permanent
+}
 http://watermark-remover.localhost:3000, http://watermark.localhost:3000 {
     redir http://tools.localhost:3000/watermark-remover{uri} permanent
 }
@@ -78,7 +81,7 @@ http://audio-converter.localhost:3000 {
     redir http://tools.localhost:3000/audio-converter{uri} permanent
 }
 
-# Unknown subdomains (including disabled airvault.localhost) return 404, not a redirect to home
+# Unknown subdomains return 404, not a redirect to home
 http://*.localhost:3000 {
     respond "Not Found" 404
 }

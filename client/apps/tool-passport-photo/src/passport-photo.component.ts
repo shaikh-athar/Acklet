@@ -22,7 +22,7 @@ import {
   CloudGoogleDriveService,
   CloudClipboardService
 } from '@acklet/tool-shell';
-import { resolveActiveOperationFromLocation } from '@acklet/shared';
+import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import {
   CropRect,
   CustomDimensionSpec,
@@ -76,6 +76,7 @@ import {
 import { PassportCropCanvasComponent } from './components/crop-canvas/passport-crop-canvas.component';
 import { PassportUploadLandingComponent } from './components/upload-landing/passport-upload-landing.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface OutputPageSnapshot {
   output: RenderedOutputResult;
   baseName: string;
@@ -95,7 +96,7 @@ export interface OutputPageSnapshot {
     PassportUploadLandingComponent,
     ...HlmButtonImports,
     ...HlmBadgeImports,
-    ...HlmInputImports
+    ...HlmInputImports, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './passport-photo.component.html',
@@ -244,7 +245,7 @@ export class PassportPhotoComponent implements OnDestroy {
     if (preset.id === 'custom') {
       return `Custom Size · ${spec.physicalLabel} · Under ${maxKb} KB`;
     }
-    return `${preset.label} · ${preset.backgroundLabel} · Under ${maxKb} KB`;
+    return `${tKey(preset.label)} · ${preset.backgroundLabel} · Under ${maxKb} KB`;
   });
 
   readonly rotatedCanvas = computed<HTMLCanvasElement | null>(() => {
@@ -522,7 +523,7 @@ export class PassportPhotoComponent implements OnDestroy {
     }
 
     if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
-      this.errorMessage.set('Press Ctrl+V (or Cmd+V on Mac) anywhere on this page to paste a photo.');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.pressCtrlVOrCmdV'));
       return;
     }
 
@@ -538,9 +539,9 @@ export class PassportPhotoComponent implements OnDestroy {
           return;
         }
       }
-      this.errorMessage.set('No image found in clipboard. Copy a photo first, then click Clipboard or press Ctrl+V (Cmd+V).');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.noImageFoundInClipboardCopy'));
     } catch {
-      this.errorMessage.set('Clipboard access blocked by browser permissions. Press Ctrl+V (or Cmd+V) directly to paste.');
+      this.errorMessage.set(tKey('passport-photo.passportPhoto.clipboardAccessBlockedByBrowserPermissio'));
     }
   }
 

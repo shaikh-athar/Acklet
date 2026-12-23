@@ -14,10 +14,11 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { TsIconComponent } from '@acklet/tool-shell';
 import { BarcodeHistoryItem } from '../../models/barcode.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-barcode-history-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (isOpen()) {
@@ -39,11 +40,11 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
         <div class="dialog-header">
           <div class="header-left">
             <ts-icon name="history" class="header-icon" />
-            <h2 id="history-dialog-title" class="dialog-title">History</h2>
-            <span class="count-badge" title="Saved barcodes">{{ items().length }}</span>
+            <h2 id="history-dialog-title" class="dialog-title">{{ 'barcode-generator.historyModal.history' | transloco }}</h2>
+            <span class="count-badge" [attr.title]="'barcode-generator.historyModal.savedBarcodesTitle' | transloco">{{ items().length }}</span>
             @if (totalGenerated() > 0) {
-              <span class="total-badge" title="Total barcodes generated to date">
-                {{ totalGenerated() }} generated
+              <span class="total-badge" [attr.title]="'barcode-generator.historyModal.totalBarcodesGeneratedToDateTitle' | transloco">
+                {{ 'barcode-generator.historyModal.generated' | transloco : { v0: (totalGenerated()) } }}
               </span>
             }
           </div>
@@ -53,7 +54,7 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
               type="button"
               class="close-btn"
               (click)="onClose()"
-              aria-label="Close dialog"
+              [attr.aria-label]="'barcode-generator.barcodeGenerator.closeDialogAria' | transloco"
             >
               <ts-icon name="x" [size]="18" />
             </button>
@@ -63,7 +64,7 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
         <!-- 30-Day Retention Notice Banner -->
         <div class="retention-notice-banner">
           <ts-icon name="info" [size]="14" class="retention-icon" />
-          <span>Barcodes are stored locally on this device and cleared automatically after 30 days.</span>
+          <span>{{ 'barcode-generator.historyModal.barcodesAreStoredLocallyOnThis' | transloco }}</span>
         </div>
 
         <!-- Privacy & Clear Controls Bar -->
@@ -75,7 +76,7 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
               [ngModel]="dontSaveHistory()"
               (ngModelChange)="toggleDontSaveHistory.emit($event)"
             />
-            <span>Don't save history</span>
+            <span>{{ 'barcode-generator.historyModal.donTSaveHistory' | transloco }}</span>
           </label>
 
           @if (items().length > 0) {
@@ -84,7 +85,7 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
               class="clear-all-btn"
               (click)="clearAll.emit()"
             >
-              Clear history
+              {{ 'barcode-generator.historyModal.clearHistory' | transloco }}
             </button>
           }
         </div>
@@ -99,11 +100,11 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                   <div
                     class="history-preview-box"
                     (click)="onRestore(item)"
-                    title="Load"
+                    [attr.title]="'barcode-generator.historyModal.loadTitle' | transloco"
                   >
                     <img
                       [src]="getThumbnailUrl(item.svg)"
-                      alt="Barcode preview"
+                      [attr.alt]="'barcode-generator.historyModal.barcodePreview' | transloco"
                       class="mini-svg-img"
                     />
                   </div>
@@ -120,14 +121,14 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                           (keydown.enter)="saveRename(item.id, $event)"
                           (keydown.escape)="cancelRename($event)"
                           maxlength="60"
-                          placeholder="Barcode name"
+                          [placeholder]="'barcode-generator.historyModal.barcodeNamePlaceholder' | transloco"
                         />
                         <button
                           type="button"
                           class="inline-edit-action-btn confirm"
                           (click)="saveRename(item.id, $event)"
-                          title="Save name"
-                          aria-label="Save name"
+                          [attr.title]="'barcode-generator.historyModal.saveNameTitle' | transloco"
+                          [attr.aria-label]="'barcode-generator.historyModal.saveNameTitle' | transloco"
                         >
                           <ts-icon name="check" [size]="13" />
                         </button>
@@ -135,8 +136,8 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                           type="button"
                           class="inline-edit-action-btn cancel"
                           (click)="cancelRename($event)"
-                          title="Cancel"
-                          aria-label="Cancel"
+                          [attr.title]="'common.actions.cancel' | transloco"
+                          [attr.aria-label]="'common.actions.cancel' | transloco"
                         >
                           <ts-icon name="x" [size]="13" />
                         </button>
@@ -148,8 +149,8 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                           type="button"
                           class="inline-edit-trigger"
                           (click)="startRename(item, $event)"
-                          title="Edit name"
-                          aria-label="Edit name"
+                          [attr.title]="'barcode-generator.historyModal.editNameTitle' | transloco"
+                          [attr.aria-label]="'barcode-generator.historyModal.editNameTitle' | transloco"
                         >
                           <ts-icon name="edit-2" [size]="12" />
                         </button>
@@ -166,8 +167,8 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                       type="button"
                       class="action-icon-btn"
                       (click)="onRestore(item)"
-                      title="Load"
-                      aria-label="Load"
+                      [attr.title]="'barcode-generator.historyModal.loadTitle' | transloco"
+                      [attr.aria-label]="'barcode-generator.historyModal.loadTitle' | transloco"
                     >
                       <ts-icon name="arrow-up-right" [size]="16" />
                     </button>
@@ -175,8 +176,8 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
                       type="button"
                       class="action-icon-btn danger"
                       (click)="deleteItem.emit(item.id)"
-                      title="Delete"
-                      aria-label="Delete"
+                      [attr.title]="'barcode-generator.historyModal.deleteTitle' | transloco"
+                      [attr.aria-label]="'barcode-generator.historyModal.deleteTitle' | transloco"
                     >
                       <ts-icon name="trash-2" [size]="16" />
                     </button>
@@ -187,8 +188,8 @@ import { BarcodeHistoryItem } from '../../models/barcode.models';
           } @else {
             <div class="empty-history">
               <ts-icon name="history" class="empty-icon" />
-              <p class="empty-title">No history</p>
-              <span class="empty-subtitle">Generated barcodes are saved locally on this device.</span>
+              <p class="empty-title">{{ 'barcode-generator.historyModal.noHistory' | transloco }}</p>
+              <span class="empty-subtitle">{{ 'barcode-generator.historyModal.generatedBarcodesAreSavedLocallyOn' | transloco }}</span>
             </div>
           }
         </div>

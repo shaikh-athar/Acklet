@@ -4,6 +4,7 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 import { NotificationService } from '../../../core/services/notification.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface AlertItem {
   id: string;
   type: 'info' | 'success' | 'warning' | 'security';
@@ -16,15 +17,15 @@ interface AlertItem {
 @Component({
   selector: 'app-workspace-notifications',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="notifications-root page-enter">
       <header class="header-row mb-8">
         <div>
-          <h1 class="page-title">Workspace Notifications</h1>
-          <p class="page-subtitle">Alerts and updates regarding your local execution sandbox and settings.</p>
+          <h1 class="page-title">{{ 'portal.notifications.workspaceNotifications' | transloco }}</h1>
+          <p class="page-subtitle">{{ 'portal.notifications.alertsAndUpdatesRegardingYourLocal' | transloco }}</p>
         </div>
-        <button class="btn btn-secondary btn-sm" (click)="markAllAsRead()">Mark All Read</button>
+        <button class="btn btn-secondary btn-sm" (click)="markAllAsRead()">{{ 'portal.notifications.markAllRead' | transloco }}</button>
       </header>
 
       <div class="notifications-stack">
@@ -40,11 +41,11 @@ interface AlertItem {
             </div>
             <div class="alert-actions">
               @if (!item.read) {
-                <button class="icon-btn" (click)="toggleRead(item)" aria-label="Mark as read">
+                <button class="icon-btn" (click)="toggleRead(item)" [attr.aria-label]="'portal.notifications.markAsReadAria' | transloco">
                   <app-icon name="check" class="size-4" />
                 </button>
               }
-              <button class="icon-btn" (click)="deleteAlert(item)" aria-label="Delete notification">
+              <button class="icon-btn" (click)="deleteAlert(item)" [attr.aria-label]="'portal.notifications.deleteNotificationAria' | transloco">
                 <app-icon name="x" class="size-4 text-neutral-500" />
               </button>
             </div>
@@ -52,8 +53,8 @@ interface AlertItem {
         } @empty {
           <div class="empty-state p-12 text-center glass">
             <app-icon name="bell-off" class="size-8 text-neutral-500 mb-2" />
-            <h3 class="empty-title">All caught up!</h3>
-            <p class="empty-desc">You have no unread notifications.</p>
+            <h3 class="empty-title">{{ 'portal.notifications.allCaughtUp' | transloco }}</h3>
+            <p class="empty-desc">{{ 'portal.notifications.youHaveNoUnreadNotifications' | transloco }}</p>
           </div>
         }
       </div>

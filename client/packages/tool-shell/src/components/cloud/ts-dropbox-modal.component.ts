@@ -14,6 +14,7 @@ import { CloudProviderId } from '../../services/cloud-accept-filter';
 import { CloudFilePickerComponent } from './cloud-file-picker.component';
 import { AckletClipboardPickerComponent } from './acklet-clipboard-picker.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Global modal host mounted inside TsShellComponent for backward compatibility.
  * Preserves the closing provider/mode snapshot while exit transitions play so closing never flashes another provider.
@@ -21,7 +22,7 @@ import { AckletClipboardPickerComponent } from './acklet-clipboard-picker.compon
 @Component({
   selector: 'ts-dropbox-modal, ts-cloud-modal',
   standalone: true,
-  imports: [CommonModule, CloudFilePickerComponent, AckletClipboardPickerComponent],
+  imports: [CommonModule, CloudFilePickerComponent, AckletClipboardPickerComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <cloud-file-picker

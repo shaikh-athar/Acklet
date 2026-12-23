@@ -16,14 +16,16 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TsIconComponent, ResponsiveService, BottomSheetComponent } from '@acklet/tool-shell';
+import { tKey } from '@acklet/shared';
 import { BarcodeCatalogItem, BarcodeCategory, FormatVariant } from '../../models/barcode.models';
 import { FormatRegistryService } from '../../services/format-registry.service';
 import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-format-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, BottomSheetComponent],
+  imports: [CommonModule, FormsModule, TsIconComponent, BottomSheetComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="format-picker-host" (click)="$event.stopPropagation()">
@@ -41,7 +43,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
           <ts-icon name="barcode" class="trigger-icon" />
           <div class="trigger-meta">
             <span class="trigger-title">{{ currentItem()?.label || 'Code 128' }}</span>
-            <span class="trigger-subtitle">{{ currentItem()?.category || 'General' }}</span>
+            <span class="trigger-subtitle">{{ categoryKey(currentItem()?.category || 'General') | transloco }}</span>
           </div>
         </div>
         <ts-icon name="chevron-down" class="trigger-chevron" [class.rotated]="isOpen()" />
@@ -50,8 +52,8 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
       <!-- Step 3: Variant Segmented Control / Field (Shown only when format has variants) -->
       @if (currentItem()?.variants?.length) {
         <div class="variant-selector-wrap">
-          <span class="variant-field-label">Variant</span>
-          <div class="variant-segmented-strip" role="radiogroup" aria-label="Format variant">
+          <span class="variant-field-label">{{ 'barcode-generator.formatPicker.variant' | transloco }}</span>
+          <div class="variant-segmented-strip" role="radiogroup" [attr.aria-label]="'barcode-generator.formatPicker.formatVariantAria' | transloco">
             @for (v of currentItem()!.variants!; track v.id) {
               <button
                 type="button"
@@ -74,7 +76,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
       @if (responsive.isPhone()) {
         <ts-bottom-sheet
           [isOpen]="isOpen()"
-          title="Select format"
+          [attr.title]="'barcode-generator.formatPicker.selectFormatTitle' | transloco"
           maxHeight="92dvh"
           (close)="close()"
         >
@@ -85,7 +87,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
               <input
                 type="text"
                 class="format-search-input"
-                placeholder="Search format, alias or use case"
+                [placeholder]="'barcode-generator.formatPicker.searchFormatAliasOrUseCase' | transloco"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="searchQuery.set($event)"
                 autocomplete="off"
@@ -96,7 +98,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                   type="button"
                   class="search-clear-btn"
                   (click)="searchQuery.set('')"
-                  aria-label="Clear search"
+                  [attr.aria-label]="'barcode-generator.formatPicker.clearSearchAria' | transloco"
                 >
                   <ts-icon name="x" [size]="14" />
                 </button>
@@ -113,7 +115,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                     [class.active]="selectedCategory() === cat"
                     (click)="selectedCategory.set(cat)"
                   >
-                    {{ cat }}
+                    {{ categoryKey(cat) | transloco }}
                   </button>
                 }
               </div>
@@ -123,7 +125,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
             <div class="phone-format-list custom-scrollbar">
               @if (displayedFormats().length === 0) {
                 <div class="empty-search-row">
-                  <p>No formats found matching "{{ searchQuery() }}"</p>
+                  <p>{{ 'barcode-generator.formatPicker.noFormatsFoundMatching' | transloco : { v0: (searchQuery()) } }}</p>
                 </div>
               } @else {
                 @for (item of displayedFormats(); track item.id) {
@@ -137,10 +139,10 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                       <div class="row-top">
                         <span class="row-name">{{ item.label }}</span>
                         @if (item.length.fixed) {
-                          <span class="row-badge">{{ item.length.fixed }} digits</span>
+                          <span class="row-badge">{{ 'barcode-generator.formatPicker.digits' | transloco : { v0: (item.length.fixed) } }}</span>
                         }
                       </div>
-                      <span class="row-desc">{{ item.description }}</span>
+                      <span class="row-desc">{{ item.description | transloco }}</span>
                     </div>
                     @if (item.id === value()) {
                       <ts-icon name="check" class="row-check" />
@@ -154,7 +156,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
             @if (!onlyTemporary()) {
               <div class="picker-footer-note">
                 <a [href]="qrToolUrl" target="_blank" rel="noopener" class="qr-cross-link">
-                  Need a QR code? Open QR Generator
+                  {{ 'barcode-generator.formatPicker.needAQrCodeOpenQr' | transloco }}
                 </a>
               </div>
             }
@@ -169,7 +171,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
           <div
             class="desktop-popover-panel slide-fade-up"
             role="dialog"
-            aria-label="Barcode format picker"
+            [attr.aria-label]="'barcode-generator.formatPicker.barcodeFormatPickerAria' | transloco"
           >
             <!-- Search Header at top -->
             <div class="search-header-bar">
@@ -178,7 +180,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                 #searchInput
                 type="text"
                 class="format-search-input"
-                placeholder="Search format, alias or use case"
+                [placeholder]="'barcode-generator.formatPicker.searchFormatAliasOrUseCase' | transloco"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="searchQuery.set($event)"
                 (keydown)="onSearchKeydown($event)"
@@ -190,7 +192,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                   type="button"
                   class="search-clear-btn"
                   (click)="searchQuery.set('')"
-                  aria-label="Clear search"
+                  [attr.aria-label]="'barcode-generator.formatPicker.clearSearchAria' | transloco"
                 >
                   <ts-icon name="x" [size]="14" />
                 </button>
@@ -211,7 +213,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                       [attr.aria-selected]="selectedCategory() === cat"
                       (click)="selectedCategory.set(cat)"
                     >
-                      <span>{{ cat }}</span>
+                      <span>{{ categoryKey(cat) | transloco }}</span>
                     </button>
                   }
                 </div>
@@ -225,7 +227,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
               >
                 <!-- Recent Section (when on Popular category and not searching) -->
                 @if (!searchQuery() && selectedCategory() === 'Popular' && recentFormats().length > 0) {
-                  <div class="section-label-header">Recent</div>
+                  <div class="section-label-header">{{ 'barcode-generator.formatPicker.recent' | transloco }}</div>
                   @for (item of recentFormats(); track 'recent-' + item.id) {
                     <button
                       type="button"
@@ -239,10 +241,10 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                         <div class="row-top">
                           <span class="row-name">{{ item.label }}</span>
                           @if (item.length.fixed) {
-                            <span class="row-badge">{{ item.length.fixed }} digits</span>
+                            <span class="row-badge">{{ 'barcode-generator.formatPicker.digits' | transloco : { v0: (item.length.fixed) } }}</span>
                           }
                         </div>
-                        <span class="row-desc">{{ item.description }}</span>
+                        <span class="row-desc">{{ item.description | transloco }}</span>
                       </div>
                       @if (item.id === value()) {
                         <ts-icon name="check" class="row-check" />
@@ -250,13 +252,13 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                     </button>
                   }
 
-                  <div class="section-label-header">Popular</div>
+                  <div class="section-label-header">{{ 'barcode-generator.formatPicker.popular' | transloco }}</div>
                 }
 
                 <!-- Active List of Formats -->
                 @if (displayedFormats().length === 0) {
                   <div class="empty-search-row">
-                    <p>No formats found matching "{{ searchQuery() }}"</p>
+                    <p>{{ 'barcode-generator.formatPicker.noFormatsFoundMatching' | transloco : { v0: (searchQuery()) } }}</p>
                   </div>
                 } @else {
                   @for (item of displayedFormats(); track item.id; let i = $index) {
@@ -273,10 +275,10 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
                         <div class="row-top">
                           <span class="row-name">{{ item.label }}</span>
                           @if (item.length.fixed) {
-                            <span class="row-badge">{{ item.length.fixed }} digits</span>
+                            <span class="row-badge">{{ 'barcode-generator.formatPicker.digits' | transloco : { v0: (item.length.fixed) } }}</span>
                           }
                         </div>
-                        <span class="row-desc">{{ item.description }}</span>
+                        <span class="row-desc">{{ item.description | transloco }}</span>
                       </div>
                       @if (item.id === value()) {
                         <ts-icon name="check" class="row-check" />
@@ -291,7 +293,7 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
             @if (!onlyTemporary()) {
               <div class="picker-footer-note">
                 <a [href]="qrToolUrl" target="_blank" rel="noopener" class="qr-cross-link">
-                  Need a QR code? Open QR Generator
+                  {{ 'barcode-generator.formatPicker.needAQrCodeOpenQr' | transloco }}
                 </a>
               </div>
             }
@@ -564,7 +566,9 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
     }
 
     .left-category-pane {
-      width: 140px;
+      min-width: 152px;
+      width: auto;
+      max-width: 190px;
       flex-shrink: 0;
       border-right: 1px solid var(--border, rgba(255, 255, 255, 0.08));
       padding: 6px;
@@ -599,6 +603,8 @@ import { BARCODE_SYSTEM_LIMITS } from '../../config/barcode-catalog.config';
       font-size: 12.5px;
       font-weight: 500;
       text-align: left;
+      white-space: normal;
+      line-height: 1.3;
       cursor: pointer;
       transition: all var(--ts-dur-fast, 150ms) ease;
     }
@@ -886,7 +892,7 @@ export class BarcodeFormatPickerComponent implements OnInit, OnDestroy {
       return temps.filter(f =>
         f.label.toLowerCase().includes(q) ||
         f.id.toLowerCase().includes(q) ||
-        f.description.toLowerCase().includes(q)
+        tKey(f.description).toLowerCase().includes(q)
       );
     }
     const q = this.searchQuery().trim();
@@ -990,6 +996,22 @@ export class BarcodeFormatPickerComponent implements OnInit, OnDestroy {
 
     if (window.location.pathname !== newPath) {
       window.history.pushState({ slug }, '', newPath + window.location.search);
+    }
+  }
+
+  categoryKey(cat: string): string {
+    switch (cat) {
+      case 'Popular': return 'barcode-generator.categories.popular';
+      case 'Retail': return 'barcode-generator.categories.retail';
+      case 'General and logistics': return 'barcode-generator.categories.generalAndLogistics';
+      case 'Industrial': return 'barcode-generator.categories.industrial';
+      case '2D': return 'barcode-generator.categories.2d';
+      case 'GS1 DataBar': return 'barcode-generator.categories.gs1Databar';
+      case 'Healthcare': return 'barcode-generator.categories.healthcare';
+      case 'Postal': return 'barcode-generator.categories.postal';
+      case 'Payments': return 'barcode-generator.categories.payments';
+      case 'General': return 'barcode-generator.categories.general';
+      default: return 'barcode-generator.categories.standard';
     }
   }
 

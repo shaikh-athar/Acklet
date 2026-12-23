@@ -11,13 +11,13 @@
           <div class="status-spinner-wrap">
             <div class="ts-spinner"></div>
           </div>
-          <h2 class="status-title">Redirecting</h2>
+          <h2 class="status-title">{{ 'url-shortener.urlShortener.redirecting' | transloco }}</h2>
           <p class="status-destination text-truncate">{{ destinationUrl() }}</p>
           <div class="status-badge-row">
-            <span class="ts-pill ts-pill-accent">HTTP 302</span>
-            <span class="ts-pill ts-pill-muted">Protected</span>
+            <span class="ts-pill ts-pill-accent">{{ 'url-shortener.urlShortener.http302' | transloco }}</span>
+            <span class="ts-pill ts-pill-muted">{{ 'url-shortener.urlShortener.protected' | transloco }}</span>
           </div>
-          <p class="status-hint">If you are not redirected automatically, <a [href]="destinationUrl()" class="status-manual-link">click here</a>.</p>
+          <p class="status-hint">{{ 'url-shortener.urlShortener.ifYouAreNotRedirectedAutomatically' | transloco }} <a [href]="destinationUrl()" class="status-manual-link">{{ 'url-shortener.urlShortener.clickHere' | transloco }}</a>.</p>
         </div>
       } @else {
         <!-- Generic Unavailable States: Expired / Deactivated / Scheduled / Limit reached / Not found -->
@@ -25,75 +25,75 @@
           <div class="status-gif-wrap">
             <img
               src="/assets/shortener/lost-in-space-404.gif"
-              alt="404 Lost in Space"
+              [attr.alt]="'url-shortener.urlShortener.k404LostInSpace' | transloco"
               class="status-lost-gif"
               loading="eager"
             />
             <div class="status-code-badge">
               @if (redirectStatus() === 'EXPIRED') {
-                Expired
+                {{ 'urlShortener.status.expired' | transloco }}
               } @else if (redirectStatus() === 'DEACTIVATED') {
-                Deactivated
+                {{ 'url-shortener.urlShortener.deactivated' | transloco }}
               } @else if (redirectStatus() === 'SCHEDULED') {
-                Scheduled
+                {{ 'url-shortener.urlShortener.scheduled' | transloco }}
               } @else if (redirectStatus() === 'LIMIT_REACHED') {
-                Limit reached
+                {{ 'url-shortener.urlShortener.limitReached' | transloco }}
               } @else {
-                Not found
+                {{ 'url-shortener.urlShortener.notFound' | transloco }}
               }
             </div>
           </div>
 
           <h2 class="status-title">
             @if (redirectStatus() === 'EXPIRED') {
-              Link expired
+              {{ 'urlShortener.status.linkExpired' | transloco }}
             } @else if (redirectStatus() === 'DEACTIVATED') {
-              Link unavailable
+              {{ 'url-shortener.urlShortener.linkUnavailable' | transloco }}
             } @else if (redirectStatus() === 'SCHEDULED') {
-              Not active yet
+              {{ 'url-shortener.urlShortener.notActiveYet' | transloco }}
             } @else if (redirectStatus() === 'LIMIT_REACHED') {
-              Visit limit reached
+              {{ 'url-shortener.urlShortener.visitLimitReached' | transloco }}
             } @else {
-              Link unavailable
+              {{ 'url-shortener.urlShortener.linkUnavailable' | transloco }}
             }
           </h2>
 
           <p class="status-desc">
             @if (redirectStatus() === 'EXPIRED') {
-              This link has expired.
+              {{ 'urlShortener.status.thisLinkExpired' | transloco }}
             } @else if (redirectStatus() === 'DEACTIVATED') {
-              This link was turned off by its creator.
+              {{ 'url-shortener.urlShortener.thisLinkWasTurnedOffBy' | transloco }}
             } @else if (redirectStatus() === 'SCHEDULED') {
-              This link isn't active yet. Please check back later.
+              {{ 'url-shortener.urlShortener.thisLinkIsnTActiveYet' | transloco }}
             } @else if (redirectStatus() === 'LIMIT_REACHED') {
-              This link has reached its visit limit.
+              {{ 'url-shortener.urlShortener.thisLinkHasReachedItsVisit' | transloco }}
             } @else {
-              This link isn't available. Check the address and try again.
+              {{ 'url-shortener.urlShortener.thisLinkIsnTAvailableCheck' | transloco }}
             }
           </p>
 
           <div class="status-actions-row">
             <button type="button" hlmBtn variant="default" class="ts-primary-btn status-cta-btn" (click)="exitRedirectMode()">
               <ts-icon name="link" [size]="16" />
-              <span>Create your link</span>
+              <span>{{ 'url-shortener.urlShortener.createYourLink' | transloco }}</span>
             </button>
             <button type="button" class="status-secondary-btn" (click)="navigateTo('LINKS')">
               <ts-icon name="history" [size]="15" />
-              <span>My links</span>
+              <span>{{ 'url-shortener.urlShortener.myLinks' | transloco }}</span>
             </button>
             <a [href]="hubUrl" class="status-ghost-link">
               <ts-icon name="grid" [size]="15" />
-              <span>All tools</span>
+              <span>{{ 'url-shortener.urlShortener.allTools' | transloco }}</span>
             </a>
           </div>
 
           <div class="status-helpful-links">
-            <span class="helpful-label">Quick destinations:</span>
+            <span class="helpful-label">{{ 'url-shortener.urlShortener.quickDestinations' | transloco }}</span>
             <div class="helpful-chips">
-              <button type="button" class="helpful-chip" (click)="exitRedirectMode()">URL Shortener</button>
-              <a href="/tools/tool-qr-generator" class="helpful-chip">QR Generator</a>
-              <a href="/tools/tool-online-clipboard" class="helpful-chip">Online Clipboard</a>
-              <a [href]="hubUrl" class="helpful-chip">Acklet Hub</a>
+              <button type="button" class="helpful-chip" (click)="exitRedirectMode()">{{ 'url-shortener.urlShortener.urlShortener' | transloco }}</button>
+              <a href="/tools/tool-qr-generator" class="helpful-chip">{{ 'url-shortener.urlShortener.qrGenerator' | transloco }}</a>
+              <a href="/tools/tool-online-clipboard" class="helpful-chip">{{ 'url-shortener.urlShortener.onlineClipboard' | transloco }}</a>
+              <a [href]="hubUrl" class="helpful-chip">{{ 'url-shortener.urlShortener.ackletHub' | transloco }}</a>
             </div>
           </div>
         </div>
@@ -111,8 +111,8 @@
           <ts-icon name="lock" [size]="32" class="unlock-shield-icon" />
         </div>
 
-        <h2 class="unlock-title">Password required</h2>
-        <p class="unlock-subtitle">Enter the password to access this link.</p>
+        <h2 class="unlock-title">{{ 'url-shortener.urlShortener.passwordRequired' | transloco }}</h2>
+        <p class="unlock-subtitle">{{ 'url-shortener.urlShortener.enterThePasswordToAccessThis' | transloco }}</p>
 
         <form class="unlock-form" (ngSubmit)="onUnlockSubmit()">
           <div class="pw-input-wrapper unlock-pw-wrapper" [class.has-error]="unlockError()">
@@ -120,20 +120,19 @@
               #unlockPasswordInput
               [type]="showUnlockPassword() ? 'text' : 'password'"
               class="pw-inner-input"
-              placeholder="Enter password"
+              [placeholder]="'url-shortener.urlShortener.enterPasswordPlaceholder' | transloco"
               [value]="unlockPassword()"
               (input)="unlockPassword.set($any($event.target).value)"
               autocomplete="current-password"
               spellcheck="false"
-              required
-              aria-label="Password"
+              required [attr.aria-label]="'url-shortener.urlShortener.passwordAria' | transloco"
             />
             <button
               type="button"
               class="pw-inner-toggle"
               (click)="toggleUnlockPassword(unlockPasswordInput)"
-              [hlmTooltip]="showUnlockPassword() ? 'Hide password' : 'Show password'"
-              [attr.aria-label]="showUnlockPassword() ? 'Hide password' : 'Show password'"
+              [hlmTooltip]="(showUnlockPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
+              [attr.aria-label]="(showUnlockPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
               [attr.aria-pressed]="showUnlockPassword()"
             >
               <ts-icon [name]="showUnlockPassword() ? 'eye-off' : 'eye'" [size]="15" class="eye-toggle-icon" />
@@ -150,15 +149,14 @@
           <div class="unlock-submit-row">
             <button
               type="submit"
-              hlmBtn
-              class="ts-primary-btn unlock-cta-btn"
+              hlmBtn class="ts-primary-btn unlock-cta-btn"
               [disabled]="!unlockPassword().trim() || isUnlocking()"
             >
               @if (isUnlocking()) {
                 <div class="btn-spinner"></div>
-                <span>Checking</span>
+                <span>{{ 'url-shortener.urlShortener.checking' | transloco }}</span>
               } @else {
-                <span>Unlock link</span>
+                <span>{{ 'url-shortener.urlShortener.unlockLink' | transloco }}</span>
                 <ts-icon name="arrow-right" [size]="16" />
               }
             </button>
@@ -167,7 +165,7 @@
 
         <button type="button" class="back-link-btn" (click)="navigateTo('MAIN')">
           <ts-icon name="arrow-left" [size]="14" />
-          <span>Back to shortener</span>
+          <span>{{ 'url-shortener.urlShortener.backToShortener' | transloco }}</span>
         </button>
       </div>
     </div>
@@ -183,15 +181,15 @@
         <div class="preview-header">
           <div class="preview-shield-badge">
             <ts-icon name="shield-check" [size]="20" class="shield-icon" />
-            <span>Link preview</span>
+            <span>{{ 'url-shortener.urlShortener.linkPreview' | transloco }}</span>
           </div>
-          <button type="button" class="close-preview-btn" (click)="exitPreviewMode()" aria-label="Close preview">
+          <button type="button" class="close-preview-btn" (click)="exitPreviewMode()" [attr.aria-label]="'url-shortener.urlShortener.closePreviewAria' | transloco">
             <ts-icon name="x" [size]="18" />
           </button>
         </div>
 
         <div class="preview-target-box">
-          <span class="preview-label">Destination</span>
+          <span class="preview-label">{{ 'url-shortener.urlShortener.destination' | transloco }}</span>
           <div class="preview-destination-url-box">
             <a [href]="activePreviewRecord()!.targetUrl" target="_blank" rel="noopener noreferrer" class="preview-url-text">
               {{ activePreviewRecord()!.targetUrl }}
@@ -207,23 +205,23 @@
           <div class="safety-cell">
             <ts-icon name="shield-check" [size]="16" class="cell-icon text-success" />
             <div class="cell-text">
-              <span class="cell-title">Security check</span>
-              <span class="cell-sub">Loopback and private addresses blocked</span>
+              <span class="cell-title">{{ 'url-shortener.urlShortener.securityCheck' | transloco }}</span>
+              <span class="cell-sub">{{ 'url-shortener.urlShortener.loopbackAndPrivateAddressesBlocked' | transloco }}</span>
             </div>
           </div>
 
           <div class="safety-cell">
             <ts-icon name="check" [size]="16" class="cell-icon text-success" />
             <div class="cell-text">
-              <span class="cell-title">Domain check</span>
-              <span class="cell-sub">No threats detected</span>
+              <span class="cell-title">{{ 'url-shortener.urlShortener.domainCheck' | transloco }}</span>
+              <span class="cell-sub">{{ 'url-shortener.urlShortener.noThreatsDetected' | transloco }}</span>
             </div>
           </div>
 
           <div class="safety-cell">
             <ts-icon name="lock" [size]="16" class="cell-icon text-accent" />
             <div class="cell-text">
-              <span class="cell-title">Protocol</span>
+              <span class="cell-title">{{ 'url-shortener.urlShortener.protocol' | transloco }}</span>
               <span class="cell-sub">{{ getProtocolLabel(activePreviewRecord()!.targetUrl) }}</span>
             </div>
           </div>
@@ -231,15 +229,15 @@
           <div class="safety-cell">
             <ts-icon name="eye" [size]="16" class="cell-icon text-muted" />
             <div class="cell-text">
-              <span class="cell-title">Clicks</span>
+              <span class="cell-title">{{ 'url-shortener.urlShortener.clicks' | transloco }}</span>
               <span class="cell-sub">{{ activePreviewRecord()!.clicks }} {{ activePreviewRecord()!.clicks === 1 ? 'click' : 'clicks' }}</span>
             </div>
           </div>
         </div>
 
         <div class="preview-meta-row">
-          <span>Created: <strong>{{ formatDate(activePreviewRecord()!.createdAt) }}</strong></span>
-          <span>Expiry: <strong>{{ formatExpiry(activePreviewRecord()!.expiresAt) }}</strong></span>
+          <span>{{ 'url-shortener.urlShortener.created' | transloco }} <strong>{{ formatDate(activePreviewRecord()!.createdAt) }}</strong></span>
+          <span>{{ 'url-shortener.urlShortener.expiry' | transloco }} <strong>{{ formatExpiry(activePreviewRecord()!.expiresAt) }}</strong></span>
         </div>
 
         <div class="preview-actions-row">
@@ -247,29 +245,27 @@
             [href]="activePreviewRecord()!.targetUrl"
             target="_blank"
             rel="noopener noreferrer"
-            hlmBtn
-            class="ts-primary-btn preview-cta"
+            hlmBtn class="ts-primary-btn preview-cta"
             (click)="onProceedFromPreview(activePreviewRecord()!.code)"
           >
-            <span>Open link</span>
+            <span>{{ 'url-shortener.urlShortener.openLink' | transloco }}</span>
             <ts-icon name="arrow-right" [size]="16" />
           </a>
 
           <button
             type="button"
-            hlmBtn
-            variant="outline"
+            hlmBtn variant="outline"
             class="ts-outline-btn"
             (click)="openReportModal(activePreviewRecord()!.code)"
           >
             <ts-icon name="flag" [size]="16" />
-            <span>Report link</span>
+            <span>{{ 'url-shortener.urlShortener.reportLink' | transloco }}</span>
           </button>
         </div>
 
         <button type="button" class="back-link-btn" (click)="exitPreviewMode()">
           <ts-icon name="arrow-left" [size]="14" />
-          <span>Back to shortener</span>
+          <span>{{ 'url-shortener.urlShortener.backToShortener' | transloco }}</span>
         </button>
       </div>
     </div>
@@ -286,7 +282,7 @@
         <div class="header-title-slot">
           <div class="title-with-badge">
             <ts-icon name="history" [size]="20" class="header-icon" />
-            <h1 class="links-page-title">My links</h1>
+            <h1 class="links-page-title">{{ 'url-shortener.urlShortener.myLinks' | transloco }}</h1>
             <span class="links-count-pill">{{ myLinks().length }}</span>
           </div>
         </div>
@@ -294,43 +290,40 @@
         <div class="header-actions-slot">
           <button
             type="button"
-            hlmBtn
-            variant="default"
+            hlmBtn variant="default"
             class="ts-primary-btn new-link-btn"
             (click)="navigateTo('MAIN')"
             [disabled]="isServiceUnreachable()"
             [title]="isServiceUnreachable() ? 'Action unavailable while service is unreachable' : 'Create a new link'"
           >
             <ts-icon name="plus" [size]="16" />
-            <span>New link</span>
+            <span>{{ 'url-shortener.urlShortener.newLink' | transloco }}</span>
           </button>
 
           <!-- Desktop Header Actions (>=600px) -->
           <div class="header-desktop-tools">
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               class="ts-outline-btn header-tool-btn"
               (click)="exportCsv()"
-              title="Export filtered list to CSV"
-              aria-label="Export CSV"
+              [attr.title]="'url-shortener.urlShortener.exportFilteredListToCsvTitle' | transloco"
+              [attr.aria-label]="'url-shortener.urlShortener.exportCsvAria' | transloco"
             >
               <ts-icon name="download" [size]="15" />
-              <span>Export CSV</span>
+              <span>{{ 'url-shortener.urlShortener.exportCsvAria' | transloco }}</span>
             </button>
 
             <button
               type="button"
-              hlmBtn
-              variant="outline"
+              hlmBtn variant="outline"
               class="ts-outline-btn header-tool-btn"
               (click)="isRecoveryModalOpen.set(true)"
-              title="Backup or restore links"
-              aria-label="Backup & restore"
+              [attr.title]="'url-shortener.urlShortener.backupOrRestoreLinksTitle' | transloco"
+              [attr.aria-label]="'url-shortener.urlShortener.backupRestoreAria' | transloco"
             >
               <ts-icon name="archive" [size]="15" />
-              <span>Backup & restore</span>
+              <span>{{ 'url-shortener.urlShortener.backupRestoreAria' | transloco }}</span>
             </button>
           </div>
 
@@ -353,8 +346,8 @@
             <ts-icon name="alert-triangle" [size]="16" class="notice-icon" />
           </div>
           <div class="notice-text-content">
-            <span class="notice-title">Some details can't be loaded right now.</span>
-            <span class="notice-subtitle">Please try again in a few minutes.</span>
+            <span class="notice-title">{{ 'url-shortener.urlShortener.someDetailsCanTBeLoaded' | transloco }}</span>
+            <span class="notice-subtitle">{{ 'url-shortener.urlShortener.pleaseTryAgainInAFew' | transloco }}</span>
           </div>
           <div class="notice-actions-wrap">
             <button
@@ -364,7 +357,7 @@
               [disabled]="isListLoading()"
             >
               <ts-icon name="rotate-cw" [size]="13" [class.is-spinning]="isListLoading()" />
-              <span>Try again</span>
+              <span>{{ 'url-shortener.urlShortener.tryAgain' | transloco }}</span>
             </button>
             @if (!isProduction) {
               <button
@@ -388,11 +381,11 @@
             <input
               type="text"
               class="toolbar-search-input"
-              placeholder="Search by link, code, or label"
+              [placeholder]="'url-shortener.urlShortener.searchByLinkCodeOrLabel' | transloco"
               [value]="searchQuery()"
               (input)="searchQuery.set($any($event.target).value)"
               (focus)="onFieldFocus($event)"
-              aria-label="Search links"
+              [attr.aria-label]="'url-shortener.urlShortener.searchLinksAria' | transloco"
             />
             @if (searchQuery().trim()) {
               <button
@@ -400,7 +393,7 @@
                 class="search-clear-btn"
                 (click)="searchQuery.set('')"
                 [hlmTooltip]="'Clear'"
-                aria-label="Clear search"
+                [attr.aria-label]="'url-shortener.urlShortener.clearSearchAria' | transloco"
               >
                 <ts-icon name="x" [size]="14" />
               </button>
@@ -420,54 +413,54 @@
 
             <!-- Status Filter Dropdown -->
             <div class="filter-dropdown status-dropdown-wrap" [class.is-open]="isStatusDropdownOpen()">
-              <label class="filter-label">Status:</label>
+              <label class="filter-label">{{ 'url-shortener.urlShortener.status' | transloco }}</label>
               <button
                 type="button"
                 class="filter-trigger-btn"
                 (click)="toggleStatusDropdown($event)"
                 [attr.aria-expanded]="isStatusDropdownOpen()"
-                aria-label="Status filter"
+                [attr.aria-label]="'url-shortener.urlShortener.statusFilterAria' | transloco"
               >
-                <span class="filter-prefix-mobile">Status: </span>
+                <span class="filter-prefix-mobile">{{ 'url-shortener.urlShortener.status' | transloco }} </span>
                 <span class="filter-active-val">{{ statusFilter() === 'ALL' ? 'All' : getStatusLabel(statusFilter()) }}</span>
                 <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isStatusDropdownOpen()" />
               </button>
 
-              <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" aria-label="Status filter options">
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL'); isStatusDropdownOpen.set(false)">All</button>
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="statusFilter.set('ACTIVE'); isStatusDropdownOpen.set(false)">Active</button>
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'SCHEDULED'" (click)="statusFilter.set('SCHEDULED'); isStatusDropdownOpen.set(false)">Scheduled</button>
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="statusFilter.set('EXPIRED'); isStatusDropdownOpen.set(false)">Expired</button>
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'LIMIT_REACHED'" (click)="statusFilter.set('LIMIT_REACHED'); isStatusDropdownOpen.set(false)">Limit reached</button>
-                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="statusFilter.set('DEACTIVATED'); isStatusDropdownOpen.set(false)">Deactivated</button>
+              <div class="filter-menu-popover" [class.is-open]="isStatusDropdownOpen()" role="menu" [attr.aria-label]="'url-shortener.urlShortener.statusFilterOptionsAria' | transloco">
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.all' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'ACTIVE'" (click)="statusFilter.set('ACTIVE'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.active' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'SCHEDULED'" (click)="statusFilter.set('SCHEDULED'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.scheduled' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'EXPIRED'" (click)="statusFilter.set('EXPIRED'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.expired' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'LIMIT_REACHED'" (click)="statusFilter.set('LIMIT_REACHED'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.limitReached' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="statusFilter() === 'DEACTIVATED'" (click)="statusFilter.set('DEACTIVATED'); isStatusDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.deactivated' | transloco }}</button>
               </div>
             </div>
 
             <!-- Sort Dropdown -->
             <div class="filter-dropdown sort-dropdown-wrap" [class.is-open]="isSortDropdownOpen()">
-              <label class="filter-label">Sort:</label>
+              <label class="filter-label">{{ 'url-shortener.urlShortener.sort' | transloco }}</label>
               <button
                 type="button"
                 class="filter-trigger-btn"
                 (click)="toggleSortDropdown($event)"
                 [attr.aria-expanded]="isSortDropdownOpen()"
-                aria-label="Sort order"
+                [attr.aria-label]="'url-shortener.urlShortener.sortOrderAria' | transloco"
               >
-                <span class="filter-prefix-mobile">Sort: </span>
+                <span class="filter-prefix-mobile">{{ 'url-shortener.urlShortener.sort' | transloco }} </span>
                 <span class="filter-active-val">
-                  @if (sortOption() === 'newest') { Newest first }
-                  @else if (sortOption() === 'oldest') { Oldest first }
-                  @else if (sortOption() === 'clicks') { Most clicks }
-                  @else if (sortOption() === 'expiry') { Soonest expiry }
+                  @if (sortOption() === 'newest') { {{ 'url-shortener.urlShortener.newestFirst' | transloco }} }
+                  @else if (sortOption() === 'oldest') { {{ 'url-shortener.urlShortener.oldestFirst' | transloco }} }
+                  @else if (sortOption() === 'clicks') { {{ 'url-shortener.urlShortener.mostClicks' | transloco }} }
+                  @else if (sortOption() === 'expiry') { {{ 'url-shortener.urlShortener.soonestExpiry' | transloco }} }
                 </span>
                 <ts-icon name="chevron-down" [size]="13" class="filter-chevron" [class.rotated]="isSortDropdownOpen()" />
               </button>
 
-              <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" aria-label="Sort options">
-                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'newest'" (click)="sortOption.set('newest'); isSortDropdownOpen.set(false)">Newest first</button>
-                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'oldest'" (click)="sortOption.set('oldest'); isSortDropdownOpen.set(false)">Oldest first</button>
-                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'clicks'" (click)="sortOption.set('clicks'); isSortDropdownOpen.set(false)">Most clicks</button>
-                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'expiry'" (click)="sortOption.set('expiry'); isSortDropdownOpen.set(false)">Soonest expiry</button>
+              <div class="filter-menu-popover" [class.is-open]="isSortDropdownOpen()" role="menu" [attr.aria-label]="'url-shortener.urlShortener.sortOptionsAria' | transloco">
+                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'newest'" (click)="sortOption.set('newest'); isSortDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.newestFirst' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'oldest'" (click)="sortOption.set('oldest'); isSortDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.oldestFirst' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'clicks'" (click)="sortOption.set('clicks'); isSortDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.mostClicks' | transloco }}</button>
+                <button type="button" class="filter-menu-item" [class.selected]="sortOption() === 'expiry'" (click)="sortOption.set('expiry'); isSortDropdownOpen.set(false)">{{ 'url-shortener.urlShortener.soonestExpiry' | transloco }}</button>
               </div>
             </div>
 
@@ -479,17 +472,17 @@
                 (click)="toggleFiltersPopover($event)"
                 [class.has-active-filters]="activeAttributeFilterCount() > 0"
                 [attr.aria-expanded]="isFiltersPopoverOpen()"
-                aria-label="Filters"
+                [attr.aria-label]="'url-shortener.urlShortener.filtersAria' | transloco"
               >
                 <ts-icon name="filter" [size]="14" />
-                <span>Filters</span>
+                <span>{{ 'url-shortener.urlShortener.filtersAria' | transloco }}</span>
                 @if (activeAttributeFilterCount() > 0) {
                   <span class="filter-count-badge">{{ activeAttributeFilterCount() }}</span>
                 }
               </button>
 
               <!-- Desktop Two-Column Popover (>=600px) -->
-              <div class="attribute-popover-panel desktop-filter-popover" [class.is-open]="isFiltersPopoverOpen()" role="dialog" aria-label="Attribute Filters">
+              <div class="attribute-popover-panel desktop-filter-popover" [class.is-open]="isFiltersPopoverOpen()" role="dialog" [attr.aria-label]="'url-shortener.urlShortener.attributeFiltersAria' | transloco">
                 <ng-container *ngTemplateOutlet="attributeFiltersContent"></ng-container>
               </div>
             </div>
@@ -499,11 +492,11 @@
         <!-- Active Filter Summary & Removable Chips Bar -->
       @if (activeAttributeFilterCount() > 0 || statusFilter() !== 'ALL') {
         <div class="active-filters-chips-bar">
-          <span class="filter-results-badge">{{ filteredLinks().length }} of {{ myLinks().length }} links</span>
+          <span class="filter-results-badge">{{ 'url-shortener.urlShortener.ofLinks' | transloco : { v0: (filteredLinks().length), v1: (myLinks().length) } }}</span>
 
           @if (statusFilter() !== 'ALL') {
             <span class="active-filter-badge">
-              <span>Status: {{ getStatusLabel(statusFilter()) }}</span>
+              <span>{{ 'url-shortener.urlShortener.status3' | transloco : { v0: (getStatusLabel(statusFilter())) } }}</span>
               <button type="button" class="chip-remove-btn" (click)="statusFilter.set('ALL')">×</button>
             </span>
           }
@@ -543,7 +536,7 @@
             </span>
           }
 
-          <button type="button" class="clear-all-filters-btn" (click)="clearAllAttributeFilters()">Clear all</button>
+          <button type="button" class="clear-all-filters-btn" (click)="clearAllAttributeFilters()">{{ 'url-shortener.urlShortener.clearAll' | transloco }}</button>
         </div>
       }
 
@@ -552,7 +545,7 @@
         <div class="bulk-actions-slide-bar animate-fade-in">
           <div class="bulk-info-col">
             <span class="bulk-count-badge">{{ selectedCodes().size }}</span>
-            <span class="bulk-label">links selected</span>
+            <span class="bulk-label">{{ 'url-shortener.urlShortener.linksSelected' | transloco }}</span>
           </div>
           <div class="bulk-actions-col">
             <button
@@ -563,7 +556,7 @@
               [title]="isServiceUnreachable() ? 'Action unavailable while service is unreachable' : ''"
             >
               <ts-icon name="pause" [size]="14" />
-              <span>Deactivate</span>
+              <span>{{ 'url-shortener.urlShortener.deactivate' | transloco }}</span>
             </button>
             <button
               type="button"
@@ -573,7 +566,7 @@
               [title]="isServiceUnreachable() ? 'Action unavailable while service is unreachable' : ''"
             >
               <ts-icon name="play" [size]="14" />
-              <span>Reactivate</span>
+              <span>{{ 'url-shortener.urlShortener.reactivate' | transloco }}</span>
             </button>
             <button
               type="button"
@@ -583,9 +576,9 @@
               [title]="isServiceUnreachable() ? 'Action unavailable while service is unreachable' : ''"
             >
               <ts-icon name="trash" [size]="14" />
-              <span>Delete</span>
+              <span>{{ 'url-shortener.urlShortener.delete' | transloco }}</span>
             </button>
-            <button type="button" class="bulk-cancel-btn" (click)="selectedCodes().clear()">Cancel</button>
+            <button type="button" class="bulk-cancel-btn" (click)="selectedCodes().clear()">{{ 'common.actions.cancel' | transloco }}</button>
           </div>
         </div>
       }
@@ -598,30 +591,28 @@
             @if (isServiceUnreachable()) {
               <div class="links-empty-surface unreachable-empty-surface">
                 <ts-icon name="cloud-off" [size]="36" class="empty-state-icon" />
-                <h3 class="empty-state-title">Unable to reach the service</h3>
+                <h3 class="empty-state-title">{{ 'url-shortener.urlShortener.unableToReachTheService' | transloco }}</h3>
                 <p class="empty-state-desc">
-                  We couldn't connect to Acklet to load your links. Saved links on this device will appear once connection is restored.
+                  {{ 'url-shortener.urlShortener.weCouldnTConnectToAcklet' | transloco }}
                 </p>
                 <div class="unreachable-empty-actions">
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     class="ts-outline-btn"
                     (click)="retryLoadLinks()"
                     [disabled]="isListLoading()"
                   >
                     <ts-icon name="rotate-cw" [size]="15" [class.is-spinning]="isListLoading()" />
-                    <span>Try again</span>
+                    <span>{{ 'url-shortener.urlShortener.tryAgain' | transloco }}</span>
                   </button>
                   @if (!isProduction) {
                     <button
                       type="button"
-                      hlmBtn
-                      class="ts-primary-btn"
+                      hlmBtn class="ts-primary-btn"
                       (click)="toggleDevSampleMode()"
                     >
-                      <span>Load sample preview</span>
+                      <span>{{ 'url-shortener.urlShortener.loadSamplePreview' | transloco }}</span>
                     </button>
                   }
                 </div>
@@ -630,15 +621,14 @@
               @if (searchQuery().trim() || statusFilter() !== 'ALL') {
                 <div class="links-empty-surface">
                   <ts-icon name="link" [size]="36" class="empty-state-icon" />
-                  <h3 class="empty-state-title">No matching links</h3>
-                  <p class="empty-state-desc">Try adjusting your search query or status filter.</p>
+                  <h3 class="empty-state-title">{{ 'url-shortener.urlShortener.noMatchingLinks' | transloco }}</h3>
+                  <p class="empty-state-desc">{{ 'url-shortener.urlShortener.tryAdjustingYourSearchQueryOr' | transloco }}</p>
                   <button
                     type="button"
-                    hlmBtn
-                    class="ts-primary-btn"
+                    hlmBtn class="ts-primary-btn"
                     (click)="searchQuery.set(''); statusFilter.set('ALL')"
                   >
-                    <span>Clear Filters</span>
+                    <span>{{ 'url-shortener.urlShortener.clearFilters' | transloco }}</span>
                   </button>
                 </div>
               } @else {
@@ -647,9 +637,9 @@
                   leftIcon="link"
                   centerIcon="file-text"
                   rightIcon="sparkles"
-                  heading="Add anything"
-                  subtext="Drop files, folders or text to get started."
-                  actionLabel="Create a link"
+                  heading="shell.emptyDropState.addAnything"
+                  subtext="shell.emptyDropState.defaultSubtext"
+                  actionLabel="urlShortener.list.createALink"
                   (action)="navigateTo('MAIN')"
                 />
               }
@@ -667,15 +657,15 @@
                         [checked]="selectedCodes().size > 0 && selectedCodes().size === filteredLinks().length"
                         [indeterminate]="selectedCodes().size > 0 && selectedCodes().size < filteredLinks().length"
                         (change)="toggleSelectAll()"
-                        aria-label="Select all links"
+                        [attr.aria-label]="'url-shortener.urlShortener.selectAllLinksAria' | transloco"
                       />
                     </th>
-                    <th scope="col" class="th-short-link">Short link</th>
-                    <th scope="col" class="th-dest desktop-col">Original link</th>
-                    <th scope="col" class="th-status">Status</th>
-                    <th scope="col" class="th-protection desktop-col">Protection / Expiry</th>
-                    <th scope="col" class="th-clicks">Clicks</th>
-                    <th scope="col" class="th-actions text-right">Actions</th>
+                    <th scope="col" class="th-short-link">{{ 'url-shortener.urlShortener.shortLink' | transloco }}</th>
+                    <th scope="col" class="th-dest desktop-col">{{ 'url-shortener.urlShortener.originalLink' | transloco }}</th>
+                    <th scope="col" class="th-status">{{ 'url-shortener.urlShortener.status2' | transloco }}</th>
+                    <th scope="col" class="th-protection desktop-col">{{ 'url-shortener.urlShortener.protectionExpiry' | transloco }}</th>
+                    <th scope="col" class="th-clicks">{{ 'url-shortener.urlShortener.clicks' | transloco }}</th>
+                    <th scope="col" class="th-actions text-right">{{ 'url-shortener.urlShortener.actions' | transloco }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -689,7 +679,7 @@
                           [checked]="selectedCodes().has(link.code)"
                           (change)="toggleSelectLink(link.code)"
                           (click)="$event.stopPropagation()"
-                          aria-label="Select link"
+                          [attr.aria-label]="'url-shortener.urlShortener.selectLinkAria' | transloco"
                         />
                       </td>
 
@@ -711,7 +701,7 @@
                               rel="noopener noreferrer"
                               class="dest-open-btn"
                               [hlmTooltip]="'Open target link'"
-                              aria-label="Open Shorten link in new tab"
+                              [attr.aria-label]="'url-shortener.urlShortener.openShortenLinkInNewTab' | transloco"
                               (click)="$event.stopPropagation()"
                             >
                               <ts-icon name="arrow-up-right" [size]="13" />
@@ -740,14 +730,14 @@
                               rel="noopener noreferrer"
                               class="dest-open-btn"
                               [hlmTooltip]="'Open original link'"
-                              aria-label="Open original link in new tab"
+                              [attr.aria-label]="'url-shortener.urlShortener.openOriginalLinkInNewTab' | transloco"
                               (click)="$event.stopPropagation()"
                             >
                               <ts-icon name="arrow-up-right" [size]="13" />
                             </a>
                           </div>
                         } @else {
-                          <span class="missing-dest-placeholder">Not available right now</span>
+                          <span class="missing-dest-placeholder">{{ 'url-shortener.urlShortener.notAvailableRightNow' | transloco }}</span>
                         }
                         @if (link.label) {
                           <span class="table-label-tag text-truncate" [title]="link.label">{{ link.label }}</span>
@@ -768,13 +758,13 @@
                           @if (link.hasPassword) {
                             <span class="url-badge url-badge-protected">
                               <ts-icon name="lock" [size]="12" />
-                              <span>Protected</span>
+                              <span>{{ 'url-shortener.urlShortener.protected' | transloco }}</span>
                             </span>
                           }
                           @if (link.isOneTime) {
                             <span class="url-badge url-badge-onetime">
                               <ts-icon name="zap" [size]="12" />
-                              <span>One-time</span>
+                              <span>{{ 'url-shortener.urlShortener.oneTime' | transloco }}</span>
                             </span>
                           }
                           @if (link.maxClicks != null) {
@@ -797,8 +787,8 @@
                               <span>{{ formatExpiry(link.expiresAt) }}</span>
                             </span>
                           } @else {
-                            <span class="url-badge url-badge-never" title="No expiration date set">
-                              <span>Never expires</span>
+                            <span class="url-badge url-badge-never" [attr.title]="'url-shortener.urlShortener.noExpirationDateSetTitle' | transloco">
+                              <span>{{ 'url-shortener.urlShortener.neverExpires' | transloco }}</span>
                             </span>
                           }
                         </div>
@@ -859,7 +849,7 @@
                           [checked]="selectedCodes().has(link.code)"
                           (change)="toggleSelectLink(link.code)"
                           (click)="$event.stopPropagation()"
-                          aria-label="Select link"
+                          [attr.aria-label]="'url-shortener.urlShortener.selectLinkAria' | transloco"
                         />
                       }
                       <a
@@ -912,13 +902,13 @@
                         rel="noopener noreferrer"
                         class="dest-open-btn card-dest-open"
                         [hlmTooltip]="'Open original link'"
-                        aria-label="Open original link in new tab"
+                        [attr.aria-label]="'url-shortener.urlShortener.openOriginalLinkInNewTab' | transloco"
                         (click)="$event.stopPropagation()"
                       >
                         <ts-icon name="arrow-up-right" [size]="13" />
                       </a>
                     } @else {
-                      <span class="missing-dest-placeholder">Not available right now</span>
+                      <span class="missing-dest-placeholder">{{ 'url-shortener.urlShortener.notAvailableRightNow' | transloco }}</span>
                     }
                   </div>
 
@@ -941,14 +931,14 @@
                     @if (link.hasPassword) {
                       <span class="card-badge-pill badge-protected">
                         <ts-icon name="lock" [size]="12" />
-                        <span>Protected</span>
+                        <span>{{ 'url-shortener.urlShortener.protected' | transloco }}</span>
                       </span>
                     }
 
                     @if (link.isOneTime) {
                       <span class="card-badge-pill badge-onetime">
                         <ts-icon name="zap" [size]="12" />
-                        <span>One-time</span>
+                        <span>{{ 'url-shortener.urlShortener.oneTime' | transloco }}</span>
                       </span>
                     }
 
@@ -971,7 +961,7 @@
                     } @else if (link.expiresAt) {
                       <span class="card-badge-pill badge-outline" [title]="formatFullDateTime(link.expiresAt)">
                         <ts-icon name="calendar" [size]="12" />
-                        <span>Expires {{ formatExpiryDate(link.expiresAt) }}</span>
+                        <span>{{ 'url-shortener.urlShortener.expires' | transloco : { v0: (formatExpiryDate(link.expiresAt)) } }}</span>
                       </span>
                     }
 
@@ -988,19 +978,19 @@
                   <!-- Row 5: 3-Column Stats Footer (Clicks, Created, Last visited) -->
                   <div class="mobile-card-stats-grid">
                     <div class="card-stat-col">
-                      <span class="stat-col-label">Clicks</span>
+                      <span class="stat-col-label">{{ 'url-shortener.urlShortener.clicks' | transloco }}</span>
                       <span class="stat-col-value">{{ link.clicks }}</span>
                     </div>
 
                     <div class="card-stat-col">
-                      <span class="stat-col-label">Created</span>
+                      <span class="stat-col-label">{{ 'url-shortener.urlShortener.created2' | transloco }}</span>
                       <span class="stat-col-value" [title]="formatFullDateTime(link.createdAt)">
                         {{ formatRelativeTime(link.createdAt) }}
                       </span>
                     </div>
 
                     <div class="card-stat-col">
-                      <span class="stat-col-label">Last visited</span>
+                      <span class="stat-col-label">{{ 'url-shortener.urlShortener.lastVisited' | transloco }}</span>
                       <span class="stat-col-value" [title]="link.lastOpenedAt ? formatFullDateTime(link.lastOpenedAt) : ''">
                         {{ formatLastVisited(link.lastOpenedAt) }}
                       </span>
@@ -1017,9 +1007,9 @@
                 Showing {{ displayedLinks().length }} of {{ filteredLinks().length }} {{ filteredLinks().length === 1 ? 'link' : 'links' }}
               </span>
               @if (hasMore()) {
-                <button type="button" class="load-more-btn" (click)="loadMore()" aria-label="Load more links">
+                <button type="button" class="load-more-btn" (click)="loadMore()" [attr.aria-label]="'url-shortener.urlShortener.loadMoreLinksAria' | transloco">
                   <ts-icon name="chevron-down" [size]="14" />
-                  <span>Load more</span>
+                  <span>{{ 'url-shortener.urlShortener.loadMore' | transloco }}</span>
                 </button>
               }
             </div>
@@ -1041,9 +1031,9 @@
         <div class="tool-identity-tag">
           <span class="identity-dot"></span>
           @if (activeOperation) {
-            <h1 class="identity-label" style="margin:0;font-size:inherit">{{ activeOperation.h1 }}</h1>
+            <h1 class="identity-label" style="margin:0;font-size:inherit">{{ activeOperation.h1 | transloco }}</h1>
           } @else {
-            <span class="identity-label">URL Shortener</span>
+            <span class="identity-label">{{ 'url-shortener.urlShortener.urlShortener' | transloco }}</span>
           }
         </div>
 
@@ -1052,10 +1042,10 @@
             type="button"
             class="top-pill-btn"
             (click)="navigateTo('LINKS')"
-            [attr.aria-label]="'My links: ' + myLinks().length"
+            [attr.aria-label]="'url-shortener.urlShortener.myLinksAria' | transloco : { v0: myLinks().length }"
           >
             <ts-icon name="history" [size]="16" />
-            <span>My links</span>
+            <span>{{ 'url-shortener.urlShortener.myLinks' | transloco }}</span>
             @if (myLinks().length > 0) {
               <span class="my-links-badge">{{ myLinks().length }}</span>
             }
@@ -1070,7 +1060,7 @@
           <div class="shortener-form-wrap">
 
             <label for="longUrlInput" class="input-section-label">
-              <span>Paste a link</span>
+              <span>{{ 'url-shortener.urlShortener.pasteALink' | transloco }}</span>
               @if (urlValidation().error && longUrl().trim().length > 0) {
                 <span class="inline-validation-error">{{ urlValidation().error }}</span>
               }
@@ -1095,7 +1085,7 @@
                 (focus)="onFieldFocus($event)"
                 autocomplete="off"
                 spellcheck="false"
-                aria-label="Link to shorten"
+                [attr.aria-label]="'url-shortener.urlShortener.linkToShortenAria' | transloco"
               />
 
               <div class="input-trailing-actions">
@@ -1105,8 +1095,8 @@
                     class="input-action-icon-btn"
                     (click)="clearUrlInput()"
                     [hlmTooltip]="'Clear'"
-                    title="Clear input"
-                    aria-label="Clear link input"
+                    [attr.title]="'url-shortener.urlShortener.clearInputTitle' | transloco"
+                    [attr.aria-label]="'url-shortener.urlShortener.clearLinkInputAria' | transloco"
                   >
                     <ts-icon name="x" [size]="16" />
                   </button>
@@ -1116,11 +1106,11 @@
                     class="input-paste-btn"
                     (click)="pasteFromClipboard()"
                     [hlmTooltip]="'Paste'"
-                    title="Paste from clipboard"
-                    aria-label="Paste link from clipboard"
+                    [attr.title]="'url-shortener.urlShortener.pasteFromClipboardTitle' | transloco"
+                    [attr.aria-label]="'url-shortener.urlShortener.pasteLinkFromClipboardAria' | transloco"
                   >
                     <ts-icon name="clipboard" [size]="16" />
-                    <span class="paste-btn-text">Paste</span>
+                    <span class="paste-btn-text">{{ 'url-shortener.urlShortener.paste' | transloco }}</span>
                   </button>
                 }
               </div>
@@ -1136,34 +1126,34 @@
                 aria-expanded="showOptions()"
               >
                 <ts-icon name="settings-2" [size]="14" />
-                <span>Advanced options</span>
+                <span>{{ 'url-shortener.urlShortener.advancedOptions' | transloco }}</span>
                 <ts-icon name="chevron-down" [size]="14" class="expander-chevron" [class.rotated]="showOptions()" />
               </button>
 
               @if (customAlias().trim() || formPassword().trim() || selectedExpiry() !== '30_days' || formMaxClicks() != null || formIsOneTime() || formStartDate()) {
                 <div class="active-options-pills">
                   @if (customAlias().trim()) {
-                    <span class="url-badge url-badge-neutral">Alias: {{ customAlias() }}</span>
+                    <span class="url-badge url-badge-neutral">{{ 'url-shortener.urlShortener.alias' | transloco : { v0: (customAlias()) } }}</span>
                   }
                   @if (formPassword().trim()) {
                     <span class="url-badge url-badge-protected">
                       <ts-icon name="lock" [size]="12" />
-                      <span>Protected</span>
+                      <span>{{ 'url-shortener.urlShortener.protected' | transloco }}</span>
                     </span>
                   }
                   @if (selectedExpiry() !== '30_days') {
-                    <span class="url-badge url-badge-neutral">Expiry: {{ getExpiryLabel(selectedExpiry()) }}</span>
+                    <span class="url-badge url-badge-neutral">{{ 'url-shortener.urlShortener.expiry3' | transloco : { v0: (getExpiryLabel(selectedExpiry())) } }}</span>
                   }
                   @if (formMaxClicks() != null) {
                     <span class="url-badge url-badge-limit">
                       <ts-icon name="target" [size]="12" />
-                      <span>Max clicks: {{ formMaxClicks() }}</span>
+                      <span>{{ 'url-shortener.urlShortener.maxClicks2' | transloco : { v0: (formMaxClicks()) } }}</span>
                     </span>
                   }
                   @if (formIsOneTime()) {
                     <span class="url-badge url-badge-onetime">
                       <ts-icon name="zap" [size]="12" />
-                      <span>One-time</span>
+                      <span>{{ 'url-shortener.urlShortener.oneTime' | transloco }}</span>
                     </span>
                   }
                 </div>
@@ -1179,13 +1169,13 @@
                     <!-- 1. Custom Alias -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label for="customAliasInput" class="field-label">Custom alias</label>
+                        <label for="customAliasInput" class="field-label">{{ 'url-shortener.urlShortener.customAliasAria' | transloco }}</label>
                         @if (aliasChecking()) {
-                          <span class="alias-status checking">Checking</span>
+                          <span class="alias-status checking">{{ 'url-shortener.urlShortener.checking' | transloco }}</span>
                         } @else if (customAlias().trim()) {
                           @if (aliasAvailable() && aliasValidation().isValid) {
                             <span class="alias-status available">
-                              <ts-icon name="check" [size]="12" /> Available
+                              <ts-icon name="check" [size]="12" /> {{ 'url-shortener.urlShortener.available' | transloco }}
                             </span>
                           } @else {
                             <span class="alias-status taken">
@@ -1206,16 +1196,16 @@
                           (input)="onAliasInput($event)"
                           maxlength="30"
                           spellcheck="false"
-                          aria-label="Custom alias"
+                          [attr.aria-label]="'url-shortener.urlShortener.customAliasAria' | transloco"
                         />
                       </div>
-                      <span class="field-hint">Use 3 to 30 letters, numbers, hyphens or underscores.</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.use3To30LettersNumbers' | transloco }}</span>
                     </div>
 
                     <!-- 2. Password Protection -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label for="formPasswordInput" class="field-label">Password</label>
+                        <label for="formPasswordInput" class="field-label">{{ 'url-shortener.urlShortener.passwordAria' | transloco }}</label>
                       </div>
 
                       <div class="pw-input-wrapper">
@@ -1224,31 +1214,31 @@
                           id="formPasswordInput"
                           [type]="showFormPassword() ? 'text' : 'password'"
                           class="pw-inner-input"
-                          placeholder="Leave blank for public link"
+                          [placeholder]="'url-shortener.urlShortener.leaveBlankForPublicLinkPlaceholder' | transloco"
                           [value]="formPassword()"
                           (input)="formPassword.set($any($event.target).value)"
                           autocomplete="new-password"
                           spellcheck="false"
-                          aria-label="Password protection"
+                          [attr.aria-label]="'url-shortener.urlShortener.passwordProtectionAria' | transloco"
                         />
                         <button
                           type="button"
                           class="pw-inner-toggle"
                           (click)="toggleFormPassword(formPasswordInput)"
-                          [hlmTooltip]="showFormPassword() ? 'Hide password' : 'Show password'"
-                          [attr.aria-label]="showFormPassword() ? 'Hide password' : 'Show password'"
+                          [hlmTooltip]="(showFormPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
+                          [attr.aria-label]="(showFormPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
                           [attr.aria-pressed]="showFormPassword()"
                         >
                           <ts-icon [name]="showFormPassword() ? 'eye-off' : 'eye'" [size]="15" class="eye-toggle-icon" />
                         </button>
                       </div>
-                      <span class="field-hint">Use at least {{ minPasswordLength }} characters.</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.useAtLeastCharacters' | transloco : { v0: (minPasswordLength) } }}</span>
                     </div>
 
                     <!-- 3. Expiration Preset -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label class="field-label">Expiry</label>
+                        <label class="field-label">{{ 'url-shortener.urlShortener.expiry2' | transloco }}</label>
                       </div>
 
                       <div class="custom-dropdown">
@@ -1275,8 +1265,8 @@
                               role="option"
                               [attr.aria-selected]="selectedExpiry() === opt.id"
                             >
-                              <span class="option-label">{{ opt.label }}</span>
-                              <span class="option-badge">{{ opt.badge }}</span>
+                              <span class="option-label">{{ ('url-shortener.expiry.' + opt.id) | transloco }}</span>
+                              <span class="option-badge">{{ opt.id === 'custom' ? ('url-shortener.expiry.customBadge' | transloco) : opt.badge }}</span>
                             </button>
                           }
                         </div>
@@ -1285,8 +1275,8 @@
                       @if (selectedExpiry() === 'custom') {
                         <div class="custom-expiry-picker-wrap">
                           <div class="custom-expiry-header">
-                            <label for="formCustomExpiryInput" class="custom-expiry-sublabel">Exact expiry date & time</label>
-                            <span class="custom-expiry-timezone">Local time</span>
+                            <label for="formCustomExpiryInput" class="custom-expiry-sublabel">{{ 'url-shortener.urlShortener.exactExpiryDateTime' | transloco }}</label>
+                            <span class="custom-expiry-timezone">{{ 'url-shortener.urlShortener.localTime' | transloco }}</span>
                           </div>
                           <div class="custom-datetime-input-wrap" [class.has-error]="isCustomExpiryPast(formCustomExpiresAt())">
                             <ts-icon name="calendar" [size]="15" class="datetime-icon" />
@@ -1298,44 +1288,44 @@
                               [min]="minDatetimeLocal()"
                               [value]="formCustomExpiresAt()"
                               (input)="formCustomExpiresAt.set($any($event.target).value)"
-                              aria-label="Custom link expiration date and time"
+                              [attr.aria-label]="'url-shortener.urlShortener.customLinkExpirationDateAndTime' | transloco"
                             />
                           </div>
                           @if (isCustomExpiryPast(formCustomExpiresAt())) {
-                            <span class="field-error-text">Expiration date and time must be in the future.</span>
+                            <span class="field-error-text">{{ 'url-shortener.urlShortener.expirationDateAndTimeMustBe' | transloco }}</span>
                           } @else if (formCustomExpiresAt()) {
                             <span class="field-hint-active">{{ formatCustomExpiryHint(formCustomExpiresAt()) }}</span>
                           }
                         </div>
                       }
 
-                      <span class="field-hint">Deactivates automatically after this date & time</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.deactivatesAutomaticallyAfterThisDateTim' | transloco }}</span>
                     </div>
 
                     <!-- 4. Max Clicks Limit -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label for="formMaxClicksInput" class="field-label">Max clicks</label>
+                        <label for="formMaxClicksInput" class="field-label">{{ 'url-shortener.urlShortener.maxClicks' | transloco }}</label>
                       </div>
                       <input
                         id="formMaxClicksInput"
                         type="number"
                         hlmInput
                         class="advanced-text-input"
-                        placeholder="Unlimited"
+                        [placeholder]="'url-shortener.urlShortener.unlimitedPlaceholder' | transloco"
                         min="1"
                         max="100000"
                         [value]="formMaxClicks() ?? ''"
                         (input)="formMaxClicks.set($any($event.target).value ? +$any($event.target).value : null)"
-                        aria-label="Maximum redirects limit"
+                        [attr.aria-label]="'url-shortener.urlShortener.maximumRedirectsLimitAria' | transloco"
                       />
-                      <span class="field-hint">Deactivates when limit is reached</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.deactivatesWhenLimitIsReached' | transloco }}</span>
                     </div>
 
                     <!-- 5. Scheduled Start Date -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label for="formStartDateInput" class="field-label">Start date</label>
+                        <label for="formStartDateInput" class="field-label">{{ 'url-shortener.urlShortener.startDate' | transloco }}</label>
                       </div>
                       <input
                         id="formStartDateInput"
@@ -1344,28 +1334,28 @@
                         class="advanced-text-input"
                         [value]="formStartDate()"
                         (input)="formStartDate.set($any($event.target).value)"
-                        aria-label="Scheduled activation date"
+                        [attr.aria-label]="'url-shortener.urlShortener.scheduledActivationDateAria' | transloco"
                       />
-                      <span class="field-hint">Unavailable until this date</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.unavailableUntilThisDate' | transloco }}</span>
                     </div>
 
                     <!-- 6. Label / Note -->
                     <div class="option-field-group">
                       <div class="field-header">
-                        <label for="formLabelInput" class="field-label">Label (optional)</label>
+                        <label for="formLabelInput" class="field-label">{{ 'url-shortener.urlShortener.labelOptional' | transloco }}</label>
                       </div>
                       <input
                         id="formLabelInput"
                         type="text"
                         hlmInput
                         class="advanced-text-input"
-                        placeholder="e.g. Portfolio link"
+                        [placeholder]="'url-shortener.urlShortener.eGPortfolioLinkPlaceholder' | transloco"
                         maxlength="60"
                         [value]="formLabel()"
                         (input)="formLabel.set($any($event.target).value)"
-                        aria-label="Optional label"
+                        [attr.aria-label]="'url-shortener.urlShortener.optionalLabelAria' | transloco"
                       />
-                      <span class="field-hint">For managing in My links</span>
+                      <span class="field-hint">{{ 'url-shortener.urlShortener.forManagingInMyLinks' | transloco }}</span>
                     </div>
 
                   </div>
@@ -1379,7 +1369,7 @@
                         [checked]="formIsOneTime()"
                         (change)="formIsOneTime.set($any($event.target).checked)"
                       />
-                      <span class="checkbox-text">One-time link (deactivates immediately after first visit)</span>
+                      <span class="checkbox-text">{{ 'url-shortener.urlShortener.oneTimeLinkDeactivatesImmediatelyAfter' | transloco }}</span>
                     </label>
                   </div>
 
@@ -1391,19 +1381,18 @@
             <div class="shorten-action-row" [class.is-sticky-mobile]="showOptions()">
               <button
                 type="button"
-                hlmBtn
-                class="ts-primary-btn shorten-cta-btn"
+                hlmBtn class="ts-primary-btn shorten-cta-btn"
                 [disabled]="!isFormValid() || isSubmitting() || isServiceUnreachable()"
-                [title]="isServiceUnreachable() ? 'Action unavailable while service is unreachable' : 'Shorten link'"
+                [title]="isServiceUnreachable() ? ('urlShortener.unreachableTitle' | transloco) : ('urlShortener.shortenLinkTitle' | transloco)"
                 (click)="onShortenClick()"
-                aria-label="Shorten link"
+                [attr.aria-label]="'url-shortener.urlShortener.shortenLinkAria' | transloco"
               >
                 @if (isSubmitting()) {
                   <div class="btn-spinner"></div>
-                  <span>Shortening</span>
+                  <span>{{ 'url-shortener.urlShortener.shortening' | transloco }}</span>
                 } @else {
                   <ts-icon name="zap" [size]="18" />
-                  <span>Shorten</span>
+                  <span>{{ 'url-shortener.urlShortener.shorten' | transloco }}</span>
                 }
               </button>
             </div>
@@ -1418,13 +1407,13 @@
                 <div class="result-top-status">
                   <div class="url-badge url-badge-success">
                     <ts-icon name="check-circle" [size]="14" />
-                    <span>Link shortened</span>
+                    <span>{{ 'url-shortener.urlShortener.linkShortened' | transloco }}</span>
                   </div>
 
                   @if (lastResult()!.record?.hasPassword) {
                     <div class="url-badge url-badge-protected">
                       <ts-icon name="lock" [size]="12" />
-                      <span>Password protected</span>
+                      <span>{{ 'url-shortener.urlShortener.passwordProtected' | transloco }}</span>
                     </div>
                   }
                 </div>
@@ -1435,8 +1424,7 @@
 
                   <button
                     type="button"
-                    hlmBtn
-                    variant="secondary"
+                    hlmBtn variant="secondary"
                     class="quick-copy-btn"
                     [class.copied]="isCopied()"
                     (click)="copyToClipboard(lastResult()!.shortUrl!); $event.stopPropagation()"
@@ -1453,40 +1441,37 @@
                   <div class="result-actions-desktop">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       class="result-action-btn"
                       (click)="openQrGenerator(lastResult()!.shortUrl!)"
                       (pointerenter)="makeQrHovered.set(true)"
                       (pointerleave)="makeQrHovered.set(false)"
-                      title="Create QR code"
+                      [attr.title]="'url-shortener.urlShortener.createQrCodeTitle' | transloco"
                     >
                       <app-tool-mapped-icon toolId="qr-generator" [size]="16" [active]="makeQrHovered()" />
-                      <span>Make QR</span>
+                      <span>{{ 'url-shortener.urlShortener.makeQr' | transloco }}</span>
                     </button>
 
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       class="result-action-btn"
                       (click)="enterPreviewForCode(lastResult()!.code!)"
-                      title="Preview destination link"
+                      [attr.title]="'url-shortener.urlShortener.previewDestinationLinkTitle' | transloco"
                     >
                       <ts-icon name="eye" [size]="16" />
-                      <span>Preview</span>
+                      <span>{{ 'url-shortener.urlShortener.preview' | transloco }}</span>
                     </button>
 
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       class="result-action-btn"
                       (click)="navigateTo('LINKS')"
-                      title="View all saved links"
+                      [attr.title]="'url-shortener.urlShortener.viewAllSavedLinksTitle' | transloco"
                     >
                       <ts-icon name="history" [size]="16" />
-                      <span>View my links</span>
+                      <span>{{ 'url-shortener.urlShortener.viewMyLinks' | transloco }}</span>
                     </button>
                   </div>
 
@@ -1494,16 +1479,15 @@
                   <div class="result-actions-mobile">
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       class="result-action-btn"
                       (click)="openQrGenerator(lastResult()!.shortUrl!)"
                       (pointerenter)="makeQrHovered.set(true)"
                       (pointerleave)="makeQrHovered.set(false)"
-                      title="Create QR code"
+                      [attr.title]="'url-shortener.urlShortener.createQrCodeTitle' | transloco"
                     >
                       <app-tool-mapped-icon toolId="qr-generator" [size]="16" [active]="makeQrHovered()" />
-                      <span>Make QR</span>
+                      <span>{{ 'url-shortener.urlShortener.makeQr' | transloco }}</span>
                     </button>
 
                     <app-action-dropdown
@@ -1522,7 +1506,7 @@
                     class="result-reset-btn"
                     (click)="resetForm()"
                   >
-                    <span>Shorten another</span>
+                    <span>{{ 'url-shortener.urlShortener.shortenAnother' | transloco }}</span>
                   </button>
                 </div>
 
@@ -1551,17 +1535,17 @@
     <div class="popover-header">
       <div class="popover-header-title-row">
         <span class="sheet-drag-handle-pill" aria-hidden="true"></span>
-        <span class="popover-title">Attribute Filters</span>
+        <span class="popover-title">{{ 'url-shortener.urlShortener.attributeFiltersAria' | transloco }}</span>
       </div>
       <div class="popover-header-actions">
         @if (activeAttributeFilterCount() > 0) {
-          <button type="button" class="popover-clear-btn" (click)="clearAllAttributeFilters()">Reset</button>
+          <button type="button" class="popover-clear-btn" (click)="clearAllAttributeFilters()">{{ 'url-shortener.urlShortener.reset' | transloco }}</button>
         }
         <button
           type="button"
           class="popover-close-btn"
           (click)="isFiltersPopoverOpen.set(false)"
-          aria-label="Close filters"
+          [attr.aria-label]="'url-shortener.urlShortener.closeFiltersAria' | transloco"
         >
           <ts-icon name="x" [size]="16" />
         </button>
@@ -1573,33 +1557,33 @@
       <div class="popover-column">
         <!-- Activity Group -->
         <div class="filter-attr-group">
-          <div class="attr-group-label">Activity</div>
+          <div class="attr-group-label">{{ 'url-shortener.urlShortener.activity' | transloco }}</div>
           <div class="attr-chip-row">
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('TRENDING')" (click)="toggleActivityFilter('TRENDING')">Trending</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('POPULAR')" (click)="toggleActivityFilter('POPULAR')">Popular</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('RECENTLY_OPENED')" (click)="toggleActivityFilter('RECENTLY_OPENED')">Recent</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('NEVER_OPENED')" (click)="toggleActivityFilter('NEVER_OPENED')">Never</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('TRENDING')" (click)="toggleActivityFilter('TRENDING')">{{ 'url-shortener.urlShortener.trending' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('POPULAR')" (click)="toggleActivityFilter('POPULAR')">{{ 'url-shortener.urlShortener.popular' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('RECENTLY_OPENED')" (click)="toggleActivityFilter('RECENTLY_OPENED')">{{ 'url-shortener.urlShortener.recent' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().activity.has('NEVER_OPENED')" (click)="toggleActivityFilter('NEVER_OPENED')">{{ 'url-shortener.urlShortener.never' | transloco }}</button>
           </div>
         </div>
 
         <!-- Expiry Group -->
         <div class="filter-attr-group">
-          <div class="attr-group-label">Expiry</div>
+          <div class="attr-group-label">{{ 'url-shortener.urlShortener.expiry2' | transloco }}</div>
           <div class="attr-chip-row">
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRING_SOON')" (click)="toggleExpiryFilter('EXPIRING_SOON')">≤ 7 days</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRING_30D')" (click)="toggleExpiryFilter('EXPIRING_30D')">≤ 30 days</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRED')" (click)="toggleExpiryFilter('EXPIRED')">Expired</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('NO_EXPIRY')" (click)="toggleExpiryFilter('NO_EXPIRY')">No expiry</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRING_SOON')" (click)="toggleExpiryFilter('EXPIRING_SOON')">{{ 'url-shortener.urlShortener.k7Days' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRING_30D')" (click)="toggleExpiryFilter('EXPIRING_30D')">{{ 'url-shortener.urlShortener.k30Days' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('EXPIRED')" (click)="toggleExpiryFilter('EXPIRED')">{{ 'url-shortener.urlShortener.expired' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().expiry.has('NO_EXPIRY')" (click)="toggleExpiryFilter('NO_EXPIRY')">{{ 'url-shortener.urlShortener.noExpiry' | transloco }}</button>
           </div>
         </div>
 
         <!-- Protection Group (Segmented) -->
         <div class="filter-attr-group">
-          <div class="attr-group-label">Protection</div>
+          <div class="attr-group-label">{{ 'url-shortener.urlShortener.protection' | transloco }}</div>
           <div class="attr-segmented-wrap">
-            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'ANY'" (click)="setProtectionFilter('ANY')">Any</button>
-            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'PROTECTED'" (click)="setProtectionFilter('PROTECTED')">Locked</button>
-            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'NOT_PROTECTED'" (click)="setProtectionFilter('NOT_PROTECTED')">Public</button>
+            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'ANY'" (click)="setProtectionFilter('ANY')">{{ 'url-shortener.urlShortener.any' | transloco }}</button>
+            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'PROTECTED'" (click)="setProtectionFilter('PROTECTED')">{{ 'url-shortener.urlShortener.locked' | transloco }}</button>
+            <button type="button" class="segmented-btn" [class.is-selected]="filterCriteria().protection === 'NOT_PROTECTED'" (click)="setProtectionFilter('NOT_PROTECTED')">{{ 'url-shortener.urlShortener.public' | transloco }}</button>
           </div>
         </div>
       </div>
@@ -1608,20 +1592,20 @@
       <div class="popover-column">
         <!-- Rules Group -->
         <div class="filter-attr-group">
-          <div class="attr-group-label">Rules</div>
+          <div class="attr-group-label">{{ 'url-shortener.urlShortener.rules' | transloco }}</div>
           <div class="attr-chip-row">
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('ONE_TIME')" (click)="toggleRuleFilter('ONE_TIME')">One-time</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('CLICK_LIMIT')" (click)="toggleRuleFilter('CLICK_LIMIT')">Click limit</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('HAS_FALLBACK')" (click)="toggleRuleFilter('HAS_FALLBACK')">Fallback URL</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('ONE_TIME')" (click)="toggleRuleFilter('ONE_TIME')">{{ 'url-shortener.urlShortener.oneTime' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('CLICK_LIMIT')" (click)="toggleRuleFilter('CLICK_LIMIT')">{{ 'url-shortener.urlShortener.clickLimit' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().rules.has('HAS_FALLBACK')" (click)="toggleRuleFilter('HAS_FALLBACK')">{{ 'url-shortener.urlShortener.fallbackUrl' | transloco }}</button>
           </div>
         </div>
 
         <!-- Created Preset Group -->
         <div class="filter-attr-group">
-          <div class="attr-group-label">Created</div>
+          <div class="attr-group-label">{{ 'url-shortener.urlShortener.created2' | transloco }}</div>
           <div class="attr-chip-row">
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'ANY_TIME'" (click)="setCreatedPreset('ANY_TIME')">Any</button>
-            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'TODAY'" (click)="setCreatedPreset('TODAY')">Today</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'ANY_TIME'" (click)="setCreatedPreset('ANY_TIME')">{{ 'url-shortener.urlShortener.any' | transloco }}</button>
+            <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'TODAY'" (click)="setCreatedPreset('TODAY')">{{ 'url-shortener.urlShortener.today' | transloco }}</button>
             <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'LAST_7D'" (click)="setCreatedPreset('LAST_7D')">7d</button>
             <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().createdPreset === 'LAST_30D'" (click)="setCreatedPreset('LAST_30D')">30d</button>
           </div>
@@ -1630,7 +1614,7 @@
         <!-- Tags Group (Only rendered if owner has tags) -->
         @if (availableTags().length > 0) {
           <div class="filter-attr-group">
-            <div class="attr-group-label">Tags</div>
+            <div class="attr-group-label">{{ 'url-shortener.urlShortener.tags' | transloco }}</div>
             <div class="attr-chip-row tags-chip-scroll">
               @for (tag of availableTags(); track tag) {
                 <button type="button" class="attr-toggle-chip tag-pill" [class.is-active]="filterCriteria().tags.has(tag)" (click)="toggleTagFilter(tag)">#{{ tag }}</button>
@@ -1642,7 +1626,7 @@
         <!-- Domains Group (Rendered if >= 2 domains) -->
         @if (availableDomains().length >= 2) {
           <div class="filter-attr-group">
-            <div class="attr-group-label">Destination Domain</div>
+            <div class="attr-group-label">{{ 'url-shortener.urlShortener.destinationDomain' | transloco }}</div>
             <div class="attr-chip-row domains-chip-scroll">
               @for (dom of availableDomains(); track dom) {
                 <button type="button" class="attr-toggle-chip" [class.is-active]="filterCriteria().domains.has(dom)" (click)="toggleDomainFilter(dom)">{{ dom }}</button>
@@ -1654,16 +1638,16 @@
         <!-- Needs Review (Rendered only if any reported/flagged exist) -->
         @if (hasReportedLinks()) {
           <div class="filter-attr-group">
-            <div class="attr-group-label">Needs Review</div>
-            <button type="button" class="attr-toggle-chip warning-chip" [class.is-active]="filterCriteria().needsReview" (click)="toggleNeedsReviewFilter()">Reported / Flagged</button>
+            <div class="attr-group-label">{{ 'url-shortener.urlShortener.needsReview' | transloco }}</div>
+            <button type="button" class="attr-toggle-chip warning-chip" [class.is-active]="filterCriteria().needsReview" (click)="toggleNeedsReviewFilter()">{{ 'url-shortener.urlShortener.reportedFlagged' | transloco }}</button>
           </div>
         }
       </div>
     </div>
 
     <div class="popover-footer">
-      <span class="popover-results-count">{{ filteredLinks().length }} of {{ myLinks().length }} links</span>
-      <button type="button" class="popover-done-btn" (click)="isFiltersPopoverOpen.set(false)">Apply</button>
+      <span class="popover-results-count">{{ 'url-shortener.urlShortener.ofLinks' | transloco : { v0: (filteredLinks().length), v1: (myLinks().length) } }}</span>
+      <button type="button" class="popover-done-btn" (click)="isFiltersPopoverOpen.set(false)">{{ 'common.actions.apply' | transloco }}</button>
     </div>
   </ng-template>
 
@@ -1672,7 +1656,7 @@
   <!-- ═══════════════════════════════════════════════════════════════ -->
   @if (isFiltersPopoverOpen()) {
     <div class="mobile-filter-drawer-backdrop mobile-only" (click)="isFiltersPopoverOpen.set(false)">
-      <div class="mobile-filter-drawer-surface glass-panel" (click)="$event.stopPropagation()" role="dialog" aria-label="Attribute Filters">
+      <div class="mobile-filter-drawer-surface glass-panel" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="'url-shortener.urlShortener.attributeFiltersAria' | transloco">
         <ng-container *ngTemplateOutlet="attributeFiltersContent"></ng-container>
       </div>
     </div>
@@ -1693,9 +1677,9 @@
         <div class="drawer-header">
           <div class="drawer-header-left">
             <ts-icon name="edit" [size]="20" class="drawer-title-icon" />
-            <h2 class="drawer-title">Edit link</h2>
+            <h2 class="drawer-title">{{ 'url-shortener.urlShortener.editLink' | transloco }}</h2>
           </div>
-          <button type="button" class="drawer-close-btn" (click)="closeEditDrawer()" aria-label="Close edit panel">
+          <button type="button" class="drawer-close-btn" (click)="closeEditDrawer()" [attr.aria-label]="'url-shortener.urlShortener.closeEditPanelAria' | transloco">
             <ts-icon name="x" [size]="18" />
           </button>
         </div>
@@ -1704,16 +1688,16 @@
 
           <!-- Read-only Short Code -->
           <div class="drawer-field-group">
-            <label class="drawer-label">Short link (unchangeable)</label>
+            <label class="drawer-label">{{ 'url-shortener.urlShortener.shortLinkUnchangeable' | transloco }}</label>
             <div class="readonly-code-box">
               <span class="code-text">{{ shortDomainPrefix() }}/<strong>{{ editingRecord()!.code }}</strong></span>
-              <span class="readonly-badge">Permanent</span>
+              <span class="readonly-badge">{{ 'url-shortener.urlShortener.permanent' | transloco }}</span>
             </div>
           </div>
 
           <!-- Destination Link -->
           <div class="drawer-field-group">
-            <label for="editDestUrl" class="drawer-label">Destination link</label>
+            <label for="editDestUrl" class="drawer-label">{{ 'url-shortener.urlShortener.destinationLink' | transloco }}</label>
             <input
               id="editDestUrl"
               type="url"
@@ -1733,7 +1717,7 @@
 
           <!-- Label -->
           <div class="drawer-field-group">
-            <label for="editLabelInput" class="drawer-label">Label (optional)</label>
+            <label for="editLabelInput" class="drawer-label">{{ 'url-shortener.urlShortener.labelOptional' | transloco }}</label>
             <input
               id="editLabelInput"
               type="text"
@@ -1742,34 +1726,34 @@
               [value]="editLabel()"
               (input)="editLabel.set($any($event.target).value)"
               (focus)="onFieldFocus($event)"
-              placeholder="e.g. Product Documentation"
+              [placeholder]="'url-shortener.urlShortener.eGProductDocumentationPlaceholder' | transloco"
               maxlength="60"
             />
           </div>
 
           <!-- Password Protection -->
           <div class="drawer-field-group">
-            <label class="drawer-label">Password protection</label>
+            <label class="drawer-label">{{ 'url-shortener.urlShortener.passwordProtectionAria' | transloco }}</label>
 
             @if (editingRecord()!.hasPassword) {
               <div class="pw-options-box">
                 <div class="current-protection-state">
                   <ts-icon name="lock" [size]="14" class="text-accent" />
-                  <span>This link is currently password protected.</span>
+                  <span>{{ 'url-shortener.urlShortener.thisLinkIsCurrentlyPasswordProtected' | transloco }}</span>
                 </div>
 
                 <div class="pw-action-radios">
                   <label class="radio-label">
                     <input type="radio" name="pwAction" value="keep" [checked]="editPasswordAction() === 'keep'" (change)="editPasswordAction.set('keep')" />
-                    <span>Keep current password</span>
+                    <span>{{ 'url-shortener.urlShortener.keepCurrentPassword' | transloco }}</span>
                   </label>
                   <label class="radio-label">
                     <input type="radio" name="pwAction" value="set" [checked]="editPasswordAction() === 'set'" (change)="editPasswordAction.set('set')" />
-                    <span>Change password</span>
+                    <span>{{ 'url-shortener.urlShortener.changePassword' | transloco }}</span>
                   </label>
                   <label class="radio-label">
                     <input type="radio" name="pwAction" value="remove" [checked]="editPasswordAction() === 'remove'" (change)="editPasswordAction.set('remove')" />
-                    <span>Remove password</span>
+                    <span>{{ 'url-shortener.urlShortener.removePassword' | transloco }}</span>
                   </label>
                 </div>
 
@@ -1780,7 +1764,7 @@
                         #editPwInput
                         [type]="editShowPassword() ? 'text' : 'password'"
                         class="pw-inner-input"
-                        placeholder="Enter new password"
+                        [placeholder]="'url-shortener.urlShortener.enterNewPasswordPlaceholder' | transloco"
                         [value]="editNewPassword()"
                         (input)="editNewPassword.set($any($event.target).value)"
                         (focus)="onFieldFocus($event)"
@@ -1790,14 +1774,14 @@
                         type="button"
                         class="pw-inner-toggle"
                         (click)="toggleEditPassword(editPwInput)"
-                        [hlmTooltip]="editShowPassword() ? 'Hide password' : 'Show password'"
-                        [attr.aria-label]="editShowPassword() ? 'Hide password' : 'Show password'"
+                        [hlmTooltip]="(editShowPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
+                        [attr.aria-label]="(editShowPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
                         [attr.aria-pressed]="editShowPassword()"
                       >
                         <ts-icon [name]="editShowPassword() ? 'eye-off' : 'eye'" [size]="15" class="eye-toggle-icon" />
                       </button>
                     </div>
-                    <span class="field-hint">Minimum {{ minPasswordLength }} characters</span>
+                    <span class="field-hint">{{ 'url-shortener.urlShortener.minimumCharacters' | transloco : { v0: (minPasswordLength) } }}</span>
                   </div>
                 }
               </div>
@@ -1806,11 +1790,11 @@
                 <div class="pw-action-radios">
                   <label class="radio-label">
                     <input type="radio" name="pwAction" value="keep" [checked]="editPasswordAction() === 'keep'" (change)="editPasswordAction.set('keep')" />
-                    <span>No password</span>
+                    <span>{{ 'url-shortener.urlShortener.noPassword' | transloco }}</span>
                   </label>
                   <label class="radio-label">
                     <input type="radio" name="pwAction" value="set" [checked]="editPasswordAction() === 'set'" (change)="editPasswordAction.set('set')" />
-                    <span>Set password</span>
+                    <span>{{ 'url-shortener.urlShortener.setPasswordPlaceholder' | transloco }}</span>
                   </label>
                 </div>
 
@@ -1821,7 +1805,7 @@
                         #editPwInput2
                         [type]="editShowPassword() ? 'text' : 'password'"
                         class="pw-inner-input"
-                        placeholder="Set password"
+                        [placeholder]="'url-shortener.urlShortener.setPasswordPlaceholder' | transloco"
                         [value]="editNewPassword()"
                         (input)="editNewPassword.set($any($event.target).value)"
                         (focus)="onFieldFocus($event)"
@@ -1831,14 +1815,14 @@
                         type="button"
                         class="pw-inner-toggle"
                         (click)="toggleEditPassword(editPwInput2)"
-                        [hlmTooltip]="editShowPassword() ? 'Hide password' : 'Show password'"
-                        [attr.aria-label]="editShowPassword() ? 'Hide password' : 'Show password'"
+                        [hlmTooltip]="(editShowPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
+                        [attr.aria-label]="(editShowPassword() ? 'url-shortener.urlShortener.hidePassword' : 'url-shortener.urlShortener.showPassword') | transloco"
                         [attr.aria-pressed]="editShowPassword()"
                       >
                         <ts-icon [name]="editShowPassword() ? 'eye-off' : 'eye'" [size]="15" class="eye-toggle-icon" />
                       </button>
                     </div>
-                    <span class="field-hint">Minimum {{ minPasswordLength }} characters</span>
+                    <span class="field-hint">{{ 'url-shortener.urlShortener.minimumCharacters' | transloco : { v0: (minPasswordLength) } }}</span>
                   </div>
                 }
               </div>
@@ -1847,7 +1831,7 @@
 
           <!-- Expiry Preset -->
           <div class="drawer-field-group">
-            <label class="drawer-label">Expiry</label>
+            <label class="drawer-label">{{ 'url-shortener.urlShortener.expiry2' | transloco }}</label>
             <div class="custom-dropdown edit-expiry-dropdown">
               <button
                 type="button"
@@ -1871,8 +1855,8 @@
                     (click)="selectEditExpiry(opt.id)"
                     role="option"
                   >
-                    <span class="option-label">{{ opt.label }}</span>
-                    <span class="option-badge">{{ opt.badge }}</span>
+                    <span class="option-label">{{ ('url-shortener.expiry.' + opt.id) | transloco }}</span>
+                    <span class="option-badge">{{ opt.id === 'custom' ? ('url-shortener.expiry.customBadge' | transloco) : opt.badge }}</span>
                   </button>
                 }
               </div>
@@ -1881,8 +1865,8 @@
             @if (editExpiry() === 'custom') {
               <div class="custom-expiry-picker-wrap edit-custom-expiry-wrap">
                 <div class="custom-expiry-header">
-                  <label for="editCustomExpiryInput" class="custom-expiry-sublabel">Exact expiry date & time</label>
-                  <span class="custom-expiry-timezone">Local time</span>
+                  <label for="editCustomExpiryInput" class="custom-expiry-sublabel">{{ 'url-shortener.urlShortener.exactExpiryDateTime' | transloco }}</label>
+                  <span class="custom-expiry-timezone">{{ 'url-shortener.urlShortener.localTime' | transloco }}</span>
                 </div>
                 <div class="custom-datetime-input-wrap" [class.has-error]="isCustomExpiryPast(editCustomExpiresAt())">
                   <ts-icon name="calendar" [size]="15" class="datetime-icon" />
@@ -1894,11 +1878,11 @@
                     [min]="minDatetimeLocal()"
                     [value]="editCustomExpiresAt()"
                     (input)="editCustomExpiresAt.set($any($event.target).value)"
-                    aria-label="Edit custom link expiration date and time"
+                    [attr.aria-label]="'url-shortener.urlShortener.editCustomLinkExpirationDateAnd' | transloco"
                   />
                 </div>
                 @if (isCustomExpiryPast(editCustomExpiresAt())) {
-                  <span class="field-error-text">Expiration date and time must be in the future.</span>
+                  <span class="field-error-text">{{ 'url-shortener.urlShortener.expirationDateAndTimeMustBe' | transloco }}</span>
                 } @else if (editCustomExpiresAt()) {
                   <span class="field-hint-active">{{ formatCustomExpiryHint(editCustomExpiresAt()) }}</span>
                 }
@@ -1908,13 +1892,13 @@
 
           <!-- Max Clicks -->
           <div class="drawer-field-group">
-            <label for="editMaxClicks" class="drawer-label">Max clicks (optional)</label>
+            <label for="editMaxClicks" class="drawer-label">{{ 'url-shortener.urlShortener.maxClicksOptional' | transloco }}</label>
             <input
               id="editMaxClicks"
               type="number"
               hlmInput
               class="drawer-text-input"
-              placeholder="Unlimited"
+              [placeholder]="'url-shortener.urlShortener.unlimitedPlaceholder' | transloco"
               min="1"
               [value]="editMaxClicks() ?? ''"
               (input)="editMaxClicks.set($any($event.target).value ? +$any($event.target).value : null)"
@@ -1924,7 +1908,7 @@
 
           <!-- Scheduled Start Date -->
           <div class="drawer-field-group">
-            <label for="editStartDate" class="drawer-label">Scheduled start date (optional)</label>
+            <label for="editStartDate" class="drawer-label">{{ 'url-shortener.urlShortener.scheduledStartDateOptional' | transloco }}</label>
             <input
               id="editStartDate"
               type="datetime-local"
@@ -1945,29 +1929,29 @@
                 [checked]="editIsOneTime()"
                 (change)="editIsOneTime.set($any($event.target).checked)"
               />
-              <span class="checkbox-text">One-time link (deactivates immediately after first visit)</span>
+              <span class="checkbox-text">{{ 'url-shortener.urlShortener.oneTimeLinkDeactivatesImmediatelyAfter' | transloco }}</span>
             </label>
           </div>
 
           <!-- Analytics Sparkline Trend View in Edit Panel -->
           <div class="drawer-field-group">
-            <label class="drawer-label">Analytics</label>
+            <label class="drawer-label">{{ 'url-shortener.urlShortener.analytics' | transloco }}</label>
             @if (loadingStats()) {
-              <div class="stats-loading-pill">Loading trends...</div>
+              <div class="stats-loading-pill">{{ 'url-shortener.urlShortener.loadingTrends' | transloco }}</div>
             } @else if (linkStats()) {
               <div class="mini-trend-box">
                 <div class="trend-stats-row">
                   <div class="trend-metric">
                     <span class="trend-val">{{ linkStats().last7DaysClicks }}</span>
-                    <span class="trend-lbl">Last 7d</span>
+                    <span class="trend-lbl">{{ 'url-shortener.urlShortener.last7d' | transloco }}</span>
                   </div>
                   <div class="trend-metric">
                     <span class="trend-val">{{ linkStats().last30DaysClicks }}</span>
-                    <span class="trend-lbl">Last 30d</span>
+                    <span class="trend-lbl">{{ 'url-shortener.urlShortener.last30d' | transloco }}</span>
                   </div>
                   <div class="trend-metric">
                     <span class="trend-val">{{ linkStats().totalClicks }}</span>
-                    <span class="trend-lbl">Total</span>
+                    <span class="trend-lbl">{{ 'url-shortener.urlShortener.total' | transloco }}</span>
                   </div>
                 </div>
                 <div class="sparkline-bar-chart">
@@ -1987,19 +1971,18 @@
 
         <!-- Drawer Footer -->
         <div class="drawer-footer">
-          <button type="button" class="drawer-cancel-btn" (click)="closeEditDrawer()">Cancel</button>
+          <button type="button" class="drawer-cancel-btn" (click)="closeEditDrawer()">{{ 'common.actions.cancel' | transloco }}</button>
           <button
             type="button"
-            hlmBtn
-            class="ts-primary-btn drawer-save-btn"
+            hlmBtn class="ts-primary-btn drawer-save-btn"
             [disabled]="!isEditFormValid() || isSavingEdit()"
             (click)="saveEdit()"
           >
             @if (isSavingEdit()) {
               <div class="btn-spinner"></div>
-              <span>Saving</span>
+              <span>{{ 'url-shortener.urlShortener.saving' | transloco }}</span>
             } @else {
-              <span>Save changes</span>
+              <span>{{ 'url-shortener.urlShortener.saveChanges' | transloco }}</span>
             }
           </button>
         </div>
@@ -2017,7 +2000,7 @@
         <div class="report-header">
           <div class="report-header-left">
             <ts-icon name="download-cloud" [size]="20" class="report-flag-icon" />
-            <h3 class="report-title">Backup and recovery</h3>
+            <h3 class="report-title">{{ 'url-shortener.urlShortener.backupAndRecovery' | transloco }}</h3>
           </div>
           <button type="button" class="close-report-btn" (click)="isRecoveryModalOpen.set(false)">
             <ts-icon name="x" [size]="18" />
@@ -2025,7 +2008,7 @@
         </div>
 
         <p class="report-intro">
-          Transfer your links to another browser or save a local backup file.
+          {{ 'url-shortener.urlShortener.transferYourLinksToAnotherBrowser' | transloco }}
         </p>
 
         <div class="recovery-sections-wrap">
@@ -2033,12 +2016,12 @@
           <div class="recovery-box">
             <div class="recovery-box-header">
               <ts-icon name="file-text" [size]="16" class="text-accent" />
-              <span class="recovery-box-title">Export backup file</span>
+              <span class="recovery-box-title">{{ 'url-shortener.urlShortener.exportBackupFile' | transloco }}</span>
             </div>
-            <p class="recovery-box-desc">Download a backup file with your links and permissions for this browser.</p>
+            <p class="recovery-box-desc">{{ 'url-shortener.urlShortener.downloadABackupFileWithYour' | transloco }}</p>
             <button type="button" hlmBtn variant="outline" class="ts-outline-btn" (click)="exportRecoveryJson()">
               <ts-icon name="download" [size]="15" />
-              <span>Download backup file</span>
+              <span>{{ 'url-shortener.urlShortener.downloadBackupFile' | transloco }}</span>
             </button>
           </div>
 
@@ -2046,13 +2029,13 @@
           <div class="recovery-box">
             <div class="recovery-box-header">
               <ts-icon name="upload-cloud" [size]="16" class="text-accent" />
-              <span class="recovery-box-title">Restore from file</span>
+              <span class="recovery-box-title">{{ 'url-shortener.urlShortener.restoreFromFile' | transloco }}</span>
             </div>
-            <p class="recovery-box-desc">Restore your saved links and permissions from a previously downloaded backup file.</p>
+            <p class="recovery-box-desc">{{ 'url-shortener.urlShortener.restoreYourSavedLinksAndPermissions' | transloco }}</p>
             <label class="recovery-file-btn">
               <input type="file" accept=".json" (change)="onRecoveryFileSelected($event)" class="file-hidden-input" />
               <ts-icon name="upload" [size]="15" />
-              <span>Choose backup file</span>
+              <span>{{ 'url-shortener.urlShortener.chooseBackupFile' | transloco }}</span>
             </label>
           </div>
         </div>
@@ -2064,7 +2047,7 @@
         }
 
         <div class="report-actions-row">
-          <button type="button" class="cancel-report-btn" (click)="isRecoveryModalOpen.set(false)">Close</button>
+          <button type="button" class="cancel-report-btn" (click)="isRecoveryModalOpen.set(false)">{{ 'common.actions.close' | transloco }}</button>
         </div>
       </div>
     </div>
@@ -2080,7 +2063,7 @@
         <div class="report-header">
           <div class="report-header-left">
             <ts-icon name="flag" [size]="20" class="report-flag-icon" />
-            <h3 class="report-title">Report link</h3>
+            <h3 class="report-title">{{ 'url-shortener.urlShortener.reportLink' | transloco }}</h3>
           </div>
           <button type="button" class="close-report-btn" (click)="closeReportModal()">
             <ts-icon name="x" [size]="18" />
@@ -2094,28 +2077,28 @@
         <div class="report-reasons-group">
           <label class="report-radio-item" [class.selected]="reportReason() === 'phishing'">
             <input type="radio" name="reportReason" value="phishing" [checked]="reportReason() === 'phishing'" (change)="reportReason.set('phishing')" />
-            <span>Phishing or credential theft</span>
+            <span>{{ 'url-shortener.urlShortener.phishingOrCredentialTheft' | transloco }}</span>
           </label>
           <label class="report-radio-item" [class.selected]="reportReason() === 'malware'">
             <input type="radio" name="reportReason" value="malware" [checked]="reportReason() === 'malware'" (change)="reportReason.set('malware')" />
-            <span>Malware or viruses</span>
+            <span>{{ 'url-shortener.urlShortener.malwareOrViruses' | transloco }}</span>
           </label>
           <label class="report-radio-item" [class.selected]="reportReason() === 'spam'">
             <input type="radio" name="reportReason" value="spam" [checked]="reportReason() === 'spam'" (change)="reportReason.set('spam')" />
-            <span>Spam or unwanted advertising</span>
+            <span>{{ 'url-shortener.urlShortener.spamOrUnwantedAdvertising' | transloco }}</span>
           </label>
           <label class="report-radio-item" [class.selected]="reportReason() === 'other'">
             <input type="radio" name="reportReason" value="other" [checked]="reportReason() === 'other'" (change)="reportReason.set('other')" />
-            <span>Other</span>
+            <span>{{ 'url-shortener.urlShortener.other' | transloco }}</span>
           </label>
         </div>
 
         <div class="report-comment-field">
-          <label for="reportComment" class="comment-label">Details (optional)</label>
+          <label for="reportComment" class="comment-label">{{ 'url-shortener.urlShortener.detailsOptional' | transloco }}</label>
           <textarea
             id="reportComment"
             class="report-textarea"
-            placeholder="Describe the issue with this link"
+            [placeholder]="'url-shortener.urlShortener.describeTheIssueWithThisLink' | transloco"
             [value]="reportComment()"
             (input)="reportComment.set($any($event.target).value)"
             (focus)="onFieldFocus($event)"
@@ -2124,21 +2107,13 @@
         </div>
 
         <div class="report-actions-row">
-          <button type="button" class="cancel-report-btn" (click)="closeReportModal()">Cancel</button>
+          <button type="button" class="cancel-report-btn" (click)="closeReportModal()">{{ 'common.actions.cancel' | transloco }}</button>
           <button type="button" hlmBtn class="ts-primary-btn submit-report-btn" (click)="submitReport()">
-            <span>Submit report</span>
+            <span>{{ 'url-shortener.urlShortener.submitReport' | transloco }}</span>
           </button>
         </div>
 
       </div>
-    </div>
-  }
-
-  <!-- Toast Notification Feedback -->
-  @if (toastMessage()) {
-    <div class="shortener-toast animate-slide-up" role="status" aria-live="polite">
-      <ts-icon name="check" [size]="16" class="toast-check-icon" />
-      <span>{{ toastMessage() }}</span>
     </div>
   }
 
@@ -2149,11 +2124,11 @@
         <div class="delete-modal-icon-wrap">
           <ts-icon name="trash" [size]="24" class="delete-trash-icon" />
         </div>
-        <h3 id="bulkDeleteModalTitle" class="delete-modal-title">Delete selected links?</h3>
-        <p class="delete-modal-desc">These links will stop working right away and this can't be undone.</p>
+        <h3 id="bulkDeleteModalTitle" class="delete-modal-title">{{ 'url-shortener.urlShortener.deleteSelectedLinks' | transloco }}</h3>
+        <p class="delete-modal-desc">{{ 'url-shortener.urlShortener.theseLinksWillStopWorkingRight' | transloco }}</p>
         <div class="delete-modal-actions-row">
-          <button type="button" class="delete-confirm-btn" (click)="executeBulkDelete()" [disabled]="isProcessingBulk()">Delete all</button>
-          <button type="button" class="delete-cancel-btn" (click)="isBulkDeleteModalOpen.set(false)">Cancel</button>
+          <button type="button" class="delete-confirm-btn" (click)="executeBulkDelete()" [disabled]="isProcessingBulk()">{{ 'url-shortener.urlShortener.deleteAll' | transloco }}</button>
+          <button type="button" class="delete-cancel-btn" (click)="isBulkDeleteModalOpen.set(false)">{{ 'common.actions.cancel' | transloco }}</button>
         </div>
       </div>
     </div>
@@ -2166,11 +2141,11 @@
         <div class="delete-modal-icon-wrap">
           <ts-icon name="trash" [size]="24" class="delete-trash-icon" />
         </div>
-        <h3 id="deleteModalTitle" class="delete-modal-title">Delete this link?</h3>
-        <p class="delete-modal-desc">It will stop working right away and this can't be undone.</p>
+        <h3 id="deleteModalTitle" class="delete-modal-title">{{ 'url-shortener.urlShortener.deleteThisLink' | transloco }}</h3>
+        <p class="delete-modal-desc">{{ 'url-shortener.urlShortener.itWillStopWorkingRightAway' | transloco }}</p>
         <div class="delete-modal-actions-row">
-          <button type="button" class="delete-confirm-btn" (click)="confirmDelete()">Delete</button>
-          <button type="button" class="delete-cancel-btn" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="delete-confirm-btn" (click)="confirmDelete()">{{ 'url-shortener.urlShortener.delete' | transloco }}</button>
+          <button type="button" class="delete-cancel-btn" (click)="cancelDelete()">{{ 'common.actions.cancel' | transloco }}</button>
         </div>
       </div>
     </div>

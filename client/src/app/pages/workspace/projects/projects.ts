@@ -4,21 +4,22 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService, RepositoryItem } from '../../../core/services/workspace-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-projects',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="pr-wrapper">
       <!-- Header -->
       <div class="pr-header">
         <div class="pr-title-wrap">
-          <h1 class="pr-title">Projects</h1>
-          <p class="pr-subtitle">Repositories connected to Acklet for tool generation and deployment.</p>
+          <h1 class="pr-title">{{ 'portal.shell.projects' | transloco }}</h1>
+          <p class="pr-subtitle">{{ 'portal.projects.repositoriesConnectedToAckletForTool' | transloco }}</p>
         </div>
         <a routerLink="/workspace/projects/import" class="pr-add-btn">
           <app-icon name="plus" class="pr-add-btn-icon" />
-          <span>Add New Project</span>
+          <span>{{ 'portal.projects.addNewProject' | transloco }}</span>
         </a>
       </div>
  
@@ -26,7 +27,7 @@ import { WorkspaceStateService, RepositoryItem } from '../../../core/services/wo
       <div class="pr-controls">
         <div class="pr-search-box">
           <app-icon name="search" class="pr-search-icon" />
-          <input type="text" placeholder="Filter projects..." (input)="onSearch($event)" class="pr-search-input" />
+          <input type="text" [placeholder]="'portal.projects.filterProjectsPlaceholder' | transloco" (input)="onSearch($event)" class="pr-search-input" />
         </div>
       </div>
  
@@ -70,7 +71,7 @@ import { WorkspaceStateService, RepositoryItem } from '../../../core/services/wo
               <a [routerLink]="['/workspace/projects/publish', project.id]"
                  class="pr-publish-btn">
                 <app-icon name="rocket" class="pr-publish-icon" />
-                <span>Publish</span>
+                <span>{{ 'portal.projects.publish' | transloco }}</span>
               </a>
             </div>
           </div>
@@ -78,8 +79,8 @@ import { WorkspaceStateService, RepositoryItem } from '../../../core/services/wo
         } @empty {
           <div class="pr-empty">
             <app-icon name="folder-x" class="pr-empty-icon" />
-            <h3>No connected projects found</h3>
-            <p>Import a GitHub repository to get started with Acklet tool generation.</p>
+            <h3>{{ 'portal.projects.noConnectedProjectsFound' | transloco }}</h3>
+            <p>{{ 'portal.projects.importAGithubRepositoryToGet' | transloco }}</p>
           </div>
         }
       </div>

@@ -24,6 +24,7 @@ import {
 } from '../../config/hero-lines.config';
 import { PresetId } from '../../models/passport-photo.models';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-passport-upload-landing',
   standalone: true,
@@ -32,7 +33,7 @@ import { PresetId } from '../../models/passport-photo.models';
     TsIconComponent,
     TsCloudSourceItemComponent,
     ToolMappedIconComponent,
-    PassportRotatingHeadingComponent
+    PassportRotatingHeadingComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -61,7 +62,7 @@ import { PresetId } from '../../models/passport-photo.models';
               [disabled]="isLoading()"
             >
               <ts-icon name="plus" [size]="17" />
-              <span>{{ isLoading() ? 'Opening photo...' : 'Select Photo' }}</span>
+              <span>{{ (isLoading() ? 'passport-photo.uploadLanding.openingPhoto' : 'passport-photo.uploadLanding.selectPhoto') | transloco }}</span>
             </button>
 
             <span class="pp-select-divider" aria-hidden="true"></span>
@@ -73,7 +74,7 @@ import { PresetId } from '../../models/passport-photo.models';
               [disabled]="isLoading()"
               [attr.aria-expanded]="isMenuOpen()"
               aria-haspopup="menu"
-              aria-label="More photo upload sources"
+              [attr.aria-label]="'passport-photo.passportUploadLanding.morePhotoUploadSourcesAria' | transloco"
             >
               <ts-icon
                 name="chevron-down"
@@ -85,24 +86,24 @@ import { PresetId } from '../../models/passport-photo.models';
           </div>
 
           @if (sourceMenu.rendered()) {
-            <div class="pp-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" aria-label="Choose photo source">
+            <div class="pp-source-menu" [class.is-closing]="sourceMenu.closing()" role="menu" [attr.aria-label]="'passport-photo.passportUploadLanding.choosePhotoSourceAria' | transloco">
               <button
                 type="button"
                 class="pp-menu-item"
                 role="menuitem"
-                title="Choose a photo from this device"
+                [attr.title]="'passport-photo.passportUploadLanding.chooseAPhotoFromThisDevice' | transloco"
                 (click)="onSelectFromDevice()"
               >
                 <ts-icon name="hard-drive" [size]="16" class="pp-menu-icon" />
-                <span class="pp-menu-label">This device</span>
+                <span class="pp-menu-label">{{ 'common.sources.thisDevice' | transloco }}</span>
               </button>
 
               <ts-cloud-source-item
                 provider="google"
                 label="Google Drive"
                 [isConfigured]="isGoogleDriveConfigured()"
-                unconfiguredBadge="Setup needed"
-                tooltip="Import a photo from Google Drive"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'passport-photo.passportUploadLanding.importAPhotoFromGoogleDrive' | transloco"
                 [itemIndex]="1"
                 (pickDefault)="onSelectFromGoogleDrive()"
                 (pickAccount)="onSelectFromGoogleDrive($event.id)"
@@ -113,8 +114,8 @@ import { PresetId } from '../../models/passport-photo.models';
                 provider="dropbox"
                 label="Dropbox"
                 [isConfigured]="isDropboxConfigured()"
-                unconfiguredBadge="Setup needed"
-                tooltip="Import a photo from Dropbox"
+                [unconfiguredBadge]="'common.status.setupNeeded' | transloco"
+                [tooltip]="'passport-photo.passportUploadLanding.importAPhotoFromDropbox' | transloco"
                 [itemIndex]="2"
                 (pickDefault)="onSelectFromDropbox()"
                 (pickAccount)="onSelectFromDropbox($event.id)"
@@ -125,7 +126,7 @@ import { PresetId } from '../../models/passport-photo.models';
                 type="button"
                 class="pp-menu-item"
                 role="menuitem"
-                title="Paste an image from your clipboard (Ctrl+V / ⌘V)"
+                [attr.title]="'passport-photo.passportUploadLanding.pasteAnImageFromYourClipboard' | transloco"
                 (pointerenter)="clipboardItemHovered.set(true)"
                 (pointerleave)="clipboardItemHovered.set(false)"
                 (focusin)="clipboardItemHovered.set(true)"
@@ -133,15 +134,15 @@ import { PresetId } from '../../models/passport-photo.models';
                 (click)="onSelectFromClipboard()"
               >
                 <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardItemHovered()" class="pp-menu-icon" />
-                <span class="pp-menu-label">Clipboard</span>
-                <span class="pp-menu-shortcut">Ctrl+V</span>
+                <span class="pp-menu-label">{{ 'common.sources.clipboard' | transloco }}</span>
+                <span class="pp-menu-shortcut">{{ 'passport-photo.passportUploadLanding.ctrlV' | transloco }}</span>
               </button>
             </div>
           }
         </div>
 
         <p class="pp-hero-subtitle">
-          Drag &amp; drop a photo anywhere, paste from clipboard, or browse. Supports JPG, PNG, WebP, and HEIC.
+          {{ 'passport-photo.passportUploadLanding.dragAmpDropAPhotoAnywhere' | transloco }}
         </p>
       </div>
 
@@ -153,14 +154,14 @@ import { PresetId } from '../../models/passport-photo.models';
         (focusin)="onPopularHover(true)"
         (focusout)="onPopularHover(false)"
       >
-        <span class="pp-popular-label">Popular resizers</span>
+        <span class="pp-popular-label">{{ 'passport-photo.passportUploadLanding.popularResizers' | transloco }}</span>
 
-        <div class="pp-popular-stage" role="region" aria-label="Popular passport and visa photo presets">
+        <div class="pp-popular-stage" role="region" [attr.aria-label]="'passport-photo.passportUploadLanding.popularPassportAndVisaPhotoPresets' | transloco">
           @if (previousGroupIndex() !== null && !isReducedMotion()) {
             <div class="pp-popular-grid is-exiting" aria-hidden="true">
               @for (chip of popularGroups[previousGroupIndex()!]; track chip.presetId) {
                 <button type="button" tabindex="-1" class="pp-popular-chip">
-                  <span>{{ chip.label }}</span>
+                  <span>{{ chip.label | transloco }}</span>
                 </button>
               }
             </div>
@@ -175,9 +176,9 @@ import { PresetId } from '../../models/passport-photo.models';
                 type="button"
                 class="pp-popular-chip"
                 (click)="onChipClick(chip)"
-                [title]="'Use ' + chip.label + ' and choose photo'"
+                [title]="chip.label | transloco"
               >
-                <span>{{ chip.label }}</span>
+                <span>{{ chip.label | transloco }}</span>
               </button>
             }
           </div>
@@ -187,7 +188,7 @@ import { PresetId } from '../../models/passport-photo.models';
       @if (isDragOver()) {
         <div class="pp-landing-drop-overlay" aria-hidden="true">
           <ts-icon name="upload-cloud" [size]="30" />
-          <span>Drop your photo to start resizing</span>
+          <span>{{ 'passport-photo.passportUploadLanding.dropYourPhotoToStartResizing' | transloco }}</span>
         </div>
       }
     </div>

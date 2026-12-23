@@ -1,7 +1,7 @@
 // apps/tool-image-compressor/src/components/image-card/image-card.component.ts
 import { Component, ChangeDetectionStrategy, input, output, computed, signal, inject, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { ImageItem } from '../../models/compressor.models';
 import { SizeEstimatorService } from '../../services/size-estimator.service';
 import { CompressorStateService } from '../../services/compressor-state.service';
@@ -10,11 +10,13 @@ import { COMPRESSOR_CONFIG } from '../../config/compressor.config';
 import { SOURCE_ICONS } from '../../config/source-icons.config';
 import { copyBlobToClipboard } from '../../services/save-destination.util';
 import { resultStatus, ResultStatus } from '../../services/result-status.util';
+import { formatLocalizedBytes, tc, tcNum } from '../../services/compressor-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-image-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
@@ -34,8 +36,8 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
         tabindex="0"
         (keydown.enter)="isOutputScreen() ? previewRequested.emit(item().id) : onCustomizeClick()"
         (keydown.space)="(isOutputScreen() ? previewRequested.emit(item().id) : onCustomizeClick()); $event.preventDefault()"
-        [title]="isOutputScreen() ? ('Preview and compare ' + item().originalName) : ('Customize settings for ' + item().originalName)"
-        [attr.aria-label]="isOutputScreen() ? 'Preview image' : 'Customize image'"
+        [title]="isOutputScreen() ? t('image-compressor.card.previewImageTitle', { name: item().originalName }) : t('image-compressor.card.customizeImageTitle', { name: item().originalName })"
+        [attr.aria-label]="isOutputScreen() ? t('image-compressor.card.previewAria') : t('image-compressor.card.customizeAria')"
       >
         @if (item().status === 'corrupted' || !item().capabilities.previewSupported) {
           <div class="thumb-fallback">
@@ -55,7 +57,7 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
           <div class="thumb-hover-overlay">
             <span class="thumb-preview-pill">
               <ts-icon name="eye" [size]="12" />
-              <span>Preview</span>
+              <span>{{ t('image-compressor.card.previewBtn') }}</span>
             </span>
           </div>
         }
@@ -74,8 +76,8 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
           class="card-remove-btn"
           (click)="$event.stopPropagation(); removeRequested.emit(item().id)"
           [disabled]="isProcessing()"
-          title="Remove image from queue"
-          aria-label="Remove image"
+          [title]="t('image-compressor.card.removeTitle')"
+          [attr.aria-label]="t('image-compressor.card.removeAria')"
         >
           <ts-icon name="x" [size]="13" />
         </button>
@@ -103,13 +105,13 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
                 (keydown.enter)="saveFileName()"
                 (keydown.escape)="cancelFileNameEdit()"
                 maxlength="100"
-                aria-label="Edit file name"
+                [attr.aria-label]="t('image-compressor.card.editNameAria')"
               />
               <span class="card-name-ext">.{{ item().originalExtension }}</span>
-              <button type="button" class="card-name-btn check" (click)="saveFileName()" title="Save name">
+              <button type="button" class="card-name-btn check" (click)="saveFileName()" [title]="t('image-compressor.card.saveNameTitle')">
                 <ts-icon name="check" [size]="11" />
               </button>
-              <button type="button" class="card-name-btn cancel" (click)="cancelFileNameEdit()" title="Cancel">
+              <button type="button" class="card-name-btn cancel" (click)="cancelFileNameEdit()" [title]="t('common.actions.cancel')">
                 <ts-icon name="x" [size]="11" />
               </button>
             </div>
@@ -125,8 +127,8 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
                 type="button"
                 class="card-name-pencil-btn"
                 (click)="$event.stopPropagation(); startNameEdit()"
-                title="Rename file"
-                aria-label="Rename file"
+                [title]="t('image-compressor.card.renameFileTitle')"
+                [attr.aria-label]="t('image-compressor.card.renameFileAria')"
               >
                 <ts-icon name="edit-2" [size]="11" />
               </button>
@@ -134,9 +136,9 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
           }
 
           @if (!isEditingName() && !isOutputScreen() && item().individualSettings.hasCustomSettings) {
-            <span class="customized-indicator-pill" title="This image has custom individual settings">
+            <span class="customized-indicator-pill" [title]="t('image-compressor.card.customizedTitle')">
               <span class="customized-dot"></span>
-              <span>Customized</span>
+              <span>{{ t('image-compressor.card.customizedPill') }}</span>
             </span>
           }
         </div>
@@ -145,7 +147,7 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
         <div class="card-metrics-row font-mono">
           @if (hasError()) {
             <div class="metrics-line error-line">
-              <span class="error-text" [title]="friendlyErrorMessage()">Failed • {{ formattedOriginalSize() }}</span>
+              <span class="error-text" [title]="friendlyErrorMessage()">{{ t('image-compressor.card.failedStatus', { size: formattedOriginalSize() }) }}</span>
             </div>
           } @else if (item().status === 'completed' && item().result) {
             <div class="metrics-line">
@@ -175,12 +177,12 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               @if (showEstimate()) {
                 <span class="metric-size font-medium">{{ formattedOriginalSize() }}</span>
                 <span class="metric-arrow">→</span>
-                <span class="metric-size metric-est font-semibold">est. {{ formattedEstimatedSize() }}</span>
+                <span class="metric-size metric-est font-semibold">{{ t('image-compressor.card.estimatedPrefix', { size: formattedEstimatedSize() }) }}</span>
               } @else if (!isProcessing()) {
                 <span class="metric-size font-medium">{{ formattedOriginalSize() }}</span>
               }
               @if (isProcessing()) {
-                <span class="processing-tag">Optimizing...</span>
+                <span class="processing-tag">{{ t('image-compressor.card.optimizing') }}</span>
               }
             </div>
           }
@@ -195,11 +197,11 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               type="button"
               class="card-btn btn-secondary btn-preview"
               (click)="$event.stopPropagation(); previewRequested.emit(item().id)"
-              title="Preview and compare original and compressed"
-              aria-label="Preview image"
+              [title]="t('image-compressor.card.previewCompareTitle')"
+              [attr.aria-label]="t('image-compressor.card.previewAria')"
             >
               <ts-icon name="eye" [size]="12" />
-              <span>Preview</span>
+              <span>{{ t('image-compressor.card.previewBtn') }}</span>
             </button>
 
             <!-- Button 2: Direct Save Button -->
@@ -207,11 +209,11 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               type="button"
               class="card-btn btn-primary btn-save"
               (click)="$event.stopPropagation(); downloadRequested.emit(item().id)"
-              title="Save compressed image to device"
-              aria-label="Save image"
+              [title]="t('image-compressor.card.saveToDeviceTitle')"
+              [attr.aria-label]="t('image-compressor.card.saveAria')"
             >
               <ts-icon name="download" [size]="12" />
-              <span>Save</span>
+              <span>{{ t('image-compressor.card.saveBtn') }}</span>
             </button>
 
             <!-- Button 3: Individual Share Icon Button -->
@@ -219,8 +221,8 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               type="button"
               class="card-btn-share"
               (click)="$event.stopPropagation(); shareCardItem($event)"
-              title="Share compressed image"
-              aria-label="Share compressed image"
+              [title]="t('image-compressor.card.shareTitle')"
+              [attr.aria-label]="t('image-compressor.card.shareAria')"
             >
               <ts-icon [name]="isShareSuccess() ? 'check' : 'share-2'" [size]="13" />
             </button>
@@ -232,9 +234,9 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               type="button"
               class="customize-again-link"
               (click)="$event.stopPropagation(); onCustomizeClick()"
-              title="Customize settings again for this image"
+              [title]="t('image-compressor.card.customizeAgainTitle')"
             >
-              Customize again
+              {{ t('image-compressor.card.customizeAgain') }}
             </button>
           </div>
         }
@@ -246,11 +248,11 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
               class="card-btn btn-secondary btn-customize"
               (click)="$event.stopPropagation(); onCustomizeClick()"
               [disabled]="isProcessing()"
-              title="Customize individual compression settings"
-              aria-label="Customize settings"
+              [title]="t('image-compressor.card.customizeBtnTitle')"
+              [attr.aria-label]="t('image-compressor.card.customizeSettingsAria')"
             >
               <ts-icon name="sliders" [size]="12" />
-              <span>Customize</span>
+              <span>{{ t('image-compressor.card.customizeBtn') }}</span>
             </button>
           </div>
         }
@@ -1385,7 +1387,12 @@ import { resultStatus, ResultStatus } from '../../services/result-status.util';
 export class ImageCardComponent implements OnDestroy {
   private readonly estimator = inject(SizeEstimatorService);
   private readonly state = inject(CompressorStateService, { optional: true });
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   private estimateDebounceTimer: any = null;
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tc(this.i18n, key, params);
+  }
 
   readonly isShareSuccess = signal<boolean>(false);
   private shareResetTimer: any = null;
@@ -1402,7 +1409,7 @@ export class ImageCardComponent implements OnDestroy {
     const filename = `${it.nameWithoutExt}.${targetExt}`;
 
     if (!blob) {
-      this.state?.showToast('warning', 'No compressed output to share', 2500);
+      this.state?.showToast('warning', this.t('image-compressor.card.share.noOutput'), 2500);
       return;
     }
 
@@ -1414,7 +1421,7 @@ export class ImageCardComponent implements OnDestroy {
           await navigator.share({
             files: [file],
             title: filename,
-            text: `Compressed with Acklet (${this.formattedCompressedSize()})`
+            text: this.t('image-compressor.card.share.shareText', { size: this.formattedCompressedSize() })
           });
           this.triggerShareSuccess();
           return;
@@ -1427,12 +1434,12 @@ export class ImageCardComponent implements OnDestroy {
     }
 
     // Fallback: copy to clipboard
-    const res = await copyBlobToClipboard(blob);
+    const res = await copyBlobToClipboard(blob, this.i18n);
     if (res.success) {
       this.triggerShareSuccess();
-      this.state?.showToast('success', 'Image copied to clipboard for sharing', 3000);
+      this.state?.showToast('success', this.t('image-compressor.card.share.copiedToClipboard'), 3000);
     } else {
-      this.state?.showToast('info', 'Your browser cannot share this file directly. Use Save to download.', 3500);
+      this.state?.showToast('info', this.t('image-compressor.card.share.unsupportedFallback'), 3500);
     }
   }
 
@@ -1546,7 +1553,7 @@ export class ImageCardComponent implements OnDestroy {
   saveFileName(): void {
     const trimmed = this.editNameValue().trim();
     if (!trimmed) {
-      this.nameError.set("Name can't be empty.");
+      this.nameError.set(this.t('image-compressor.customizeModal.nameEmptyError'));
       return;
     }
     const sanitized = trimmed.slice(0, 100);
@@ -1571,18 +1578,20 @@ export class ImageCardComponent implements OnDestroy {
   });
 
   readonly friendlyErrorMessage = computed(() => {
+    this.i18n?.locale();
     const err = this.item().error;
     if (err) {
-      if (err.includes('50 MB')) return 'This file is too large (max 50 MB). Try a smaller file.';
-      if (err.includes('100 MP')) return 'Image dimensions are too large. Try a smaller image.';
-      if (err.includes('corrupted') || err.includes('decode')) return 'Could not read this image. The file may be damaged.';
-      if (err.includes('unsupported') || err.includes('format')) return 'This format is not supported. Try PNG, JPG, or WebP.';
+      if (err.includes('50 MB')) return this.t('image-compressor.card.errors.tooLarge');
+      if (err.includes('100 MP')) return this.t('image-compressor.card.errors.tooLargeDimensions');
+      if (err.includes('corrupted') || err.includes('decode')) return this.t('image-compressor.card.errors.corrupted');
+      if (err.includes('unsupported') || err.includes('format')) return this.t('image-compressor.card.errors.unsupportedFormat');
       return err;
     }
-    return 'Could not process this file. Try another image.';
+    return this.t('image-compressor.card.errors.generic');
   });
 
   readonly formattedOriginalSize = computed(() => {
+    this.i18n?.locale();
     const orig = this.item().originalUploadedSize || this.item().originalSize;
     return this.formatBytes(orig);
   });
@@ -1590,6 +1599,7 @@ export class ImageCardComponent implements OnDestroy {
   readonly cardStatus = computed(() => resultStatus(this.item()));
 
   readonly formattedCompressedSize = computed(() => {
+    this.i18n?.locale();
     const status = this.cardStatus();
     if (this.item().status === 'completed' && status.outputBytes > 0) {
       return this.formatBytes(status.outputBytes);
@@ -1609,16 +1619,17 @@ export class ImageCardComponent implements OnDestroy {
   });
 
   readonly targetStatusMessage = computed<string | null>(() => {
+    this.i18n?.locale();
     const res = this.item().result;
     if (!res) return null;
     if (this.isTargetUnreachable()) {
-      return res.reductionReason || "Your target size couldn't be reached without significant quality loss. Try a larger target.";
+      return res.reductionReason || this.t('image-compressor.card.closestSize', { size: this.formattedCompressedSize() });
     }
     const settings = this.item().effectiveSettings;
     const targetBytes = res?.targetBytesRequested ||
       (settings?.targetFileSize?.enabled ? settings.targetFileSize.targetBytes : undefined);
     if (!targetBytes) return null;
-    return getTargetStatusMessage(targetBytes, res.compressedSize);
+    return getTargetStatusMessage(targetBytes, res.compressedSize, this.i18n);
   });
 
   readonly isTargetAchieved = computed<boolean>(() => {
@@ -1651,21 +1662,24 @@ export class ImageCardComponent implements OnDestroy {
   });
 
   readonly notReducedReason = computed(() => {
+    this.i18n?.locale();
     const res = this.item().result;
-    return res?.reductionReason || 'Already optimal. Try a target or a format.';
+    return res?.reductionReason || this.t('image-compressor.card.alreadyOptimalReason');
   });
 
   readonly formattedDimensions = computed(() => {
+    this.i18n?.locale();
     const w = this.item().width;
     const h = this.item().height;
-    if (w > 0 && h > 0) return `${w} × ${h} px`;
-    return 'Vector / Dynamic';
+    if (w > 0 && h > 0) return `${tcNum(this.i18n, w)} × ${tcNum(this.i18n, h)} ${this.t('common.units.px')}`;
+    return this.t('image-compressor.card.vectorDynamic');
   });
 
   readonly formattedOutputDimensions = computed(() => {
+    this.i18n?.locale();
     const result = this.item().result;
     if (result && result.outputWidth > 0 && result.outputHeight > 0) {
-      return `${result.outputWidth} × ${result.outputHeight} px`;
+      return `${tcNum(this.i18n, result.outputWidth)} × ${tcNum(this.i18n, result.outputHeight)} ${this.t('common.units.px')}`;
     }
     return this.formattedDimensions();
   });
@@ -1681,20 +1695,22 @@ export class ImageCardComponent implements OnDestroy {
   readonly targetLine = computed<string | null>(() => null);
 
   readonly resizedNote = computed<string>(() => {
+    this.i18n?.locale();
     const r = this.item().result;
     if (!r) return '';
     if (r.resizedNote) return r.resizedNote;
-    if (r.resizedToPercent) return `Resized to ${r.resizedToPercent}%`;
+    if (r.resizedToPercent) return this.t('image-compressor.card.resizedToPercent', { percent: r.resizedToPercent });
     const origW = this.item().width || r.originalWidth;
     const origH = this.item().height || r.originalHeight;
-    return `Resized: ${origW} × ${origH} to ${r.outputWidth} × ${r.outputHeight}`;
+    return this.t('image-compressor.card.resizedDimensions', { origW, origH, outW: r.outputWidth, outH: r.outputHeight });
   });
 
   readonly resizedNoteText = computed<string>(() => {
+    this.i18n?.locale();
     const r = this.item().result;
     if (!r) return '';
     if (r.resizedNote) return r.resizedNote;
-    if (r.resizedToPercent) return `Resized to ${r.resizedToPercent}%`;
+    if (r.resizedToPercent) return this.t('image-compressor.card.resizedToPercent', { percent: r.resizedToPercent });
     return '';
   });
 
@@ -1717,7 +1733,7 @@ export class ImageCardComponent implements OnDestroy {
 
     if (r.outputFormat && r.outputFormat.toLowerCase() === userSelectedFormat.toLowerCase()) {
       const ext = r.outputFormat === 'jpeg' ? 'JPG' : r.outputFormat.toUpperCase();
-      return `Converted to ${ext}`;
+      return this.t('image-compressor.card.convertedTo', { ext });
     }
 
     return '';
@@ -1737,13 +1753,7 @@ export class ImageCardComponent implements OnDestroy {
   }
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes <= 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    const val = bytes / Math.pow(k, i);
-    const formatted = val >= 100 ? val.toFixed(0) : val.toFixed(1);
-    return `${formatted} ${sizes[i]}`;
+    return formatLocalizedBytes(bytes, this.i18n, true);
   }
 }
 
@@ -1752,21 +1762,37 @@ export class ImageCardComponent implements OnDestroy {
  * - "Target size achieved" ONLY when compressedSize <= targetBytes
  * - "Closest size: X" when compressedSize > targetBytes
  */
-export function getTargetStatusMessage(targetBytes: number | undefined, compressedBytes: number): string | null {
+export function getTargetStatusMessage(
+  targetBytes: number | undefined,
+  compressedBytes: number,
+  i18n?: ToolI18nService | null
+): string | null {
   if (!targetBytes || targetBytes <= 0) return null;
   if (compressedBytes <= targetBytes) {
-    return 'Target size achieved';
+    return tc(i18n, 'image-compressor.card.targetAchieved');
   }
   const kb = compressedBytes / 1024;
   let formattedSize: string;
   if (compressedBytes < 1024) {
-    formattedSize = `${compressedBytes} B`;
+    formattedSize = `${tcNum(i18n, compressedBytes)} ${tc(i18n, 'common.units.b')}`;
   } else if (kb < 1024) {
     const rounded = Math.round(kb * 10) / 10;
-    formattedSize = `${rounded % 1 === 0 && rounded >= 10 ? rounded : rounded.toFixed(1)} KB`;
+    const str = i18n
+      ? i18n.formatNumber(rounded, {
+          minimumFractionDigits: rounded % 1 === 0 && rounded >= 10 ? 0 : 1,
+          maximumFractionDigits: rounded % 1 === 0 && rounded >= 10 ? 0 : 1
+        })
+      : `${rounded % 1 === 0 && rounded >= 10 ? rounded : rounded.toFixed(1)}`;
+    formattedSize = `${str} ${tc(i18n, 'common.units.kb')}`;
   } else {
     const mb = Math.round((compressedBytes / (1024 * 1024)) * 10) / 10;
-    formattedSize = `${mb % 1 === 0 && mb >= 10 ? mb : mb.toFixed(1)} MB`;
+    const str = i18n
+      ? i18n.formatNumber(mb, {
+          minimumFractionDigits: mb % 1 === 0 && mb >= 10 ? 0 : 1,
+          maximumFractionDigits: mb % 1 === 0 && mb >= 10 ? 0 : 1
+        })
+      : `${mb % 1 === 0 && mb >= 10 ? mb : mb.toFixed(1)}`;
+    formattedSize = `${str} ${tc(i18n, 'common.units.mb')}`;
   }
-  return `Closest size: ${formattedSize}`;
+  return tc(i18n, 'image-compressor.card.closestSize', { size: formattedSize });
 }

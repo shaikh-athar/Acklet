@@ -11,10 +11,10 @@
         <span class="tzc-title-icon" aria-hidden="true">
           <ts-icon name="clock" [size]="20" />
         </span>
-        @if (activeOperation) {
-          <h1 class="tzc-title">{{ activeOperation.h1 }}</h1>
+        @if (resolvedOperation(); as opSeo) {
+          <h1 class="tzc-title">{{ opSeo.h1 }}</h1>
         } @else {
-          <h2 class="tzc-title">{{ t('tools.timezone-converter.name', 'Time Zone Converter') }}</h2>
+          <h2 class="tzc-title">{{ t('tools.timezone-converter.name', '') }}</h2>
         }
       </div>
     </div>
@@ -39,7 +39,7 @@
           [hlmTooltip]="t('timezone.header.format12hTooltip', '12-hour clock (Shortcut: T)')"
           (click)="setFormat('12h')"
         >
-          12h
+          {{ t('timezone.header.format12h', '12h') }}
         </button>
         <button
           type="button"
@@ -49,7 +49,7 @@
           [hlmTooltip]="t('timezone.header.format24hTooltip', '24-hour clock (Shortcut: T)')"
           (click)="setFormat('24h')"
         >
-          24h
+          {{ t('timezone.header.format24h', '24h') }}
         </button>
       </div>
     </div>
@@ -61,8 +61,7 @@
       <hlm-tabs-list variant="underline" [attr.aria-label]="t('timezone.tabs.viewsAria', 'Time zone views')" class="tzc-tabs-list">
         <button
           type="button"
-          hlmTabsTrigger
-          triggerFor="convert"
+          hlmTabsTrigger triggerFor="convert"
           variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="t('timezone.tabs.convertTooltip', 'Convert a date and time across zones')"
@@ -72,8 +71,7 @@
         </button>
         <button
           type="button"
-          hlmTabsTrigger
-          triggerFor="clock"
+          hlmTabsTrigger triggerFor="clock"
           variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="t('timezone.tabs.worldClockTooltip', 'Live world clocks with day/night indicators')"
@@ -84,8 +82,7 @@
         </button>
         <button
           type="button"
-          hlmTabsTrigger
-          triggerFor="planner"
+          hlmTabsTrigger triggerFor="planner"
           variant="underline"
           class="tzc-tab-trigger"
           [hlmTooltip]="t('timezone.tabs.meetingPlannerTooltip', 'Find overlapping meeting hours across zones')"
@@ -122,8 +119,7 @@
               <ts-icon name="sparkles" [size]="15" class="tzc-nl-icon" />
               <input
                 type="text"
-                hlmInput
-                class="tzc-nl-input"
+                hlmInput class="tzc-nl-input"
                 [ngModel]="naturalQuery()"
                 (ngModelChange)="naturalQuery.set($event); naturalError.set(null)"
                 name="naturalQuery"
@@ -144,8 +140,7 @@
             </div>
             <button
               type="submit"
-              hlmBtn
-              variant="default"
+              hlmBtn variant="default"
               size="sm"
               class="tzc-nl-submit"
               [hlmTooltip]="t('timezone.convert.parseTooltip', 'Parse expression into date, time, and zone')"
@@ -180,8 +175,7 @@
 
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   [disabled]="targetZones().length === 0"
                   [hlmTooltip]="targetZones().length === 0 ? t('timezone.convert.addTargetToSwap', 'Add a target zone to swap') : t('timezone.convert.swapTooltip', 'Swap source and first target zone')"
@@ -258,8 +252,7 @@
               <div class="tzc-source-actions">
                 <button
                   type="button"
-                  hlmBtn
-                  variant="outline"
+                  hlmBtn variant="outline"
                   size="sm"
                   [hlmTooltip]="t('timezone.convert.useCurrentTimeTooltip', 'Set date and time to right now in {city}', { city: sourceLiveInfo().city })"
                   (click)="setToNow()"
@@ -271,8 +264,7 @@
                 @if (selectedDate() || selectedTime()) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
+                    hlmBtn variant="outline"
                     size="sm"
                     [hlmTooltip]="t('timezone.convert.clearTooltip', 'Clear date and time inputs')"
                     (click)="clearDateOrTime()"
@@ -314,8 +306,7 @@
                   @if (convertedTargets().length > 1) {
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       [hlmTooltip]="t('timezone.convert.copyAllTooltip', 'Copy all converted times')"
                       [attr.aria-label]="t('timezone.convert.copyAllTooltip', 'Copy all converted times')"
@@ -352,8 +343,7 @@
                   <div hlmEmptyContent>
                     <button
                       type="button"
-                      hlmBtn
-                      variant="outline"
+                      hlmBtn variant="outline"
                       size="sm"
                       (click)="addSuggestedTarget('Asia/Tokyo')"
                     >
@@ -388,7 +378,7 @@
                               />
                             }
                           </div>
-                          <span class="tzc-result-id">{{ item.zoneId }} · {{ item.offsetLabel }}</span>
+                          <span class="tzc-result-id">{{ item.abbreviation }} · {{ item.offsetLabel }}</span>
                         </div>
 
                         <div class="tzc-result-actions">
@@ -404,8 +394,7 @@
 
                           <button
                             type="button"
-                            hlmBtn
-                            variant="outline"
+                            hlmBtn variant="outline"
                             size="sm"
                             [class.is-copied-btn]="copiedZoneId() === item.zoneId"
                             [hlmTooltip]="t('timezone.convert.copyFormattedTooltip', 'Copy formatted time')"

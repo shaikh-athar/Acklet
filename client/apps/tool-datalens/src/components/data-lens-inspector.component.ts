@@ -6,17 +6,18 @@ import { JsonLensResult, JsonStats, DataLensService, GraphNode } from '../servic
 import { IconComponent } from './icon.component';
 import { InspectorEmptyStateComponent } from './inspector-empty-state.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens-inspector',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent, InspectorEmptyStateComponent],
+  imports: [CommonModule, FormsModule, IconComponent, InspectorEmptyStateComponent, TranslocoPipe],
   template: `
     <div class="panel output-panel">
       <!-- Dedicated Inspector Sub-Navbar Tab Bar with Horizontal Scroll -->
       <div class="panel-header">
         <div class="panel-header-left">
           <app-icon name="eye" class="icon-xs text-brand-400"></app-icon>
-          <span class="panel-label">INSPECTOR</span>
+          <span class="panel-label">{{ 'datalens.dataLensInspector.inspector' | transloco }}</span>
         </div>
 
         <!-- CENTER: View Mode Tab Navigation (Editor, Tree, Table, Graph, Stats, Code Gen) & Context Selectors -->
@@ -24,7 +25,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
           <div class="inspector-views-pill-bar">
             <!-- Formatted Code / Editor View Tab with Custom Format Dropdown Menu -->
             <div class="inspector-view-tab-btn format-dropdown-tab" [class.active]="inspectorTab() === 'formatted'">
-              <button class="format-tab-trigger-btn" (click)="tabChange.emit('formatted'); showInspectorFormatMenu.set(!showInspectorFormatMenu())" data-tooltip="Code / Formatted Output View">
+              <button class="format-tab-trigger-btn" (click)="tabChange.emit('formatted'); showInspectorFormatMenu.set(!showInspectorFormatMenu())" [attr.data-tooltip]="'datalens.dataLensInspector.codeFormattedOutputView' | transloco">
                 <app-icon name="file-code" class="icon-xs"></app-icon>
                 <span class="format-active-badge">{{ activeFormat().toUpperCase() }}</span>
                 <app-icon name="chevron-down" class="icon-xs chevron-icon"></app-icon>
@@ -37,7 +38,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                     <span>JSON</span>
                   </button>
                   <button class="indent-menu-item" [class.active]="activeFormat() === 'stringify'" (click)="onFormatChange('stringify'); showInspectorFormatMenu.set(false)">
-                    <span>Stringified JSON</span>
+                    <span>{{ 'datalens.dataLensInspector.stringifiedJson' | transloco }}</span>
                   </button>
                   <button class="indent-menu-item" [class.active]="activeFormat() === 'yaml'" (click)="onFormatChange('yaml'); showInspectorFormatMenu.set(false)">
                     <span>YAML</span>
@@ -49,7 +50,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                     <span>TOML</span>
                   </button>
                   <button class="indent-menu-item" [class.active]="activeFormat() === 'curl'" (click)="onFormatChange('curl'); showInspectorFormatMenu.set(false)">
-                    <span>cURL</span>
+                    <span>{{ 'datalens.dataLensInspector.curl' | transloco }}</span>
                   </button>
                   <button class="indent-menu-item" [class.active]="activeFormat() === 'csv'" [disabled]="!tableData().isTabular" (click)="onFormatChange('csv'); showInspectorFormatMenu.set(false)">
                     <span>CSV {{ !tableData().isTabular ? '(N/A)' : '' }}</span>
@@ -64,7 +65,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                 class="inspector-view-tab-btn icon-only"
                 [class.active]="inspectorTab() === 'tree'"
                 (click)="tabChange.emit('tree')"
-                data-tooltip="Tree View"
+                [attr.data-tooltip]="'datalens.dataLensInspector.treeView' | transloco"
               >
                 <app-icon name="folder-tree" class="icon-xs"></app-icon>
               </button>
@@ -75,7 +76,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
               class="inspector-view-tab-btn icon-only"
               [class.active]="inspectorTab() === 'table'"
               (click)="tabChange.emit('table')"
-              data-tooltip="Table View"
+              [attr.data-tooltip]="'datalens.dataLensInspector.tableView' | transloco"
             >
               <app-icon name="table" class="icon-xs"></app-icon>
             </button>
@@ -86,7 +87,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                 class="inspector-view-tab-btn icon-only"
                 [class.active]="inspectorTab() === 'graph'"
                 (click)="tabChange.emit('graph')"
-                data-tooltip="Graph Visualizer View"
+                [attr.data-tooltip]="'datalens.dataLensInspector.graphVisualizerView' | transloco"
               >
                 <app-icon name="network" class="icon-xs"></app-icon>
               </button>
@@ -97,7 +98,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
               class="inspector-view-tab-btn icon-only"
               [class.active]="inspectorTab() === 'stats'"
               (click)="tabChange.emit('stats')"
-              data-tooltip="Payload Statistics"
+              [attr.data-tooltip]="'datalens.dataLensInspector.payloadStatistics' | transloco"
             >
               <app-icon name="bar-chart-2" class="icon-xs"></app-icon>
             </button>
@@ -107,7 +108,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
               class="inspector-view-tab-btn icon-only"
               [class.active]="inspectorTab() === 'codegen'"
               (click)="tabChange.emit('codegen')"
-              data-tooltip="Code Generator"
+              [attr.data-tooltip]="'datalens.dataLensInspector.codeGenerator' | transloco"
             >
               <app-icon name="terminal" class="icon-xs"></app-icon>
             </button>
@@ -124,108 +125,108 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
 
           <!-- Stringify Action Button (Quotes Icon) — Only relevant for Formatted / Editor view -->
           @if (inspectorTab() === 'formatted') {
-            <button class="panel-btn icon-only-btn" [class.active]="activeFormat() === 'stringify'" (click)="toggleInspectorStringify()" data-tooltip="Toggle Stringified JSON View">
+            <button class="panel-btn icon-only-btn" [class.active]="activeFormat() === 'stringify'" (click)="toggleInspectorStringify()" [attr.data-tooltip]="'datalens.dataLensInspector.toggleStringifiedJsonView' | transloco">
               <app-icon name="quote" class="icon-xs"></app-icon>
             </button>
           }
 
           <!-- Context Export Dropdown -->
           <div class="export-dropdown-wrapper">
-            <button class="panel-btn icon-only-btn" (click)="toggleExportMenu($event)" data-tooltip="Export Data / View">
+            <button class="panel-btn icon-only-btn" (click)="toggleExportMenu($event)" [attr.data-tooltip]="'datalens.dataLensInspector.exportDataView' | transloco">
               <app-icon name="download" class="icon-xs"></app-icon>
             </button>
 
             @if (showExportMenu()) {
               <div class="export-menu-backdrop" (click)="showExportMenu.set(false)"></div>
               <div class="export-menu-popover" (click)="$event.stopPropagation()">
-                <div class="export-menu-header">Export {{ inspectorTab().toUpperCase() }}</div>
+                <div class="export-menu-header">{{ 'datalens.dataLensInspector.export' | transloco : { v0: (inspectorTab().toUpperCase()) } }}</div>
                 
                 @if (inspectorTab() === 'table') {
                   <button class="export-menu-item export-hover-csv" (click)="exportAs('csv'); showExportMenu.set(false)">
-                    <span class="item-title">CSV (.csv)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.csvCsv' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-html" (click)="exportTableHTML(); showExportMenu.set(false)">
-                    <span class="item-title">HTML Table (.html)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.htmlTableHtml' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-json" (click)="exportAs('json'); showExportMenu.set(false)">
-                    <span class="item-title">JSON (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.jsonJson' | transloco }}</span>
                   </button>
                 } @else if (inspectorTab() === 'graph') {
                   <button class="export-menu-item export-hover-svg" (click)="exportGraphSVG(); showExportMenu.set(false)">
-                    <span class="item-title">SVG Vector (.svg)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.svgVectorSvg' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-json" (click)="exportGraphJSON(); showExportMenu.set(false)">
-                    <span class="item-title">JSON AST (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.jsonAstJson' | transloco }}</span>
                   </button>
                 } @else if (inspectorTab() === 'stats') {
                   <button class="export-menu-item export-hover-md" (click)="exportStatsMarkdown(); showExportMenu.set(false)">
-                    <span class="item-title">Markdown Report (.md)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.markdownReportMd' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-json" (click)="exportStatsJSON(); showExportMenu.set(false)">
-                    <span class="item-title">JSON Metrics (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.jsonMetricsJson' | transloco }}</span>
                   </button>
                 } @else if (inspectorTab() === 'codegen') {
                   <button class="export-menu-item export-hover-lang" (click)="exportCodeGenFile(); showExportMenu.set(false)">
-                    <span class="item-title">Source File ({{ getFileExtForActiveLang() }})</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.sourceFile' | transloco : { v0: (getFileExtForActiveLang()) } }}</span>
                   </button>
                   <button class="export-menu-item export-hover-md" (click)="exportCodeGenMarkdown(); showExportMenu.set(false)">
-                    <span class="item-title">Markdown Snippet (.md)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.markdownSnippetMd' | transloco }}</span>
                   </button>
                 } @else if (inspectorTab() === 'jsonpath') {
                   <button class="export-menu-item export-hover-json" (click)="exportJsonPathResults(); showExportMenu.set(false)">
-                    <span class="item-title">Matches JSON (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.matchesJsonJson' | transloco }}</span>
                   </button>
                 } @else if (inspectorTab() === 'tree') {
                   <button class="export-menu-item export-hover-json" (click)="exportAs('json'); showExportMenu.set(false)">
-                    <span class="item-title">JSON (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.jsonJson' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-csv" (click)="exportAs('csv'); showExportMenu.set(false)">
-                    <span class="item-title">Flattened CSV (.csv)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.flattenedCsvCsv' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-yaml" (click)="exportAs('yaml'); showExportMenu.set(false)">
-                    <span class="item-title">YAML (.yaml)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.yamlYaml' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-xml" (click)="exportAs('xml'); showExportMenu.set(false)">
-                    <span class="item-title">XML (.xml)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.xmlXml' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-md" (click)="exportAs('md'); showExportMenu.set(false)">
-                    <span class="item-title">Markdown Tree (.md)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.markdownTreeMd' | transloco }}</span>
                   </button>
                 } @else {
                   <!-- Formatted / General Views -->
                   <button class="export-menu-item export-hover-json" (click)="exportAs('json'); showExportMenu.set(false)">
-                    <span class="item-title">JSON (.json)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.jsonJson' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-yaml" (click)="exportAs('yaml'); showExportMenu.set(false)">
-                    <span class="item-title">YAML (.yaml)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.yamlYaml' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-xml" (click)="exportAs('xml'); showExportMenu.set(false)">
-                    <span class="item-title">XML (.xml)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.xmlXml' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-csv" (click)="exportAs('csv'); showExportMenu.set(false)">
-                    <span class="item-title">CSV (.csv)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.csvCsv' | transloco }}</span>
                   </button>
                   <button class="export-menu-item export-hover-md" (click)="exportAs('md'); showExportMenu.set(false)">
-                    <span class="item-title">Markdown (.md)</span>
+                    <span class="item-title">{{ 'datalens.dataLensInspector.markdownMd' | transloco }}</span>
                   </button>
                 }
               </div>
             }
           </div>
 
-          <button class="panel-btn icon-only-btn" (click)="copyClick.emit()" [title]="copied() ? 'Copied!' : 'Copy Output'">
+          <button class="panel-btn icon-only-btn" (click)="copyClick.emit()" [title]="(copied() ? 'datalens.dataLensInspector.copiedOutput' : 'datalens.dataLensInspector.copyOutput') | transloco">
             <app-icon [name]="copied() ? 'check-check' : 'copy'" class="icon-xs"></app-icon>
           </button>
           @if (cloudDropbox?.isConfigured()) {
-            <button class="panel-btn" (click)="saveOutputToCloud('dropbox')" title="Save output to Dropbox">
+            <button class="panel-btn" (click)="saveOutputToCloud('dropbox')" [attr.title]="'datalens.dataLensInspector.saveOutputToDropboxTitle' | transloco">
               <img [src]="brandIcons.dropbox" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
               <span class="btn-text">Dropbox</span>
             </button>
           }
           @if (cloudGoogleDrive?.isConfigured()) {
-            <button class="panel-btn" (click)="saveOutputToCloud('google')" title="Save output to Google Drive">
+            <button class="panel-btn" (click)="saveOutputToCloud('google')" [attr.title]="'datalens.dataLensInspector.saveOutputToGoogleDriveTitle' | transloco">
               <img [src]="brandIcons.googleDrive" width="14" height="14" alt="" aria-hidden="true" style="width:14px;height:14px;object-fit:contain;display:block" />
-              <span class="btn-text">Drive</span>
+              <span class="btn-text">{{ 'datalens.dataLensEditor.drive' | transloco }}</span>
             </button>
           }
         </div>
@@ -239,8 +240,8 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
             <span class="chip-operator">{{ activeFilterCondition()!.operator | uppercase }}</span>
             <span class="chip-query">"{{ activeFilterCondition()!.query }}"</span>
             <span class="chip-scope">({{ activeFilterCondition()!.scope }})</span>
-            <span class="chip-matches">{{ activeFilterMatchesCount() }} matches</span>
-            <button class="chip-clear-btn" (click)="resetFilterCondition()" data-tooltip="Clear filter">
+            <span class="chip-matches">{{ 'datalens.dataLensEditor.matches' | transloco : { v0: (activeFilterMatchesCount()) } }}</span>
+            <button class="chip-clear-btn" (click)="resetFilterCondition()" [attr.data-tooltip]="'datalens.dataLensEditor.clearFilter' | transloco">
               <app-icon name="x" class="icon-xs"></app-icon>
             </button>
           </div>
@@ -254,7 +255,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
           <div class="filter-popover-header">
             <div class="filter-popover-title">
               <app-icon name="filter" class="icon-xs text-brand-400"></app-icon>
-              <span>Apply Inspector Filter Condition</span>
+              <span>{{ 'datalens.dataLensInspector.applyInspectorFilterCondition' | transloco }}</span>
             </div>
             <button class="filter-popover-close" (click)="closeFilterPopover()">
               <app-icon name="x" class="icon-xs"></app-icon>
@@ -263,11 +264,11 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
 
           <div class="filter-popover-body">
             <div class="filter-field-group">
-              <label class="filter-label">Filter Value / Pattern</label>
+              <label class="filter-label">{{ 'datalens.dataLens.filterValuePattern' | transloco }}</label>
               <input
                 type="text"
                 class="filter-query-input"
-                placeholder="Enter value, text, or regex pattern..."
+                [placeholder]="'datalens.dataLensEditor.enterValueTextOrRegexPattern' | transloco"
                 [ngModel]="filterCondition().query"
                 (ngModelChange)="updateFilterQuery($event)"
                 (keydown.enter)="applyFilterCondition()"
@@ -275,46 +276,46 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
             </div>
 
             <div class="filter-field-group">
-              <label class="filter-label">Condition Operator</label>
+              <label class="filter-label">{{ 'datalens.dataLens.conditionOperator' | transloco }}</label>
               <select
                 class="filter-select"
                 [ngModel]="filterCondition().operator"
                 (ngModelChange)="updateFilterOperator($event)"
               >
-                <option value="contains">Contains text</option>
-                <option value="equals">Exact match (Equals)</option>
-                <option value="startsWith">Starts with</option>
-                <option value="endsWith">Ends with</option>
-                <option value="keyEquals">Key name equals</option>
-                <option value="gt">Numeric Value &gt; (Greater than)</option>
-                <option value="lt">Numeric Value &lt; (Less than)</option>
-                <option value="regex">Regular Expression (Regex)</option>
+                <option value="contains">{{ 'datalens.dataLens.containsText' | transloco }}</option>
+                <option value="equals">{{ 'datalens.dataLens.exactMatchEquals' | transloco }}</option>
+                <option value="startsWith">{{ 'datalens.dataLens.startsWith' | transloco }}</option>
+                <option value="endsWith">{{ 'datalens.dataLens.endsWith' | transloco }}</option>
+                <option value="keyEquals">{{ 'datalens.dataLens.keyNameEquals' | transloco }}</option>
+                <option value="gt">{{ 'datalens.dataLens.numericValueGtGreaterThan' | transloco }}</option>
+                <option value="lt">{{ 'datalens.dataLens.numericValueLtLessThan' | transloco }}</option>
+                <option value="regex">{{ 'datalens.dataLens.regularExpressionRegex' | transloco }}</option>
               </select>
             </div>
 
             <div class="filter-field-row">
               <div class="filter-field-group flex-1">
-                <label class="filter-label">Target Scope</label>
+                <label class="filter-label">{{ 'datalens.dataLens.targetScope' | transloco }}</label>
                 <select
                   class="filter-select"
                   [ngModel]="filterCondition().scope"
                   (ngModelChange)="updateFilterScope($event)"
                 >
-                  <option value="all">Keys & Values</option>
-                  <option value="keys">Keys Only</option>
-                  <option value="values">Values Only</option>
+                  <option value="all">{{ 'datalens.dataLens.keysValues' | transloco }}</option>
+                  <option value="keys">{{ 'datalens.dataLens.keysOnly' | transloco }}</option>
+                  <option value="values">{{ 'datalens.dataLens.valuesOnly' | transloco }}</option>
                 </select>
               </div>
 
               <div class="filter-field-group">
-                <label class="filter-label">Match Case</label>
+                <label class="filter-label">{{ 'datalens.dataLens.matchCase' | transloco }}</label>
                 <button
                   class="filter-toggle-btn"
                   [class.active]="filterCondition().matchCase"
                   (click)="toggleMatchCase()"
-                  data-tooltip="Toggle case sensitivity"
+                  [attr.data-tooltip]="'datalens.dataLens.toggleCaseSensitivity' | transloco"
                 >
-                  <span class="case-badge">Aa</span>
+                  <span class="case-badge">{{ 'datalens.dataLens.aa' | transloco }}</span>
                   <span>{{ filterCondition().matchCase ? 'On' : 'Off' }}</span>
                 </button>
               </div>
@@ -322,8 +323,8 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
           </div>
 
           <div class="filter-popover-footer">
-            <button class="filter-btn-reset" (click)="resetFilterCondition()">Reset</button>
-            <button class="filter-btn-apply" (click)="applyFilterCondition()">Apply Filter</button>
+            <button class="filter-btn-reset" (click)="resetFilterCondition()">{{ 'datalens.dataLens.reset' | transloco }}</button>
+            <button class="filter-btn-apply" (click)="applyFilterCondition()">{{ 'datalens.dataLens.applyFilter' | transloco }}</button>
           </div>
         </div>
       }
@@ -333,7 +334,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
         @if (activeFormat() === 'csv' && !tableData().isTabular) {
           <div class="csv-unavailable-banner">
             <app-icon name="shield-alert" class="icon-xs"></app-icon>
-            <span><strong>CSV format unavailable:</strong> Exporting to CSV requires a JSON array of uniform objects.</span>
+            <span><strong>{{ 'datalens.dataLensInspector.csvFormatUnavailable' | transloco }}</strong> {{ 'datalens.dataLensInspector.exportingToCsvRequiresAJson' | transloco }}</span>
           </div>
         }
         @if (result() && !result()?.success) {
@@ -384,11 +385,11 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                 class="jsonpath-inline-input"
                 [value]="jsonPathExpr()"
                 (input)="jsonPathExpr.set($any($event.target).value)"
-                placeholder="Query with JSONPath (e.g. $.data.user, $..roles[*], $.preferences)..."
+                [placeholder]="'datalens.dataLensInspector.queryWithJsonpathEGData' | transloco"
                 spellcheck="false"
               />
               @if (jsonPathExpr()) {
-                <button class="jsonpath-inline-clear-btn" (click)="jsonPathExpr.set('')" data-tooltip="Clear JSONPath query">
+                <button class="jsonpath-inline-clear-btn" (click)="jsonPathExpr.set('')" [attr.data-tooltip]="'datalens.dataLensInspector.clearJsonpathQuery' | transloco">
                   <app-icon name="x" class="icon-xs"></app-icon>
                 </button>
               }
@@ -396,7 +397,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
                 @if (jsonPathResult().error) {
                   <span class="jsonpath-status-badge error" [attr.data-tooltip]="jsonPathResult().error">
                     <app-icon name="alert-circle" class="icon-xs"></app-icon>
-                    Invalid
+                    {{ 'datalens.dataLensInspector.invalid' | transloco }}
                   </span>
                 } @else {
                   <span class="jsonpath-status-badge success">
@@ -414,7 +415,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
             >
               <app-icon name="map-pin" class="icon-xs text-brand-400"></app-icon>
               <code class="hovered-path-text">{{ hoveredJsonPath() }}</code>
-              <button class="jsonpath-copy-icon-btn" (click)="copyNodePath(hoveredJsonPath()); $event.stopPropagation()" data-tooltip="Copy JSONPath">
+              <button class="jsonpath-copy-icon-btn" (click)="copyNodePath(hoveredJsonPath()); $event.stopPropagation()" [attr.data-tooltip]="'datalens.dataLensInspector.copyJsonpath' | transloco">
                 <app-icon name="copy" class="icon-xs"></app-icon>
               </button>
             </div>
@@ -473,61 +474,61 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
       @if (inspectorTab() === 'stats') {
         @if (result()?.parsedData && stats(); as st) {
           <div class="inspector-view-container stats-container">
-            <div class="stats-section-title">Size</div>
+            <div class="stats-section-title">{{ 'datalens.dataLensInspector.size' | transloco }}</div>
             <div class="stats-grid stats-grid-3">
               <div class="stat-card highlight">
                 <div class="stat-value">{{ (st.byteSize / 1024).toFixed(1) }} KB</div>
-                <div class="stat-label">Formatted Size</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.formattedSize' | transloco }}</div>
               </div>
               <div class="stat-card">
                 <div class="stat-value">{{ (st.minifiedSize / 1024).toFixed(1) }} KB</div>
-                <div class="stat-label">Minified Size</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.minifiedSize' | transloco }}</div>
               </div>
               <div class="stat-card stat-card-warn">
                 <div class="stat-value">{{ (st.whitespaceOverhead / 1024).toFixed(1) }} KB</div>
-                <div class="stat-label">Whitespace Overhead</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.whitespaceOverhead' | transloco }}</div>
               </div>
             </div>
-            <div class="stats-section-title">Structure</div>
+            <div class="stats-section-title">{{ 'datalens.dataLensInspector.structure' | transloco }}</div>
             <div class="stats-grid stats-grid-4">
               <div class="stat-card">
                 <div class="stat-value">{{ st.lineCount }}</div>
-                <div class="stat-label">Lines</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.lines' | transloco }}</div>
               </div>
               <div class="stat-card">
                 <div class="stat-value">{{ st.keyCount }}</div>
-                <div class="stat-label">Total Keys</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.totalKeys' | transloco }}</div>
               </div>
               <div class="stat-card">
                 <div class="stat-value">{{ st.maxDepth }}</div>
-                <div class="stat-label">Max Depth</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.maxDepth' | transloco }}</div>
               </div>
               <div class="stat-card">
                 <div class="stat-value">{{ st.objectCount }}</div>
-                <div class="stat-label">Objects</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.objects' | transloco }}</div>
               </div>
             </div>
-            <div class="stats-section-title">Value Types</div>
+            <div class="stats-section-title">{{ 'datalens.dataLensInspector.valueTypes' | transloco }}</div>
             <div class="stats-grid stats-grid-5">
               <div class="stat-card stat-type-array">
                 <div class="stat-value">{{ st.arrayCount }}</div>
-                <div class="stat-label">Arrays</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.arrays' | transloco }}</div>
               </div>
               <div class="stat-card stat-type-string">
                 <div class="stat-value">{{ st.stringCount }}</div>
-                <div class="stat-label">Strings</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.strings' | transloco }}</div>
               </div>
               <div class="stat-card stat-type-number">
                 <div class="stat-value">{{ st.numberCount }}</div>
-                <div class="stat-label">Numbers</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.numbers' | transloco }}</div>
               </div>
               <div class="stat-card stat-type-bool">
                 <div class="stat-value">{{ st.booleanCount }}</div>
-                <div class="stat-label">Booleans</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.booleans' | transloco }}</div>
               </div>
               <div class="stat-card stat-type-null">
                 <div class="stat-value">{{ st.nullCount }}</div>
-                <div class="stat-label">Nulls</div>
+                <div class="stat-label">{{ 'datalens.dataLensInspector.nulls' | transloco }}</div>
               </div>
             </div>
           </div>
@@ -541,7 +542,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
         @if (result()?.parsedData) {
           <div class="codegen-wrapper">
             <div class="codegen-sub-header">
-              <span class="sub-label">Language:</span>
+              <span class="sub-label">{{ 'datalens.dataLensInspector.language' | transloco }}</span>
               <div class="header-lang-pill-bar">
                 @for (opt of langOptions; track opt.id) {
                   <button
@@ -574,9 +575,9 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
             <div class="graph-toolbar-left">
               <span class="graph-canvas-title">
                 <app-icon name="network" class="icon-xs text-[var(--tool-accent,var(--accent,#2563EB))]"></app-icon>
-                JSON Node Graph
+                {{ 'datalens.dataLensInspector.jsonNodeGraph' | transloco }}
               </span>
-              <span class="graph-breadcrumb-chip" data-tooltip="Active JSONPath Route">
+              <span class="graph-breadcrumb-chip" [attr.data-tooltip]="'datalens.dataLensInspector.activeJsonpathRoute' | transloco">
                 <app-icon name="search-code" class="icon-xs text-[var(--tool-accent,var(--accent,#2563EB))]"></app-icon>
                 <code>{{ activeGraphBreadcrumb() }}</code>
               </span>
@@ -603,7 +604,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
               <button
                 class="graph-float-btn"
                 (click)="centerFocusGraph()"
-                data-tooltip="Center Focus & Reset Pan / Scale (100%)"
+                [attr.data-tooltip]="'datalens.dataLensInspector.centerFocusResetPanScale100' | transloco"
               >
                 <app-icon name="target" class="icon-xs"></app-icon>
               </button>
@@ -617,14 +618,14 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
               <button
                 class="graph-float-btn"
                 (click)="graphZoomIn()"
-                data-tooltip="Zoom In (+)"
+                [attr.data-tooltip]="'datalens.dataLensInspector.zoomIn' | transloco"
               >
                 <app-icon name="zoom-in" class="icon-xs"></app-icon>
               </button>
               <button
                 class="graph-float-btn"
                 (click)="graphZoomOut()"
-                data-tooltip="Zoom Out (-)"
+                [attr.data-tooltip]="'datalens.dataLensInspector.zoomOut' | transloco"
               >
                 <app-icon name="zoom-out" class="icon-xs"></app-icon>
               </button>
@@ -745,9 +746,9 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
     @if (activeContextMenu(); as ctx) {
       <div class="context-menu-backdrop" (click)="closeContextMenu()">
         <div class="tree-context-menu" [style.left.px]="ctx.x" [style.top.px]="ctx.y" (click)="$event.stopPropagation()">
-          <button (click)="copyNodeVal(ctx.val)">Copy Value</button>
-          <button (click)="copyNodeJson(ctx.val)">Copy JSON</button>
-          <button (click)="copyNodePath(ctx.path)">Copy JSONPath</button>
+          <button (click)="copyNodeVal(ctx.val)">{{ 'datalens.dataLensInspector.copyValue' | transloco }}</button>
+          <button (click)="copyNodeJson(ctx.val)">{{ 'datalens.dataLensInspector.copyJson' | transloco }}</button>
+          <button (click)="copyNodePath(ctx.path)">{{ 'datalens.dataLensInspector.copyJsonpath' | transloco }}</button>
         </div>
       </div>
     }
@@ -789,7 +790,7 @@ import { InspectorEmptyStateComponent } from './inspector-empty-state.component'
             <span class="node-key">{{ key }}</span><span class="node-colon">:</span>
             <span class="node-val" [ngClass]="getTypeClass(val)">{{ formatVal(val) }}</span>
             <span class="type-badge" [ngClass]="getTypeBadgeClass(val)">{{ getTypeName(val) }}</span>
-            <button class="node-action-btn" (click)="copyNodePath(path)" data-tooltip="Copy JSONPath">
+            <button class="node-action-btn" (click)="copyNodePath(path)" [attr.data-tooltip]="'datalens.dataLensInspector.copyJsonpath' | transloco">
               <app-icon name="copy" class="icon-xs"></app-icon>
             </button>
           </div>

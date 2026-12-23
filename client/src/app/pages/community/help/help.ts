@@ -2,6 +2,7 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface HelpTopic {
   question: string;
   answer: string;
@@ -10,16 +11,16 @@ interface HelpTopic {
 @Component({
   selector: 'app-community-help',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="help-root page-enter">
       <!-- Hero -->
       <section class="help-hero gradient-mesh">
         <div class="orb orb-brand" style="width:500px;height:500px;top:-10%;right:10%"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">Acklet Support</span>
-          <h1 class="hero-title">Help & Support</h1>
-          <p class="hero-subtitle">Find answers to common questions about offline storage, security, and integrations.</p>
+          <span class="badge badge-brand mb-3">{{ 'portal.help.ackletSupport' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.discussions.helpSupport' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.help.findAnswersToCommonQuestionsAbout' | transloco }}</p>
         </div>
       </section>
 
@@ -28,7 +29,7 @@ interface HelpTopic {
         <div class="container-main content-layout">
           <!-- Search FAQs -->
           <div class="faq-pane">
-            <h2 class="pane-title mb-6">Frequently Asked Questions</h2>
+            <h2 class="pane-title mb-6">{{ 'portal.toolShell.frequentlyAskedQuestions' | transloco }}</h2>
             
             <div class="faq-stack">
               @for (faq of faqs(); track faq.question) {
@@ -41,17 +42,17 @@ interface HelpTopic {
 
             <!-- Custom Form / Ticket -->
             <div class="ticket-box glass-strong p-6 mt-10">
-              <h3 class="ticket-title">Still need help?</h3>
-              <p class="ticket-desc mb-4">Send a support request and our dev team will get back to you within 24 hours.</p>
+              <h3 class="ticket-title">{{ 'portal.help.stillNeedHelp' | transloco }}</h3>
+              <p class="ticket-desc mb-4">{{ 'portal.help.sendASupportRequestAndOur' | transloco }}</p>
               
               <form (submit)="onSubmit($event)" class="ticket-form">
                 <div class="form-group mb-3">
-                  <input type="text" class="input" placeholder="Subject" required />
+                  <input type="text" class="input" [placeholder]="'portal.help.subjectPlaceholder' | transloco" required />
                 </div>
                 <div class="form-group mb-4">
-                  <textarea class="input text-area" placeholder="Describe your problem..." required></textarea>
+                  <textarea class="input text-area" [placeholder]="'portal.help.describeYourProblemPlaceholder' | transloco" required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Send Request</button>
+                <button type="submit" class="btn btn-primary">{{ 'portal.help.sendRequest' | transloco }}</button>
               </form>
             </div>
           </div>

@@ -1,13 +1,15 @@
 // apps/tool-file-converter/src/components/preview-modal/preview-modal.component.ts
-import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, signal, computed, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent } from '@acklet/tool-shell';
+import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { ConversionJob } from '../../models/converter.models';
+import { formatConverterBytes, tfc } from '../../services/converter-i18n.util';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -17,7 +19,7 @@ import { ConversionJob } from '../../models/converter.models';
       tabindex="-1"
       role="dialog"
       aria-modal="true"
-      [attr.aria-label]="'Preview ' + displayFileName()"
+      [attr.aria-label]="t('image-converter.preview.dialogAria', { name: displayFileName() })"
     >
       <div
         class="preview-dialog"
@@ -38,8 +40,8 @@ import { ConversionJob } from '../../models/converter.models';
                   type="button"
                   class="preview-edit-name-btn"
                   (click)="startEditingName($event)"
-                  title="Rename file (extension remains {{ fileNameParts().ext }})"
-                  aria-label="Rename file"
+                  [title]="t('image-converter.preview.renameTitle', { ext: fileNameParts().ext })"
+                  [attr.aria-label]="t('image-converter.preview.renameAria')"
                 >
                   <ts-icon name="pencil" [size]="13" />
                 </button>
@@ -56,18 +58,18 @@ import { ConversionJob } from '../../models/converter.models';
                     (keydown.enter)="savePreviewName()"
                     (keydown.escape)="cancelPreviewName()"
                     (blur)="onPreviewNameBlur()"
-                    placeholder="File name"
-                    aria-label="File name (without extension)"
+                    [placeholder]="t('image-converter.preview.fileNamePlaceholder')"
+                    [attr.aria-label]="t('image-converter.preview.fileNameAria')"
                   />
-                  <span class="preview-fixed-ext" title="Extension cannot be modified">{{ fileNameParts().ext }}</span>
+                  <span class="preview-fixed-ext" [title]="t('image-converter.preview.extLockedTitle')">{{ fileNameParts().ext }}</span>
                 </div>
                 <div class="preview-rename-actions">
                   <button
                     type="button"
                     class="preview-action-btn btn-save"
                     (mousedown)="savePreviewName()"
-                    title="Save (Enter)"
-                    aria-label="Save"
+                    [title]="t('image-converter.preview.saveEnterTitle')"
+                    [attr.aria-label]="t('common.actions.save')"
                   >
                     <ts-icon name="check" [size]="12" />
                   </button>
@@ -75,8 +77,8 @@ import { ConversionJob } from '../../models/converter.models';
                     type="button"
                     class="preview-action-btn btn-cancel"
                     (mousedown)="cancelPreviewName()"
-                    title="Cancel (Esc)"
-                    aria-label="Cancel"
+                    [title]="t('image-converter.preview.cancelEscTitle')"
+                    [attr.aria-label]="t('common.actions.cancel')"
                   >
                     <ts-icon name="x" [size]="12" />
                   </button>
@@ -87,7 +89,7 @@ import { ConversionJob } from '../../models/converter.models';
 
           <!-- View Mode Toggle (Single vs Compare Before/After) -->
           @if (canCompare() && !isEditingName()) {
-            <div class="view-mode-toggle" role="tablist" aria-label="Preview display mode">
+            <div class="view-mode-toggle" role="tablist" [attr.aria-label]="t('image-converter.preview.viewModeAria')">
               <button
                 type="button"
                 class="view-mode-btn"
@@ -96,7 +98,7 @@ import { ConversionJob } from '../../models/converter.models';
                 role="tab"
                 [attr.aria-selected]="viewMode() === 'single'"
               >
-                Single
+                {{ t('image-converter.preview.viewSingle') }}
               </button>
               <button
                 type="button"
@@ -107,7 +109,7 @@ import { ConversionJob } from '../../models/converter.models';
                 [attr.aria-selected]="viewMode() === 'compare'"
               >
                 <ts-icon name="arrow-left-right" [size]="12" />
-                <span>Compare</span>
+                <span>{{ t('image-converter.preview.viewCompare') }}</span>
               </button>
             </div>
           }
@@ -118,18 +120,18 @@ import { ConversionJob } from '../../models/converter.models';
                 type="button"
                 class="download-pill-btn"
                 (click)="download.emit(job().id)"
-                aria-label="Download converted file"
+                [attr.aria-label]="t('image-converter.preview.downloadAria')"
               >
                 <ts-icon name="download" [size]="14" />
-                <span>Download</span>
+                <span>{{ t('common.actions.download') }}</span>
               </button>
             }
             <button
               type="button"
               class="close-btn"
               (click)="requestClose()"
-              title="Close preview (Esc)"
-              aria-label="Close"
+              [title]="t('image-converter.preview.closeTitle')"
+              [attr.aria-label]="t('common.actions.close')"
             >
               <ts-icon name="x" [size]="16" />
             </button>
@@ -146,11 +148,11 @@ import { ConversionJob } from '../../models/converter.models';
               <h4 class="pdf-preview-title">
                 <span class="filename-base">{{ fileNameParts().base }}</span><span class="filename-ext font-mono">{{ fileNameParts().ext }}</span>
               </h4>
-              <p class="pdf-preview-sub">Standard PDF document formatted and ready for print or sharing.</p>
+              <p class="pdf-preview-sub">{{ t('image-converter.preview.pdfDesc') }}</p>
               @if (previewPdfUrl(); as pdfUrl) {
                 <a [href]="pdfUrl" target="_blank" rel="noopener noreferrer" class="pdf-view-external-btn">
                   <ts-icon name="external-link" [size]="14" />
-                  <span>Open PDF in new tab</span>
+                  <span>{{ t('image-converter.preview.pdfOpenTab') }}</span>
                 </a>
               }
             </div>
@@ -166,7 +168,7 @@ import { ConversionJob } from '../../models/converter.models';
                     class="comparison-img original-layer"
                   />
                   <div class="comparison-tag tag-left font-mono">
-                    <span>Original</span>
+                    <span>{{ t('image-converter.preview.originalTag') }}</span>
                     <span class="tag-sub">{{ formatBytes(job().file.size) }}</span>
                   </div>
 
@@ -177,7 +179,7 @@ import { ConversionJob } from '../../models/converter.models';
                   >
                     <img
                       [src]="convertedImageSrc()"
-                      [alt]="'Converted ' + displayFormat()"
+                      [alt]="t('image-converter.preview.convertedAlt', { format: displayFormat() })"
                       class="comparison-img converted-layer"
                     />
                     <div class="comparison-tag tag-right font-mono">
@@ -202,7 +204,7 @@ import { ConversionJob } from '../../models/converter.models';
                     [value]="sliderPosition()"
                     (input)="onSliderInput($event)"
                     class="comparison-range-slider"
-                    aria-label="Drag before and after comparison slider"
+                    [attr.aria-label]="t('image-converter.preview.sliderAria')"
                   />
                 </div>
               </div>
@@ -213,7 +215,7 @@ import { ConversionJob } from '../../models/converter.models';
                 <div
                   class="checkerboard-box"
                   (click)="toggleZoom()"
-                  [title]="zoomLevel() > 1 ? 'Click to reset zoom' : 'Click to zoom in'"
+                  [title]="zoomLevel() > 1 ? t('image-converter.preview.clickResetZoom') : t('image-converter.preview.clickZoomIn')"
                 >
                   <!-- Image Frame: checkerboard pattern is confined strictly to the image frame for alpha formats -->
                   <div class="preview-img-frame" [class.has-checkerboard]="hasTransparency()">
@@ -234,8 +236,8 @@ import { ConversionJob } from '../../models/converter.models';
                     class="zoom-btn"
                     (click)="zoomOut()"
                     [disabled]="zoomLevel() <= 1"
-                    title="Zoom Out"
-                    aria-label="Zoom Out"
+                    [title]="t('image-converter.preview.zoomOut')"
+                    [attr.aria-label]="t('image-converter.preview.zoomOut')"
                   >
                     <ts-icon name="minus" [size]="13" />
                   </button>
@@ -245,8 +247,8 @@ import { ConversionJob } from '../../models/converter.models';
                     class="zoom-btn"
                     (click)="zoomIn()"
                     [disabled]="zoomLevel() >= 3"
-                    title="Zoom In"
-                    aria-label="Zoom In"
+                    [title]="t('image-converter.preview.zoomIn')"
+                    [attr.aria-label]="t('image-converter.preview.zoomIn')"
                   >
                     <ts-icon name="plus" [size]="13" />
                   </button>
@@ -255,9 +257,9 @@ import { ConversionJob } from '../../models/converter.models';
                       type="button"
                       class="zoom-reset-btn"
                       (click)="resetZoom()"
-                      title="Reset to 100%"
+                      [title]="t('image-converter.preview.resetTo100')"
                     >
-                      Reset
+                      {{ t('image-converter.preview.resetLabel') }}
                     </button>
                   }
                 </div>
@@ -270,7 +272,7 @@ import { ConversionJob } from '../../models/converter.models';
           } @else {
             <div class="empty-preview">
               <ts-icon name="file" [size]="28" />
-              <span>Preview not available for this format.</span>
+              <span>{{ t('image-converter.preview.unavailable') }}</span>
             </div>
           }
         </div>
@@ -278,29 +280,29 @@ import { ConversionJob } from '../../models/converter.models';
         <!-- Footer: Size on Left, Centered Converted Dimensions, Hint on Right -->
         <div class="dialog-footer">
           <div class="footer-left font-mono">
-            <span class="meta-label">Size:</span>
+            <span class="meta-label">{{ t('image-converter.preview.sizeLabel') }}</span>
             <strong class="meta-value">{{ formatBytes(currentSize()) }}</strong>
             @if (currentDimensions(); as dims) {
-              <span class="footer-dim-badge footer-dim-mobile">{{ dims.width }} × {{ dims.height }} px</span>
+              <span class="footer-dim-badge footer-dim-mobile">{{ dims.width }} × {{ dims.height }} {{ t('common.units.px') }}</span>
             }
           </div>
 
           @if (currentDimensions(); as dims) {
             <div class="footer-center font-mono footer-dim-desktop">
-              <span class="footer-dim-badge">{{ dims.width }} × {{ dims.height }} px</span>
+              <span class="footer-dim-badge">{{ dims.width }} × {{ dims.height }} {{ t('common.units.px') }}</span>
             </div>
           }
 
           <!-- Mobile footer zoom controls -->
           @if (previewImageSrc()) {
-            <div class="footer-mobile-zoom font-mono" role="toolbar" aria-label="Zoom controls">
+            <div class="footer-mobile-zoom font-mono" role="toolbar" [attr.aria-label]="t('image-converter.preview.zoomToolbarAria')">
               <button
                 type="button"
                 class="zoom-btn"
                 (click)="zoomOut()"
                 [disabled]="zoomLevel() <= 0.5"
-                title="Zoom Out"
-                aria-label="Zoom Out"
+                [title]="t('image-converter.preview.zoomOut')"
+                [attr.aria-label]="t('image-converter.preview.zoomOut')"
               >
                 <ts-icon name="minus" [size]="13" />
               </button>
@@ -310,8 +312,8 @@ import { ConversionJob } from '../../models/converter.models';
                 class="zoom-btn"
                 (click)="zoomIn()"
                 [disabled]="zoomLevel() >= 3"
-                title="Zoom In"
-                aria-label="Zoom In"
+                [title]="t('image-converter.preview.zoomIn')"
+                [attr.aria-label]="t('image-converter.preview.zoomIn')"
               >
                 <ts-icon name="plus" [size]="13" />
               </button>
@@ -319,7 +321,7 @@ import { ConversionJob } from '../../models/converter.models';
           }
 
           <div class="footer-right">
-            <span class="footer-hint">Press Esc to close</span>
+            <span class="footer-hint">{{ t('image-converter.preview.escHint') }}</span>
           </div>
         </div>
       </div>
@@ -1318,6 +1320,12 @@ import { ConversionJob } from '../../models/converter.models';
   `]
 })
 export class PreviewModalComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(ToolI18nService, { optional: true });
+
+  t(key: string, params?: Record<string, string | number>): string {
+    return tfc(this.i18n, key, params);
+  }
+
   readonly job = input.required<ConversionJob>();
   readonly close = output<void>();
   readonly download = output<string>();
@@ -1584,10 +1592,6 @@ export class PreviewModalComponent implements OnInit, OnDestroy {
   }
 
   formatBytes(bytes: number): string {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+    return formatConverterBytes(bytes, this.i18n);
   }
 }

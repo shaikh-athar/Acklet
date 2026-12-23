@@ -3,12 +3,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HlmTooltipImports, TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type TzBadgeVariant = 'neutral' | 'accent' | 'day' | 'night' | 'shifted';
 
 @Component({
   selector: 'app-tz-badge',
   standalone: true,
-  imports: [CommonModule, HlmTooltipImports, TsIconComponent],
+  imports: [CommonModule, HlmTooltipImports, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span

@@ -3,10 +3,11 @@ import { Component, input, output, ChangeDetectionStrategy, HostListener } from 
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-confirm-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
@@ -31,7 +32,7 @@ import { TsIconComponent } from '@acklet/tool-shell';
             type="button" 
             class="close-btn" 
             (click)="cancel.emit()" 
-            aria-label="Close dialog"
+            [attr.aria-label]="'watermark-remover.confirmModal.closeDialogAria' | transloco"
           >
             <ts-icon name="x" [size]="16" />
           </button>

@@ -6,3 +6,6 @@ export * from './subdomain.util';
 export * from './auth-redirect.util';
 export * from './tool-logger';
 export * from './file-utils';
+export * from './i18n/languages.config';
+export * from './i18n/en';
+export * from './i18n/translate.util';
