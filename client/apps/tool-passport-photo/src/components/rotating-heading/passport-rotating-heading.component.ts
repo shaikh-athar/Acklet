@@ -15,7 +15,6 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ToolI18nService } from '@acklet/tool-shell';
 import { PassportHeroLine, PASSPORT_HERO_LINES } from '../../config/hero-lines.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 interface LineSegments {
   before: string;
   highlight?: string;
@@ -25,7 +24,7 @@ interface LineSegments {
 @Component({
   selector: 'app-passport-rotating-heading',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1

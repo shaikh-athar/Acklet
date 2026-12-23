@@ -2,11 +2,10 @@ import { Component, input, computed, inject, ElementRef, ChangeDetectionStrategy
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-icon',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-icon [name]="name()" [size]="effectiveSize()" />

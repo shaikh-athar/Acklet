@@ -42,7 +42,6 @@ import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 import { DropdownComponent, DropdownOption } from '../dropdown/dropdown.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 interface TimelineBarSegment {
   leftPct: number;
   widthPct: number;
@@ -113,8 +112,7 @@ function formatDurationCompact(minutes: number): string {
     TsIconComponent,
     ZonePickerComponent,
     TimezoneBadgeComponent,
-    DropdownComponent, TranslocoPipe,
-  ],
+    DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mp-root" aria-labelledby="mp-heading">

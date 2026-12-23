@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tool-workspace',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tool-workspace-layout">

@@ -15,7 +15,6 @@ import { hasI18nKey } from '@acklet/shared';
 import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { QrBrandIconComponent } from '../qr-brand-icon/qr-brand-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface QrSelectOption<T = any> {
   value: T;
   label: string;
@@ -26,7 +25,7 @@ export interface QrSelectOption<T = any> {
 @Component({
   selector: 'app-qr-select',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, QrBrandIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, QrBrandIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

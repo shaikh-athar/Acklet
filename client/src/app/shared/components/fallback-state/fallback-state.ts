@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export type FallbackType =
   | 'EMPTY'
   | 'NO_RESULTS'
@@ -31,7 +30,7 @@ export type FallbackType =
 @Component({
   selector: 'app-fallback-state',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
+  imports: [CommonModule, RouterLink, IconComponent],
   template: `
     <div
       class="fallback-container"

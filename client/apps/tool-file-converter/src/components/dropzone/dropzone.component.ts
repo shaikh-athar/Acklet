@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent, FileTransferService, ToolI18nService } from '@acklet/tool-shell';
 import { tfc } from '../../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-dropzone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

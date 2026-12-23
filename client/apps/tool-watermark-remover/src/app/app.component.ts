@@ -8,12 +8,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 import { tKey } from '@acklet/shared';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ToolLayoutComponent, TranslocoPipe],
+  imports: [CommonModule, RouterOutlet, ToolLayoutComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">

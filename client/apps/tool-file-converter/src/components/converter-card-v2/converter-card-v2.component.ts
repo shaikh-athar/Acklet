@@ -6,11 +6,10 @@ import { ConversionJob } from '../../models/converter.models';
 import { ConverterStateV2Service } from '../../services/converter-state-v2.service';
 import { tfc } from '../../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-converter-card-v2',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article

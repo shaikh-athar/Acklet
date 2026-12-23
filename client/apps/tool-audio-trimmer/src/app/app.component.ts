@@ -10,11 +10,10 @@ import { resolveActiveOperationFromLocation, applyOperationSeoTags, tKey } from 
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ToolLayoutComponent, TranslocoPipe],
+  imports: [CommonModule, RouterOutlet, ToolLayoutComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="activeManifest()" [config]="shellConfig">

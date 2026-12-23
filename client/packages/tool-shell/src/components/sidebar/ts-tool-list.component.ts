@@ -10,7 +10,6 @@ import { TsAnimatedIconComponent } from '../icon/ts-animated-icon.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export const FAVORITES_KEY = 'acklet.tools.favorites';
 export const RECENT_KEY = 'acklet.tools.recent';
 
@@ -18,7 +17,7 @@ export const RECENT_KEY = 'acklet.tools.recent';
   selector: 'ts-tool-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TsTooltipDirective, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TsTooltipDirective],
   template: `
     <nav class="ts-tool-list-container" [class.is-rail]="isRail()" [attr.aria-label]="i18n.t('shell.sidebar.toolsNavAria')">
       

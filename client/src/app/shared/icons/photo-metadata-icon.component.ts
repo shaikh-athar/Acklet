@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { BookImageIcon } from 'ng-animated-icons';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 /** Photo Metadata Viewer & Remover: ng-animated-icons `book-image` animated icon. */
 @Component({
   selector: 'app-photo-metadata-icon',
   standalone: true,
-  imports: [BookImageIcon, TranslocoPipe],
+  imports: [BookImageIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <i-book-image

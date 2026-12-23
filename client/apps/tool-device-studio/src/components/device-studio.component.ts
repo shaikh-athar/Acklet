@@ -13,7 +13,6 @@ import { SpeakerModuleComponent } from './speaker/speaker-module.component';
 import { SpeedTestModuleComponent } from './speed/speed-test-module.component';
 import { IpCheckerModuleComponent } from './ip/ip-checker-module.component';
 import { ScreenShareModuleComponent } from './screen/screen-share-module.component';
-import { TsIconComponent } from '@acklet/tool-shell';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
@@ -30,8 +29,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     SpeakerModuleComponent,
     SpeedTestModuleComponent,
     IpCheckerModuleComponent,
-    ScreenShareModuleComponent,
-    TsIconComponent, TranslocoPipe
+    ScreenShareModuleComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

@@ -5,11 +5,10 @@ import { getThemeForCategory, CategoryThemeConfig } from '../../config/tool-them
 import { TsSpotlightDirective } from '../../directives/ts-spotlight.directive';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-category-card',
   standalone: true,
-  imports: [CommonModule, TsSpotlightDirective, TsRevealDirective, TranslocoPipe],
+  imports: [CommonModule, TsSpotlightDirective, TsRevealDirective],
   template: `
     <div 
       class="ts-category-card-root"

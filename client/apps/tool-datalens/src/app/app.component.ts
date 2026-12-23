@@ -5,11 +5,10 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { JsonLensComponent } from '../data-lens.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, JsonLensComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, JsonLensComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell 

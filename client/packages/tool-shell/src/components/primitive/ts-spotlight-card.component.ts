@@ -7,11 +7,10 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
 import { TsSpotlightDirective } from '../../directives/ts-spotlight.directive';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-spotlight-card',
   standalone: true,
-  imports: [CommonModule, TsToolTileComponent, TsSpotlightDirective, TsRevealDirective, TranslocoPipe],
+  imports: [CommonModule, TsToolTileComponent, TsSpotlightDirective, TsRevealDirective],
   template: `
     @if (isComingSoon()) {
       <div 

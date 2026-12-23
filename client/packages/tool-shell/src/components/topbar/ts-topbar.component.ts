@@ -33,7 +33,6 @@ import { TsHeaderUtilityBarComponent } from './ts-header-utility-bar.component';
 import { HlmKbdImports } from '../../helm/kbd';
 import { FAVORITES_KEY } from '../sidebar/ts-tool-list.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface SectionNavLink {
   id: string;
   label: string;
@@ -48,7 +47,7 @@ export interface SectionNavLink {
     TsIconComponent,
     TsAckletLogoComponent,
     TsHeaderUtilityBarComponent,
-    HlmKbdImports, TranslocoPipe
+    HlmKbdImports
   ],
   template: `
     <header class="ts-topbar-card" [class.has-openin]="!!openInCtx()" role="banner">

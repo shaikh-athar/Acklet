@@ -32,7 +32,6 @@ import { ChipGridComponent, PresetChipItem } from './chip-grid.component';
 import { createAnimatedDisclosure } from '../../utils/menu-motion';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface HeroSourceOption {
   id: string;
   label: string;
@@ -90,7 +89,7 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
     TsCloudSourceItemComponent,
     DropZoneDirective,
     RotatingHeadingComponent,
-    ChipGridComponent, TranslocoPipe
+    ChipGridComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

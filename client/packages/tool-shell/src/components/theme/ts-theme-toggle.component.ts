@@ -5,11 +5,10 @@ import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsAnimatedIconComponent } from '../icon/ts-animated-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-theme-toggle',
   standalone: true,
-  imports: [CommonModule, TsAnimatedIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsAnimatedIconComponent],
   template: `
     <button
       type="button"

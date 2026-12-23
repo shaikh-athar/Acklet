@@ -24,7 +24,6 @@ import {
 } from '@acklet/tool-shell';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface DropdownOption {
   value: string;
   label: string;
@@ -45,8 +44,7 @@ let nextDropdownId = 0;
     HlmInputImports,
     HlmTooltipImports,
     TsIconComponent,
-    TimezoneBadgeComponent, TranslocoPipe,
-  ],
+    TimezoneBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="dd-root">

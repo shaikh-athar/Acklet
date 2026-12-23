@@ -21,11 +21,10 @@ import { CloudClipboardService } from '../../../services/cloud-clipboard.service
 import { TsDropboxButtonComponent } from '../../cloud/ts-dropbox-button.component';
 import { ToolI18nService } from '../../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-file-dropzone',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, HlmButton, TsDropboxButtonComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, HlmButton, TsDropboxButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <input

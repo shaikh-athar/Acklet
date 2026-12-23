@@ -7,11 +7,10 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-header',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TsTooltipDirective],
   template: `
     @if (tool(); as currentTool) {
       <header class="ts-tool-header-root" role="region" [attr.aria-label]="i18n.t('shell.toolHeader.regionAria', { name: i18n.resolveToolName(currentTool) })">

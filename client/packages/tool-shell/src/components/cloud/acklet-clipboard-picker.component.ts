@@ -26,7 +26,6 @@ import { HlmButton } from '../../helm/button/hlm-button';
 import { ToolMappedIconComponent } from '@acklet/icons';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 type PickerTab = 'online' | 'recent' | 'device';
 
 interface SelectableRemoteItem {
@@ -72,7 +71,7 @@ export function resolveClipboardEntryIcon(name: string, mimeType?: string, itemT
 @Component({
   selector: 'acklet-clipboard-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton, ToolMappedIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent, HlmButton, ToolMappedIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog

@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../../icon/ts-icon.component';
 import { HlmButton } from '../../../helm/button/hlm-button';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-result-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, HlmButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section

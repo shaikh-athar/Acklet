@@ -6,11 +6,10 @@ import { FeedbackContextService } from '../../services/feedback-context.service'
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-post-action-feedback-toast',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (feedbackCtx.toastVisible()) {

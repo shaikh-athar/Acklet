@@ -9,12 +9,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { ResponsiveService } from '../../services/responsive.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-sticky-action-bar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   template: `
     <div
       class="ts-sticky-action-bar"

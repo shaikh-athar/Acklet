@@ -5,11 +5,10 @@ import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { OptimizationReport } from '../../models/compressor.models';
 import { formatLocalizedBytes, tc, tcPlural } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-report-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

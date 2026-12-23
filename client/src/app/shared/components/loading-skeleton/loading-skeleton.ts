@@ -1,9 +1,8 @@
 // src/app/shared/components/loading-skeleton/loading-skeleton.ts
 import { Component, input } from '@angular/core';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
-  imports: [TranslocoPipe],
+  imports: [],
   selector: 'app-loading-skeleton',
   standalone: true,
   template: `

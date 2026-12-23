@@ -3,14 +3,13 @@ import { Component, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from './ts-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Backward compatibility alias for lib-tool-icon, routing directly through ts-icon.
  */
 @Component({
   selector: 'lib-tool-icon',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   template: `
     <ts-icon 
       [name]="name()" 

@@ -30,7 +30,6 @@ import { HlmKbdImports } from '../helm/kbd';
 import { HlmSkeletonImports } from '../helm/skeleton';
 import { HlmInputGroupImports } from '../helm/input-group';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 const FAVORITES_KEY = 'acklet.tools.favorites';
 const RECENT_KEY = 'acklet.tools.recent';
 const STUDIO_PARENT_SLUGS = new Set(['color-studio', 'device-studio']);
@@ -115,7 +114,7 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
     HlmBadgeImports,
     HlmKbdImports,
     HlmSkeletonImports,
-    HlmInputGroupImports, TranslocoPipe
+    HlmInputGroupImports
   ],
   template: `
     <div class="hub-page-root" [class.is-navigating]="isNavigating()">

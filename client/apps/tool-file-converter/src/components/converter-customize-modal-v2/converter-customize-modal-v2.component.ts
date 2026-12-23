@@ -7,11 +7,10 @@ import { ConversionJob } from '../../models/converter.models';
 import { AVAILABLE_OUTPUT_FORMATS } from '../../services/converter-state-v2.service';
 import { formatConverterBytes, tfc } from '../../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-converter-customize-modal-v2',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (job(); as currentJob) {

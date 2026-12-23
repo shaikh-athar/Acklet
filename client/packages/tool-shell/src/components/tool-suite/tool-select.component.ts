@@ -3,7 +3,6 @@ import { Component, ChangeDetectionStrategy, input, output, signal } from '@angu
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface ToolSelectOption {
   value: string;
   label: string;
@@ -14,7 +13,7 @@ export interface ToolSelectOption {
 @Component({
   selector: 'app-tool-select',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="tool-select-wrapper" (clickOutside)="isOpen.set(false)">

@@ -9,11 +9,10 @@ import {
 } from '../../services/converter-state-v2.service';
 import { tfc } from '../../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-converter-panel-v2',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="converter-panel-wrapper" [attr.aria-label]="t('image-converter.v2.panel.title')">

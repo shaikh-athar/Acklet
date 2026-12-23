@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ToolI18nService } from '@acklet/tool-shell';
 import { IconComponent } from './icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface TabEmptyConfig {
   icon: string;
   titleKey: string;
@@ -14,7 +13,7 @@ export interface TabEmptyConfig {
 @Component({
   selector: 'app-inspector-empty-state',
   standalone: true,
-  imports: [CommonModule, IconComponent, TranslocoPipe],
+  imports: [CommonModule, IconComponent],
   template: `
     <div
       class="inspector-empty-dropzone"

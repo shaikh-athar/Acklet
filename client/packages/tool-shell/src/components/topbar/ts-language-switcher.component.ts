@@ -15,11 +15,10 @@ import { CommonModule } from '@angular/common';
 import { LanguageService } from '../../services/language.service';
 import { SupportedLocale } from '../../i18n/languages.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-language-switcher',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ts-lang-wrap" [class.is-portal-dark]="tone() === 'portal'">

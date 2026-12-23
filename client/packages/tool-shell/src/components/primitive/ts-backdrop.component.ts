@@ -14,12 +14,11 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ToolThemeService } from '../../services/tool-theme.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-backdrop',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   host: {
     'class': 'page-bg',
     '[attr.data-background]': 'themeService.currentBackground()',

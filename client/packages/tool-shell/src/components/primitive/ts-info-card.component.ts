@@ -6,11 +6,10 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsTooltipDirective } from './ts-tooltip.directive';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-info-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsTooltipDirective, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, TsTooltipDirective],
   template: `
     @if (highlights() && highlights()!.length > 0) {
       <div class="ts-info-card-root">

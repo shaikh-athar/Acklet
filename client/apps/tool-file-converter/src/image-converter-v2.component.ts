@@ -30,7 +30,6 @@ import { SOURCE_ICONS } from '../../tool-image-compressor/src/config/source-icon
 import { ConversionJob } from './models/converter.models';
 import { ImageItem } from '../../tool-image-compressor/src/models/compressor.models';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-image-converter-v2',
   standalone: true,
@@ -42,7 +41,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     ConverterPanelV2Component,
     ConverterCustomizeModalV2Component,
     PreviewModalComponent,
-    TsNextStepSuggestionsComponent, TranslocoPipe
+    TsNextStepSuggestionsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './image-converter-v2.component.html',

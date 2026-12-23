@@ -2,13 +2,12 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 let nextProgressId = 0;
 
 @Component({
   selector: 'ts-progress-bar',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ts-progress-wrap" role="status" aria-live="polite" aria-atomic="true">

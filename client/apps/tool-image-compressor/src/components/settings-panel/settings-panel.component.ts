@@ -39,11 +39,10 @@ import {
   TargetSuggestion
 } from '../../services/target-suggestion.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-settings-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent, CustomSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sidebar-inner-card" [class.is-editing-item]="!!editingItem()" [class.is-sheet-mode]="isMobileSheet()">

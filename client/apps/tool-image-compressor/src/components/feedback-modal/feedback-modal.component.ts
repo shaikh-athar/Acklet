@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { tc } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface FeedbackSubmission {
   rating: 'positive' | 'negative';
   category: 'feature' | 'bug' | 'quality' | 'general';
@@ -15,7 +14,7 @@ export interface FeedbackSubmission {
 @Component({
   selector: 'app-feedback-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

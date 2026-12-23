@@ -19,11 +19,10 @@ import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-trimmer-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TranslocoPipe],
+  imports: [ToolHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-tool-hero

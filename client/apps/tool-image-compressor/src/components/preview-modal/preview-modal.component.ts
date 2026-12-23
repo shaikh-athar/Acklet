@@ -20,13 +20,12 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
 import { computeIsPixelMode, computeZoomIn, computeZoomOut } from './preview-scale.util';
 import { formatLocalizedBytes, tc, tcNum } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export type CompareViewMode = 'split' | 'side-by-side' | 'toggle' | 'diff';
 
 @Component({
   selector: 'app-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (item(); as image) {

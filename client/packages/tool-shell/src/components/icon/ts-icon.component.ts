@@ -17,7 +17,6 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { LucideDynamicIcon, LucideFile } from '@lucide/angular';
 import { TS_ICON_MAP, IconDefinition, LUCIDE_MOTION_MAP } from './ts-icon-map';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 let lordiconInitialized = false;
 let sharedCanvasCtx: CanvasRenderingContext2D | null = null;
 
@@ -55,7 +54,7 @@ const loggedFallbacks = new Set<string>();
 @Component({
   selector: 'ts-icon',
   standalone: true,
-  imports: [CommonModule, LucideDynamicIcon, TranslocoPipe],
+  imports: [CommonModule, LucideDynamicIcon],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

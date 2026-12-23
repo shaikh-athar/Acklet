@@ -7,11 +7,10 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { PassportPhotoComponent } from '../passport-photo.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, PassportPhotoComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, PassportPhotoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell
