@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface ToastMessage {
   id: string;
   message: string;
@@ -11,7 +10,7 @@ export interface ToastMessage {
 @Component({
   selector: 'app-json-lens-toast-container',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   template: `
     <div class="toast-container">
       @for (toast of toasts(); track toast.id) {

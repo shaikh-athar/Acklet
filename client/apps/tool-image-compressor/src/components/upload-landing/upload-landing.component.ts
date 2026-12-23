@@ -12,7 +12,6 @@ import { CompressorTelemetryService } from '../../services/compressor-telemetry.
 import { tc, tcArray } from '../../services/compressor-i18n.util';
 import { SOURCE_ICONS } from '../../config/source-icons.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface PopularPresetChip {
   key: DeveloperPresetKey;
   label: string;
@@ -21,7 +20,7 @@ export interface PopularPresetChip {
 @Component({
   selector: 'app-upload-landing',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, RotatingHeadingComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, TsCloudSourceItemComponent, ToolMappedIconComponent, RotatingHeadingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.touch-device]': 'isTouchDevice()'

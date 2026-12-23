@@ -8,11 +8,10 @@ import { routeToModule } from '../services/color-state.service';
 import { ColorStudioTab } from '../models/color.models';
 import { ColorStudioComponent } from '../components/color-studio.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, ColorStudioComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, ColorStudioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell 

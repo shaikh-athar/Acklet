@@ -6,11 +6,10 @@ import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MailDomain } from '../../models/temp-email.models';
 import { TempEmailService } from '../../services/temp-email.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-custom-address-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent],
   template: `
     <div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-card animate-scale-in" (click)="$event.stopPropagation()">

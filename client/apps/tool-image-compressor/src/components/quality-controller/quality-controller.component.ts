@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { tc } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-quality-controller',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

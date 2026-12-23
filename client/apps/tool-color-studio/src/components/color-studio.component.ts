@@ -13,7 +13,6 @@ import { GradientModuleComponent } from './gradient/gradient-module.component';
 import { ContrastModuleComponent } from './contrast/contrast-module.component';
 import { PaletteModuleComponent } from './palette/palette-module.component';
 import { SimulatorModuleComponent } from './simulator/simulator-module.component';
-import { TsIconComponent } from '@acklet/tool-shell';
 
 import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
@@ -30,8 +29,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     GradientModuleComponent,
     ContrastModuleComponent,
     PaletteModuleComponent,
-    SimulatorModuleComponent,
-    TsIconComponent, TranslocoPipe
+    SimulatorModuleComponent, TranslocoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

@@ -8,11 +8,10 @@ import { applyOperationSeoTags, resolveActiveOperationFromLocation, tKey } from 
 import { BarcodeGeneratorComponent } from '../components/barcode-generator.component';
 import { FormatRegistryService } from '../services/format-registry.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, BarcodeGeneratorComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, BarcodeGeneratorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell [tool]="manifest" [config]="shellConfig">

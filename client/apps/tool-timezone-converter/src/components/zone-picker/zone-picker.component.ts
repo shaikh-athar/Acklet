@@ -20,7 +20,6 @@ import {
 } from '../../services/timezone-engine';
 import { DropdownComponent, DropdownOption } from '../dropdown/dropdown.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 const baseZoneOptionsCache = new Map<string, DropdownOption[]>();
 
 function getSharedZoneDropdownOptions(
@@ -60,7 +59,7 @@ function getSharedZoneDropdownOptions(
 @Component({
   selector: 'app-zone-picker',
   standalone: true,
-  imports: [CommonModule, DropdownComponent, TranslocoPipe],
+  imports: [CommonModule, DropdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-dropdown

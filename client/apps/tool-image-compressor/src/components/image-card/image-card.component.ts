@@ -12,11 +12,10 @@ import { copyBlobToClipboard } from '../../services/save-destination.util';
 import { resultStatus, ResultStatus } from '../../services/result-status.util';
 import { formatLocalizedBytes, tc, tcNum } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-image-card',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article

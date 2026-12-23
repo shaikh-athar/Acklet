@@ -14,7 +14,6 @@ import { ToolSettingsService } from '../../services/tool-settings.service';
 import { DrawerGestureService } from '../../services/drawer-gesture.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-sidebar',
   standalone: true,
@@ -33,7 +32,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     TsAckletLogoComponent,
     TsToolListComponent,
     TsSearchComponent,
-    TsTooltipDirective, TranslocoPipe
+    TsTooltipDirective
   ],
   template: `
     <!-- Desktop Left Sidebar (Floating / Pinned Card) -->

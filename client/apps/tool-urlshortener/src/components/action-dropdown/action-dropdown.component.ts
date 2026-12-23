@@ -15,7 +15,6 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TsIconComponent, HlmButtonImports } from '@acklet/tool-shell';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface ActionMenuItem {
   id: string;
   label: string;
@@ -28,7 +27,7 @@ export interface ActionMenuItem {
   selector: 'app-action-dropdown',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, HlmButtonImports, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, HlmButtonImports],
   templateUrl: './action-dropdown.component.html',
   styleUrls: ['./action-dropdown.component.css']
 })

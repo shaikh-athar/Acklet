@@ -2,11 +2,10 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '../icon/icon';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-large-input-notice',
   standalone: true,
-  imports: [CommonModule, IconComponent, TranslocoPipe],
+  imports: [CommonModule, IconComponent],
   template: `
     <div class="large-input-banner" role="status" aria-live="polite">
       <div class="banner-icon">

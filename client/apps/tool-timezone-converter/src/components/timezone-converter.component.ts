@@ -57,7 +57,6 @@ import { WorldClockTabComponent } from './world-clock/world-clock-tab.component'
 import { MeetingPlannerTabComponent } from './meeting-planner/meeting-planner-tab.component';
 import { TimezoneBadgeComponent } from './tz-badge/tz-badge.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export type TimezoneTabId = 'convert' | 'clock' | 'planner';
 
 @Component({
@@ -77,8 +76,7 @@ export type TimezoneTabId = 'convert' | 'clock' | 'planner';
     ZonePickerComponent,
     WorldClockTabComponent,
     MeetingPlannerTabComponent,
-    TimezoneBadgeComponent, TranslocoPipe,
-  ],
+    TimezoneBadgeComponent],
   templateUrl: './timezone-converter.component.html',
   styleUrls: ['./timezone-converter.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

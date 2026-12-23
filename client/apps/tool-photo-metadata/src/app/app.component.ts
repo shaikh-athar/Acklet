@@ -7,11 +7,10 @@ import { ToolLayoutComponent, ToolShellConfig } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { PhotoMetadataComponent } from '../photo-metadata.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, PhotoMetadataComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, PhotoMetadataComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell

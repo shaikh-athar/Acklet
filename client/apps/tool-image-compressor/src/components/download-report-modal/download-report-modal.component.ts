@@ -18,11 +18,10 @@ import { calculateBeforeDownloadReport, BeforeDownloadReportData } from '../../s
 import { CompressorTelemetryService } from '../../services/compressor-telemetry.service';
 import { tc } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-download-report-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

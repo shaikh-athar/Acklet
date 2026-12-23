@@ -7,12 +7,11 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-related',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, HlmItemImports, TsToolTileComponent, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, HlmItemImports, TsToolTileComponent, TsIconComponent],
   template: `
     @if (relatedTools().length > 0) {
       <div id="related" class="ts-related-panel" role="region" [attr.aria-label]="i18n.t('aboutPanel.relatedTools')">

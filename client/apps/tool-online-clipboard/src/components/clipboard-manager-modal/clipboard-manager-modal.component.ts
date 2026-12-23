@@ -45,7 +45,6 @@ import type {
   TextConflictPolicy
 } from '../../models/clipboard-manager.models';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface DeviceImportExecutionResult {
   status: 'done' | 'skipped' | 'error';
   message: string;
@@ -75,7 +74,7 @@ const TEXT_ENCODER = new TextEncoder();
 @Component({
   selector: 'app-clipboard-manager-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, FormatBytesPipe, TranslocoPipe],
+  imports: [CommonModule, FormsModule, FormatBytesPipe],
   templateUrl: './clipboard-manager-modal.component.html',
   styleUrls: ['./clipboard-manager-modal.component.css']
 })

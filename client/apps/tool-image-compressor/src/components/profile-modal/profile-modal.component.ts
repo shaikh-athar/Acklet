@@ -11,11 +11,10 @@ import {
   tc,
 } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-profile-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

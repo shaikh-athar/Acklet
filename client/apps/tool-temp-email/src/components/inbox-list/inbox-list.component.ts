@@ -5,11 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { TsIconComponent, EmptyDropStateComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MessageSummary, InboxFilter, AutoRefreshInterval, ProviderStatus } from '../../models/temp-email.models';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-inbox-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsIconComponent, EmptyDropStateComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsIconComponent, EmptyDropStateComponent],
   template: `
     <div class="inbox-list-container" role="region" [attr.aria-label]="i18n.t('tempEmail.inbox.regionAria')">
       

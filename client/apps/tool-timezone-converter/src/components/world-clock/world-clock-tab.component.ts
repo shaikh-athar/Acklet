@@ -22,7 +22,6 @@ import { computeSunTimesForZone } from '../../services/timezone-extras';
 import { ZonePickerComponent } from '../zone-picker/zone-picker.component';
 import { TimezoneBadgeComponent } from '../tz-badge/tz-badge.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-world-clock-tab',
   standalone: true,
@@ -34,8 +33,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     HlmTooltipImports,
     TsIconComponent,
     ZonePickerComponent,
-    TimezoneBadgeComponent, TranslocoPipe,
-  ],
+    TimezoneBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="wc-root" aria-labelledby="wc-heading">

@@ -5,11 +5,10 @@ import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { SmartPreset } from '../../models/compressor.models';
 import { formatLocalizedBytes, tc, tcPlural } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-processing-summary',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="summary-card" [class.is-completed]="hasCompletedImages()">

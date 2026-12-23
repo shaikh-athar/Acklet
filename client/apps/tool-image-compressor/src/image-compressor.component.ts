@@ -45,7 +45,6 @@ import { copyBlobToClipboard } from './services/save-destination.util';
 import { CompressorTelemetryService } from './services/compressor-telemetry.service';
 import { formatLocalizedBytes, registerCompressorI18n, tc, tcPlural } from './services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export type CompressorScreen = 'home' | 'working' | 'output';
 
 @Component({
@@ -66,7 +65,7 @@ export type CompressorScreen = 'home' | 'working' | 'output';
     FeedbackModalComponent,
     ProfileModalComponent,
     DownloadReportModalComponent,
-    TsNextStepSuggestionsComponent, TranslocoPipe
+    TsNextStepSuggestionsComponent
   ],
   host: {
     '[class.has-images]': 'state.hasImages()',

@@ -10,7 +10,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { LanguageService, SupportedLocale } from '@acklet/tool-shell';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Shared Portal & Workspace "More" grid menu housing the single Language entry
  * so the language dropdown stays out of navbars across the platform.
@@ -18,7 +17,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-portal-more-menu',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pmm-wrap">

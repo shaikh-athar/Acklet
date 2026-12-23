@@ -15,7 +15,6 @@ import { CloudOneDriveService } from '../../services/cloud-onedrive.service';
 import { CloudProviderId, UnifiedCloudAccount } from '../../services/cloud-accept-filter';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Simple single-row dropdown item for cloud storage providers (`Google Drive`, `Dropbox`, `Microsoft OneDrive`).
  * Displays only the provider brand logo and name cleanly inside source dropdowns and opens the provider popup on click.
@@ -23,7 +22,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-cloud-source-item',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'csi-host',

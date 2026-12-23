@@ -5,11 +5,10 @@ import { getCategoryAccent, resolveToolIconEntry, ToolMappedIconComponent } from
 import { ToolThemeService } from '../../services/tool-theme.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-tile',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, ToolMappedIconComponent],
   template: `
     @if (flat()) {
       @if (hasMappedIcon()) {

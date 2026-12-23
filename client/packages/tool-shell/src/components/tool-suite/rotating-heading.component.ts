@@ -14,7 +14,6 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface HeroLine {
   text: string;
   highlight?: string;
@@ -34,7 +33,7 @@ const DEFAULT_HERO_LINES: HeroLine[] = [
 @Component({
   selector: 'ts-rotating-heading, app-rotating-heading',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1

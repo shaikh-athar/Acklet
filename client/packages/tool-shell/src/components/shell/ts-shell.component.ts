@@ -30,7 +30,6 @@ import { DrawerGestureService } from '../../services/drawer-gesture.service';
 import { FileTransferService } from '../../services/file-transfer.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-shell, lib-tool-layout',
   standalone: true,
@@ -51,7 +50,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     TsSecondaryDrawerComponent,
     TsFeedbackDialogComponent,
     TsPostActionFeedbackToastComponent,
-    ToastContainerComponent, TranslocoPipe
+    ToastContainerComponent
   ],
   template: `
     <div 

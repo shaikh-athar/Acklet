@@ -36,13 +36,12 @@ import { CLOUD_BRAND_ICONS } from '../icon/cloud-brand-icons';
 import { HlmButton } from '../../helm/button/hlm-button';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 let nextPickerInstanceId = 0;
 
 @Component({
   selector: 'cloud-file-picker',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmButton, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, HlmButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog

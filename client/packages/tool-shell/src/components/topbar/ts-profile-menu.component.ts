@@ -21,11 +21,10 @@ import {
   computeAvatarInitials,
 } from '../../services/tool-auth.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-profile-menu',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   template: `
     @if (auth.user(); as user) {
       <div class="ts-profile-anchor">

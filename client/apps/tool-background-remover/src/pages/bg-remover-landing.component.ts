@@ -8,7 +8,6 @@ import {
   ToastService,
   ToolHeroComponent,
   ToolI18nService,
-  TsIconComponent,
   TsToolContentComponent,
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY } from '@acklet/tool-registry';
@@ -21,7 +20,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-bg-remover-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TsToolContentComponent, TsIconComponent, TranslocoPipe],
+  imports: [ToolHeroComponent, TsToolContentComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bg-landing-page">

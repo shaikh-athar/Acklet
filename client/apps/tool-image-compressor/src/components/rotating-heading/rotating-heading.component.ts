@@ -14,7 +14,6 @@ import {
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HeroLine, HERO_LINES } from '../../config/hero-lines.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface LineSegments {
   before: string;
   highlight?: string;
@@ -24,7 +23,7 @@ export interface LineSegments {
 @Component({
   selector: 'app-rotating-heading',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1

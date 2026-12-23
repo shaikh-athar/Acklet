@@ -16,7 +16,6 @@ import { ToolAuthService } from '../../services/tool-auth.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsProfileMenuComponent } from './ts-profile-menu.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-header-utility-bar',
   standalone: true,
@@ -24,8 +23,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     CommonModule,
     TsThemeToggleComponent,
     TsAnimatedIconComponent,
-    TsProfileMenuComponent, TranslocoPipe,
-  ],
+    TsProfileMenuComponent],
   template: `
     <div class="ts-utility-bar">
       <!-- Navbar holds Theme toggle, Sign in / Profile, and More (Language lives inside More). -->

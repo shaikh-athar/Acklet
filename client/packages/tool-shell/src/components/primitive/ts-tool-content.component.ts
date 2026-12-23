@@ -12,7 +12,6 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-content',
   standalone: true,
@@ -25,7 +24,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     TsToolTileComponent,
     TsFaqComponent,
     TsRevealDirective,
-    TsHelpfulRatingRowComponent, TranslocoPipe
+    TsHelpfulRatingRowComponent
   ],
   template: `
     @if (tool(); as currentTool) {

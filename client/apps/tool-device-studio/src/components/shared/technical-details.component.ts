@@ -3,11 +3,10 @@ import { Component, input, signal, ChangeDetectionStrategy } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '@acklet/tool-shell';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-technical-details',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <details class="technical-details" #detailsEl [attr.open]="isOpen() ? '' : null" (click)="onDetailsClick($event, detailsEl)">

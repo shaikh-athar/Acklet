@@ -16,13 +16,12 @@ import { FooterComponent } from '../footer/footer';
 import { IconComponent } from '../icon/icon';
 import { gsap } from 'gsap';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export type ToolShellTier = 'tool' | 'info' | 'reference' | 'footer';
 
 @Component({
   selector: 'app-tool-shell',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   template: `
     <div class="acklet-shell-root" #shellRoot>
       <!-- ── Tool-Owned Floating Return Action (Projected from Tool) ── -->

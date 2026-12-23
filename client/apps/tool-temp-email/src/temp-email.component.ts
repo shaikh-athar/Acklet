@@ -10,7 +10,7 @@ import { CustomAddressModalComponent } from './components/custom-address-modal/c
 import { QrModalComponent } from './components/qr-modal/qr-modal.component';
 import { LinkPreviewModalComponent } from './components/link-preview-modal/link-preview-modal.component';
 import { WipeDataModalComponent } from './components/wipe-data-modal/wipe-data-modal.component';
-import { TsIconComponent, ToolI18nService, ToastService } from '@acklet/tool-shell';
+import { ToolI18nService, ToastService } from '@acklet/tool-shell';
 import {
   OperationConfig,
   applyOperationSeoTags,
@@ -31,8 +31,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     CustomAddressModalComponent,
     QrModalComponent,
     LinkPreviewModalComponent,
-    WipeDataModalComponent,
-    TsIconComponent, TranslocoPipe
+    WipeDataModalComponent, TranslocoPipe
   ],
   templateUrl: './temp-email.component.html',
   styleUrls: ['./temp-email.component.css']

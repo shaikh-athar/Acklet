@@ -6,11 +6,10 @@ import { ToolI18nService, ToolLayoutComponent, ToolShellConfig } from '@acklet/t
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
 import { ImageCompressorComponent } from '../image-compressor.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ToolLayoutComponent, ImageCompressorComponent, TranslocoPipe],
+  imports: [CommonModule, ToolLayoutComponent, ImageCompressorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-shell

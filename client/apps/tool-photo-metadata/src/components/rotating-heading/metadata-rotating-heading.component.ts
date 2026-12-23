@@ -18,7 +18,6 @@ import {
   PHOTO_METADATA_HERO_LINES,
 } from '../../config/hero-lines.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 interface LineSegments {
   before: string;
   highlight?: string;
@@ -28,7 +27,7 @@ interface LineSegments {
 @Component({
   selector: 'app-metadata-rotating-heading',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1

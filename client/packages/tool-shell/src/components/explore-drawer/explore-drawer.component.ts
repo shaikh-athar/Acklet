@@ -6,11 +6,10 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'lib-explore-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule, TsToolTileComponent, TranslocoPipe],
+  imports: [CommonModule, FormsModule, TsToolTileComponent],
   template: `
     @if (isOpen()) {
       <div 

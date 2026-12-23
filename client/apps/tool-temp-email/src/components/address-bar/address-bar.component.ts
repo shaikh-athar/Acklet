@@ -4,11 +4,10 @@ import { CommonModule } from '@angular/common';
 import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { MailAccount } from '../../models/temp-email.models';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-address-bar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   template: `
     <div class="address-bar-root" role="region" [attr.aria-label]="i18n.t('tempEmail.header.regionAria')">
       

@@ -16,7 +16,6 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface PresetChipItem {
   id: string;
   label: string;
@@ -29,7 +28,7 @@ export interface PresetChipItem {
 @Component({
   selector: 'ts-chip-grid',
   standalone: true,
-  imports: [CommonModule, TsTooltipDirective, TranslocoPipe],
+  imports: [CommonModule, TsTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (activeChips().length > 0) {

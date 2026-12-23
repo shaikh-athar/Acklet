@@ -10,7 +10,6 @@ import { ImageConverterV2Component } from '../image-converter-v2.component';
 import { TOOL_CONFIG } from '../tool.config';
 import { registerConverterI18n } from '../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -19,7 +18,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
     ToolLayoutComponent,
     ImageConverterToolComponent,
     DocumentConverterToolComponent,
-    ImageConverterV2Component, TranslocoPipe
+    ImageConverterV2Component
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

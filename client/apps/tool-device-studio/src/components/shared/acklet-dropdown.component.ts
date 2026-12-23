@@ -14,7 +14,6 @@ import { CommonModule } from '@angular/common';
 import { hasI18nKey } from '@acklet/shared';
 import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface DropdownOption {
   value: string;
   label: string;
@@ -28,7 +27,7 @@ export interface DropdownOption {
 @Component({
   selector: 'app-acklet-dropdown',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="acklet-dropdown-wrapper" [class.is-disabled]="disabled()" [class.is-open]="isOpen()">

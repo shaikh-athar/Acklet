@@ -31,11 +31,10 @@ import {
   SecondaryDrawerItemConfig,
 } from './ts-secondary-drawer.config';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-secondary-drawer',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, TsAnimatedIconComponent, TsToolTileComponent],
   template: `
     @if (auth.authNotice(); as notice) {
       <div

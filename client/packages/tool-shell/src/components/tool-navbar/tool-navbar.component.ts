@@ -7,11 +7,10 @@ import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'lib-tool-navbar',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   template: `
     <header class="tool-navbar-root">
       <div class="tool-navbar-inner">

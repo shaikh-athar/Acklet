@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 interface DetailRow {
   label: string;
   value: string;
@@ -13,7 +12,7 @@ interface DetailRow {
   selector: 'ts-tool-details',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   template: `
     @if (tool(); as currentTool) {
       <div class="ts-details-panel" role="region" [attr.aria-label]="i18n.t('shell.details.aria')">

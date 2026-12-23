@@ -19,11 +19,10 @@ import { AUDIO_CONVERTER_CONTENT } from '../config/audio-converter.content';
 import { AudioConverterStateService } from '../services/audio-converter-state.service';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-audio-converter-landing',
   standalone: true,
-  imports: [ToolHeroComponent, TranslocoPipe],
+  imports: [ToolHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ts-tool-hero

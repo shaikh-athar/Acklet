@@ -15,7 +15,6 @@ import { ToolI18nService, TsIconComponent } from '@acklet/tool-shell';
 import { DropdownManagerService } from '../../services/dropdown-manager.service';
 import { tc } from '../../services/compressor-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 export interface CustomSelectOption {
   value: string;
   label: string;
@@ -30,7 +29,7 @@ let nextCustomSelectId = 0;
 @Component({
   selector: 'app-custom-select',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

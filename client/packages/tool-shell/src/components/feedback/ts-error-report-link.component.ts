@@ -5,11 +5,10 @@ import { FEEDBACK_ENTRY_POINTS, FeedbackErrorCode } from '../../config/feedback.
 import { FeedbackContextService } from '../../services/feedback-context.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-error-report-link',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (feedbackCtx.isToolPage()) {

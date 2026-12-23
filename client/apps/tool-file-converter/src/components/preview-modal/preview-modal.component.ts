@@ -5,11 +5,10 @@ import { TsIconComponent, ToolI18nService } from '@acklet/tool-shell';
 import { ConversionJob } from '../../models/converter.models';
 import { formatConverterBytes, tfc } from '../../services/converter-i18n.util';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-preview-modal',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

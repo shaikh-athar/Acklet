@@ -2,11 +2,10 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tool-canvas',
   standalone: true,
-  imports: [CommonModule, TranslocoPipe],
+  imports: [CommonModule],
   template: `
     <div 
       class="ts-tool-canvas-root"
