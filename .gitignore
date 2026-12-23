@@ -79,8 +79,7 @@ __pycache__/
 site-packages/
 
 # Local ML Models (converted weights)
-models/
-**/models/
+/models/
 
 # ML ONNX model weights (downloaded/exported locally; see docs/07-operations/third-party-notices-and-licenses.md)
 server/acklet/models/*.onnx
