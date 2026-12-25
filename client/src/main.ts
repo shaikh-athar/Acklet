@@ -188,6 +188,26 @@ function bootstrapToolBySlug(slug: string): void {
         bootstrapWithAckletI18n(AppComponent, [provideRouter(translateFilesRoutes)])
       )
       .catch((err) => console.error('[Translate Files Bootstrap Error]', err));
+  } else if (slug === 'resume-builder') {
+    Promise.all([
+      import('../apps/tool-resume-builder/src/app/app.component'),
+      import('../apps/tool-resume-builder/src/routes'),
+      import('@angular/router'),
+    ])
+      .then(([{ AppComponent }, { resumeBuilderRoutes }, { provideRouter }]) =>
+        bootstrapWithAckletI18n(AppComponent, [provideRouter(resumeBuilderRoutes)])
+      )
+      .catch((err) => console.error('[Resume Builder Bootstrap Error]', err));
+  } else if (slug === 'resume-checker') {
+    Promise.all([
+      import('../apps/tool-resume-checker/src/app/app.component'),
+      import('../apps/tool-resume-checker/src/routes'),
+      import('@angular/router'),
+    ])
+      .then(([{ AppComponent }, { resumeCheckerRoutes }, { provideRouter }]) =>
+        bootstrapWithAckletI18n(AppComponent, [provideRouter(resumeCheckerRoutes)])
+      )
+      .catch((err) => console.error('[Resume ATS Checker Bootstrap Error]', err));
   } else {
     bootstrapNotFound();
   }

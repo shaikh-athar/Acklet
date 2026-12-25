@@ -4157,6 +4157,37 @@
         "description": "Coupez les marges PDF visuellement ou en mesurant avec précision et tournez les pages directement dans votre navigateur."
       },
       "hubDescription": "Couper visuellement les marges de la page PDF ou par taille et faire tourner les pages."
+    },
+    "resume-checker": {
+      "name": "Resume ATS Checker",
+      "sidebarLabel": "Resume ATS Checker",
+      "breadcrumbLabel": "Resume ATS Checker",
+      "shortDescription": "Check your PDF or DOCX resume for ATS score, missing items, and exact fixes.",
+      "hubDescription": "Upload a PDF or DOCX resume to get a free deterministic ATS score and full report.",
+      "description": "Upload a resume (PDF or DOCX up to 5 MB) to inspect what an ATS parser actually reads, get an overall score across Content, Structure, ATS Essentials, and Job Match, and see the top 5 highest-impact fixes.",
+      "about": "Resume ATS Checker runs completely in your browser using the same parser, 100-point rubric, stop-list, and synonym groups as the Acklet Resume Builder.\n\nNo files are stored on our servers, and there are no paywalls or locked report sections.",
+      "facts": [
+        {
+          "label": "Privacy",
+          "value": "Processed In Browser"
+        },
+        {
+          "label": "Formats",
+          "value": "PDF & DOCX (Max 5 MB)"
+        },
+        {
+          "label": "Scoring",
+          "value": "100-Pt Deterministic Rubric"
+        },
+        {
+          "label": "Access",
+          "value": "100% Free Report"
+        }
+      ],
+      "seo": {
+        "title": "Resume ATS Checker — Free Browser-Only ATS Score & Full Report | Acklet",
+        "description": "Check your PDF or DOCX resume in your browser for ATS compatibility, parsed text view, country standards, missing items, and job description keyword match."
+      }
     }
   },
   "suggestions": {
@@ -13375,6 +13406,92 @@
     },
     "report": {
       "phishingWarning": "Rapportez le lien si il contient du phishing, des logiciels malveillants ou du spam."
+    }
+  },
+  "resumeChecker": {
+    "appTitle": "Resume ATS Checker",
+    "appSubtitle": "Upload your PDF or DOCX resume to get an honest, deterministic ATS score and full report.",
+    "privacyNote": "Your file is processed in your browser. It is not stored on our servers.",
+    "input": {
+      "dropHeading": "Drop your resume PDF or DOCX here",
+      "dropSubtext": "Or choose a file from your device",
+      "dropButton": "Choose PDF or DOCX",
+      "dropLimits": "PDF or DOCX · Max 5 MB",
+      "dropAria": "Drop PDF or DOCX resume file here or press Enter to browse",
+      "selectedFile": "Selected file",
+      "removeFile": "Remove file",
+      "countryLabel": "Target country (optional)",
+      "countryAria": "Target country",
+      "jdLabel": "Target job description (optional)",
+      "jdPlaceholder": "Paste the job description here to unlock Job Match keyword scoring...",
+      "jdHint": "Optional. Used locally to match keywords and synonyms against your resume.",
+      "checkButton": "Check my resume",
+      "checkingButton": "Starting check..."
+    },
+    "analyze": {
+      "title": "Analyzing your resume",
+      "subtitle": "Running real browser checks on your file — no fake timers.",
+      "steps": {
+        "read": "Reading your resume",
+        "structure": "Checking structure",
+        "essentials": "Checking ATS essentials",
+        "content": "Checking content",
+        "jd": "Matching the job description",
+        "prepare": "Preparing your report"
+      },
+      "statusRunning": "Running...",
+      "statusDone": "Done",
+      "statusFailed": "Failed",
+      "statusPending": "Waiting",
+      "retryButton": "Retry check",
+      "backToUpload": "Choose another file",
+      "viewPartialReport": "View details",
+      "noFileMessage": "No resume file is loaded yet. Upload a PDF or DOCX first."
+    },
+    "report": {
+      "overallTitle": "Overall ATS Score",
+      "weightsLabel": "Score weights",
+      "subScoresTitle": "Sub-scores",
+      "addJdPrompt": "Add a job description to see this",
+      "addJdButton": "Paste job description",
+      "updateJdButton": "Update JD match",
+      "cancelJdButton": "Cancel",
+      "checkAnother": "Check another resume",
+      "downloadPdf": "Download report (PDF)",
+      "downloadingPdf": "Generating PDF...",
+      "copySummary": "Copy summary",
+      "copiedSummaryToast": "Copied report summary to clipboard.",
+      "improveTitle": "Top 5 improvements (biggest impact first)",
+      "improveSubtitle": "Fix these highest-point items first to raise your ATS score.",
+      "improveAllClear": "No major point deductions found. Your resume passes all core checks.",
+      "missingTitle": "Missing",
+      "missingSubtitle": "Items expected by your chosen country standard or target job description.",
+      "missingNone": "Nothing critical missing for the selected country standard.",
+      "detailsTitle": "Detailed results",
+      "whatWeFound": "What we found",
+      "whyItMatters": "Why it matters for ATS",
+      "exactFix": "Exact fix",
+      "jumpToPreview": "View in parsed text",
+      "matchedKeywords": "Matched keywords",
+      "missingKeywords": "Missing keywords",
+      "previewTitle": "Resume parse & preview",
+      "tabParsedText": "Parsed text",
+      "tabOriginalPreview": "Original preview",
+      "parsedTextHint": "Plain text extracted in ATS reading order.",
+      "originalPreviewLoading": "Rendering original pages in browser...",
+      "originalPreviewDocxNote": "DOCX original preview rendered cleanly from extracted document structure in your browser.",
+      "countryNotesTitle": "Country notes",
+      "sourceLinkLabel": "Source",
+      "rubricTitle": "Published scoring rubric (no AI, no randomness)",
+      "rubricToggleShow": "Show full rubric",
+      "rubricToggleHide": "Hide rubric",
+      "passCondition": "Pass",
+      "failCondition": "Fail",
+      "ocrBannerTitle": "OCR needed for scanned PDF",
+      "ocrFallbackScore": "N/A",
+      "pointsUnit": "pts",
+      "noReportTitle": "No analysis report ready",
+      "noReportSubtitle": "Upload a PDF or DOCX resume to run an ATS check."
     }
   }
 }

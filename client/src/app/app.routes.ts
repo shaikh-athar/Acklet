@@ -88,6 +88,12 @@ export const routes: Routes = [
   { path: 'translate-files', component: ToolsRedirectComponent },
   { path: 'translate-files/:sub', component: ToolsRedirectComponent },
   { path: 'file-translator', redirectTo: 'translate-files', pathMatch: 'full' },
+  { path: 'resume-builder', component: ToolsRedirectComponent },
+  { path: 'resume-builder/:sub', component: ToolsRedirectComponent },
+  { path: 'resume', redirectTo: 'resume-builder', pathMatch: 'full' },
+  { path: 'resume-checker', component: ToolsRedirectComponent },
+  { path: 'resume-checker/:sub', component: ToolsRedirectComponent },
+  { path: 'ats-checker', redirectTo: 'resume-checker', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

@@ -1096,6 +1096,125 @@
           "defaultConfiguration": "production"
         }
       }
+    },
+    "tool-resume-builder": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-resume-builder",
+      "sourceRoot": "apps/tool-resume-builder/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-resume-builder/src/main.ts",
+            "tsConfig": "apps/tool-resume-builder/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "apps/tool-resume-builder/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "4MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-resume-checker": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-resume-checker",
+      "sourceRoot": "apps/tool-resume-checker/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-resume-checker/src/main.ts",
+            "tsConfig": "apps/tool-resume-checker/tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "pdf.worker.min.mjs",
+                "input": "node_modules/pdfjs-dist/build",
+                "output": "assets/pdfjs"
+              }
+            ],
+            "styles": [
+              "apps/tool-resume-checker/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "4MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
     }
   }
 }

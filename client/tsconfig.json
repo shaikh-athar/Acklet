@@ -21,6 +21,7 @@
       "@acklet/tool-shell/helm/*": ["packages/tool-shell/src/helm/*"],
       "@acklet/shared": ["packages/shared/src/index.ts"],
       "@acklet/shared/i18n": ["packages/shared/src/i18n/index.ts"],
+      "@acklet/shared/resume": ["packages/shared/src/resume/index.ts"],
       "@acklet/icons": ["src/app/shared/icons/index.ts"],
       "shared/ui/*": ["packages/shared/src/ui/*"],
       "@spartan-ng/helm/*": ["src/app/shared/helm/*"]

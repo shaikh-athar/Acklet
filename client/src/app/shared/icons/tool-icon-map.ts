@@ -40,6 +40,8 @@ import { PdfSplitIconComponent } from './pdf-split-icon.component';
 import { PhotoMetadataIconComponent } from './photo-metadata-icon.component';
 import { TimezoneConverterIconComponent } from './timezone-converter-icon.component';
 import { TranslateFilesIconComponent } from './translate-files-icon.component';
+import { ResumeBuilderIconComponent } from './resume-builder-icon.component';
+import { ResumeCheckerIconComponent } from './resume-checker-icon.component';
 
 export type ToolIconCategory = 'Utilities' | 'Developer' | 'Design' | 'Diagnostics' | 'Security';
 
@@ -610,6 +612,28 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     source: 'ng-animated-icons',
     composedComponent: TranslateFilesIconComponent,
     aliases: ['file-translator'],
+  },
+  {
+    toolId: 'resume-builder',
+    displayName: 'Resume Builder',
+    category: 'Utilities',
+    baseIcon: 'FileUser',
+    compositionType: 'single',
+    accentColor: 'blue',
+    source: 'ng-animated-icons',
+    composedComponent: ResumeBuilderIconComponent,
+    aliases: ['resume', 'ats-resume-builder'],
+  },
+  {
+    toolId: 'resume-checker',
+    displayName: 'Resume ATS Checker',
+    category: 'Utilities',
+    baseIcon: 'FileCheck',
+    compositionType: 'single',
+    accentColor: 'teal',
+    source: 'composed-svg',
+    composedComponent: ResumeCheckerIconComponent,
+    aliases: ['ats-checker', 'resume-ats-checker'],
   },
 ];
 

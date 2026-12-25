@@ -124,6 +124,31 @@ describe('operations.config (Single Source of Truth & SEO)', () => {
     const qrSub = resolveOperationRouteFromPath('/qr-generator/view/abc123');
     expect(qrSub).toEqual({ kind: 'tool', toolSlug: 'qr-generator' });
 
+    expect(resolveOperationRouteFromPath('/resume-builder/input')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-builder/output')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-builder/cover-letter/new')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-builder/cover-letter/result')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-checker/analyze')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-checker',
+    });
+    expect(resolveOperationRouteFromPath('/resume-checker/report')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-checker',
+    });
+
     const unknownTool = resolveOperationRouteFromPath('/not-a-real-tool/compress-to-10kb');
     expect(unknownTool).toEqual({ kind: 'not-found' });
 

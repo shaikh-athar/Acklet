@@ -1,0 +1,214 @@
+{
+  "hero": {
+    "headlines": [
+      {
+        "text": "Build an ATS-friendly resume PDF.",
+        "highlight": "resume PDF."
+      },
+      {
+        "text": "Ready to craft your ATS-safe resume?",
+        "highlight": "ATS-safe resume?"
+      },
+      {
+        "text": "Single-column resumes that pass ATS.",
+        "highlight": "pass ATS."
+      },
+      {
+        "text": "Selectable text. Live ATS score.",
+        "highlight": "Live ATS score."
+      }
+    ],
+    "headlineIntervalMs": 3600,
+    "subtext": "Works with Classic, Modern, Tech, and Fresher layouts. 100% private in your browser.",
+    "primaryButtonLabel": "Start building",
+    "blankOptionLabel": "Start blank draft",
+    "sampleOptionLabel": "Try sample resume",
+    "previewOptionLabel": "Open saved preview"
+  },
+  "popularSection": {
+    "visible": true,
+    "heading": "POPULAR PRESETS",
+    "ariaLabel": "Popular resume templates and role presets",
+    "cycleIntervalMs": 4200,
+    "options": [
+      {
+        "id": "classic",
+        "templateId": "classic",
+        "accentId": "charcoal",
+        "name": "Classic Single Column",
+        "description": "Timeless serif layout with crisp dividers for corporate and formal roles.",
+        "visible": true,
+        "order": 1
+      },
+      {
+        "id": "modern",
+        "templateId": "modern",
+        "accentId": "navy",
+        "name": "Modern Minimal",
+        "description": "Clean sans-serif hierarchy with generous spacing and dark accent rule.",
+        "visible": true,
+        "order": 2
+      },
+      {
+        "id": "tech",
+        "templateId": "tech",
+        "accentId": "slate",
+        "suggestedRole": "Software Engineer",
+        "name": "Tech & Engineering",
+        "description": "Skills-forward layout highlighting stack, systems, and measurable impact.",
+        "visible": true,
+        "order": 3
+      },
+      {
+        "id": "fresher",
+        "templateId": "fresher",
+        "accentId": "navy",
+        "suggestedRole": "Software Engineer Intern",
+        "name": "Fresher & Graduate",
+        "description": "Education-first flow designed for students, interns, and entry-level roles.",
+        "visible": true,
+        "order": 4
+      },
+      {
+        "id": "product",
+        "templateId": "modern",
+        "accentId": "navy",
+        "suggestedRole": "Product Manager",
+        "name": "Product & Design",
+        "description": "Modern minimal flow tailored for product managers and UX designers.",
+        "visible": true,
+        "order": 5
+      },
+      {
+        "id": "data",
+        "templateId": "tech",
+        "accentId": "slate",
+        "suggestedRole": "Data Analyst",
+        "name": "Data & Analytics",
+        "description": "Structured skills and project impact layout for analysts and scientists.",
+        "visible": true,
+        "order": 6
+      },
+      {
+        "id": "frontend",
+        "templateId": "tech",
+        "accentId": "navy",
+        "suggestedRole": "Frontend Engineer",
+        "name": "Frontend Developer",
+        "description": "Highlights UI frameworks, performance gains, and shipped web products.",
+        "visible": true,
+        "order": 7
+      },
+      {
+        "id": "backend",
+        "templateId": "tech",
+        "accentId": "charcoal",
+        "suggestedRole": "Backend Engineer",
+        "name": "Backend & Cloud",
+        "description": "Emphasizes APIs, databases, distributed systems, and reliability metrics.",
+        "visible": true,
+        "order": 8
+      },
+      {
+        "id": "internship",
+        "templateId": "fresher",
+        "accentId": "slate",
+        "suggestedRole": "Summer Intern",
+        "name": "Student Internship",
+        "description": "Highlights coursework, academic projects, and campus leadership.",
+        "visible": true,
+        "order": 9
+      },
+      {
+        "id": "finance",
+        "templateId": "classic",
+        "accentId": "charcoal",
+        "suggestedRole": "Financial Analyst",
+        "name": "Finance & Audit",
+        "description": "Traditional serif format trusted by banking, audit, and consulting firms.",
+        "visible": true,
+        "order": 10
+      },
+      {
+        "id": "marketing",
+        "templateId": "modern",
+        "accentId": "forest",
+        "suggestedRole": "Growth Marketing Manager",
+        "name": "Marketing & Growth",
+        "description": "Clean layout built for campaign ROI, funnel, and brand metrics.",
+        "visible": true,
+        "order": 11
+      },
+      {
+        "id": "operations",
+        "templateId": "modern",
+        "accentId": "slate",
+        "suggestedRole": "Operations Manager",
+        "name": "Operations & Logistics",
+        "description": "Clear single-column layout focused on efficiency and cost savings.",
+        "visible": true,
+        "order": 12
+      },
+      {
+        "id": "sales",
+        "templateId": "modern",
+        "accentId": "navy",
+        "suggestedRole": "Account Executive",
+        "name": "Sales & Accounts",
+        "description": "Highlights quota attainment, pipeline growth, and enterprise wins.",
+        "visible": true,
+        "order": 13
+      },
+      {
+        "id": "switcher",
+        "templateId": "modern",
+        "accentId": "charcoal",
+        "suggestedRole": "Business Analyst",
+        "name": "Career Switcher",
+        "description": "Bridges transferable achievements with newly acquired domain skills.",
+        "visible": true,
+        "order": 14
+      },
+      {
+        "id": "executive",
+        "templateId": "classic",
+        "accentId": "burgundy",
+        "suggestedRole": "Director of Engineering",
+        "name": "Executive & Leadership",
+        "description": "Authoritative 1–2 page format for senior directors and VP applicants.",
+        "visible": true,
+        "order": 15
+      },
+      {
+        "id": "academic",
+        "templateId": "classic",
+        "accentId": "charcoal",
+        "suggestedRole": "Research Associate",
+        "name": "Academic & Research",
+        "description": "Structured layout for publications, labs, teaching, and grants.",
+        "visible": true,
+        "order": 16
+      },
+      {
+        "id": "healthcare",
+        "templateId": "classic",
+        "accentId": "navy",
+        "suggestedRole": "Clinical Coordinator",
+        "name": "Healthcare & Clinical",
+        "description": "Clear section order for licenses, rotations, and patient care.",
+        "visible": true,
+        "order": 17
+      },
+      {
+        "id": "legal",
+        "templateId": "classic",
+        "accentId": "charcoal",
+        "suggestedRole": "Legal Counsel",
+        "name": "Legal & Compliance",
+        "description": "Crisp serif layout tailored for bar admissions, counsel, and policy roles.",
+        "visible": true,
+        "order": 18
+      }
+    ]
+  }
+}

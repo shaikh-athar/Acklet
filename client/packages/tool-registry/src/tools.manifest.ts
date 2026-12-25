@@ -26,6 +26,8 @@ import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 import { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 import { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 import { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+import { RESUME_BUILDER_MANIFEST } from './manifests/resume-builder.manifest';
+import { RESUME_CHECKER_MANIFEST } from './manifests/resume-checker.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -53,6 +55,8 @@ export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 export { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 export { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 export { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+export { RESUME_BUILDER_MANIFEST } from './manifests/resume-builder.manifest';
+export { RESUME_CHECKER_MANIFEST } from './manifests/resume-checker.manifest';
 
 export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
   id: 'urlshortener',
@@ -157,6 +161,12 @@ export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'translate-files': TRANSLATE_FILES_MANIFEST,
   'file-translator': TRANSLATE_FILES_MANIFEST,
+  'resume-builder': RESUME_BUILDER_MANIFEST,
+  'resume': RESUME_BUILDER_MANIFEST,
+  'ats-resume-builder': RESUME_BUILDER_MANIFEST,
+  'resume-checker': RESUME_CHECKER_MANIFEST,
+  'ats-checker': RESUME_CHECKER_MANIFEST,
+  'resume-ats-checker': RESUME_CHECKER_MANIFEST,
   'audio-trimmer': AUDIO_TRIMMER_MANIFEST,
   'audio-converter': AUDIO_CONVERTER_MANIFEST,
   'trim-audio': AUDIO_TRIMMER_MANIFEST,

@@ -1,0 +1,55 @@
+// packages/tool-registry/src/manifests/resume-checker.manifest.ts
+import type { ToolRegistryItem } from '../models';
+import { BLUE_ACCENT } from '../accent-presets';
+
+export const RESUME_CHECKER_MANIFEST: ToolRegistryItem = {
+  id: 'resume-checker',
+  name: 'tools.resume-checker.name',
+  sidebarLabel: 'tools.resume-checker.sidebarLabel',
+  breadcrumbLabel: 'tools.resume-checker.breadcrumbLabel',
+  slug: 'resume-checker',
+  category: 'Documents',
+  categorySlug: 'documents',
+  shortDescription: 'tools.resume-checker.shortDescription',
+  about: 'tools.resume-checker.about',
+  description: 'tools.resume-checker.description',
+  icon: 'shield-check',
+  version: '1.0.0',
+  status: 'live',
+  badge: 'new',
+  featured: true,
+  order: 13,
+  subdomain: 'resume-checker',
+  executionMode: 'browser',
+  layout: 'fullBleed',
+  addedAt: '2026-12-26',
+  updatedAt: '2026-12-26',
+  accent: 'blue',
+  accentHue: 217,
+  supports: ['shield-check', 'zap', 'file-text'],
+  capabilities: {
+    accepts: ['pdf', 'file-any'],
+    produces: ['pdf', 'text'],
+    tags: ['resume', 'ats', 'checker', 'score', 'cv', 'pdf', 'docx'],
+    intent: 'inspect',
+  },
+  theme: {
+    accent: BLUE_ACCENT,
+    radius: '16px',
+    density: 'default',
+    surfaceStyle: 'solid',
+  },
+  facts: [
+    { label: 'tools.resume-checker.facts.0.label', value: 'tools.resume-checker.facts.0.value' },
+    { label: 'tools.resume-checker.facts.1.label', value: 'tools.resume-checker.facts.1.value' },
+    { label: 'tools.resume-checker.facts.2.label', value: 'tools.resume-checker.facts.2.value' },
+    { label: 'tools.resume-checker.facts.3.label', value: 'tools.resume-checker.facts.3.value' },
+  ],
+  related: ['resume-builder', 'pdf-compress', 'clipboard'],
+  suggestedTools: ['resume-builder', 'pdf-compress', 'clipboard'],
+  seo: {
+    title: 'tools.resume-checker.seo.title',
+    description: 'tools.resume-checker.seo.description',
+    keywords: ['resume ats checker', 'ats score', 'resume scanner', 'cv checker', 'ats parser'],
+  },
+};

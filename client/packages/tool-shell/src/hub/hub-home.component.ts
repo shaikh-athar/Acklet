@@ -14,7 +14,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { getAllTools, ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolUrl, matchOperationSearch, OperationSearchDecision, tKey } from '@acklet/shared';
+import { getToolUrl, matchOperationSearch, tKey } from '@acklet/shared';
 import { getCategoryAccent, resolveToolIconEntry } from '@acklet/icons';
 import { TsIconComponent } from '../components/icon/ts-icon.component';
 import { TsPillTabsComponent, PillTabItem } from '../components/primitive/ts-pill-tabs.component';
@@ -176,26 +176,6 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
               </div>
             </div>
           </div>
-
-          @if (debouncedQuery().trim() && operationDecision().matches.length > 0) {
-            <div class="hub-op-suggestions" role="region" [attr.aria-label]="t('shell.hub.matchingOperationsAria', 'Matching operations')">
-              <span class="hub-op-suggest-label">
-                {{ operationDecision().outcome === 'disambiguate' ? t('shell.hub.chooseMatchingTask', 'Choose matching task:') : t('shell.hub.directTask', 'Direct task:') }}
-              </span>
-              <div class="hub-op-chips">
-                @for (item of operationDecision().matches; track item.operation.id) {
-                  <a
-                    class="hub-op-chip"
-                    [href]="item.url"
-                    [title]="item.operation.title"
-                  >
-                    <ts-icon name="arrow-right" [size]="12" />
-                    <span>{{ item.operation.h1 }}</span>
-                  </a>
-                }
-              </div>
-            </div>
-          }
 
           <!-- 4. One Tab Row Only (Segmented Pill Tabs) + Small Result Count with Fade Swap -->
           <div class="hub-tabs-row">
@@ -623,57 +603,6 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       background: #27272A;
       border-color: rgba(255, 255, 255, 0.1);
       color: var(--text-muted, #A1A1AA);
-    }
-
-    .hub-op-suggestions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .hub-op-suggest-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted, #71717A);
-    }
-
-    .hub-op-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .hub-op-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      text-decoration: none;
-      color: var(--text, #18181B);
-      background: var(--surface, #FFFFFF);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-      transition: border-color 140ms ease, background-color 140ms ease;
-    }
-
-    .hub-op-chip:hover {
-      background: var(--surface-hover, #F4F4F5);
-      border-color: var(--border-strong, rgba(0, 0, 0, 0.18));
-    }
-
-    :host-context([data-theme="dark"]) .hub-op-chip {
-      color: var(--text, #FCFCFC);
-      background: var(--surface, #18181B);
-      border-color: var(--border, rgba(255, 255, 255, 0.1));
-    }
-
-    :host-context([data-theme="dark"]) .hub-op-chip:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.2);
     }
 
     /* Tabs Row */
@@ -1357,9 +1286,6 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   // Query & Tab state
   readonly searchQuery = signal<string>('');
-  readonly operationDecision = computed<OperationSearchDecision>(() =>
-    matchOperationSearch(this.debouncedQuery(), { maxDisambiguate: 5 }),
-  );
   readonly debouncedQuery = signal<string>('');
   readonly activeTab = signal<string>('all');
   readonly searchVersion = signal<number>(0);

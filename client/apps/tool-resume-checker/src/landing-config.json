@@ -1,0 +1,83 @@
+{
+  "hero": {
+    "headlines": [
+      {
+        "text": "Check your resume's ATS score.",
+        "highlight": "ATS score."
+      },
+      {
+        "text": "See what an ATS reads.",
+        "highlight": "ATS reads."
+      },
+      {
+        "text": "Fix missing resume details fast.",
+        "highlight": "missing resume details"
+      },
+      {
+        "text": "Honest ATS checks in your browser.",
+        "highlight": "in your browser."
+      }
+    ],
+    "headlineIntervalMs": 3600,
+    "subtext": "Upload a PDF or DOCX (max 5 MB) for a deterministic score, missing items, and top 5 fixes.",
+    "privacyNote": "Your file is processed in your browser. It is not stored on our servers.",
+    "primaryButtonLabel": "Choose PDF or DOCX"
+  },
+  "popularSection": {
+    "visible": true,
+    "heading": "POPULAR CHECKS",
+    "ariaLabel": "Popular country standards and ATS check presets",
+    "cycleIntervalMs": 4200,
+    "options": [
+      {
+        "id": "us-check",
+        "country": "US",
+        "name": "US Resume Check",
+        "description": "US Letter length, Month Year dates, and photo-free ATS rules.",
+        "visible": true,
+        "order": 1
+      },
+      {
+        "id": "uk-check",
+        "country": "GB",
+        "name": "UK CV Check",
+        "description": "A4 2-page standard, phone check, and UK CV headings.",
+        "visible": true,
+        "order": 2
+      },
+      {
+        "id": "in-check",
+        "country": "IN",
+        "name": "India Resume Check",
+        "description": "A4 format, phone and city checks, and ATS-safe structure.",
+        "visible": true,
+        "order": 3
+      },
+      {
+        "id": "de-check",
+        "country": "DE",
+        "name": "Germany Lebenslauf",
+        "description": "A4 format, MM/YYYY dates, and 1–2 page German norms.",
+        "visible": true,
+        "order": 4
+      },
+      {
+        "id": "jp-check",
+        "country": "JP",
+        "name": "Japan Tech CV",
+        "description": "A4 format, YYYY/MM dates, and Rirekisho vs Tech CV rules.",
+        "visible": true,
+        "order": 5
+      },
+      {
+        "id": "jd-check",
+        "country": "US",
+        "focusJd": true,
+        "name": "Match a Job Description",
+        "description": "Upload your resume, then paste a target JD for keyword matching.",
+        "visible": true,
+        "order": 6
+      }
+    ]
+  }
+}

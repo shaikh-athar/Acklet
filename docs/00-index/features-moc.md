@@ -47,6 +47,8 @@ tags:
 | **QR Generator** | `qr` (`qr-generator`) | `qr.acklet.com` | `tool-qr-generator` | `hybrid` | [[02-features/qr-generator/README]], [[02-features/qr-generator/description]], [[02-features/qr-generator/feature]], [[02-features/qr-generator/UI_REFERENCE]], [[02-features/qr-generator/LEGEND]], [[02-features/qr-generator/temporary-qr-codes]] |
 | **Temp Email** | `temp-email` (`temp-mail`, `mail`, `tempmail`) | `temp-email.acklet.com` | `tool-temp-email` | `browser` | [[02-features/temp-email/README]], [[02-features/temp-email/2-Implementation/service-design]] |
 | **Time Zone Converter** | `timezone-converter` (`timezone`, `tz`) | `timezone-converter.acklet.com` | `tool-timezone-converter` | `browser` | [[02-features/timezone-converter/README]] |
+| **Resume Builder** | `resume-builder` (`resume`, `ats-resume-builder`) | `tools.acklet.com/resume-builder` | `tool-resume-builder` | `browser` | [[resume-builder/ats-rubric]], [[resume-builder/country-standards]], [[resume-builder/ats-crosscheck]] |
+| **Resume ATS Checker** | `resume-checker` (`ats-checker`, `resume-ats-checker`) | `tools.acklet.com/resume-checker` (`resume-checker.*` -> 301) | `tool-resume-checker` | `browser` | [[02-features/resume-checker/README]], [[02-features/resume-checker/rubric]] |
 | **Translate Files** | `translate-files` (`file-translator`) | `tools.acklet.com/translate-files` (`translate-files.*` -> 301) | `tool-translate-files` | `cloud` | [[02-features/translate-files/README]], [[02-features/translate-files/merge-report]] |
 | **URL Shortener** | `urlshortener` (`short`) | `urlshortener.acklet.com` | `tool-urlshortener` | `hybrid` | [[02-features/url-shortener/README]], [[02-features/url-shortener/dev-notes]], [[02-features/url-shortener/2-Implementation/service-design]] |
 | **Watermark Remover** | `watermark-remover` (`watermark`) | `tools.acklet.com/watermark-remover` | `tool-watermark-remover` | `cloud` | [[02-features/watermark-remover/README]] |
@@ -60,7 +62,7 @@ tags:
 ## 4. What We Have Done
 - `2026-12-09` — Indexed all 17 active feature folders (including previously unvaulted root tools and newly added `timezone-converter`).
 - `2026-12-17` — Added `translate-files` (`tool-translate-files`, `[[02-features/translate-files/README]]`) to the live tool catalog.
-- `2026-12-20` — Merged `origin/develop` into `tools/Watermark&BGRemover`: standardized `tools.acklet.com/<slug>` URLs, added `background-remover` + `watermark-remover`, and removed AirVault runtime code/config/tests while preserving Flyway history `V31`–`V50`.
+- `2026-12-26` — Added `resume-checker` (`tool-resume-checker`, `[[02-features/resume-checker/README]]`, `[[02-features/resume-checker/rubric]]`) and `resume-builder` to the live tool catalog.
 
 ## 5. What Remains
 - Keep sub-file links and registry aliases aligned as new tools or sub-features ship.
@@ -81,4 +83,4 @@ tags:
 | 2026-12-20 | Updated Translate Files entry to `tools.acklet.com/translate-files` and linked merge report after `origin/develop` merge + AirVault code removal | Post-merge platform alignment | `00-index/features-moc.md` | Restore `translate-files.acklet.com` row |
 | 2026-12-17 | Added Translate Files to Features MOC | New `tool-translate-files` feature | `00-index/features-moc.md` | Remove `translate-files` row from table |
 | 2026-12-09 | Created unified Features MOC covering all 20 live tools | Phase 2 vault restructuring | `00-index/features-moc.md` | Restore `08-archive/platform/legacy-tools-readme.md` |
-| 2026-12-20 | Updated catalog count (`23` live tools), `tools.acklet.com` origins for Background/Watermark Remover, and full AirVault code removal note | Post-merge platform synchronization | `docs/00-index/features-moc.md` | Revert `features-moc.md` row and counts |
+| 2026-12-26 | Added `resume-builder` and `resume-checker` entries to Features MOC | New Resume ATS Checker & Resume Builder alignment | `00-index/features-moc.md` | Remove `resume-builder` and `resume-checker` rows |
