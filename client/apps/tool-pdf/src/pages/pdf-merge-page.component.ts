@@ -314,6 +314,8 @@ export interface MergeFileItem extends ValidatedPdfEntry {
               completedIntent: 'edit'
             }"
             [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+            [outputFile]="suggestionOutputBlob()"
+            [outputFilename]="res.outputFileName"
           />
         </section>
       } @else if (pickingTarget(); as pick) {
@@ -936,6 +938,10 @@ export class PdfMergePageComponent implements OnInit, OnDestroy {
   }
 
   readonly result = signal<MergeServiceResult | null>(null);
+  readonly suggestionOutputBlob = computed(() => {
+    const r = this.result();
+    return r ? new Blob([new Uint8Array(r.bytes)], { type: 'application/pdf' }) : null;
+  });
   readonly mergedThumbnailUrl = signal<string | null>(null);
   readonly outputFilenameInput = signal<string>('merged.pdf');
   readonly hasDownloaded = signal<boolean>(false);

@@ -5,15 +5,25 @@ export type ToolBadgeType = 'new' | 'beta' | 'updated';
 export type ToolLayoutMode = 'standard' | 'fullBleed';
 
 export type ToolArtifactType =
-  | 'pdf'
-  | 'image'
-  | 'audio'
   | 'video'
+  | 'gif'
+  | 'image'
+  | 'png'
+  | 'jpeg'
+  | 'webp'
+  | 'avif'
+  | 'heic'
+  | 'audio'
+  | 'pdf'
   | 'text'
-  | 'url'
+  | 'clipboard-item'
   | 'color'
+  | 'url'
+  | 'code'
   | 'file-any'
   | 'none';
+
+export type ToolWorkflowRole = 'source' | 'transform' | 'sink';
 
 export type ToolIntent =
   | 'compress'
@@ -27,6 +37,9 @@ export type ToolIntent =
 export interface ToolCapabilities {
   accepts: readonly ToolArtifactType[];
   produces: readonly ToolArtifactType[];
+  operations: readonly string[];
+  workflowRole: readonly ToolWorkflowRole[];
+  sourceHints: readonly string[];
   tags: readonly string[];
   intent?: ToolIntent;
 }

@@ -24,8 +24,11 @@ export const TIMEZONE_CONVERTER_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['text'],
     produces: ['text', 'url', 'file-any'],
+    operations: ['convert', 'schedule', 'copy'],
+    workflowRole: ['source', 'transform'],
+    sourceHints: ['Convert meeting times across global zones and export calendar invites'],
     tags: ['timezone', 'time', 'meeting', 'schedule', 'convert'],
-    intent: 'convert'
+    intent: 'convert',
   },
   addedAt: '2026-12-07',
   updatedAt: '2026-12-07',

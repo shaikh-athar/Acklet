@@ -1,9 +1,17 @@
 // packages/tool-shell/src/components/tool-suite/tool-info-tabs.component.ts
 import { Component, ChangeDetectionStrategy, computed, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ToolFaq, ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
+import {
+  ToolFaq,
+  ToolRegistryItem,
+  buildWorkflowGraph,
+  getAllTools,
+  groupWorkflowTargetsByRole,
+} from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { ToolI18nService } from '../../services/tool-i18n.service';
+import { EcosystemSessionService } from '../../services/ecosystem-session.service';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
 import { HlmBadgeImports } from '../../helm/badge';
 import { HlmItemImports } from '../../helm/item';
 import { TsIconComponent } from '../icon/ts-icon.component';
@@ -112,8 +120,8 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
           </section>
         }
 
-        <!-- 4. Related / Suggested Tools Section -->
-        @if (showSection('related') && relatedTools().length > 0) {
+        <!-- 4. Related / Suggested Tools Section (Grouped by Workflow Role) -->
+        @if (showSection('related') && relatedRoleGroups().length > 0) {
           <section
             id="related"
             class="ts-info-section"
@@ -121,27 +129,35 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
             [attr.aria-label]="i18n.t('aboutPanel.relatedTools')"
           >
             <h2 class="ts-info-title">{{ i18n.t('aboutPanel.relatedTools') }}</h2>
-            <div class="ts-related-grid" role="list">
-              @for (relTool of relatedTools(); track relTool.slug) {
-                <a
-                  [href]="buildToolUrl(relTool.slug)"
-                  class="ts-related-link"
-                  role="listitem"
-                  [attr.aria-label]="i18n.resolveToolName(relTool)"
-                >
-                  <hlm-item variant="outline" class="ts-related-item-card">
-                    <hlm-item-media>
-                      <ts-icon [name]="relTool.icon" [size]="22" class="ts-related-icon" />
-                    </hlm-item-media>
-                    <hlm-item-content>
-                      <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
-                      <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
-                    </hlm-item-content>
-                    <hlm-item-actions>
-                      <ts-icon name="arrow-up-right" [size]="16" class="ts-related-arrow" />
-                    </hlm-item-actions>
-                  </hlm-item>
-                </a>
+            <div class="ts-related-role-groups">
+              @for (group of relatedRoleGroups(); track group.role) {
+                <div class="ts-related-role-group">
+                  <h3 class="ts-related-role-heading">{{ group.label }}</h3>
+                  <div class="ts-related-grid" role="list">
+                    @for (relTool of group.tools; track relTool.slug) {
+                      <a
+                        [href]="buildToolUrl(relTool.slug)"
+                        class="ts-related-link"
+                        role="listitem"
+                        [attr.aria-label]="i18n.resolveToolName(relTool)"
+                        (click)="onRelatedClick($event, relTool)"
+                      >
+                        <hlm-item variant="outline" class="ts-related-item-card">
+                          <hlm-item-media>
+                            <ts-icon [name]="relTool.icon" [size]="22" class="ts-related-icon" />
+                          </hlm-item-media>
+                          <hlm-item-content>
+                            <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
+                            <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
+                          </hlm-item-content>
+                          <hlm-item-actions>
+                            <ts-icon name="arrow-up-right" [size]="16" class="ts-related-arrow" />
+                          </hlm-item-actions>
+                        </hlm-item>
+                      </a>
+                    }
+                  </div>
+                </div>
               }
             </div>
           </section>
@@ -314,6 +330,27 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
       color: #CBD5E1;
     }
 
+    .ts-related-role-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ts-related-role-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ts-related-role-heading {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3, #6B7280);
+      margin: 0;
+    }
+
     .ts-related-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -377,6 +414,8 @@ export type ToolInfoTabId = 'tool' | 'about' | 'how-to-use' | 'faq' | 'related';
 })
 export class ToolInfoTabsComponent {
   readonly i18n = inject(ToolI18nService);
+  private readonly ecoSession = inject(EcosystemSessionService, { optional: true });
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   readonly tool = input<ToolRegistryItem | null>(null);
   readonly activeTab = input<ToolInfoTabId>('tool');
   readonly compactTabMode = input<boolean>(false);
@@ -428,15 +467,40 @@ export class ToolInfoTabsComponent {
     return [...this.i18n.resolveToolArray<ToolFaq>(t.slug, 'faqs', t.faqs || [])];
   });
 
-  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
-    const t = this.tool();
-    if (!t) return [];
-    const slugs = t.related?.length ? t.related : (t.suggestedTools || []);
-    const all = getAllTools();
-    return slugs
-      .map(slug => all.find(item => item.slug === slug || item.id === slug))
-      .filter((item): item is ToolRegistryItem => Boolean(item) && item!.slug !== t.slug);
+  readonly relatedRoleGroups = computed<
+    readonly { role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }[]
+  >(() => {
+    this.i18n.locale();
+    const current = this.tool();
+    if (!current) return [];
+
+    const grouped = this.ecoSession
+      ? this.ecoSession.getGroupedRelatedTools(current.slug)
+      : groupWorkflowTargetsByRole(current.slug, buildWorkflowGraph(getAllTools()));
+
+    const out: Array<{ role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }> = [];
+    if (grouped.transform.length > 0) {
+      out.push({ role: 'transform', label: this.i18n.t('aboutPanel.roleTransform') || 'Transform', tools: grouped.transform });
+    }
+    if (grouped.sink.length > 0) {
+      out.push({ role: 'sink', label: this.i18n.t('aboutPanel.roleSink') || 'Sink', tools: grouped.sink });
+    }
+    if (grouped.source.length > 0) {
+      out.push({ role: 'source', label: this.i18n.t('aboutPanel.roleSource') || 'Source', tools: grouped.source });
+    }
+    return out;
   });
+
+  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+    return this.relatedRoleGroups().flatMap((g) => g.tools);
+  });
+
+  onRelatedClick(event: Event, relTool: ToolRegistryItem): void {
+    if (this.ecoNav?.hasSpaHost()) {
+      event.preventDefault();
+      this.ecoNav.navigateToTool(relTool.slug, this.buildToolUrl(relTool.slug));
+    }
+  }
 
   showSection(sectionId: Exclude<ToolInfoTabId, 'tool'>): boolean {
     if (!this.compactTabMode()) return true;

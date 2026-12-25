@@ -227,6 +227,7 @@
       "emptySearchQueryDesc": "No tools match \"{{query}}\". Try another search keyword.",
       "emptySearchTitle": "No tools found",
       "filterToolsAria": "Filter tools",
+      "popularWorkflows": "Popular workflows",
       "heading": "Tools",
       "matchingOperationsAria": "Matching operations",
       "removeFavoriteAria": "Remove {{name}} from favorites",
@@ -641,7 +642,10 @@
     "howToSubtitle": "Follow these quick steps to get started immediately.",
     "faqHeading": "Frequently Asked Questions",
     "relatedTools": "Related Tools",
-    "relatedSubtitle": "Explore complementary tools curated for this workflow.",
+    "relatedSubtitle": "Explore complementary tools grouped by workflow role.",
+    "roleSource": "Source",
+    "roleTransform": "Transform",
+    "roleSink": "Sink",
     "aboutTool": "About {{name}}"
   },
   "tempEmail": {
@@ -4162,6 +4166,7 @@
   "suggestions": {
     "heading": "Suggested next step",
     "regionAria": "Suggested next steps",
+    "tryIt": "Try it",
     "hideAction": "Hide suggestions",
     "dismissAria": "Dismiss {{name}} suggestion",
     "whyThis": "Why this?",

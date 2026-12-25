@@ -22,10 +22,13 @@ export const FILE_CONVERTER_MANIFEST: ToolRegistryItem = {
   order: 6,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['pdf', 'image', 'text', 'file-any'],
-    produces: ['pdf', 'image', 'text', 'file-any'],
+    accepts: ['pdf', 'image', 'png', 'jpeg', 'webp', 'avif', 'heic', 'text', 'code', 'file-any'],
+    produces: ['pdf', 'image', 'png', 'jpeg', 'webp', 'avif', 'text', 'file-any'],
+    operations: ['convert', 'export'],
+    workflowRole: ['transform'],
+    sourceHints: ['Convert your file into another document, image, or data format'],
     tags: ['convert', 'document', 'spreadsheet', 'export', 'format'],
-    intent: 'convert'
+    intent: 'convert',
   },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',
@@ -150,10 +153,13 @@ export const IMAGE_CONVERTER_MANIFEST: ToolRegistryItem = {
   order: 8,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image', 'pdf'],
+    accepts: ['image', 'png', 'jpeg', 'webp', 'avif', 'heic', 'gif'],
+    produces: ['image', 'png', 'jpeg', 'webp', 'avif', 'gif', 'pdf'],
+    operations: ['convert', 'resize', 'quality'],
+    workflowRole: ['transform'],
+    sourceHints: ['Convert image format to WebP, PNG, JPG, AVIF, or PDF'],
     tags: ['image', 'convert', 'format', 'resize', 'webp', 'png', 'jpg'],
-    intent: 'convert'
+    intent: 'convert',
   },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',

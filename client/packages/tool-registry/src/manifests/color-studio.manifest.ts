@@ -20,10 +20,13 @@ export const COLOR_STUDIO_MANIFEST: ToolRegistryItem = {
   executionMode: 'browser',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['color', 'image'],
-    produces: ['color', 'text', 'image'],
+    accepts: ['color', 'image', 'png', 'jpeg', 'webp'],
+    produces: ['color', 'code', 'text', 'image', 'png'],
+    operations: ['pick-color', 'extract-color', 'generate-palette', 'check-contrast', 'generate-gradient'],
+    workflowRole: ['source', 'transform'],
+    sourceHints: ['Inspect and extract brand color palettes or WCAG contrast'],
     tags: ['color', 'palette', 'contrast', 'gradient', 'wcag', 'extract'],
-    intent: 'inspect'
+    intent: 'inspect',
   },
   addedAt: '2026-11-08',
   updatedAt: '2026-11-09',

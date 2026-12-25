@@ -52,6 +52,10 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             [class]="'ts-toast-item type-' + t.type"
             [class.is-leaving]="t.leaving"
             [attr.role]="t.type === 'error' ? 'alert' : 'status'"
+            (mouseenter)="toastService.pause(t.id)"
+            (mouseleave)="toastService.resume(t.id)"
+            (focusin)="toastService.pause(t.id)"
+            (focusout)="onToastFocusOut($event, t.id)"
           >
             <div class="ts-toast-icon" aria-hidden="true">
               @if (t.type === 'success') {
@@ -90,14 +94,6 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             >
               <ts-icon name="x" [size]="13" />
             </button>
-
-            @if (t.durationMs > 0 && !t.leaving) {
-              <span
-                class="ts-toast-timer-bar"
-                [style.animation-duration.ms]="t.durationMs"
-                aria-hidden="true"
-              ></span>
-            }
           </div>
         }
       </div>
@@ -219,7 +215,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       gap: 10px;
       min-width: 248px;
       max-width: 100%;
-      padding: 11px 12px 13px 14px;
+      padding: 12px 12px 12px 14px;
       background: var(--ts-surface-raised, #ffffff);
       color: var(--text, #0f172a);
       border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
@@ -358,26 +354,6 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       background: rgba(255, 255, 255, 0.1);
     }
 
-    .ts-toast-timer-bar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2.5px;
-      transform-origin: left center;
-      background: var(--accent, #2563eb);
-      opacity: 0.55;
-      animation: tsToastProgress linear forwards;
-    }
-
-    :host-context([dir="rtl"]) .ts-toast-timer-bar {
-      transform-origin: right center;
-    }
-
-    .ts-toast-item.type-success .ts-toast-timer-bar { background: #10b981; }
-    .ts-toast-item.type-error .ts-toast-timer-bar { background: #ef4444; }
-    .ts-toast-item.type-warning .ts-toast-timer-bar { background: #f59e0b; }
-
     @keyframes tsTrayBarIn {
       from {
         opacity: 0;
@@ -432,11 +408,6 @@ import { TsIconComponent } from '../icon/ts-icon.component';
       }
     }
 
-    @keyframes tsToastProgress {
-      from { transform: scaleX(1); }
-      to { transform: scaleX(0); }
-    }
-
     @media (max-width: 640px) {
       .ts-toast-stack {
         right: 12px;
@@ -457,8 +428,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
     @media (prefers-reduced-motion: reduce) {
       .ts-toast-tray-bar,
       .ts-toast-item,
-      .ts-toast-item.is-leaving,
-      .ts-toast-timer-bar {
+      .ts-toast-item.is-leaving {
         animation: none !important;
       }
     }
@@ -467,6 +437,13 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 export class ToastContainerComponent {
   readonly toastService = inject(ToastService);
   readonly toastZIndex = TOAST_Z_INDEX;
+
+  onToastFocusOut(event: FocusEvent, id: string): void {
+    const cur = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (cur && next && cur.contains(next)) return;
+    this.toastService.resume(id);
+  }
 
   runAction(item: ToastItem): void {
     try {

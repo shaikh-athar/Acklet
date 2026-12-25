@@ -21,10 +21,13 @@ export const IMAGE_COMPRESSOR_MANIFEST: ToolRegistryItem = {
   order: 9,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image'],
+    accepts: ['image', 'png', 'jpeg', 'webp', 'avif', 'gif'],
+    produces: ['image', 'png', 'jpeg', 'webp', 'avif'],
+    operations: ['compress', 'optimize', 'resize'],
+    workflowRole: ['transform'],
+    sourceHints: ['Compress image or GIF file size with high visual quality'],
     tags: ['image', 'compress', 'optimize', 'shrink', 'size'],
-    intent: 'compress'
+    intent: 'compress',
   },
   addedAt: '2026-11-11',
   updatedAt: '2026-11-11',

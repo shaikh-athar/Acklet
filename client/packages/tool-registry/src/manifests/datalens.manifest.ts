@@ -20,10 +20,13 @@ export const DATALENS_MANIFEST: ToolRegistryItem = {
   executionMode: 'browser',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['text'],
-    produces: ['text', 'image'],
+    accepts: ['text', 'code', 'file-any'],
+    produces: ['text', 'code', 'image', 'png'],
+    operations: ['format', 'validate', 'convert', 'diff', 'codegen', 'inspect'],
+    workflowRole: ['transform', 'sink'],
+    sourceHints: ['Inspect, format, diff, or validate JSON, YAML, CSV, and XML'],
     tags: ['json', 'yaml', 'xml', 'csv', 'format', 'validate', 'diff', 'inspect'],
-    intent: 'inspect'
+    intent: 'inspect',
   },
   addedAt: '2026-02-01',
   updatedAt: '2026-10-28',

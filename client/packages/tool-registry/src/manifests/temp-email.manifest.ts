@@ -21,8 +21,11 @@ export const TEMP_EMAIL_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['none'],
     produces: ['text', 'url', 'file-any'],
+    operations: ['generate', 'extract-text', 'extract-link', 'copy'],
+    workflowRole: ['source'],
+    sourceHints: ['Generate disposable inbox addresses and capture OTPs or links'],
     tags: ['email', 'otp', 'disposable', 'inbox', 'privacy'],
-    intent: 'generate'
+    intent: 'generate',
   },
   addedAt: '2026-11-04',
   updatedAt: '2026-11-04',

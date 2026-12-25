@@ -1,6 +1,7 @@
 // packages/tool-registry/src/capability-graph.ts
 import type { ToolArtifactType, ToolRegistryItem } from './models';
 import { TOOL_REGISTRY, getAllTools } from './tools.manifest';
+import { isArtifactTypeCompatible } from './ecosystem/graph';
 
 export interface CandidateToolsContext {
   /** Current tool id, slug, or alias to exclude from suggestions. */
@@ -74,7 +75,7 @@ export function getCandidateTools(
       continue;
     }
 
-    if (tool.capabilities?.accepts.includes(producedType)) {
+    if (isArtifactTypeCompatible(producedType, tool.capabilities?.accepts)) {
       seenIds.add(idLower);
       candidates.push(tool);
     }

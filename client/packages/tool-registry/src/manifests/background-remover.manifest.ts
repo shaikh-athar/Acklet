@@ -23,10 +23,13 @@ export const BACKGROUND_REMOVER_MANIFEST: ToolRegistryItem = {
   executionMode: 'cloud',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image'],
+    accepts: ['image', 'png', 'jpeg', 'webp'],
+    produces: ['image', 'png'],
+    operations: ['remove-background', 'cutout', 'crop', 'resize'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit out busy backgrounds for a crisp transparent PNG cutout'],
     tags: ['image', 'background', 'cutout', 'png', 'remove'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-12-17',
   updatedAt: '2026-12-17',

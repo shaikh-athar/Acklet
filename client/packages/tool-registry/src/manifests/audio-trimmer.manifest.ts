@@ -25,6 +25,9 @@ export const AUDIO_TRIMMER_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['audio'],
     produces: ['audio'],
+    operations: ['trim', 'cut', 'fade', 'normalize'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit or trim the exact audio segment with fade-in/out'],
     tags: ['audio', 'trim', 'cut', 'clip', 'waveform'],
     intent: 'edit',
   },

@@ -509,6 +509,8 @@
         [resultReady]="currentScreen() === 'output' && state.completedCount() > 0"
         [context]="suggestionContext()"
         [completionKey]="state.completedCount()"
+        [outputFile]="firstCompletedOutput()?.blob ?? null"
+        [outputFilename]="firstCompletedOutput()?.filename ?? ''"
       />
     </div>
   }

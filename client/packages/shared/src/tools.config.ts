@@ -260,6 +260,24 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     status: 'live',
     aliases: ['file-translator'],
   },
+  {
+    id: 'video-trimmer',
+    slug: 'video-trimmer',
+    route: '/video-trimmer',
+    title: 'Video Editor',
+    category: 'Utilities',
+    status: 'live',
+    aliases: ['trim-video', 'video-editor'],
+  },
+  {
+    id: 'gif-maker',
+    slug: 'gif-maker',
+    route: '/gif-maker',
+    title: 'GIF Maker',
+    category: 'Utilities',
+    status: 'live',
+    aliases: ['video-to-gif', 'mp4-to-gif', 'video-trimmer-gif-maker'],
+  },
 ];
 
 export function getActiveToolsConfig(): readonly ToolRouteConfig[] {

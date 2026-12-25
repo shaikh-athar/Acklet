@@ -1287,6 +1287,20 @@
           <span>{{ 'passport-photo.passportPhoto.startOver' | transloco }}</span>
         </button>
       </div>
+
+      <ts-next-step-suggestions
+        [resultReady]="true"
+        [context]="{
+          sourceToolId: 'passport-photo',
+          producedType: outputMode() === 'sheet' && sheetFormat() === 'pdf' ? 'pdf' : 'image',
+          outputSizeBytes: finalPhoto.output.blob.size,
+          outputFormat: outputMode() === 'sheet' ? sheetFormat() : finalPhoto.ext,
+          completedIntent: 'edit'
+        }"
+        [completionKey]="finalPhoto.baseName + ':' + finalPhoto.output.blob.size"
+        [outputFile]="finalPhoto.output.blob"
+        [outputFilename]="finalPhoto.baseName + '.' + finalPhoto.ext"
+      />
     </section>
   }
 </div>

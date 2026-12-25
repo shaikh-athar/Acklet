@@ -21,9 +21,12 @@ export const DEVICE_STUDIO_MANIFEST: ToolRegistryItem = {
   layout: 'fullBleed',
   capabilities: {
     accepts: ['none'],
-    produces: ['image', 'audio', 'text'],
+    produces: ['image', 'png', 'audio', 'text', 'code'],
+    operations: ['inspect', 'record-audio', 'capture-frame', 'copy'],
+    workflowRole: ['source'],
+    sourceHints: ['Inspect camera, microphone, speaker, screen, and speed diagnostics'],
     tags: ['diagnostics', 'webcam', 'microphone', 'speaker', 'speed', 'network'],
-    intent: 'inspect'
+    intent: 'inspect',
   },
   addedAt: '2026-11-12',
   updatedAt: '2026-11-12',

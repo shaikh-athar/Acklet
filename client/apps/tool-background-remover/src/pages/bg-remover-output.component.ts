@@ -23,6 +23,7 @@ import {
   ToolI18nService,
   TsDropboxButtonComponent,
   TsIconComponent,
+  TsNextStepSuggestionsComponent,
 } from '@acklet/tool-shell';
 import {
   BG_REMOVER_LIMITS,
@@ -40,7 +41,7 @@ const TOUCH_UP_TOOLTIP_MS = 10_000;
 @Component({
   selector: 'app-bg-remover-output',
   standalone: true,
-  imports: [CommonModule, HlmButton, TsIconComponent, TsDropboxButtonComponent, TranslocoPipe],
+  imports: [CommonModule, HlmButton, TsIconComponent, TsDropboxButtonComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state.localSession(); as sess) {
@@ -320,6 +321,23 @@ const TOUCH_UP_TOOLTIP_MS = 10_000;
                 </div>
               </div>
             </div>
+
+            @if (selectedItem(); as activeBgItem) {
+              @if (activeBgItem.status === 'COMPLETED' && activeBgItem.resultBlob) {
+                <ts-next-step-suggestions
+                  [resultReady]="true"
+                  [context]="{
+                    sourceToolId: 'background-remover',
+                    producedType: 'image',
+                    outputSizeBytes: activeBgItem.resultBlob.size,
+                    completedIntent: 'edit'
+                  }"
+                  [completionKey]="activeBgItem.fileId + ':' + activeBgItem.resultBlob.size"
+                  [outputFile]="activeBgItem.resultBlob"
+                  [outputFilename]="activeBgItem.originalFilename || ('cutout.' + activeBgItem.outputFormat)"
+                />
+              }
+            }
           </aside>
         </div>
 

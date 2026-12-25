@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, computed, ViewChild, HostListener, OnInit, inject, effect, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ToastService, ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
+import { FileTransferService, ToastService, ToolEventService, ToolI18nService, ToolThemeService } from '@acklet/tool-shell';
 import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { DataLensService, JsonLensOptions, JsonLensResult, DiffResult } from './services/data-lens.service';
 import { DataLensHistoryService, HistoryGroup, HistoryItem } from './services/data-lens-history.service';
@@ -928,10 +928,28 @@ export class JsonLensComponent implements OnInit {
     }
   }
 
+  private readonly dataLensFileTransfer = inject(FileTransferService, { optional: true });
+  private readonly dataLensToolEvents = inject(ToolEventService, { optional: true });
+
   ngOnInit() {
     if (this.activeOperation?.toolSlug === 'datalens') {
       applyOperationSeoTags(this.activeOperation);
       this.applyOperationPrefill(this.activeOperation.prefill);
+    }
+
+    const handoff = this.dataLensFileTransfer?.consumePendingPayload();
+    if (handoff?.textOrUrl?.value) {
+      this.rawInput.set(handoff.textOrUrl.value);
+      void this.processJson();
+    } else if (handoff && handoff.files.length > 0) {
+      const f = handoff.files[0];
+      this.originalFilename.set(f.name || 'data.txt');
+      void f.text().then((txt) => {
+        if (txt) {
+          this.rawInput.set(txt);
+          void this.processJson();
+        }
+      });
     }
 
     try {
@@ -1245,6 +1263,12 @@ export class JsonLensComponent implements OnInit {
         await this.historyService.savePayload(input, this.originalFilename());
         await this.refreshHistory();
       }
+      this.dataLensToolEvents?.emitOperationCompleted('datalens', {
+        'operation-name': 'format',
+        'input-type': 'text',
+        'output-type': 'code',
+        'output-size': new Blob([this.formattedOutput()]).size,
+      });
     }
   }
 

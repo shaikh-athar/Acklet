@@ -38,8 +38,11 @@ export const PDF_MERGE_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf'],
     produces: ['pdf'],
+    operations: ['merge', 'combine'],
+    workflowRole: ['transform'],
+    sourceHints: ['Combine multiple PDFs into one ordered document'],
     tags: ['pdf', 'merge', 'combine', 'organize'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-12-06',
   updatedAt: '2026-12-06',
@@ -80,8 +83,11 @@ export const PDF_SPLIT_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf'],
     produces: ['pdf', 'file-any'],
+    operations: ['split', 'extract-pages'],
+    workflowRole: ['transform'],
+    sourceHints: ['Extract specific pages or split your PDF into separate files'],
     tags: ['pdf', 'split', 'extract', 'pages'],
-    intent: 'extract'
+    intent: 'extract',
   },
   addedAt: '2026-12-06',
   updatedAt: '2026-12-06',
@@ -122,8 +128,11 @@ export const PDF_COMPRESS_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf'],
     produces: ['pdf'],
+    operations: ['compress', 'optimize'],
+    workflowRole: ['transform'],
+    sourceHints: ['Compress your PDF size while preserving sharp text and pages'],
     tags: ['pdf', 'compress', 'optimize', 'shrink'],
-    intent: 'compress'
+    intent: 'compress',
   },
   addedAt: '2026-12-06',
   updatedAt: '2026-12-06',
@@ -164,8 +173,11 @@ export const PDF_ORGANIZE_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf'],
     produces: ['pdf'],
+    operations: ['organize', 'reorder', 'rotate', 'delete-pages'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit page order, rotate spreads, or remove unwanted pages'],
     tags: ['pdf', 'organize', 'reorder', 'rotate', 'delete'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-12-17',
   updatedAt: '2026-12-17',
@@ -231,8 +243,11 @@ export const PDF_CROP_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf'],
     produces: ['pdf'],
+    operations: ['crop', 'rotate', 'trim-margins'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit and trim page margins uniformly across PDF pages'],
     tags: ['pdf', 'crop', 'rotate', 'margins', 'trim'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-12-17',
   updatedAt: '2026-12-17',

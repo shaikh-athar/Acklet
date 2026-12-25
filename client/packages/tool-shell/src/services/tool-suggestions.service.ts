@@ -1,14 +1,11 @@
 // packages/tool-shell/src/services/tool-suggestions.service.ts
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { ToolRegistryItem } from '@acklet/tool-registry';
-import { ToolStorageService } from './tool-storage.service';
 import { ResponsiveService } from './responsive.service';
 import {
-  SUGGESTION_STORAGE_KEYS,
   SUGGESTION_WEIGHTS,
   buildPairKey,
   classifyOutputSizeBucket,
-  createEmptyMetrics,
   createEmptySuggestionState,
   type SuggestionDeviceType,
   type PairTransitionSignal,
@@ -42,12 +39,11 @@ export interface StoredSignalCounts {
   providedIn: 'root',
 })
 export class ToolSuggestionsService {
-  private readonly storage = inject(ToolStorageService);
   private readonly responsive = inject(ResponsiveService, { optional: true });
 
-  private readonly state = signal<SuggestionStoreState>(this.loadState());
-  private readonly sessionDismissed = signal<Set<string>>(this.loadSessionDismissed());
-  private readonly sessionChain = signal<string[]>(this.loadSessionChain());
+  private readonly state = signal<SuggestionStoreState>(createEmptySuggestionState());
+  private readonly sessionDismissed = signal<Set<string>>(new Set());
+  private readonly sessionChain = signal<string[]>([]);
 
   readonly isEnabled = computed<boolean>(() => this.state().enabled);
   readonly interests = computed<readonly string[]>(() => this.state().interests);
@@ -68,7 +64,6 @@ export class ToolSuggestionsService {
   });
 
   setEnabled(enabled: boolean): void {
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.enabled, enabled);
     this.state.update((prev) => ({ ...prev, enabled }));
   }
 
@@ -76,7 +71,6 @@ export class ToolSuggestionsService {
     const cleaned = Array.from(
       new Set(interests.map((x) => x.trim()).filter(Boolean))
     ).slice(0, 20);
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.interests, cleaned);
     this.state.update((prev) => ({ ...prev, interests: cleaned }));
   }
 
@@ -132,9 +126,6 @@ export class ToolSuggestionsService {
       lastUsedAt: nowMs,
       timestamps: updatedTimestamps,
     };
-
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.completions, prunedCompletions);
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.usage, nextUsage);
 
     this.state.update((prev) => ({
       ...prev,
@@ -280,7 +271,6 @@ export class ToolSuggestionsService {
     const nextSessionSet = new Set(this.sessionDismissed());
     nextSessionSet.add(key);
     this.sessionDismissed.set(nextSessionSet);
-    this.saveSessionDismissed(nextSessionSet);
 
     const nextTransitions = { ...this.state().transitions };
     const existing = this.getOrCreatePair(nextTransitions[key], fromSlug, toSlug, nowMs);
@@ -294,7 +284,6 @@ export class ToolSuggestionsService {
     let nextBlocked = this.state().blockedPairs;
     if (mode === 'never') {
       nextBlocked = { ...nextBlocked, [key]: nowMs };
-      this.storage.setItem(SUGGESTION_STORAGE_KEYS.blockedPairs, nextBlocked);
     }
 
     const nextMetrics: SuggestionMetricsSummary = {
@@ -308,16 +297,6 @@ export class ToolSuggestionsService {
   }
 
   clearSuggestionData(): void {
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.completions);
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.transitions);
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.usage);
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.blockedPairs);
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.interests);
-    this.storage.removeItem(SUGGESTION_STORAGE_KEYS.metrics);
-
-    this.clearSessionStorageKey(SUGGESTION_STORAGE_KEYS.sessionDismissed);
-    this.clearSessionStorageKey(SUGGESTION_STORAGE_KEYS.sessionChain);
-
     const enabled = this.state().enabled;
     this.sessionDismissed.set(new Set());
     this.sessionChain.set([]);
@@ -352,8 +331,6 @@ export class ToolSuggestionsService {
     blockedPairs?: Record<string, number>
   ): void {
     const prunedTransitions = this.capTransitions(transitions);
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.transitions, prunedTransitions);
-    this.storage.setItem(SUGGESTION_STORAGE_KEYS.metrics, metrics);
 
     this.state.update((prev) => ({
       ...prev,
@@ -383,123 +360,11 @@ export class ToolSuggestionsService {
     return 'desktop';
   }
 
-  private loadState(): SuggestionStoreState {
-    const enabledRaw = this.storage.getItem<boolean>(SUGGESTION_STORAGE_KEYS.enabled, true);
-    const completionsRaw = this.storage.getItem<ToolCompletionSignal[]>(
-      SUGGESTION_STORAGE_KEYS.completions,
-      []
-    );
-    const transitionsRaw = this.storage.getItem<Record<string, PairTransitionSignal>>(
-      SUGGESTION_STORAGE_KEYS.transitions,
-      {}
-    );
-    const usageRaw = this.storage.getItem<Record<string, ToolUsageSignal>>(
-      SUGGESTION_STORAGE_KEYS.usage,
-      {}
-    );
-    const blockedRaw = this.storage.getItem<Record<string, number>>(
-      SUGGESTION_STORAGE_KEYS.blockedPairs,
-      {}
-    );
-    const interestsRaw = this.storage.getItem<string[]>(
-      SUGGESTION_STORAGE_KEYS.interests,
-      []
-    );
-    const metricsRaw = this.storage.getItem<SuggestionMetricsSummary>(
-      SUGGESTION_STORAGE_KEYS.metrics,
-      createEmptyMetrics()
-    );
-
-    const cutoffMs = Date.now() - SUGGESTION_WEIGHTS.usageWindowDays * MS_PER_DAY;
-    const completions = Array.isArray(completionsRaw)
-      ? completionsRaw.filter((c) => c && typeof c.timestamp === 'number' && c.timestamp >= cutoffMs)
-      : [];
-
-    return {
-      enabled: enabledRaw !== false,
-      completions,
-      transitions: transitionsRaw && typeof transitionsRaw === 'object' ? transitionsRaw : {},
-      usage: usageRaw && typeof usageRaw === 'object' ? usageRaw : {},
-      blockedPairs: blockedRaw && typeof blockedRaw === 'object' ? blockedRaw : {},
-      interests: Array.isArray(interestsRaw) ? interestsRaw : [],
-      metrics: metricsRaw && typeof metricsRaw === 'object'
-        ? { ...createEmptyMetrics(), ...metricsRaw }
-        : createEmptyMetrics(),
-    };
-  }
-
-  private loadSessionDismissed(): Set<string> {
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        const raw = window.sessionStorage.getItem(SUGGESTION_STORAGE_KEYS.sessionDismissed);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return new Set(parsed.filter((x): x is string => typeof x === 'string'));
-          }
-        }
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-    return new Set();
-  }
-
-  private saveSessionDismissed(set: Set<string>): void {
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        window.sessionStorage.setItem(
-          SUGGESTION_STORAGE_KEYS.sessionDismissed,
-          JSON.stringify(Array.from(set))
-        );
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-
-  private loadSessionChain(): string[] {
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        const raw = window.sessionStorage.getItem(SUGGESTION_STORAGE_KEYS.sessionChain);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            return parsed.filter((x): x is string => typeof x === 'string');
-          }
-        }
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-    return [];
-  }
-
   private appendToSessionChain(toolId: string): void {
     const current = this.sessionChain();
     if (current[current.length - 1] === toolId) return;
 
     const next = [...current, toolId].slice(-SUGGESTION_WEIGHTS.maxSessionChainEntries);
     this.sessionChain.set(next);
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        window.sessionStorage.setItem(
-          SUGGESTION_STORAGE_KEYS.sessionChain,
-          JSON.stringify(next)
-        );
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-
-  private clearSessionStorageKey(key: string): void {
-    try {
-      if (typeof window !== 'undefined' && window.sessionStorage) {
-        window.sessionStorage.removeItem(key);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
   }
 }

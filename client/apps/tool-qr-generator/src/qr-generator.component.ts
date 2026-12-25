@@ -72,6 +72,8 @@ import {
   StickyActionBarComponent,
   TsLongPressDirective,
   TsDoubleTapDirective,
+  FileTransferService,
+  ToolEventService,
   HapticService,
   FeedbackContextService,
   TsErrorReportLinkComponent
@@ -4061,6 +4063,8 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
   readonly smartLinkService = inject(SmartLinkService);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
+  private readonly toolEvents = inject(ToolEventService, { optional: true });
   readonly hubUrl = getToolsHubUrl();
 
   readonly isMobileFlow = computed(() => this.responsive.isPhone() || this.responsive.isTabletPortrait());
@@ -4666,6 +4670,18 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
           }
         })
       );
+    }
+
+    const handoff = this.fileTransfer?.consumePendingPayload();
+    if (handoff?.textOrUrl?.value) {
+      const key = handoff.textOrUrl.kind === 'url' ? 'url' : 'text';
+      this.applyIncomingQuery({ [key]: handoff.textOrUrl.value });
+    } else if (handoff && handoff.files.length > 0 && handoff.files[0].type.startsWith('text/')) {
+      void handoff.files[0].text().then((txt) => {
+        if (txt.trim()) {
+          this.applyIncomingQuery({ text: txt.trim().slice(0, 2000) });
+        }
+      });
     }
 
     // Setup adaptive debounced generator pipeline (~200ms on desktop, ~350ms on mobile/touch to preserve CPU and typing cadence)
@@ -5366,6 +5382,12 @@ export class QRGeneratorComponent implements OnInit, OnDestroy {
         this.smartLinkService.markDownloaded();
       }
       this.feedbackCtx?.triggerSuccessEvent('qr_download_success');
+      this.toolEvents?.emitOperationCompleted('qr-generator', {
+        'operation-name': 'download-qr',
+        'input-type': this.selectedType() || 'text',
+        'output-type': format === 'svg' ? 'image' : format,
+        'output-size': 0,
+      });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Download failed.';
       this.error.set(msg);

@@ -366,6 +366,8 @@
         [resultReady]="state.currentScreen() === 'output' && state.completedCount() > 0"
         [context]="suggestionContext()"
         [completionKey]="state.completedCount()"
+        [outputFile]="state.completedJobs()[0]?.resultBlob ?? null"
+        [outputFilename]="state.completedJobs()[0]?.resultFileName || ''"
       />
     </div>
   }

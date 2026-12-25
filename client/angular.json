@@ -929,33 +929,33 @@
                 "output": "assets/ffmpeg"
               }
             ],
-            "styles": [
-              "apps/tool-audio-trimmer/src/styles.css"
-            ],
-            "allowedCommonJsDependencies": [
-              "lottie-web",
-              "jszip",
-              "qrcode",
-              "dijkstrajs"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "optimization": {
-                "scripts": true,
-                "styles": {
-                  "minify": true,
-                  "inlineCritical": true
-                },
-                "fonts": false
-              },
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "1.5MB",
-                  "maximumError": "3.2MB"
-                }
+              "styles": [
+                "apps/tool-audio-trimmer/src/styles.css"
               ],
+              "allowedCommonJsDependencies": [
+                "lottie-web",
+                "jszip",
+                "qrcode",
+                "dijkstrajs"
+              ]
+            },
+            "configurations": {
+              "production": {
+                "optimization": {
+                  "scripts": true,
+                  "styles": {
+                    "minify": true,
+                    "inlineCritical": true
+                  },
+                  "fonts": false
+                },
+                "budgets": [
+                  {
+                    "type": "initial",
+                    "maximumWarning": "1.5MB",
+                    "maximumError": "3.2MB"
+                  }
+                ],
               "outputHashing": "all"
             },
             "development": {
@@ -1082,6 +1082,73 @@
                 {
                   "type": "initial",
                   "maximumWarning": "1.5MB",
+                  "maximumError": "4MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "tool-video-trimmer": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "apps/tool-video-trimmer",
+      "sourceRoot": "apps/tool-video-trimmer/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/tool-video-trimmer/src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "ffmpeg-core.*",
+                "input": "node_modules/@ffmpeg/core/dist/esm",
+                "output": "assets/ffmpeg"
+              },
+              {
+                "glob": "{worker,const,errors}.js",
+                "input": "node_modules/@ffmpeg/ffmpeg/dist/esm",
+                "output": "assets/ffmpeg"
+              }
+            ],
+            "styles": [
+              "apps/tool-video-trimmer/src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "lottie-web",
+              "jszip",
+              "qrcode",
+              "dijkstrajs"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": false
+              },
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "3.5MB",
                   "maximumError": "4MB"
                 }
               ],

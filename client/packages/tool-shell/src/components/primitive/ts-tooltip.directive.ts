@@ -48,13 +48,19 @@ export class TsTooltipDirective implements OnDestroy {
       left = hostRect.right + 6;
     }
 
-    div.style.top = `${Math.max(6, top)}px`;
-    div.style.left = `${Math.max(6, left)}px`;
-    div.style.opacity = '1';
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+    const clampedTop = Math.min(vh - tooltipRect.height - 6, Math.max(6, top));
+    const clampedLeft = Math.min(vw - tooltipRect.width - 8, Math.max(8, left));
+
+    div.style.top = `${clampedTop}px`;
+    div.style.left = `${clampedLeft}px`;
+    div.classList.add('is-visible');
   }
 
   @HostListener('mouseleave')
   @HostListener('focusout')
+  @HostListener('pointerdown')
   hide(): void {
     if (this.tooltipEl) {
       this.tooltipEl.remove();

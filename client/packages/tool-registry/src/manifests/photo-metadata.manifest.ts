@@ -22,10 +22,13 @@ export const PHOTO_METADATA_MANIFEST: ToolRegistryItem = {
   executionMode: 'browser',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image', 'text'],
+    accepts: ['image', 'jpeg', 'png', 'webp', 'heic'],
+    produces: ['image', 'jpeg', 'png', 'webp', 'text'],
+    operations: ['inspect-exif', 'strip-metadata'],
+    workflowRole: ['transform', 'sink'],
+    sourceHints: ['Inspect hidden EXIF/GPS camera data or strip metadata privately'],
     tags: ['image', 'exif', 'metadata', 'privacy', 'gps', 'strip', 'inspect'],
-    intent: 'inspect'
+    intent: 'inspect',
   },
   addedAt: '2026-12-06',
   updatedAt: '2026-12-06',

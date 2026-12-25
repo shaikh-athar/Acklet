@@ -83,6 +83,12 @@ http://audio-converter.localhost:3000 {
 http://translate-files.localhost:3000, http://file-translator.localhost:3000 {
     redir http://tools.localhost:3000/translate-files{uri} permanent
 }
+http://video-trimmer.localhost:3000, http://trim-video.localhost:3000, http://video-editor.localhost:3000 {
+    redir http://tools.localhost:3000/video-trimmer{uri} permanent
+}
+http://gif-maker.localhost:3000 {
+    redir http://tools.localhost:3000/gif-maker{uri} permanent
+}
 http://tool.localhost:3000 {
     redir http://tools.localhost:3000{uri} permanent
 }

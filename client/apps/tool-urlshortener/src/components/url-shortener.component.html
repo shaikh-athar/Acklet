@@ -1518,6 +1518,8 @@
                     completedIntent: 'share'
                   }"
                   [completionKey]="lastResult()!.code || lastResult()!.shortUrl || ''"
+                  [outputTextOrUrl]="{ kind: 'url', value: lastResult()!.shortUrl || '' }"
+                  [outputFilename]="'short-url.txt'"
                 />
 
               </div>

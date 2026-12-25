@@ -11,7 +11,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `
     <div class="toast-container">
       @for (toast of toastSvc.toasts(); track toast.id) {
-        <div class="toast-item" [class]="'toast-' + toast.type">
+        <div
+          class="toast-item"
+          [class]="'toast-' + toast.type"
+          (mouseenter)="toastSvc.pause(toast.id)"
+          (mouseleave)="toastSvc.resume(toast.id)"
+        >
           <div class="toast-status-bar"></div>
           <div class="toast-icon-wrap">
             <span class="toast-icon">{{ getIcon(toast.type) }}</span>

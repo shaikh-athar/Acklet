@@ -18,6 +18,10 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
 import { ToolSettingsService } from '../../services/tool-settings.service';
 import { ToolSuggestionsService } from '../../services/tool-suggestions.service';
+import { EcosystemSessionService } from '../../services/ecosystem-session.service';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
+import { FileTransferService } from '../../services/file-transfer.service';
+import { ToolEventService } from '../../services/tool-event.service';
 import { TsNextStepSuggestionsComponent } from './ts-next-step-suggestions.component';
 import { TsSettingsModalComponent } from '../settings/ts-settings-modal.component';
 import type { SuggestionResultContext } from '../../config/suggestions.config';
@@ -54,6 +58,10 @@ function createTestInjector() {
       ToolI18nService,
       ToolSettingsService,
       ToolSuggestionsService,
+      ToolEventService,
+      EcosystemSessionService,
+      EcosystemNavigationService,
+      FileTransferService,
     ],
     { get: (_t: any, notFound?: any) => notFound } as any
   );
@@ -249,11 +257,62 @@ describe('TsNextStepSuggestionsComponent & TsSettingsModalComponent (Phases 4-6)
     expect(src).not.toContain('ts-sug-debug');
     expect(src).not.toContain('suggestions.debugTitle');
 
-    // Landing page (tools-hub) must never render suggestion row
+    // Landing page (tools-hub) renders Popular workflows strip cleanly and never ts-next-step-suggestions
     const hubSrc = readFileSync(
       resolve(__dirname, '../../hub/hub-home.component.ts'),
       'utf8'
     );
     expect(hubSrc).not.toContain('ts-next-step-suggestions');
+    expect(hubSrc).toContain('POPULAR_WORKFLOWS');
+
+    const contentSrc = readFileSync(
+      resolve(__dirname, '../primitive/ts-tool-content.component.ts'),
+      'utf8'
+    );
+    expect(contentSrc).toContain('relatedRoleGroups');
+  });
+
+  it('"Try it" hands off output File via in-memory FileTransferService and records session transition', () => {
+    const injector = createTestInjector();
+    let cmp!: TsNextStepSuggestionsComponent;
+    let ecoSession!: EcosystemSessionService;
+    let fileTransfer!: FileTransferService;
+    let ecoNav!: EcosystemNavigationService;
+
+    const navigatedTo: string[] = [];
+    runInInjectionContext(injector, () => {
+      ecoSession = injector.get(EcosystemSessionService);
+      fileTransfer = injector.get(FileTransferService);
+      ecoNav = injector.get(EcosystemNavigationService);
+      ecoNav.registerHostHandler((target) => {
+        navigatedTo.push(target);
+        return true;
+      });
+      cmp = new TsNextStepSuggestionsComponent();
+    });
+
+    const outBlob = new File(['gif-bytes'], 'demo.gif', { type: 'image/gif' });
+    (cmp as any).resultReady = signal(true);
+    (cmp as any).outputFile = signal(outBlob);
+    (cmp as any).outputFilename = signal('demo.gif');
+    (cmp as any).context = signal<SuggestionResultContext>({
+      sourceToolId: 'gif-maker',
+      producedType: 'gif',
+      outputSizeBytes: 500_000,
+      completedIntent: 'convert',
+    });
+
+    const list = cmp.suggestions();
+    expect(list.length).toBeLessThanOrEqual(2);
+    expect(list[0].slug).toBe('image-compressor');
+
+    cmp.onOpenChip(new MouseEvent('click'), list[0]);
+
+    expect(navigatedTo).toEqual(['/image-compressor']);
+    expect(ecoSession.transitionCounts()['gif-maker::convert::image-compressor']).toBe(1);
+    const received = fileTransfer.consumePendingFiles();
+    expect(received).toHaveLength(1);
+    expect(received[0].name).toBe('demo.gif');
+    expect(fileTransfer.pendingFiles()).toEqual([]);
   });
 });

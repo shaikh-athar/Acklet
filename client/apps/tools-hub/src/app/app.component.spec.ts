@@ -50,7 +50,9 @@ describe('ToolsHub HubHomeComponent', () => {
   it('keeps All individual-only with separated studio tools and groups Studios tab with both studios + sub-tools', () => {
     const hub = createHub();
     const allSlugs = hub.allLiveTools().map(t => t.slug);
-    expect(allSlugs.length).toBe(30);
+    expect(allSlugs.length).toBe(36);
+    expect(allSlugs).toContain('video-trimmer');
+    expect(allSlugs).toContain('gif-maker');
     expect(allSlugs).not.toContain('color-studio');
     expect(allSlugs).not.toContain('device-studio');
     expect(allSlugs).toContain('color-studio/color-picker');
@@ -60,7 +62,7 @@ describe('ToolsHub HubHomeComponent', () => {
     expect(hub.tabsList().some(tab => tab.id === 'studios' && tab.label === 'Studios')).toBe(true);
 
     hub.selectTab('design');
-    expect(hub.displayedTools().length).toBe(8);
+    expect(hub.displayedTools().length).toBe(9);
 
     hub.selectTab('diagnostics');
     expect(hub.displayedTools().length).toBe(6);

@@ -26,6 +26,8 @@ import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 import { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 import { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 import { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+import { VIDEO_TRIMMER_MANIFEST } from './manifests/video-trimmer.manifest';
+import { GIF_MAKER_MANIFEST } from './manifests/gif-maker.manifest';
 
 export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
 export { QR_MANIFEST } from './manifests/qr.manifest';
@@ -53,6 +55,8 @@ export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 export { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 export { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 export { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+export { VIDEO_TRIMMER_MANIFEST } from './manifests/video-trimmer.manifest';
+export { GIF_MAKER_MANIFEST } from './manifests/gif-maker.manifest';
 
 export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
   id: 'urlshortener',
@@ -76,9 +80,12 @@ export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
   layout: 'fullBleed',
   capabilities: {
     accepts: ['url'],
-    produces: ['url'],
+    produces: ['url', 'text', 'code'],
+    operations: ['shorten', 'copy', 'share'],
+    workflowRole: ['transform', 'sink'],
+    sourceHints: ['Share compact tracked short links with custom aliases'],
     tags: ['url', 'link', 'shorten', 'share', 'alias'],
-    intent: 'share'
+    intent: 'share',
   },
   addedAt: '2026-10-28',
   updatedAt: '2026-10-28',
@@ -155,6 +162,13 @@ export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
 };
 
 export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'video-trimmer': VIDEO_TRIMMER_MANIFEST,
+  'video-editor': VIDEO_TRIMMER_MANIFEST,
+  'trim-video': VIDEO_TRIMMER_MANIFEST,
+  'gif-maker': GIF_MAKER_MANIFEST,
+  'video-to-gif': GIF_MAKER_MANIFEST,
+  'mp4-to-gif': GIF_MAKER_MANIFEST,
+  'video-trimmer-gif-maker': GIF_MAKER_MANIFEST,
   'translate-files': TRANSLATE_FILES_MANIFEST,
   'file-translator': TRANSLATE_FILES_MANIFEST,
   'audio-trimmer': AUDIO_TRIMMER_MANIFEST,

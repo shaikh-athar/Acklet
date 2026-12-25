@@ -31,6 +31,9 @@ export const TRANSLATE_FILES_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['pdf', 'text', 'file-any'],
     produces: ['pdf', 'text', 'file-any'],
+    operations: ['translate', 'extract-text'],
+    workflowRole: ['transform'],
+    sourceHints: ['Translate full documents or extract multilingual text cleanly'],
     tags: ['translate', 'pdf', 'docx', 'pptx', 'multilingual', 'ocr', 'rtl'],
     intent: 'convert',
   },

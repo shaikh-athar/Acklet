@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { FileTransferService, ToastService, ToolI18nService, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
+import { EcosystemNavigationService, FileTransferService, ToastService, ToolI18nService, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen } from '@acklet/audio';
 import { AUDIO_TRIMMER_CONTENT } from '../config/audio-trimmer.content';
 import { AudioTrimmerStateService } from '../services/audio-trimmer-state.service';
@@ -54,6 +54,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
             completedIntent: 'edit'
           }"
           [completionKey]="res.filename + ':' + res.sizeBytes"
+          [outputFile]="res.blob"
+          [outputFilename]="res.filename"
         />
       </div>
     }
@@ -61,6 +63,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class AudioTrimmerOutputComponent implements OnInit, OnDestroy {
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   private readonly store = inject(AudioFileStoreService);
   private readonly toast = inject(ToastService, { optional: true });
   private readonly i18n = inject(ToolI18nService, { optional: true });
@@ -102,7 +105,9 @@ export class AudioTrimmerOutputComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.state.releaseMemoryOnLeave();
+    if (!this.ecoNav?.isSuspendingTransition()) {
+      this.state.releaseMemoryOnLeave();
+    }
   }
 
   onDownloadOption(optionId: 'trimmed' | 'full'): void {

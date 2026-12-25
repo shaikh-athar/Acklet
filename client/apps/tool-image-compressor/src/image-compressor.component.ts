@@ -530,6 +530,12 @@ export class ImageCompressorComponent implements OnInit, AfterViewInit, OnDestro
     );
   });
 
+  readonly firstCompletedOutput = computed<{ blob: Blob; filename: string } | null>(() => {
+    const first = this.state.images().find((img) => img.status === 'completed' && img.result?.outputBlob);
+    if (!first?.result?.outputBlob) return null;
+    return { blob: first.result.outputBlob, filename: first.file.name || 'compressed.jpg' };
+  });
+
   readonly suggestionContext = computed<SuggestionResultContext | null>(() => {
     if (this.currentScreen() !== 'output') return null;
     const completed = this.state.images().filter((img) => img.status === 'completed' && img.result);

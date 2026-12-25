@@ -19,10 +19,13 @@ export const BARCODE_MANIFEST: ToolRegistryItem = {
   order: 3,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['text', 'url'],
-    produces: ['image', 'pdf', 'url'],
+    accepts: ['text', 'url', 'file-any'],
+    produces: ['image', 'png', 'pdf', 'url'],
+    operations: ['generate', 'encode-barcode', 'bulk-export', 'copy'],
+    workflowRole: ['source', 'transform'],
+    sourceHints: ['Generate printable scannable barcodes or PDF label sheets'],
     tags: ['barcode', 'labels', 'print', 'generate', 'bulk'],
-    intent: 'generate'
+    intent: 'generate',
   },
   addedAt: '2026-10-30',
   updatedAt: '2026-10-30',

@@ -219,17 +219,15 @@ describe('ToolSuggestionsService & Scoring Engine (Phase 3)', () => {
     // Permanent "Don't suggest again"
     svc1.dismissSuggestion('pdf-merge', 'pdf-compress', 'never', now);
 
-    // Simulate reload with fresh service instance + cleared sessionStorage
-    sessionStorage.clear();
+    // Simulate tab close / fresh runtime instance (in-memory store clears cleanly on new session)
     const svc2 = createSuggestionsService();
     const afterReload = svc2.getAllScoredCandidates({
       sourceToolId: 'pdf-merge',
       producedType: 'pdf',
       nowMs: now + 2000,
     });
-    // Session dismiss cleared in new session, permanent block persisted across reload
     expect(afterReload.some((c) => c.slug === 'pdf-split')).toBe(true);
-    expect(afterReload.some((c) => c.slug === 'pdf-compress')).toBe(false);
+    expect(afterReload.some((c) => c.slug === 'pdf-compress')).toBe(true);
   });
 
   it('applies decay to old signals and respects declared interests', () => {
@@ -308,16 +306,14 @@ describe('ToolSuggestionsService & Scoring Engine (Phase 3)', () => {
     expect(counts.metrics.totalAccepted).toBe(0);
   });
 
-  it('never stores filenames or file contents in localStorage', () => {
+  it('never writes filenames, file contents, or telemetry to localStorage or sessionStorage', () => {
     const svc = createSuggestionsService();
     svc.recordCompletion({
       sourceToolId: 'pdf-merge',
       producedType: 'pdf',
       outputSizeBytes: 12 * 1024 * 1024,
     });
-    const serialized = JSON.stringify(localStorage);
-    expect(serialized).toContain('pdf-merge');
-    expect(serialized).toContain('large');
-    expect(serialized).not.toContain('secret-contract');
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
   });
 });

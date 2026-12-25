@@ -12,7 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { getToolBySlug } from '@acklet/tool-registry';
+import { getToolBySlug, type RankedEcosystemSuggestion } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import type {
   ScoredSuggestion,
@@ -22,6 +22,10 @@ import {
   ToolSuggestionsService,
   type SuggestionDismissMode,
 } from '../../services/tool-suggestions.service';
+import { EcosystemSessionService } from '../../services/ecosystem-session.service';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
+import { FileTransferService, type HandoffTextPayload } from '../../services/file-transfer.service';
+import { ToolEventService } from '../../services/tool-event.service';
 import { ToolI18nService } from '../../services/tool-i18n.service';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
@@ -76,14 +80,25 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
                   </span>
                 </a>
 
-                <button
-                  type="button"
-                  class="ts-sug-dismiss-btn"
-                  [attr.aria-label]="i18n.t('suggestions.dismissAria', { name: resolveToolName(item) })"
-                  (click)="onDismissChip(item, 'session', $event)"
-                >
-                  <ts-icon name="x" [size]="14" />
-                </button>
+                <div class="ts-sug-actions">
+                  <a
+                    [href]="getToolHref(item)"
+                    class="ts-sug-try-btn"
+                    (click)="onOpenChip($event, item)"
+                  >
+                    <span>{{ i18n.t('suggestions.tryIt') }}</span>
+                    <ts-icon name="arrow-right" [size]="12" />
+                  </a>
+
+                  <button
+                    type="button"
+                    class="ts-sug-dismiss-btn"
+                    [attr.aria-label]="i18n.t('suggestions.dismissAria', { name: resolveToolName(item) })"
+                    (click)="onDismissChip(item, 'session', $event)"
+                  >
+                    <ts-icon name="x" [size]="14" />
+                  </button>
+                </div>
               </div>
 
               <div class="ts-sug-meta">
@@ -287,6 +302,41 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
       color: var(--text-2, #A1A1AA);
     }
 
+    .ts-sug-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ts-sug-try-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--accent, #2563EB);
+      background: color-mix(in srgb, var(--accent, #2563EB) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent, #2563EB) 22%, transparent);
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .ts-sug-try-btn:hover,
+    .ts-sug-try-btn:focus-visible {
+      background: color-mix(in srgb, var(--accent, #2563EB) 16%, transparent);
+      border-color: var(--accent, #2563EB);
+    }
+
+    :host-context([data-theme="dark"]) .ts-sug-try-btn {
+      color: #60A5FA;
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
     .ts-sug-dismiss-btn {
       display: inline-flex;
       align-items: center;
@@ -406,7 +456,8 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
         min-height: 44px;
       }
 
-      .ts-sug-dismiss-btn {
+      .ts-sug-dismiss-btn,
+      .ts-sug-try-btn {
         min-width: 44px;
         min-height: 44px;
       }
@@ -430,6 +481,7 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
     @media (prefers-reduced-motion: reduce) {
       .ts-sug-hide-btn,
       .ts-sug-chip,
+      .ts-sug-try-btn,
       .ts-sug-dismiss-btn {
         transition: none !important;
       }
@@ -437,6 +489,7 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 
     :host-context([data-reduce-motion="true"]) .ts-sug-hide-btn,
     :host-context([data-reduce-motion="true"]) .ts-sug-chip,
+    :host-context([data-reduce-motion="true"]) .ts-sug-try-btn,
     :host-context([data-reduce-motion="true"]) .ts-sug-dismiss-btn {
       transition: none !important;
     }
@@ -444,12 +497,20 @@ import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
 })
 export class TsNextStepSuggestionsComponent implements OnDestroy {
   readonly suggestionsService = inject(ToolSuggestionsService);
+  readonly ecosystemSession = inject(EcosystemSessionService, { optional: true });
+  readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
+  readonly fileTransfer = inject(FileTransferService, { optional: true });
+  readonly toolEvents = inject(ToolEventService, { optional: true });
   readonly i18n = inject(ToolI18nService);
 
   readonly context = input<SuggestionResultContext | null>(null);
   readonly resultReady = input<boolean>(false);
   readonly completionKey = input<string | number>('');
   readonly clickMode = input<'navigate' | 'custom'>('navigate');
+  readonly emitAdapterEvents = input<boolean>(true);
+  readonly outputFile = input<File | Blob | null>(null);
+  readonly outputFilename = input<string>('');
+  readonly outputTextOrUrl = input<HandoffTextPayload | null>(null);
   readonly suggestionClick = output<ScoredSuggestion>();
 
   readonly expandedWhySlug = signal<string | null>(null);
@@ -457,6 +518,7 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
   private lastRecordedSignature = '';
   private lastShownSignature = '';
   private activeShownContext: { sourceToolId: string; slugs: string[]; resolved: boolean } | null = null;
+  private ecoReasonBySlug = new Map<string, string>();
 
   readonly suggestions = computed<ScoredSuggestion[]>(() => {
     const ready = this.resultReady();
@@ -464,7 +526,60 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
     if (!ready || !ctx || !this.suggestionsService.isEnabled()) {
       return [];
     }
-    return this.suggestionsService.getSuggestions(ctx);
+
+    const legacyScored = this.suggestionsService.getSuggestions(ctx);
+    const rankedEco: RankedEcosystemSuggestion[] = this.ecosystemSession
+      ? this.ecosystemSession.getRankedSuggestions(
+          ctx.sourceToolId,
+          ctx.producedType,
+          ctx.completedIntent ?? ctx.outputFormat ?? undefined
+        )
+      : [];
+
+    if (rankedEco.length === 0) {
+      return legacyScored.slice(0, 2);
+    }
+
+    const map = new Map<string, string>();
+    for (const item of rankedEco) {
+      map.set(item.tool.slug.toLowerCase(), item.reason);
+    }
+    this.ecoReasonBySlug = map;
+
+    // Blend existing contextual scorer with strict Ecosystem ranking (never > 2 items, never invalid type)
+    const legacyBySlug = new Map(legacyScored.map((s) => [s.slug.toLowerCase(), s]));
+    return rankedEco.slice(0, 2).map((eco) => {
+      const existing = legacyBySlug.get(eco.tool.slug.toLowerCase());
+      if (existing) {
+        return existing;
+      }
+      return {
+        toolId: eco.tool.id,
+        slug: eco.tool.slug,
+        name: eco.tool.name,
+        icon: eco.tool.icon,
+        category: eco.tool.category,
+        score: eco.breakdown.totalScore,
+        breakdown: {
+          capabilityMatch: 1,
+          acceptanceRate: eco.breakdown.sessionFrequencyScore,
+          recentUsage: 0,
+          contextFit: eco.breakdown.workflowFitScore,
+          interestMatch: 0,
+          penalty: 0,
+          popularityTieBreaker: eco.breakdown.popularityPriorScore,
+          weightedCapability: eco.breakdown.typeFitScore,
+          weightedAcceptance: eco.breakdown.sessionFrequencyScore,
+          weightedUsage: 0,
+          weightedContext: eco.breakdown.workflowFitScore,
+          weightedInterest: 0,
+          totalScore: eco.breakdown.totalScore,
+          isColdStart: false,
+        },
+        reasonKey: 'suggestions.reasons.compatibleNextStep',
+        whyKey: 'suggestions.why.capabilityMatch',
+      };
+    });
   });
 
   readonly shouldRender = computed<boolean>(() => {
@@ -494,6 +609,9 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
         this.lastRecordedSignature = sig;
         untracked(() => {
           this.suggestionsService.recordCompletion(ctx);
+          if (this.emitAdapterEvents() && this.toolEvents) {
+            this.emitAdapterLifecycle(ctx);
+          }
         });
       }
     });
@@ -533,19 +651,28 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
   }
 
   formatReason(item: ScoredSuggestion): string {
-    if (!item.reasonParams) {
-      return this.i18n.t(item.reasonKey);
+    if (item.reasonParams && Object.keys(item.reasonParams).length > 0) {
+      const formattedParams: Record<string, string | number> = {};
+      const nf = new Intl.NumberFormat(this.i18n.intlLocale());
+      for (const [k, v] of Object.entries(item.reasonParams)) {
+        formattedParams[k] = typeof v === 'number' ? nf.format(v) : v;
+      }
+      return this.i18n.t(item.reasonKey, formattedParams);
     }
-    const formattedParams: Record<string, string | number> = {};
-    const nf = new Intl.NumberFormat(this.i18n.intlLocale());
-    for (const [k, v] of Object.entries(item.reasonParams)) {
-      formattedParams[k] = typeof v === 'number' ? nf.format(v) : v;
+    const sourceHint = this.ecoReasonBySlug.get(item.slug.toLowerCase());
+    if (sourceHint && (!item.reasonKey || item.reasonKey === 'suggestions.reasons.compatibleNextStep')) {
+      return sourceHint;
     }
-    return this.i18n.t(item.reasonKey, formattedParams);
+    return sourceHint ?? this.i18n.t(item.reasonKey);
   }
 
   formatWhy(item: ScoredSuggestion): string {
     return this.i18n.t(item.whyKey, item.whyParams);
+  }
+
+  resolveSourceToolName(sourceToolId: string): string {
+    const manifest = getToolBySlug(sourceToolId);
+    return manifest ? this.i18n.resolveToolName(manifest, true) : sourceToolId;
   }
 
   onOpenChip(event: Event, item: ScoredSuggestion): void {
@@ -553,10 +680,111 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
     if (ctx) {
       this.markResolved();
       this.suggestionsService.recordAccepted(ctx.sourceToolId, item.slug);
+      this.ecosystemSession?.recordTryItTransition(
+        ctx.sourceToolId,
+        ctx.completedIntent ?? ctx.outputFormat ?? '*',
+        item.slug
+      );
+      this.stageOutputForHandoff(ctx);
     }
     this.suggestionClick.emit(item);
     if (this.clickMode() === 'custom') {
       event.preventDefault();
+      return;
+    }
+    if (this.ecoNav?.hasSpaHost()) {
+      event.preventDefault();
+      const originUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.pathname}${window.location.search}`
+          : undefined;
+      this.ecoNav.navigateToTool(
+        item.slug,
+        this.getToolHref(item),
+        ctx
+          ? {
+              originToolId: ctx.sourceToolId,
+              originToolName: this.resolveSourceToolName(ctx.sourceToolId),
+              originUrl,
+            }
+          : undefined
+      );
+    }
+  }
+
+  private emitAdapterLifecycle(ctx: SuggestionResultContext): void {
+    if (!this.toolEvents) return;
+    const rawOut = this.outputFile();
+    const textOrUrl = this.outputTextOrUrl();
+    const opName = String(ctx.completedIntent ?? ctx.outputFormat ?? 'process');
+    const outType = ctx.producedType === 'pdf'
+      ? 'application/pdf'
+      : ctx.producedType === 'gif'
+        ? 'image/gif'
+        : ctx.producedType === 'png'
+          ? 'image/png'
+          : ctx.producedType === 'jpeg'
+            ? 'image/jpeg'
+            : ctx.producedType === 'audio'
+              ? 'audio/mpeg'
+              : ctx.producedType === 'video'
+                ? 'video/mp4'
+                : ctx.producedType;
+
+    this.toolEvents.emitOperationCompleted(ctx.sourceToolId, {
+      'operation-name': opName,
+      'input-type': String(ctx.producedType),
+      'output-type': outType,
+      'output-size': ctx.outputSizeBytes ?? (rawOut?.size ?? 0),
+    });
+
+    let refFile: File | null = null;
+    if (rawOut instanceof File) {
+      refFile = rawOut;
+    } else if (rawOut instanceof Blob) {
+      const ext = ctx.outputFormat || (ctx.producedType === 'pdf' ? 'pdf' : ctx.producedType === 'audio' ? 'mp3' : 'png');
+      const name = this.outputFilename().trim() || `acklet-output.${ext}`;
+      refFile = new File([rawOut], name, { type: rawOut.type || outType });
+    } else if (textOrUrl?.value) {
+      const ext = textOrUrl.kind === 'code' ? 'json' : 'txt';
+      refFile = new File([textOrUrl.value], `acklet-output.${ext}`, { type: 'text/plain' });
+    }
+
+    if (refFile) {
+      this.toolEvents.emitOutputReady(ctx.sourceToolId, {
+        'output-type': outType,
+        'output-file-reference': refFile,
+      });
+    }
+  }
+
+  private stageOutputForHandoff(ctx: SuggestionResultContext): void {
+    if (!this.fileTransfer) return;
+
+    const rawOut = this.outputFile();
+    const sessionFile = this.ecosystemSession?.getLatestOutputFile(ctx.sourceToolId);
+    const textOrUrl = this.outputTextOrUrl();
+
+    const files: File[] = [];
+    if (rawOut instanceof File) {
+      files.push(rawOut);
+    } else if (rawOut instanceof Blob) {
+      const ext = ctx.outputFormat || (ctx.producedType === 'pdf' ? 'pdf' : ctx.producedType === 'audio' ? 'mp3' : 'png');
+      const name = this.outputFilename().trim() || `acklet-output.${ext}`;
+      files.push(new File([rawOut], name, { type: rawOut.type || 'application/octet-stream' }));
+    } else if (sessionFile) {
+      files.push(sessionFile);
+    } else if (textOrUrl?.value) {
+      const ext = textOrUrl.kind === 'code' ? 'json' : 'txt';
+      files.push(new File([textOrUrl.value], `acklet-output.${ext}`, { type: 'text/plain' }));
+    }
+
+    if (files.length > 0 || textOrUrl) {
+      this.fileTransfer.stageHandoff({
+        files,
+        textOrUrl,
+        sourceTool: ctx.sourceToolId,
+      });
     }
   }
 
@@ -574,6 +802,7 @@ export class TsNextStepSuggestionsComponent implements OnDestroy {
     if (this.expandedWhySlug() === item.slug) {
       this.expandedWhySlug.set(null);
     }
+    this.ecosystemSession?.dismissSuggestion(ctx.sourceToolId, item.slug);
     this.suggestionsService.dismissSuggestion(ctx.sourceToolId, item.slug, mode);
   }
 

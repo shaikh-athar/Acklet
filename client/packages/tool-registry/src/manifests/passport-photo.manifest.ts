@@ -22,10 +22,13 @@ export const PASSPORT_PHOTO_MANIFEST: ToolRegistryItem = {
   executionMode: 'browser',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image', 'pdf'],
+    accepts: ['image', 'png', 'jpeg', 'webp'],
+    produces: ['image', 'jpeg', 'png', 'pdf'],
+    operations: ['crop', 'resize', 'layout-sheet'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit and crop portrait photos to official passport dimensions'],
     tags: ['image', 'crop', 'resize', 'passport', 'id-photo', 'print'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-12-05',
   updatedAt: '2026-12-05',

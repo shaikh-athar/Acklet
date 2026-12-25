@@ -13,7 +13,12 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { getAllTools, ToolRegistryItem } from '@acklet/tool-registry';
+import {
+  getAllTools,
+  POPULAR_WORKFLOWS,
+  type PopularWorkflowChain,
+  ToolRegistryItem,
+} from '@acklet/tool-registry';
 import { getToolUrl, matchOperationSearch, OperationSearchDecision, tKey } from '@acklet/shared';
 import { getCategoryAccent, resolveToolIconEntry } from '@acklet/icons';
 import { TsIconComponent } from '../components/icon/ts-icon.component';
@@ -22,6 +27,7 @@ import { TsEmptyStateComponent } from '../components/primitive/ts-empty-state.co
 import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
 import { TsHeaderUtilityBarComponent } from '../components/topbar/ts-header-utility-bar.component';
 import { ToolCapsuleService } from '../services/tool-capsule.service';
+import { EcosystemNavigationService } from '../services/ecosystem-navigation.service';
 import { ToolThemeService } from '../services/tool-theme.service';
 import { ToolI18nService } from '../services/tool-i18n.service';
 import { HlmItemImports } from '../helm/item';
@@ -58,6 +64,7 @@ const COMPACT_HUB_DESCRIPTIONS: Readonly<Record<string, string>> = {
   'pdf-crop': 'tools.pdf-crop.hubDescription',
   'audio-trimmer': 'tools.audio-trimmer.hubDescription',
   'audio-converter': 'tools.audio-converter.hubDescription',
+  'translate-files': 'tools.translate-files.hubDescription',
 };
 
 const STUDIO_SUBTOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
@@ -222,6 +229,41 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       <!-- ══════════════════════════════════════════════════════ -->
       <section class="hub-content-scrollable" #gridContainer>
         <div class="hub-content-inner">
+        @if (activeTab() === 'all' && !debouncedQuery().trim() && !isLoading()) {
+          <section
+            class="hub-workflows-strip"
+            role="region"
+            [attr.aria-label]="t('shell.hub.popularWorkflows', 'Popular workflows')"
+          >
+            <div class="hub-workflows-header">
+              <span class="hub-workflows-label">
+                {{ t('shell.hub.popularWorkflows', 'Popular workflows') }}
+              </span>
+            </div>
+            <div class="hub-workflows-track">
+              @for (wf of popularWorkflows; track wf.id) {
+                <div class="hub-workflow-card">
+                  <span class="hub-workflow-title">{{ wf.title }}</span>
+                  <div class="hub-workflow-steps">
+                    @for (step of wf.steps; track step.slug; let last = $last) {
+                      <a
+                        [href]="getToolHref(step.slug)"
+                        class="hub-workflow-chip"
+                        (click)="onWorkflowStepClick($event, step.slug)"
+                      >
+                        <span>{{ step.label }}</span>
+                      </a>
+                      @if (!last) {
+                        <ts-icon name="chevron-right" [size]="12" class="hub-workflow-sep" />
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
         @if (isLoading()) {
           <!-- Skeleton Loading State (Only on first initial load) -->
           <div class="hub-tools-grid" aria-busy="true">
@@ -766,6 +808,107 @@ function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
       container-name: hub-grid-wrapper;
     }
 
+    /* Popular workflows strip (config-driven) */
+    .hub-workflows-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hub-workflows-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hub-workflows-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-3, #6B7280);
+    }
+
+    .hub-workflows-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 4px;
+    }
+
+    .hub-workflow-card {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-card {
+      background: #14171D;
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .hub-workflow-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2, #4B5563);
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-title {
+      color: #D4D4D8;
+    }
+
+    .hub-workflow-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .hub-workflow-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--ts-surface-2, rgba(37, 99, 235, 0.08));
+      color: var(--text, #18181B);
+      border: 1px solid transparent;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .hub-workflow-chip:hover,
+    .hub-workflow-chip:focus-visible {
+      border-color: var(--accent, #2563EB);
+      color: var(--accent, #2563EB);
+      outline: none;
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-chip {
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F4F5;
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-chip:hover,
+    :host-context([data-theme="dark"]) .hub-workflow-chip:focus-visible {
+      border-color: #60A5FA;
+      color: #60A5FA;
+    }
+
+    .hub-workflow-sep {
+      color: var(--text-3, #9CA3AF);
+      flex-shrink: 0;
+    }
+
     .hub-tools-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -1242,7 +1385,9 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   private readonly el: ElementRef<HTMLElement>;
   private readonly themeService = inject(ToolThemeService, { optional: true });
   private readonly capsuleService = inject(ToolCapsuleService, { optional: true });
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   readonly i18n = inject(ToolI18nService, { optional: true });
+  readonly popularWorkflows: readonly PopularWorkflowChain[] = POPULAR_WORKFLOWS;
 
   t(key: string, fallback: string, params?: Record<string, string | number>): string {
     return this.i18n ? this.i18n.t(key, params) : fallback;
@@ -1624,12 +1769,32 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
     if (rowEl && this.capsuleService) {
       this.capsuleService.playHubExpand(rowEl, isDark, (hashParam: string) => {
+        if (this.ecoNav?.hasSpaHost()) {
+          this.ecoNav.navigateToTool(tool.slug);
+          return;
+        }
         const baseUrl = getToolUrl(tool.slug);
         const finalUrl = hashParam ? `${baseUrl}#${hashParam}` : baseUrl;
         window.location.assign(finalUrl);
       });
+    } else if (this.ecoNav?.hasSpaHost()) {
+      this.ecoNav.navigateToTool(tool.slug);
     } else if (typeof window !== 'undefined') {
       window.location.assign(getToolUrl(tool.slug));
+    }
+  }
+
+  onWorkflowStepClick(event: MouseEvent, slug: string): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) {
+      this.recordRecent(slug);
+      return;
+    }
+    event.preventDefault();
+    this.recordRecent(slug);
+    if (this.ecoNav?.hasSpaHost()) {
+      this.ecoNav.navigateToTool(slug);
+    } else if (typeof window !== 'undefined') {
+      window.location.assign(getToolUrl(slug));
     }
   }
 

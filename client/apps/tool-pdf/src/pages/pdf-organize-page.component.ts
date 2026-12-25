@@ -306,6 +306,8 @@ const ORGANIZE_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
               completedIntent: 'edit'
             }"
             [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+            [outputFile]="suggestionOutputBlob()"
+            [outputFilename]="res.outputFileName"
           />
         </section>
       } @else {
@@ -621,6 +623,10 @@ export class PdfOrganizePageComponent implements OnInit, OnDestroy {
   readonly operationError = signal<string | null>(null);
 
   readonly result = signal<OrganizeServiceResult | null>(null);
+  readonly suggestionOutputBlob = computed(() => {
+    const r = this.result();
+    return r ? new Blob([new Uint8Array(r.bytes)], { type: 'application/pdf' }) : null;
+  });
   readonly outputThumbnailUrl = signal<string | null>(null);
   readonly outputFilenameInput = signal<string>('organized.pdf');
   readonly hasDownloaded = signal<boolean>(false);

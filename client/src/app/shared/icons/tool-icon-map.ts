@@ -30,6 +30,7 @@ import { AudioConverterIconComponent } from './audio-converter-icon.component';
 import { AudioTrimmerIconComponent } from './audio-trimmer-icon.component';
 import { ClipboardSyncIconComponent } from './clipboard-sync-icon.component';
 import { FileConverterIconComponent } from './file-converter-icon.component';
+import { GifMakerIconComponent } from './gif-maker-icon.component';
 import { ImageConverterIconComponent } from './image-converter-icon.component';
 import { ImageExtractorIconComponent } from './image-extractor-icon.component';
 import { PdfCompressIconComponent } from './pdf-compress-icon.component';
@@ -40,6 +41,7 @@ import { PdfSplitIconComponent } from './pdf-split-icon.component';
 import { PhotoMetadataIconComponent } from './photo-metadata-icon.component';
 import { TimezoneConverterIconComponent } from './timezone-converter-icon.component';
 import { TranslateFilesIconComponent } from './translate-files-icon.component';
+import { VideoTrimmerIconComponent } from './video-trimmer-icon.component';
 
 export type ToolIconCategory = 'Utilities' | 'Developer' | 'Design' | 'Diagnostics' | 'Security';
 
@@ -610,6 +612,28 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     source: 'ng-animated-icons',
     composedComponent: TranslateFilesIconComponent,
     aliases: ['file-translator'],
+  },
+  {
+    toolId: 'video-trimmer',
+    displayName: 'Video Editor',
+    category: 'Utilities',
+    baseIcon: 'Film',
+    compositionType: 'single',
+    accentColor: 'blue',
+    source: 'ng-animated-icons',
+    composedComponent: VideoTrimmerIconComponent,
+    aliases: ['trim-video', 'video-editor'],
+  },
+  {
+    toolId: 'gif-maker',
+    displayName: 'GIF Maker',
+    category: 'Utilities',
+    baseIcon: 'Sparkles',
+    compositionType: 'single',
+    accentColor: 'violet',
+    source: 'ng-animated-icons',
+    composedComponent: GifMakerIconComponent,
+    aliases: ['video-to-gif', 'mp4-to-gif', 'video-trimmer-gif-maker'],
   },
 ];
 

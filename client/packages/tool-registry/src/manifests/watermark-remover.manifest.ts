@@ -23,10 +23,13 @@ export const WATERMARK_REMOVER_MANIFEST: ToolRegistryItem = {
   requiresBackend: true,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['image'],
-    produces: ['image'],
+    accepts: ['image', 'png', 'jpeg', 'webp'],
+    produces: ['image', 'png', 'jpeg', 'webp'],
+    operations: ['remove-watermark', 'inpaint', 'clean'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit and clean unwanted stamps, logos, or overlays from images'],
     tags: ['image', 'watermark', 'clean', 'inpaint', 'remove'],
-    intent: 'edit'
+    intent: 'edit',
   },
   addedAt: '2026-11-13',
   updatedAt: '2026-12-18',

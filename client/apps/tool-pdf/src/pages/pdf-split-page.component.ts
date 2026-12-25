@@ -355,6 +355,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
               completedIntent: 'extract'
             }"
             [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+            [outputFile]="res.blob"
+            [outputFilename]="res.outputFileName"
           />
         </section>
       } @else if (isEditingPages() && selectedFile(); as editDoc) {

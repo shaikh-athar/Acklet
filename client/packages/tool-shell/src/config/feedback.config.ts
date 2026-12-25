@@ -176,6 +176,8 @@ export const FEEDBACK_SUCCESS_EVENTS_BY_TOOL: Readonly<Record<string, readonly s
   'pdf-crop': ['pdf_crop_success'],
   'audio-trimmer': ['audio_trim_download_success'],
   'audio-converter': ['audio_convert_download_success'],
+  'video-trimmer': ['video_trim_download_success'],
+  'gif-maker': ['video_gif_download_success'],
 };
 
 /**
@@ -224,6 +226,8 @@ export const FEEDBACK_ERROR_CODES_BY_TOOL: Readonly<Record<string, readonly Feed
   'pdf-crop': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'audio-trimmer': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
   'audio-converter': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'CONVERSION_FAILED'],
+  'video-trimmer': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
+  'gif-maker': ['FILE_TOO_LARGE', 'UNSUPPORTED_FORMAT', 'PROCESSING_FAILED'],
 };
 
 export function resolveFeedbackEndpoint(): string {

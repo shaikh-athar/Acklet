@@ -29,9 +29,16 @@ export interface ToastShowOptions {
   action?: ToastAction;
 }
 
+interface ActiveToastTimer {
+  timeoutId?: ReturnType<typeof setTimeout>;
+  remainingMs: number;
+  startedAt: number;
+  paused: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ToastService implements OnDestroy {
-  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly timers = new Map<string, ActiveToastTimer>();
   private readonly exitTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private nextSeq = 0;
 
@@ -74,14 +81,48 @@ export class ToastService implements OnDestroy {
 
     if (durationMs > 0) {
       const exitDelay = durationMs > TOAST_EXIT_MS ? durationMs - TOAST_EXIT_MS : 0;
-      const timer = setTimeout(() => {
-        this.timers.delete(id);
-        this.dismiss(id);
-      }, exitDelay);
-      this.timers.set(id, timer);
+      const timerEntry: ActiveToastTimer = {
+        remainingMs: exitDelay,
+        startedAt: Date.now(),
+        paused: false,
+      };
+      this.timers.set(id, timerEntry);
+      this.scheduleAutoDismiss(id, timerEntry);
     }
 
     return id;
+  }
+
+  pause(id: string): void {
+    if (this.exitTimers.has(id)) return;
+    const entry = this.timers.get(id);
+    if (!entry || entry.paused) return;
+
+    if (entry.timeoutId !== undefined) {
+      clearTimeout(entry.timeoutId);
+      entry.timeoutId = undefined;
+    }
+    const elapsed = Math.max(0, Date.now() - entry.startedAt);
+    entry.remainingMs = Math.max(300, entry.remainingMs - elapsed);
+    entry.paused = true;
+  }
+
+  resume(id: string): void {
+    if (this.exitTimers.has(id)) return;
+    const entry = this.timers.get(id);
+    if (!entry || !entry.paused) return;
+
+    entry.paused = false;
+    this.scheduleAutoDismiss(id, entry);
+  }
+
+  private scheduleAutoDismiss(id: string, entry: ActiveToastTimer): void {
+    entry.startedAt = Date.now();
+    entry.timeoutId = setTimeout(() => {
+      entry.timeoutId = undefined;
+      this.timers.delete(id);
+      this.dismiss(id);
+    }, entry.remainingMs);
   }
 
   info(message: string, title?: string, options?: Omit<ToastShowOptions, 'title'>): string {
@@ -106,8 +147,10 @@ export class ToastService implements OnDestroy {
 
   dismiss(id: string): void {
     const autoTimer = this.timers.get(id);
-    if (autoTimer !== undefined) {
-      clearTimeout(autoTimer);
+    if (autoTimer) {
+      if (autoTimer.timeoutId !== undefined) {
+        clearTimeout(autoTimer.timeoutId);
+      }
       this.timers.delete(id);
     }
     if (this.exitTimers.has(id)) {
@@ -130,7 +173,9 @@ export class ToastService implements OnDestroy {
 
   clearAll(): void {
     for (const timer of this.timers.values()) {
-      clearTimeout(timer);
+      if (timer.timeoutId !== undefined) {
+        clearTimeout(timer.timeoutId);
+      }
     }
     this.timers.clear();
 
@@ -156,7 +201,9 @@ export class ToastService implements OnDestroy {
 
   clearAllImmediate(): void {
     for (const timer of this.timers.values()) {
-      clearTimeout(timer);
+      if (timer.timeoutId !== undefined) {
+        clearTimeout(timer.timeoutId);
+      }
     }
     for (const timer of this.exitTimers.values()) {
       clearTimeout(timer);

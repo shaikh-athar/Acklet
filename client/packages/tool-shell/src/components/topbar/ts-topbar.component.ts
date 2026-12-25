@@ -29,6 +29,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
 import { TS_ICON_MAP } from '../icon/ts-icon-map';
 import { TsNavbarOpenInService } from '../../services/navbar-open-in.service';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
 import { TsHeaderUtilityBarComponent } from './ts-header-utility-bar.component';
 import { HlmKbdImports } from '../../helm/kbd';
 import { FAVORITES_KEY } from '../sidebar/ts-tool-list.component';
@@ -94,6 +95,19 @@ export interface SectionNavLink {
             >
               <span class="ts-tool-chip-name">{{ displayToolName() }}</span>
             </div>
+          }
+
+          @if (ecoNav?.latestOrigin(); as ecoOrigin) {
+            <button
+              type="button"
+              class="ts-eco-back-btn"
+              (click)="onReturnToOrigin()"
+              [attr.aria-label]="'Back to ' + ecoOrigin.sourceToolName + ' output'"
+              [title]="'Back to ' + ecoOrigin.sourceToolName"
+            >
+              <ts-icon name="arrow-left" [size]="13" />
+              <span class="ts-eco-back-label">{{ ecoOrigin.sourceToolName }}</span>
+            </button>
           }
         }
       </div>
@@ -314,6 +328,48 @@ export interface SectionNavLink {
     a.ts-tool-chip-link:hover,
     a.ts-tool-chip-link:focus-visible {
       color: var(--accent, #2563EB);
+    }
+
+    .ts-eco-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--ts-radius-full, 9999px);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+      background: var(--ts-surface-raised, rgba(255, 255, 255, 0.72));
+      color: var(--text-2, #475569);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 170px;
+      min-width: 0;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .ts-eco-back-btn:hover,
+    .ts-eco-back-btn:focus-visible {
+      color: var(--tool-accent, var(--accent, #2563EB));
+      border-color: var(--tool-accent, var(--accent, #2563EB));
+      background: var(--accent-soft, rgba(37, 99, 235, 0.08));
+      outline: none;
+    }
+
+    :host-context([data-theme="dark"]) .ts-eco-back-btn,
+    .ts-root[data-theme="dark"] .ts-eco-back-btn {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+    }
+
+    .ts-eco-back-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Center Zone */
@@ -1638,8 +1694,13 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly sidebarState = inject(SidebarStateService);
   readonly themeService = inject(ToolThemeService, { optional: true });
   readonly openInService = inject(TsNavbarOpenInService, { optional: true });
+  readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   readonly i18n = inject(ToolI18nService);
   readonly openInCtx = computed(() => this.openInService?.context() ?? null);
+
+  onReturnToOrigin(): void {
+    this.ecoNav?.returnToOrigin();
+  }
 
   readonly displayToolName = computed(() => {
     this.i18n.locale();
@@ -2124,7 +2185,11 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     if (t.faqs && t.faqs.length > 0) {
       links.push({ id: 'faq', label: this.i18n.t('shell.nav.faq') });
     }
-    if ((t.related && t.related.length > 0) || (t.suggestedTools && t.suggestedTools.length > 0)) {
+    if (
+      (t.related && t.related.length > 0) ||
+      (t.suggestedTools && t.suggestedTools.length > 0) ||
+      (t.capabilities?.produces && t.capabilities.produces.some((p) => p !== 'none'))
+    ) {
       links.push({ id: 'related', label: this.i18n.t('shell.nav.related') });
     }
 

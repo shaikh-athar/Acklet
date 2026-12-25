@@ -15,3 +15,5 @@ export * from './pdf-crop-icon.component';
 export * from './image-extractor-icon.component';
 export * from './photo-metadata-icon.component';
 export * from './translate-files-icon.component';
+export * from './video-trimmer-icon.component';
+export * from './gif-maker-icon.component';

@@ -25,6 +25,9 @@ export const AUDIO_CONVERTER_MANIFEST: ToolRegistryItem = {
   capabilities: {
     accepts: ['audio'],
     produces: ['audio'],
+    operations: ['convert', 'transcode', 'bitrate'],
+    workflowRole: ['transform'],
+    sourceHints: ['Convert your audio to MP3, WAV, FLAC, OGG, M4A, or Opus'],
     tags: ['audio', 'convert', 'transcode', 'format', 'bitrate'],
     intent: 'convert',
   },

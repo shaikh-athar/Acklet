@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { FileTransferService, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
+import { EcosystemNavigationService, FileTransferService, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { AudioFileStoreService, AudioOutputViewComponent, navigateToAudioScreen } from '@acklet/audio';
 import { AUDIO_CONVERTER_CONTENT } from '../config/audio-converter.content';
 import { AudioConverterStateService } from '../services/audio-converter-state.service';
@@ -55,6 +55,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
               completedIntent: 'convert'
             }"
             [completionKey]="res.filename + ':' + res.sizeBytes"
+            [outputFile]="res.blob"
+            [outputFilename]="res.filename"
           />
         </div>
       }
@@ -63,6 +65,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class AudioConverterOutputComponent implements OnInit, OnDestroy {
   private readonly fileTransfer = inject(FileTransferService);
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   private readonly store = inject(AudioFileStoreService);
   readonly router = inject(Router);
   readonly state = inject(AudioConverterStateService);
@@ -94,7 +97,9 @@ export class AudioConverterOutputComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.state.releaseMemoryOnLeave();
+    if (!this.ecoNav?.isSuspendingTransition()) {
+      this.state.releaseMemoryOnLeave();
+    }
     if (!this.preserveQueueOnDestroy) {
       // Leaving /output via browser back preserves loaded source queue safely while freeing encoded result
     }

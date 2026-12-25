@@ -9,7 +9,7 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TsIconComponent, HlmBadge, CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent } from '@acklet/tool-shell';
+import { TsIconComponent, HlmBadge, CloudDropboxService, CloudGoogleDriveService, TsDropboxButtonComponent, TsNextStepSuggestionsComponent } from '@acklet/tool-shell';
 import { RemovalOptions } from '../../engine/metadata.models';
 import { formatByteSize } from '../../engine/binary-reader.util';
 import { PhotoMetadataItem } from '../../services/photo-metadata-state.service';
@@ -18,7 +18,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-metadata-output',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, HlmBadge, TsDropboxButtonComponent, TranslocoPipe],
+  imports: [CommonModule, TsIconComponent, HlmBadge, TsDropboxButtonComponent, TsNextStepSuggestionsComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="pm-output-wrapper pm-screen-enter">
@@ -236,6 +236,21 @@ import { TranslocoPipe } from '@jsverse/transloco';
           </article>
         }
       </div>
+
+      @if (firstVerifiedResult(); as firstOk) {
+        <ts-next-step-suggestions
+          [resultReady]="true"
+          [context]="{
+            sourceToolId: 'photo-metadata',
+            producedType: 'image',
+            outputSizeBytes: firstOk.blob.size,
+            completedIntent: 'inspect'
+          }"
+          [completionKey]="firstOk.filename + ':' + firstOk.blob.size"
+          [outputFile]="firstOk.blob"
+          [outputFilename]="firstOk.filename"
+        />
+      }
     </div>
   `,
   styles: [`
@@ -836,6 +851,15 @@ export class MetadataOutputComponent {
   readonly items = input<PhotoMetadataItem[]>([]);
   readonly verifiedItems = input<PhotoMetadataItem[]>([]);
   readonly failedCount = input<number>(0);
+
+  readonly firstVerifiedResult = computed<{ blob: Blob; filename: string } | null>(() => {
+    const first = this.verifiedItems().find((i) => Boolean(i.cleaningResult?.cleanedBlob));
+    if (!first?.cleaningResult?.cleanedBlob) return null;
+    return {
+      blob: first.cleaningResult.cleanedBlob,
+      filename: first.cleaningResult.outputFileName || first.fileName,
+    };
+  });
   readonly isPackagingZip = input<boolean>(false);
   readonly options = input.required<RemovalOptions>();
 

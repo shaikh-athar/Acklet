@@ -19,10 +19,13 @@ export const QR_MANIFEST: ToolRegistryItem = {
   order: 2,
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['url', 'text'],
-    produces: ['image', 'url'],
+    accepts: ['url', 'text', 'image', 'png', 'jpeg'],
+    produces: ['image', 'png', 'jpeg', 'url'],
+    operations: ['generate', 'encode-qr', 'copy', 'download'],
+    workflowRole: ['transform', 'sink'],
+    sourceHints: ['Generate a custom scannable QR code for mobile handoff'],
     tags: ['qr', 'share', 'scan', 'code', 'generate'],
-    intent: 'generate'
+    intent: 'generate',
   },
   addedAt: '2026-10-20',
   updatedAt: '2026-10-20',

@@ -208,7 +208,8 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       <ts-about-panel 
         [isOpen]="showAboutPanel()" 
         [tool]="tool()" 
-        (close)="showAboutPanel.set(false)"
+        [activeSection]="activeTabId()"
+        (close)="onAboutPanelClose()"
       />
 
       <ts-command-palette 
@@ -1901,10 +1902,27 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    if (tabId === 'about') {
+    if (
+      tabId === 'about' ||
+      (this.isFullBleed() && (tabId === 'how-to-use' || tabId === 'faq' || tabId === 'related'))
+    ) {
       this.showAboutPanel.set(true);
     } else {
       this.showAboutPanel.set(false);
+    }
+  }
+
+  onAboutPanelClose(): void {
+    this.showAboutPanel.set(false);
+    const currentTab = this.activeTabId();
+    if (
+      currentTab === 'about' ||
+      currentTab === 'how-to-use' ||
+      currentTab === 'faq' ||
+      currentTab === 'related'
+    ) {
+      this.internalActiveTab.set('tool');
+      this.tabChange.emit('tool');
     }
   }
 }

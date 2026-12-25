@@ -20,7 +20,9 @@ import {
   HlmInputImports,
   CloudDropboxService,
   CloudGoogleDriveService,
-  CloudClipboardService
+  CloudClipboardService,
+  FileTransferService,
+  TsNextStepSuggestionsComponent
 } from '@acklet/tool-shell';
 import { resolveActiveOperationFromLocation, tKey } from '@acklet/shared';
 import {
@@ -92,6 +94,7 @@ export interface OutputPageSnapshot {
     CommonModule,
     FormsModule,
     TsIconComponent,
+    TsNextStepSuggestionsComponent,
     PassportCropCanvasComponent,
     PassportUploadLandingComponent,
     ...HlmButtonImports,
@@ -108,6 +111,7 @@ export class PassportPhotoComponent implements OnDestroy {
   readonly cloudDropbox = inject(CloudDropboxService, { optional: true });
   readonly cloudGoogleDrive = inject(CloudGoogleDriveService, { optional: true });
   readonly cloudClipboard = inject(CloudClipboardService, { optional: true });
+  private readonly fileTransfer = inject(FileTransferService, { optional: true });
 
   readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   readonly renameInput = viewChild<ElementRef<HTMLInputElement>>('renameInput');
@@ -466,6 +470,11 @@ export class PassportPhotoComponent implements OnDestroy {
     const activeOp = resolveActiveOperationFromLocation();
     if (activeOp?.toolSlug === 'passport-photo') {
       this.applyOperationPrefill(activeOp.prefill);
+    }
+
+    const pending = this.fileTransfer?.consumePendingFiles() ?? [];
+    if (pending.length > 0) {
+      void this.handleIncomingFiles(pending);
     }
   }
 

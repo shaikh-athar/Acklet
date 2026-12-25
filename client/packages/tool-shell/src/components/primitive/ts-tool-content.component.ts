@@ -1,8 +1,16 @@
 // packages/tool-shell/src/components/primitive/ts-tool-content.component.ts
 import { Component, input, computed, signal, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { ToolRegistryItem, getAllTools, ToolFaq } from '@acklet/tool-registry';
+import {
+  ToolRegistryItem,
+  buildWorkflowGraph,
+  groupWorkflowTargetsByRole,
+  getAllTools,
+  type ToolFaq,
+} from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
+import { EcosystemSessionService } from '../../services/ecosystem-session.service';
 import { HlmBadgeImports } from '../../helm/badge';
 import { HlmItemImports } from '../../helm/item';
 import { TsIconComponent } from '../icon/ts-icon.component';
@@ -131,9 +139,9 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
         }
 
         <!-- ══════════════════════════════════════════════════════ -->
-        <!-- 4. Related Tools Section                              -->
+        <!-- 4. Related Tools Section (Grouped by Workflow Role)    -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (relatedTools().length > 0) {
+        @if (relatedRoleGroups().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="related" 
@@ -145,44 +153,52 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
               <span class="ts-section-subtitle">{{ i18n.t('aboutPanel.relatedSubtitle') }}</span>
             </div>
 
-            <div class="ts-related-grid" role="list">
-              @for (relTool of relatedTools(); track relTool.slug; let idx = $index) {
-                <a 
-                  [href]="getToolSubdomainUrl(relTool.slug)" 
-                  class="ts-related-link-wrapper"
-                  role="listitem"
-                  [attr.aria-label]="i18n.resolveToolName(relTool)"
-                  appReveal
-                  [revealVariant]="'fade-up'"
-                  [revealDelay]="idx * 45"
-                  (pointerenter)="hoveredRelatedSlug.set(relTool.slug)"
-                  (pointerleave)="clearHoveredRelated(relTool.slug)"
-                  (focusin)="focusedRelatedSlug.set(relTool.slug)"
-                  (focusout)="clearFocusedRelated(relTool.slug)"
-                >
-                  <hlm-item variant="outline" class="ts-related-item-card">
-                    <hlm-item-media>
-                      <ts-tool-tile
-                        [toolId]="relTool.slug"
-                        [icon]="relTool.icon"
-                        [name]="i18n.resolveToolName(relTool)"
-                        [category]="relTool.category"
-                        [size]="36"
-                        variant="neutral"
-                        [active]="hoveredRelatedSlug() === relTool.slug || focusedRelatedSlug() === relTool.slug"
-                      />
-                    </hlm-item-media>
-                    <hlm-item-content>
-                      <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
-                      <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
-                    </hlm-item-content>
-                    <hlm-item-actions>
-                      <div class="ts-related-arrow-btn" aria-hidden="true">
-                        <ts-icon name="arrow-up-right" [size]="16" />
-                      </div>
-                    </hlm-item-actions>
-                  </hlm-item>
-                </a>
+            <div class="ts-related-role-groups">
+              @for (group of relatedRoleGroups(); track group.role) {
+                <div class="ts-related-role-group">
+                  <h3 class="ts-related-role-heading">{{ group.label }}</h3>
+                  <div class="ts-related-grid" role="list">
+                    @for (relTool of group.tools; track relTool.slug; let idx = $index) {
+                      <a
+                        [href]="getToolSubdomainUrl(relTool.slug)"
+                        class="ts-related-link-wrapper"
+                        role="listitem"
+                        [attr.aria-label]="i18n.resolveToolName(relTool)"
+                        appReveal
+                        [revealVariant]="'fade-up'"
+                        [revealDelay]="idx * 45"
+                        (click)="onRelatedClick($event, relTool)"
+                        (pointerenter)="hoveredRelatedSlug.set(relTool.slug)"
+                        (pointerleave)="clearHoveredRelated(relTool.slug)"
+                        (focusin)="focusedRelatedSlug.set(relTool.slug)"
+                        (focusout)="clearFocusedRelated(relTool.slug)"
+                      >
+                        <hlm-item variant="outline" class="ts-related-item-card">
+                          <hlm-item-media>
+                            <ts-tool-tile
+                              [toolId]="relTool.slug"
+                              [icon]="relTool.icon"
+                              [name]="i18n.resolveToolName(relTool)"
+                              [category]="relTool.category"
+                              [size]="36"
+                              variant="neutral"
+                              [active]="hoveredRelatedSlug() === relTool.slug || focusedRelatedSlug() === relTool.slug"
+                            />
+                          </hlm-item-media>
+                          <hlm-item-content>
+                            <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
+                            <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
+                          </hlm-item-content>
+                          <hlm-item-actions>
+                            <div class="ts-related-arrow-btn" aria-hidden="true">
+                              <ts-icon name="arrow-up-right" [size]="16" />
+                            </div>
+                          </hlm-item-actions>
+                        </hlm-item>
+                      </a>
+                    }
+                  </div>
+                </div>
               }
             </div>
           </section>
@@ -414,6 +430,28 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
     }
 
     /* ── 4. Related Tools Section ────────────────────────────────── */
+    .ts-related-role-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .ts-related-role-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ts-related-role-heading {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3, #6B7280);
+    }
+
     .ts-related-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -566,6 +604,8 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
   readonly tool = input<ToolRegistryItem | null>(null);
 
   readonly i18n = inject(ToolI18nService);
+  private readonly ecoSession = inject(EcosystemSessionService, { optional: true });
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
@@ -620,26 +660,52 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
     return [...this.i18n.resolveToolArray<ToolFaq>(t.slug, 'faqs', t.faqs || [])];
   });
 
-  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+  readonly relatedRoleGroups = computed<
+    readonly { role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }[]
+  >(() => {
+    this.i18n.locale();
     const current = this.tool();
     if (!current) return [];
 
-    const all = getAllTools().filter(t => t.slug !== current.slug);
+    const grouped = this.ecoSession
+      ? this.ecoSession.getGroupedRelatedTools(current.slug)
+      : groupWorkflowTargetsByRole(current.slug, buildWorkflowGraph(getAllTools()));
 
-    // Explicitly specified related list first
-    if (current.related && current.related.length > 0) {
-      const explicit = current.related
-        .map(slug => all.find(t => t.slug === slug))
-        .filter((t): t is ToolRegistryItem => !!t);
-      if (explicit.length >= 3) return explicit.slice(0, 4);
+    const out: Array<{ role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }> = [];
+    if (grouped.transform.length > 0) {
+      out.push({
+        role: 'transform',
+        label: this.i18n.t('aboutPanel.roleTransform') || 'Transform',
+        tools: grouped.transform,
+      });
     }
-
-    // Same category first, then other categories
-    const sameCat = all.filter(t => t.category.toLowerCase() === current.category.toLowerCase());
-    const otherCat = all.filter(t => t.category.toLowerCase() !== current.category.toLowerCase());
-
-    return [...sameCat, ...otherCat].slice(0, 4);
+    if (grouped.sink.length > 0) {
+      out.push({
+        role: 'sink',
+        label: this.i18n.t('aboutPanel.roleSink') || 'Sink',
+        tools: grouped.sink,
+      });
+    }
+    if (grouped.source.length > 0) {
+      out.push({
+        role: 'source',
+        label: this.i18n.t('aboutPanel.roleSource') || 'Source',
+        tools: grouped.source,
+      });
+    }
+    return out;
   });
+
+  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+    return this.relatedRoleGroups().flatMap((g) => g.tools);
+  });
+
+  onRelatedClick(event: Event, relTool: ToolRegistryItem): void {
+    if (this.ecoNav?.hasSpaHost()) {
+      event.preventDefault();
+      this.ecoNav.navigateToTool(relTool.slug, this.getToolSubdomainUrl(relTool.slug));
+    }
+  }
 
   ngOnInit(): void {}
 

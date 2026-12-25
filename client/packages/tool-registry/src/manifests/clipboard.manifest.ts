@@ -20,10 +20,13 @@ export const CLIPBOARD_MANIFEST: ToolRegistryItem = {
   executionMode: 'browser',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['pdf', 'image', 'audio', 'text', 'url', 'file-any'],
-    produces: ['text', 'url', 'file-any'],
+    accepts: ['clipboard-item', 'pdf', 'image', 'png', 'jpeg', 'webp', 'avif', 'heic', 'gif', 'video', 'audio', 'text', 'url', 'code', 'file-any'],
+    produces: ['clipboard-item', 'text', 'url', 'file-any'],
+    operations: ['share', 'upload', 'copy', 'sync'],
+    workflowRole: ['source', 'sink'],
+    sourceHints: ['Share or send this output across devices with a 5-digit code'],
     tags: ['share', 'transfer', 'sync', 'clipboard', 'cross-device'],
-    intent: 'share'
+    intent: 'share',
   },
   addedAt: '2026-01-15',
   updatedAt: '2026-10-07',

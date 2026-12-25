@@ -22,10 +22,13 @@ export const CONVERTER_MANIFEST: ToolRegistryItem = {
   executionMode: 'cloud',
   layout: 'fullBleed',
   capabilities: {
-    accepts: ['pdf', 'image', 'text', 'file-any'],
-    produces: ['pdf', 'image', 'text', 'file-any'],
+    accepts: ['pdf', 'image', 'png', 'jpeg', 'webp', 'avif', 'heic', 'text', 'code', 'file-any'],
+    produces: ['pdf', 'image', 'png', 'jpeg', 'webp', 'avif', 'text', 'file-any'],
+    operations: ['convert', 'export'],
+    workflowRole: ['transform'],
+    sourceHints: ['Convert your file into another document, image, or data format'],
     tags: ['convert', 'document', 'spreadsheet', 'export', 'format'],
-    intent: 'convert'
+    intent: 'convert',
   },
   addedAt: '2026-11-06',
   updatedAt: '2026-11-06',

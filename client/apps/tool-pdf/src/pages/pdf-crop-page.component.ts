@@ -361,6 +361,8 @@ const CROP_HERO_SOURCES: HeroSourceOption[] = DEFAULT_HERO_SOURCES;
               completedIntent: 'edit'
             }"
             [completionKey]="res.outputFileName + ':' + res.sizeBytes"
+            [outputFile]="suggestionOutputBlob()"
+            [outputFilename]="res.outputFileName"
           />
         </section>
       } @else if (pickingScopeTarget(); as target) {
@@ -1560,6 +1562,10 @@ export class PdfCropPageComponent implements OnInit, OnDestroy {
   readonly operationError = signal<string | null>(null);
 
   readonly result = signal<CropServiceResult | null>(null);
+  readonly suggestionOutputBlob = computed(() => {
+    const r = this.result();
+    return r ? new Blob([new Uint8Array(r.bytes)], { type: 'application/pdf' }) : null;
+  });
   readonly beforeThumbUrl = signal<string | null>(null);
   readonly afterThumbUrl = signal<string | null>(null);
   readonly outputFilenameInput = signal<string>('cropped.pdf');

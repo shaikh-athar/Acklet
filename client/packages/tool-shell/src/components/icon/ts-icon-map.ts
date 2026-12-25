@@ -29,6 +29,7 @@ import {
   LucideSend,
   LucideBell,
   LucideBellOff,
+  LucideVolume1,
   LucideVolume2,
   LucideVolumeX,
   LucideDownload,
@@ -212,7 +213,14 @@ import {
   LucideLandPlot,
   LucideThumbsUp,
   LucideThumbsDown,
-  LucideBroomSparkles
+  LucideBroomSparkles,
+  LucideMousePointer2,
+  LucideCircle,
+  LucideSignature,
+  LucideBlend,
+  LucideGrid2x2,
+  LucideGrid3x3,
+  LucidePaintBucket,
 } from '@lucide/angular';
 import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
@@ -268,6 +276,26 @@ export const LucideLayoutGridCircles = {
     ['circle', { cx: '18', cy: '6', r: '3', key: 'lgc2' }],
     ['circle', { cx: '6', cy: '18', r: '3', key: 'lgc3' }],
     ['circle', { cx: '18', cy: '18', r: '3', key: 'lgc4' }],
+  ],
+};
+
+export const LucideOpacity = {
+  name: 'opacity',
+  size: 24,
+  node: [
+    ['path', { d: 'M6 3h.01', key: 'op1' }],
+    ['path', { d: 'M12 3h.01', key: 'op2' }],
+    ['path', { d: 'M18 3h.01', key: 'op3' }],
+    ['path', { d: 'M3 6h.01', key: 'op4' }],
+    ['path', { d: 'M9 6h.01', key: 'op5' }],
+    ['path', { d: 'M15 6h.01', key: 'op6' }],
+    ['path', { d: 'M6 9h.01', key: 'op7' }],
+    ['path', { d: 'M12 9h.01', key: 'op8' }],
+    ['path', { d: 'M3 12h.01', key: 'op9' }],
+    ['path', { d: 'M9 12h.01', key: 'op10' }],
+    ['path', { d: 'M6 15h.01', key: 'op11' }],
+    ['path', { d: 'M3 18h.01', key: 'op12' }],
+    ['path', { d: 'M21 5v14a2 2 0 0 1-2 2H5', key: 'op13' }],
   ],
 };
 
@@ -519,6 +547,9 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   'volume-2': {
     lucide: LucideVolume2
+  },
+  'volume-1': {
+    lucide: LucideVolume1
   },
   'volume-x': {
     lucide: LucideVolumeX
@@ -1532,6 +1563,38 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucidePaintbrush,
     notes: 'Paintbrush'
   },
+  'mouse-pointer': {
+    lucide: LucideMousePointer2,
+    notes: 'Select or move cursor'
+  },
+  circle: {
+    lucide: LucideCircle,
+    notes: 'Circle annotation tool'
+  },
+  signature: {
+    lucide: LucideSignature,
+    notes: 'Freehand drawing tool'
+  },
+  blend: {
+    lucide: LucideBlend,
+    notes: 'Blend / blur fallback'
+  },
+  opacity: {
+    lucide: LucideOpacity,
+    notes: 'Blur / opacity gradient tool'
+  },
+  'grid-2x2': {
+    lucide: LucideGrid2x2,
+    notes: '2x2 grid'
+  },
+  'grid-3x3': {
+    lucide: LucideGrid3x3,
+    notes: 'Pixelate region tool (3x3 grid)'
+  },
+  'paint-bucket': {
+    lucide: LucidePaintBucket,
+    notes: 'Solid fill annotation tool'
+  },
   undo: {
     lucide: LucideUndo,
     notes: 'Undo action'
@@ -1620,6 +1683,14 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   'audio-converter': {
     lucide: LucideArrowLeftRight,
     notes: 'Audio Converter tool identity'
+  },
+  'video-trimmer': {
+    lucide: LucideVideo,
+    notes: 'Video Editor tool identity'
+  },
+  'gif-maker': {
+    lucide: LucideSparkles,
+    notes: 'GIF Maker tool identity'
   },
   'google-drive': {
     customSrc: CLOUD_BRAND_ICONS.googleDrive,

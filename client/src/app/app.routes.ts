@@ -88,6 +88,15 @@ export const routes: Routes = [
   { path: 'translate-files', component: ToolsRedirectComponent },
   { path: 'translate-files/:sub', component: ToolsRedirectComponent },
   { path: 'file-translator', redirectTo: 'translate-files', pathMatch: 'full' },
+  { path: 'video-trimmer', component: ToolsRedirectComponent },
+  { path: 'video-trimmer/:sub', component: ToolsRedirectComponent },
+  { path: 'trim-video', redirectTo: 'video-trimmer', pathMatch: 'full' },
+  { path: 'video-editor', redirectTo: 'video-trimmer', pathMatch: 'full' },
+  { path: 'gif-maker', component: ToolsRedirectComponent },
+  { path: 'gif-maker/:sub', component: ToolsRedirectComponent },
+  { path: 'video-to-gif', redirectTo: 'gif-maker', pathMatch: 'full' },
+  { path: 'mp4-to-gif', redirectTo: 'gif-maker', pathMatch: 'full' },
+  { path: 'video-trimmer-gif-maker', redirectTo: 'gif-maker', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

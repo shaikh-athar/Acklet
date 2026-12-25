@@ -294,6 +294,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
               completedIntent: 'compress'
             }"
             [completionKey]="res.outputFileName + ':' + res.compressedBytes"
+            [outputFile]="suggestionOutputBlob()"
+            [outputFilename]="res.outputFileName"
           />
         </section>
       } @else {
@@ -492,6 +494,10 @@ export class PdfCompressPageComponent implements OnInit, OnDestroy {
   readonly operationError = signal<string | null>(null);
 
   readonly result = signal<CompressServiceResult | null>(null);
+  readonly suggestionOutputBlob = computed(() => {
+    const r = this.result();
+    return r ? new Blob([new Uint8Array(r.bytes)], { type: 'application/pdf' }) : null;
+  });
   readonly outputThumbnailUrl = signal<string | null>(null);
   readonly outputFilenameInput = signal<string>('compressed.pdf');
   readonly hasDownloaded = signal<boolean>(false);

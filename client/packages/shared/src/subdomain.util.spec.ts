@@ -156,13 +156,15 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
       expect(isUnknownToolSubdomain('www.acklet.com')).toBe(false);
     });
 
-    it('excludes removed AirVault from active tools list and includes Translate Files, Background & Watermark Removers', () => {
+    it('excludes removed AirVault from active tools list and includes Translate Files, Video Editor, GIF Maker, Background & Watermark Removers', () => {
       const active = getActiveToolsConfig();
-      expect(active).toHaveLength(24);
+      expect(active).toHaveLength(26);
       expect(active.some(t => t.slug === 'airvault')).toBe(false);
       expect(resolveToolConfig('airvault')).toBeUndefined();
       expect(resolveToolConfig('translate-files')?.slug).toBe('translate-files');
       expect(resolveToolConfig('file-translator')?.slug).toBe('translate-files');
+      expect(resolveToolConfig('video-trimmer')?.slug).toBe('video-trimmer');
+      expect(resolveToolConfig('gif-maker')?.slug).toBe('gif-maker');
       expect(resolveToolConfig('remove-bg')?.slug).toBe('background-remover');
       expect(resolveToolConfig('watermark')?.slug).toBe('watermark-remover');
     });

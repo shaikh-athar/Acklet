@@ -80,6 +80,26 @@ describe('ToastService', () => {
     expect(service.toasts()).toHaveLength(0);
   });
 
+  it('pauses auto-dismiss while hovered across all severities and resumes after hover ends', () => {
+    for (const type of ['info', 'success', 'warning', 'error'] as const) {
+      const id = service[type](`${type} notice`);
+      vi.advanceTimersByTime(2000);
+      service.pause(id);
+
+      // Stays visible indefinitely while hovered
+      vi.advanceTimersByTime(20_000);
+      expect(service.toasts().some((t) => t.id === id && !t.leaving)).toBe(true);
+
+      // Resumes remaining (~2760ms) + exit animation (240ms) on mouseleave
+      service.resume(id);
+      vi.advanceTimersByTime(2500);
+      expect(service.toasts().some((t) => t.id === id)).toBe(true);
+
+      vi.advanceTimersByTime(600);
+      expect(service.toasts().some((t) => t.id === id)).toBe(false);
+    }
+  });
+
   it('configures ToastContainerComponent as the single global overlay host', () => {
     const cmpMeta = (ToastContainerComponent as any).ɵcmp;
     expect(cmpMeta.selectors[0][0]).toBe('ts-toast-container');
