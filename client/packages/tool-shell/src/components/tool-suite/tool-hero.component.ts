@@ -237,17 +237,6 @@ export const DEFAULT_HERO_SOURCES: HeroSourceOption[] = [
           <p class="hero-subtitle">{{ resolveKey(subtext()) }}</p>
         }
 
-        @if (limitsText()) {
-          <p class="hero-limits-line">{{ resolveKey(limitsText()) }}</p>
-        }
-
-        @if (showPrivacyBadge() && resolvedPrivacyBadgeText()) {
-          <div class="hero-privacy-badge" role="note">
-            <ts-icon name="shield-check" [size]="14" class="privacy-icon" />
-            <span>{{ resolvedPrivacyBadgeText() }}</span>
-          </div>
-        }
-
         @if (validationError()) {
           <div class="hero-validation-error" role="alert">
             <ts-icon name="alert-circle" [size]="14" />

@@ -260,6 +260,24 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     status: 'live',
     aliases: ['file-translator'],
   },
+  {
+    id: 'resume-builder',
+    slug: 'resume-builder',
+    route: '/resume-builder',
+    title: 'Resume Builder',
+    category: 'Documents',
+    status: 'live',
+    aliases: ['resume', 'ats-resume-builder'],
+  },
+  {
+    id: 'resume-checker',
+    slug: 'resume-checker',
+    route: '/resume-checker',
+    title: 'tools.resume-checker.name',
+    category: 'Documents',
+    status: 'live',
+    aliases: ['ats-checker', 'resume-ats-checker'],
+  },
 ];
 
 export function getActiveToolsConfig(): readonly ToolRouteConfig[] {

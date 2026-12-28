@@ -15,3 +15,5 @@ export * from './pdf-crop-icon.component';
 export * from './image-extractor-icon.component';
 export * from './photo-metadata-icon.component';
 export * from './translate-files-icon.component';
+export * from './resume-builder-icon.component';
+export * from './resume-checker-icon.component';
