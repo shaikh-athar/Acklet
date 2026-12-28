@@ -45,16 +45,25 @@ import { clamp, formatBytes, formatTime, toSafeBaseName } from '../lib/format';
 import {
   GIF_MAKER_CHIP_GROUPS,
   GIF_MAKER_PRESETS,
+  IMAGE_DEFAULT_CLIP_SECONDS,
   VIDEO_EDITOR_CHIP_GROUPS,
   VIDEO_EDITOR_PRESETS,
+  type GifLayerItem,
+  type GifPanelId,
+  type GifReactionPresetId,
+  type MediaSourceKind,
+  type StudioRailItem,
+  type TimelineHoverPreview,
+  type VideoEditorPanelId,
 } from '../lib/presets';
 import {
-  ACCEPTED_EXTENSIONS,
-  ACCEPTED_MIME_TYPES,
+  ACCEPTED_EDITOR_MEDIA_EXTENSIONS,
+  ACCEPTED_EDITOR_MEDIA_MIME_TYPES,
   MAX_FILE_SIZE_BYTES,
   detectVideoHasAudio,
   validateAudioFile,
   validateDuration,
+  validateEditorMediaFile,
   validateTrimRange,
   validateVideoFile,
 } from '../lib/validation';
@@ -72,13 +81,39 @@ import {
   type RecentFileEntry,
   type VideoEditorConfig,
 } from '../services/video-trimmer-state.service';
-import { GifSettingsComponent } from '../components/gif-settings.component';
+import { GifStudioPanelComponent } from '../components/gif-studio-panel.component';
+import { getBundledSticker, getStickerAssetUrl } from '../lib/gif-studio';
 import { ProgressBarComponent } from '../components/progress-bar.component';
+import { SequenceLayersPanelComponent } from '../components/sequence-layers-panel.component';
+import { SequencePanelComponent } from '../components/sequence-panel.component';
 import { ShortcutsModalComponent } from '../components/shortcuts-modal.component';
-import { SizeEstimateComponent } from '../components/size-estimate.component';
 import { TimelineTrimComponent } from '../components/timeline-trim.component';
+import { TransitionPanelComponent } from '../components/transition-panel.component';
 import { VideoEditorSettingsComponent } from '../components/video-editor-settings.component';
 import { VideoPlayerComponent } from '../components/video-player.component';
+import {
+  buildBoundaryKey,
+  resolveBoundaryTransitionDuration,
+  resolveEdgeTransitionDuration,
+  type TransitionSpec,
+  type TransitionType,
+} from '../lib/transitions';
+
+async function probeImageDimensionsFromUrl(
+  url: string
+): Promise<{ width: number; height: number }> {
+  if (typeof Image === 'undefined') return { width: 1280, height: 720 };
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({
+        width: img.naturalWidth || 1280,
+        height: img.naturalHeight || 720,
+      });
+    img.onerror = () => resolve({ width: 1280, height: 720 });
+    img.src = url;
+  });
+}
 
 async function probeOutputDimensions(
   url: string,
@@ -133,13 +168,27 @@ async function probeClipMetadata(
     return await new Promise((resolve) => {
       const video = document.createElement('video');
       video.preload = 'metadata';
-      video.onloadedmetadata = () =>
-        resolve({
+      let settled = false;
+      const done = (res: { width: number; height: number; duration: number }) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(res);
+      };
+      const timer = setTimeout(() => {
+        done({
           width: video.videoWidth || 0,
           height: video.videoHeight || 0,
           duration: Number.isFinite(video.duration) ? video.duration : 0,
         });
-      video.onerror = () => resolve({ width: 0, height: 0, duration: 0 });
+      }, 3000);
+      video.onloadedmetadata = () =>
+        done({
+          width: video.videoWidth || 0,
+          height: video.videoHeight || 0,
+          duration: Number.isFinite(video.duration) ? video.duration : 0,
+        });
+      video.onerror = () => done({ width: 0, height: 0, duration: 0 });
       video.src = url;
     });
   } finally {
@@ -165,8 +214,10 @@ async function probeClipMetadata(
     VideoPlayerComponent,
     TimelineTrimComponent,
     VideoEditorSettingsComponent,
-    GifSettingsComponent,
-    SizeEstimateComponent,
+    GifStudioPanelComponent,
+    SequencePanelComponent,
+    SequenceLayersPanelComponent,
+    TransitionPanelComponent,
     ProgressBarComponent,
     ShortcutsModalComponent,
   ],
@@ -181,17 +232,27 @@ async function probeClipMetadata(
       [acceptedExtensions]="acceptedExtensionsList"
       [acceptedMimeTypes]="acceptedMimeList"
       [maxFileSizeBytes]="maxFileBytes"
-      [maxFiles]="1"
+      [maxFiles]="20"
       (filesAccepted)="onDropZoneAccepted($event)"
       (filesRejected)="onDropZoneRejected($event)"
     >
       <input
         #fileInput
         type="file"
-        accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+        multiple
+        accept=".mp4,.mov,.webm,.png,.jpg,.jpeg,.webp,video/mp4,video/quicktime,video/webm,image/png,image/jpeg,image/webp"
         hidden
         [attr.aria-label]="heroCopy().fileInputAria"
         (change)="onFileInputChange($event)"
+      />
+      <input
+        #sequenceFileInput
+        type="file"
+        multiple
+        accept=".mp4,.mov,.webm,.png,.jpg,.jpeg,.webp,video/mp4,video/quicktime,video/webm,image/png,image/jpeg,image/webp"
+        hidden
+        aria-label="Add clip to sequence"
+        (change)="onSequenceFileInputChange($event)"
       />
 
       <!-- ================================================================= -->
@@ -377,7 +438,7 @@ async function probeClipMetadata(
                 variant="outline"
                 size="sm"
                 [disabled]="processing()"
-                (click)="openFilePicker()"
+                (click)="requestReplaceVideo()"
               >
                 <ts-icon name="refresh-cw" [size]="14" />
                 <span>{{ editorCopy.replaceVideo }}</span>
@@ -389,7 +450,7 @@ async function probeClipMetadata(
                 variant="outline"
                 size="sm"
                 [disabled]="processing()"
-                (click)="startOver()"
+                (click)="requestStartOver()"
               >
                 <ts-icon name="rotate-ccw" [size]="14" />
                 <span>{{ editorCopy.startOverBtn }}</span>
@@ -402,18 +463,23 @@ async function probeClipMetadata(
             <div class="vt-card vt-preview-card">
               <div class="vt-file-bar">
                 @if (isEditingFilename()) {
-                  <input
-                    #filenameEditInput
-                    hlmInput
-                    type="text"
-                    class="vt-rename-input"
-                    maxlength="120"
-                    [value]="state.displayFilename()"
-                    [attr.aria-label]="editorCopy.renameFileAria"
-                    (keydown.enter)="$any($event.target).blur()"
-                    (keydown.escape)="cancelFilenameEdit($event)"
-                    (blur)="commitFilenameEdit($any($event.target).value)"
-                  />
+                  <div class="vt-rename-edit-wrap">
+                    <input
+                      #filenameEditInput
+                      hlmInput
+                      type="text"
+                      class="vt-rename-input"
+                      maxlength="120"
+                      [value]="filenameBase(state.displayFilename())"
+                      [attr.aria-label]="editorCopy.renameFileAria"
+                      (keydown.enter)="$any($event.target).blur()"
+                      (keydown.escape)="cancelFilenameEdit($event)"
+                      (blur)="commitFilenameEdit($any($event.target).value)"
+                    />
+                    @if (filenameExt(state.displayFilename()); as ext) {
+                      <span class="vt-rename-ext" aria-hidden="true">{{ ext }}</span>
+                    }
+                  </div>
                 } @else {
                   <button
                     type="button"
@@ -431,54 +497,105 @@ async function probeClipMetadata(
                 <span class="vt-file-meta">{{ fileMetaText() }}</span>
               </div>
 
-              <app-vt-video-player
-                #playerRef
-                [src]="state.sourceUrl()!"
-                [isPlaying]="isPlaying()"
-                [isMuted]="isMuted() || (!isGifMaker() && (state.videoEditor().mute || state.customAudio()?.mode === 'replace'))"
-                [currentTime]="currentTime()"
-                [duration]="state.videoMeta().duration"
-                [selectedDuration]="state.selectedDuration()"
-                [playbackRate]="isGifMaker() ? state.gif().speed : state.videoEditor().speed"
-                [volumePercent]="isGifMaker() ? 100 : state.videoEditor().volumePercent"
-                [rotate]="isGifMaker() ? 0 : state.videoEditor().rotate"
-                [flipH]="isGifMaker() ? false : state.videoEditor().flipH"
-                [flipV]="isGifMaker() ? false : state.videoEditor().flipV"
-                [cropAspect]="isGifMaker() ? state.gif().crop : state.videoEditor().crop"
-                [aspectMode]="isGifMaker() ? 'crop' : state.videoEditor().aspectMode"
-                [dragCrop]="isGifMaker() ? state.gif().cropRect : state.videoEditor().cropRect"
-                [pendingCrop]="isGifMaker() ? null : state.pendingCropRect()"
-                [appliedCrop]="isGifMaker() ? null : activeAppliedCropForPreview()"
-                [enableDragCrop]="isGifMaker()"
-                [customAudio]="isGifMaker() ? null : state.customAudio()"
-                [trimStart]="state.trimStart()"
-                [trimEnd]="state.trimEnd()"
-                [captionPreview]="isGifMaker() ? state.gif().captionText : ''"
-                [captionPosition]="state.gif().captionPosition"
-                [captionSize]="state.gif().captionSize"
-                [showGrabFrame]="true"
-                [annotations]="isGifMaker() ? [] : state.annotations()"
-                [selectedAnnotationId]="isGifMaker() ? null : state.selectedAnnotationId()"
-                [activeAnnotationTool]="isGifMaker() ? null : state.annotationToolState().tool"
-                [annotationColor]="state.annotationToolState().color"
-                [annotationStrokeWidth]="state.annotationToolState().strokeWidth"
-                [annotationOpacity]="state.annotationToolState().opacity"
-                [annotationScope]="state.annotationToolState().scope"
-                (togglePlay)="togglePlayPause()"
-                (toggleMute)="isMuted.set(!isMuted())"
-                (grabFrame)="grabCurrentFrame()"
-                (dragCropChange)="onDragCropChange($event)"
-                (pendingCropChange)="state.pendingCropRect.set($event)"
-                (applyPendingCrop)="onApplyPendingCrop()"
-                (resetCropRequested)="onResetCrop()"
-                (annotationAdd)="onAnnotationAdd($event)"
-                (annotationSelect)="onAnnotationSelect($event)"
-                (annotationMove)="onAnnotationMove($event)"
-                (loadedMetadata)="onLoadedMetadata()"
-                (timeUpdate)="onTimeUpdate()"
-                (playStateChange)="onPlayStateChange($event)"
-                (mediaError)="onPreviewError()"
-              />
+              <div class="vt-preview-rail-row" [class.has-rail]="isGifMaker()">
+                <div class="vt-preview-stage-col">
+                  <app-vt-video-player
+                    #playerRef
+                    [src]="state.sourceUrl()!"
+                    [sourceKind]="state.sourceKind()"
+                    [clipStartAnimation]="isGifMaker() ? state.gif().defaultStartAnimation : state.videoEditor().startAnimation"
+                    [nextClipLabel]="nextClipBannerText()"
+                    [hasMultiClipSequence]="state.sequenceClips().length > 1"
+                    [showLayers]="true"
+                    [hoverPreview]="null"
+                    [activeTransitionEffect]="activeTransitionPreviewEffect()"
+                    [isPlaying]="isPlaying()"
+                    [isMuted]="isMuted() || (!isGifMaker() && (state.videoEditor().mute || state.customAudio()?.mode === 'replace'))"
+                    [currentTime]="currentTime()"
+                    [duration]="state.videoMeta().duration"
+                    [selectedDuration]="state.selectedDuration()"
+                    [playbackRate]="isGifMaker() ? state.gif().speed : state.videoEditor().speed"
+                    [volumePercent]="isGifMaker() ? 100 : state.videoEditor().volumePercent"
+                    [rotate]="isGifMaker() ? 0 : state.videoEditor().rotate"
+                    [flipH]="isGifMaker() ? false : state.videoEditor().flipH"
+                    [flipV]="isGifMaker() ? false : state.videoEditor().flipV"
+                    [cropAspect]="isGifMaker() ? state.gif().crop : state.videoEditor().crop"
+                    [aspectMode]="isGifMaker() ? 'crop' : state.videoEditor().aspectMode"
+                    [dragCrop]="isGifMaker() ? state.gif().cropRect : state.videoEditor().cropRect"
+                    [pendingCrop]="isGifMaker() ? null : state.pendingCropRect()"
+                    [appliedCrop]="isGifMaker() ? null : activeAppliedCropForPreview()"
+                    [enableDragCrop]="isGifMaker() && state.activeGifPanel() === 'crop'"
+                    [customCropRatio]="isGifMaker() ? customGifCropRatio() : null"
+                    [customAudio]="isGifMaker() ? null : state.customAudio()"
+                    [trimStart]="state.trimStart()"
+                    [trimEnd]="state.trimEnd()"
+                    [captionPreview]="''"
+                    [captionPosition]="state.gif().captionPosition"
+                    [captionSize]="state.gif().captionSize"
+                    [showGrabFrame]="true"
+                    [gifStudioMode]="isGifMaker()"
+                    [gifLayers]="state.gif().layers"
+                    [selectedGifLayerId]="state.selectedGifLayerId()"
+                    [gifFilter]="isGifMaker() ? state.gif().filter : 'none'"
+                    [gifFilters]="isGifMaker() ? state.gif().filters : []"
+                    [gifFilterIntensity]="isGifMaker() ? state.gif().filterIntensity : 100"
+                    [gifVibe]="isGifMaker() ? state.gif().vibe : 'none'"
+                    [gifVibeIntensity]="isGifMaker() ? state.gif().vibeIntensity : 80"
+                    [gifPlayOnce]="isGifMaker() ? state.gif().playOnce : false"
+                    [gifDirection]="isGifMaker() ? state.gif().direction : 'forward'"
+                    [canUndo]="state.canUndo()"
+                    [canRedo]="state.canRedo()"
+                    [annotations]="state.annotations()"
+                    [selectedAnnotationId]="state.selectedAnnotationId()"
+                    [activeAnnotationTool]="activeAnnotationToolForPlayer()"
+                    [annotationColor]="state.annotationToolState().color"
+                    [annotationStrokeWidth]="state.annotationToolState().strokeWidth"
+                    [annotationOpacity]="state.annotationToolState().opacity"
+                    [annotationScope]="state.annotationToolState().scope"
+                    (togglePlay)="togglePlayPause()"
+                    (toggleMute)="isMuted.set(!isMuted())"
+                    (grabFrame)="grabCurrentFrame()"
+                    (undoRequested)="performUndo()"
+                    (redoRequested)="performRedo()"
+                    (dragCropChange)="onDragCropChange($event)"
+                    (pendingCropChange)="onPreviewPendingCropChange($event)"
+                    (applyPendingCrop)="onApplyPendingCrop()"
+                    (resetCropRequested)="onResetCrop()"
+                    (annotationAdd)="onAnnotationAdd($event)"
+                    (annotationSelect)="onAnnotationSelect($event)"
+                    (annotationMove)="onAnnotationMove($event)"
+                    (gifLayerSelect)="onGifLayerSelect($event)"
+                    (gifLayerTransform)="onGifLayerTransform($event)"
+                    (gifLayerAction)="onGifLayerAction($event)"
+                    (stickerDecodeError)="onStickerDecodeError($event)"
+                    (loadedMetadata)="onLoadedMetadata()"
+                    (timeUpdate)="onTimeUpdate()"
+                    (ended)="onVideoEnded()"
+                    (playStateChange)="onPlayStateChange($event)"
+                    (mediaError)="onPreviewError()"
+                  />
+                </div>
+
+                <nav
+                  class="vt-icon-rail"
+                  [class.is-dense]="!isGifMaker()"
+                  [attr.aria-label]="isGifMaker() ? 'GIF studio tools' : 'Video editor tools'"
+                >
+                  @for (item of studioRailItems(); track item.id) {
+                    <button
+                      type="button"
+                      class="vt-rail-btn"
+                      [class.is-active]="activeStudioPanelId() === item.id"
+                      [tsTooltip]="item.label"
+                      [attr.aria-label]="item.label"
+                      [attr.aria-pressed]="activeStudioPanelId() === item.id"
+                      (click)="onToggleStudioPanel(item.id)"
+                    >
+                      <ts-icon [name]="item.icon" [size]="!isGifMaker() ? 15 : 17" />
+                    </button>
+                  }
+                </nav>
+              </div>
 
               <app-vt-timeline-trim
                 [duration]="state.videoMeta().duration"
@@ -486,30 +603,161 @@ async function probeClipMetadata(
                 [end]="state.trimEnd()"
                 [currentTime]="currentTime()"
                 [thumbnails]="timelineFrames()"
+                [clips]="state.sequenceClips()"
+                [activeClipId]="state.activeSequenceClipId()"
+                [isPlaying]="isPlaying()"
+                [canSplit]="canSplitActiveClip()"
                 [zoom]="isGifMaker() ? 1 : state.timelineZoom()"
                 [markers]="isGifMaker() ? [] : state.markers()"
                 [showZoomAndMarkers]="!isGifMaker()"
+                [showEdgeTransitions]="!isGifMaker()"
+                [boundaryTransitions]="state.boundaryTransitions()"
+                [startTransition]="state.startTransition()"
+                [endTransition]="state.endTransition()"
+                [gifLayers]="isGifMaker() ? state.gif().layers : []"
+                [selectedGifLayerId]="isGifMaker() ? state.selectedGifLayerId() : null"
                 (startChange)="state.setTrimRange($event, state.trimEnd())"
                 (endChange)="state.setTrimRange(state.trimStart(), $event)"
                 (seek)="seekTo($event)"
+                (globalSeek)="onGlobalSeek($event)"
+                (togglePlay)="togglePlayPause()"
+                (rewindRequested)="stepTimelineByDelta(-1)"
+                (forwardRequested)="stepTimelineByDelta(1)"
+                (splitRequested)="onSplitActiveClip()"
                 (zoomChange)="state.timelineZoom.set($event)"
                 (markerAdd)="addChapterMarker()"
                 (markerRename)="state.renameMarker($event.id, $event.label)"
                 (markerDelete)="state.removeMarker($event)"
                 (markerExport)="exportChaptersTxt()"
+                (gifLayerSelect)="onGifLayerSelect($event)"
+                (hoverPreviewChange)="onTimelineHoverPreview($event)"
+                (transitionBoundarySelect)="onOpenBoundaryTransition($event)"
+                (edgeTransitionSelect)="onOpenEdgeTransition($event)"
               />
             </div>
 
-            <!-- Right Card: Dedicated Controls Per Tool (fixed panel width, internal scroll, pinned export) -->
+            <!-- Right Card: Dedicated Controls Per Tool (fixed panel width & height, internal scroll, pinned export) -->
             <div class="vt-card vt-controls-card">
               <div class="vt-controls-scroll">
                 @if (!isGifMaker()) {
+                  @if (state.activeVideoEditorPanel() === 'text' || state.activeVideoEditorPanel() === 'gif-emoji') {
+                    <app-vt-gif-studio-panel
+                      [activePanel]="state.activeVideoEditorPanel() === 'text' ? 'text' : 'stickers'"
+                      [config]="state.gif()"
+                      [selectedLayerId]="state.selectedGifLayerId()"
+                      [duration]="state.videoMeta().duration"
+                      [trimStart]="state.trimStart()"
+                      [trimEnd]="state.trimEnd()"
+                      [currentTime]="currentTime()"
+                      [sourceWidth]="state.videoMeta().width"
+                      [sourceHeight]="state.videoMeta().height"
+                      [previewFrameUrl]="timelineFrames()[0] ?? null"
+                      [disabled]="processing()"
+                      [consentGranted]="state.giphyConsentGranted()"
+                      [favorites]="state.giphyFavorites()"
+                      (closePanel)="state.setActiveVideoEditorPanel(null)"
+                      (layerAdd)="onRequestAddLayer($event)"
+                      (layerUpdate)="state.updateGifLayer($event.id, $event.patch)"
+                      (layerRemove)="state.removeGifLayer($event)"
+                      (layerSelect)="onGifLayerSelect($event)"
+                      (layerReorder)="state.reorderGifLayers($event.fromIndex, $event.toIndex)"
+                      (configChange)="onGifConfigChange($event)"
+                      (resetCropRequested)="onResetCrop()"
+                      (grantConsent)="state.grantGiphyConsent()"
+                      (toggleFavorite)="state.toggleGiphyFavorite($event)"
+                      (reactionPresetClick)="onRequestReactionPreset($event)"
+                    />
+                  } @else if (state.activeVideoEditorPanel() === 'sequence') {
+                    <app-vt-sequence-panel
+                      [clips]="state.sequenceClips()"
+                      [activeClipId]="state.activeSequenceClipId()"
+                      [transitionsEnabled]="state.sequenceTransitionsEnabled()"
+                      [disabled]="processing()"
+                      (closePanel)="state.setActiveVideoEditorPanel(null)"
+                      (addClipRequested)="openSequenceFilePicker()"
+                      (selectClip)="onSelectSequenceClip($event)"
+                      (removeClip)="state.removeSequenceClip($event)"
+                      (reorderClips)="state.reorderSequenceClips($event.fromIndex, $event.toIndex)"
+                      (transitionsChange)="state.sequenceTransitionsEnabled.set($event)"
+                    />
+                  } @else if (state.activeVideoEditorPanel() === 'layers') {
+                    <app-vt-sequence-layers-panel
+                      [clips]="state.sequenceClips()"
+                      [activeClipId]="state.activeSequenceClipId()"
+                      [activeLayers]="state.gif().layers"
+                      [activeAnnotations]="state.annotations()"
+                      [selectedLayerId]="state.selectedGifLayerId()"
+                      [selectedAnnotationId]="state.selectedAnnotationId()"
+                      [disabled]="processing()"
+                      (selectItem)="onSelectSequenceLayerItem($event)"
+                      (deleteItem)="state.removeSequenceLayerItem($event.clipId, $event.source, $event.itemId)"
+                      (reorderItem)="state.reorderSequenceLayerItems($event.clipId, $event.source, $event.fromIndex, $event.toIndex)"
+                    />
+                  } @else if (state.activeVideoEditorPanel() === 'transitions') {
+                    <app-vt-transition-panel
+                      [heading]="transitionPanelHeading()"
+                      [spec]="activeTransitionSpec()"
+                      [effectiveDurationSec]="activeTransitionResolved().effectiveSec"
+                      [shortened]="activeTransitionResolved().shortened"
+                      [disabled]="processing()"
+                      (specChange)="onActiveTransitionChange($event)"
+                    />
+                  } @else {
+                    <app-vt-video-editor-settings
+                      [activePanel]="state.activeVideoEditorPanel()"
+                      [config]="state.videoEditor()"
+                      [disabled]="processing()"
+                      [hasAudio]="state.hasAudioTrack()"
+                      [trimStart]="state.trimStart()"
+                      [trimEnd]="state.trimEnd()"
+                      [mergeClips]="state.mergeClips()"
+                      [customAudio]="state.customAudio()"
+                      [selectedDuration]="state.selectedDuration()"
+                      [currentTime]="currentTime()"
+                      [duration]="state.videoMeta().duration"
+                      [annotations]="state.annotations()"
+                      [selectedAnnotationId]="state.selectedAnnotationId()"
+                      [annotationState]="state.annotationToolState()"
+                      [annotateExpanded]="state.annotateExpanded()"
+                      [pendingCrop]="state.pendingCropRect()"
+                      [pendingCropAspect]="state.pendingCropAspect()"
+                      [appliedCrop]="state.appliedCrop()"
+                      [showLongClipWarning]="false"
+                      (closePanel)="state.setActiveVideoEditorPanel(null)"
+                      (configChange)="onVideoEditorConfigChange($event)"
+                      (trimStartChange)="state.setTrimRange($event, state.trimEnd())"
+                      (trimEndChange)="state.setTrimRange(state.trimStart(), $event)"
+                      (fullClipRequested)="state.setTrimRange(0, state.videoMeta().duration)"
+                      (setInToPlayheadRequested)="setInToPlayhead()"
+                      (setOutToPlayheadRequested)="setOutToPlayhead()"
+                      (mergeFilesAdded)="onMergeFilesAdded($event)"
+                      (mergeRemove)="state.removeMergeClip($event)"
+                      (mergeReorder)="state.reorderMergeClips($event.from, $event.to)"
+                      (mergeRun)="onMergeClips(false)"
+                      (customAudioPicked)="onCustomAudioPicked($event)"
+                      (customAudioChange)="state.updateCustomAudio($event)"
+                      (customAudioRemove)="state.setCustomAudio(null)"
+                      (customAudioOffsetToPlayhead)="onCustomAudioOffsetToPlayhead()"
+                      (annotationStateChange)="onAnnotationToolStateChange($event)"
+                      (annotationSelect)="onAnnotationSelect($event)"
+                      (annotationUpdate)="onAnnotationUpdate($event)"
+                      (annotationRemove)="state.removeAnnotation($event)"
+                      (annotationsClearAll)="state.clearAnnotations()"
+                      (annotateToggleRequested)="state.annotateExpanded.set(!state.annotateExpanded())"
+                      (cropAspectPreviewRequested)="state.previewAspectCrop($event)"
+                      (cropApplyRequested)="onApplyPendingCrop()"
+                      (cropCancelRequested)="state.clearPendingCropPreview()"
+                      (cropResetRequested)="onResetCrop()"
+                    />
+                  }
+                } @else if (state.activeGifPanel() === 'annotate') {
                   <app-vt-video-editor-settings
+                    [activePanel]="'annotate'"
                     [config]="state.videoEditor()"
                     [disabled]="processing()"
                     [hasAudio]="state.hasAudioTrack()"
-                    [canUndo]="state.canUndo()"
-                    [canRedo]="state.canRedo()"
+                    [trimStart]="state.trimStart()"
+                    [trimEnd]="state.trimEnd()"
                     [mergeClips]="state.mergeClips()"
                     [customAudio]="state.customAudio()"
                     [selectedDuration]="state.selectedDuration()"
@@ -520,10 +768,16 @@ async function probeClipMetadata(
                     [annotationState]="state.annotationToolState()"
                     [annotateExpanded]="state.annotateExpanded()"
                     [pendingCrop]="state.pendingCropRect()"
+                    [pendingCropAspect]="state.pendingCropAspect()"
                     [appliedCrop]="state.appliedCrop()"
+                    [showLongClipWarning]="state.selectedDuration() > 10"
+                    (closePanel)="state.setActiveGifPanel(null)"
                     (configChange)="onVideoEditorConfigChange($event)"
-                    (undoRequested)="performUndo()"
-                    (redoRequested)="performRedo()"
+                    (trimStartChange)="state.setTrimRange($event, state.trimEnd())"
+                    (trimEndChange)="state.setTrimRange(state.trimStart(), $event)"
+                    (fullClipRequested)="state.setTrimRange(0, state.videoMeta().duration)"
+                    (setInToPlayheadRequested)="setInToPlayhead()"
+                    (setOutToPlayheadRequested)="setOutToPlayhead()"
                     (mergeFilesAdded)="onMergeFilesAdded($event)"
                     (mergeRemove)="state.removeMergeClip($event)"
                     (mergeReorder)="state.reorderMergeClips($event.from, $event.to)"
@@ -538,34 +792,55 @@ async function probeClipMetadata(
                     (annotationRemove)="state.removeAnnotation($event)"
                     (annotationsClearAll)="state.clearAnnotations()"
                     (annotateToggleRequested)="state.annotateExpanded.set(!state.annotateExpanded())"
+                    (cropAspectPreviewRequested)="state.previewAspectCrop($event)"
                     (cropApplyRequested)="onApplyPendingCrop()"
-                    (cropCancelRequested)="state.pendingCropRect.set(null)"
+                    (cropCancelRequested)="state.clearPendingCropPreview()"
                     (cropResetRequested)="onResetCrop()"
                   />
-                } @else {
-                  <app-vt-gif-settings
+                } @else if (state.activeGifPanel() === 'sequence') {
+                  <app-vt-sequence-panel
+                    [clips]="state.sequenceClips()"
+                    [activeClipId]="state.activeSequenceClipId()"
+                    [transitionsEnabled]="state.sequenceTransitionsEnabled()"
+                    [disabled]="processing()"
+                    (closePanel)="state.setActiveGifPanel(null)"
+                    (addClipRequested)="openSequenceFilePicker()"
+                    (selectClip)="onSelectSequenceClip($event)"
+                    (removeClip)="state.removeSequenceClip($event)"
+                    (reorderClips)="state.reorderSequenceClips($event.fromIndex, $event.toIndex)"
+                    (transitionsChange)="state.sequenceTransitionsEnabled.set($event)"
+                  />
+                } @else if (state.activeGifPanel(); as gifPanel) {
+                  <app-vt-gif-studio-panel
+                    [activePanel]="gifPanel"
                     [config]="state.gif()"
+                    [selectedLayerId]="state.selectedGifLayerId()"
+                    [duration]="state.videoMeta().duration"
+                    [trimStart]="state.trimStart()"
+                    [trimEnd]="state.trimEnd()"
+                    [currentTime]="currentTime()"
                     [sourceWidth]="state.videoMeta().width"
                     [sourceHeight]="state.videoMeta().height"
+                    [previewFrameUrl]="timelineFrames()[0] ?? null"
                     [disabled]="processing()"
-                    [canUndo]="state.canUndo()"
-                    [canRedo]="state.canRedo()"
+                    [consentGranted]="state.giphyConsentGranted()"
+                    [favorites]="state.giphyFavorites()"
+                    (closePanel)="state.setActiveGifPanel(null)"
+                    (layerAdd)="onRequestAddLayer($event)"
+                    (layerUpdate)="state.updateGifLayer($event.id, $event.patch)"
+                    (layerRemove)="state.removeGifLayer($event)"
+                    (layerSelect)="onGifLayerSelect($event)"
+                    (layerReorder)="state.reorderGifLayers($event.fromIndex, $event.toIndex)"
                     (configChange)="onGifConfigChange($event)"
-                    (undoRequested)="performUndo()"
-                    (redoRequested)="performRedo()"
-                  />
-
-                  <app-vt-size-estimate
-                    [estimate]="estimate()"
-                    [targetMB]="state.parsedTargetMB()"
-                    [exportFormat]="state.gif().exportFormat"
-                    (fitToTarget)="onFitToTarget()"
+                    (resetCropRequested)="onResetCrop()"
+                    (grantConsent)="state.grantGiphyConsent()"
+                    (toggleFavorite)="state.toggleGiphyFavorite($event)"
+                    (reactionPresetClick)="onRequestReactionPreset($event)"
                   />
                 }
               </div>
 
               <div class="vt-controls-footer">
-
                 @if (processing()) {
                   <app-vt-progress-bar
                     [stage]="progress().stage"
@@ -627,18 +902,23 @@ async function probeClipMetadata(
           <div class="vt-output-card">
             <div class="vt-file-bar">
               @if (isEditingResultFilename()) {
-                <input
-                  #resultFilenameEditInput
-                  hlmInput
-                  type="text"
-                  class="vt-rename-input"
-                  maxlength="120"
-                  [value]="out.filename"
-                  [attr.aria-label]="editorCopy.renameFileAria"
-                  (keydown.enter)="$any($event.target).blur()"
-                  (keydown.escape)="cancelResultFilenameEdit($event)"
-                  (blur)="commitResultFilenameEdit($any($event.target).value)"
-                />
+                <div class="vt-rename-edit-wrap">
+                  <input
+                    #resultFilenameEditInput
+                    hlmInput
+                    type="text"
+                    class="vt-rename-input"
+                    maxlength="120"
+                    [value]="filenameBase(out.filename)"
+                    [attr.aria-label]="editorCopy.renameFileAria"
+                    (keydown.enter)="$any($event.target).blur()"
+                    (keydown.escape)="cancelResultFilenameEdit($event)"
+                    (blur)="commitResultFilenameEdit($any($event.target).value)"
+                  />
+                  @if (filenameExt(out.filename); as ext) {
+                    <span class="vt-rename-ext" aria-hidden="true">{{ ext }}</span>
+                  }
+                </div>
               } @else {
                 <button
                   type="button"
@@ -706,10 +986,26 @@ async function probeClipMetadata(
                 <span class="vt-stat-val">{{ formatDur(out.duration) }}</span>
               </div>
               <div class="vt-stat-box">
-                <span class="vt-stat-label">{{ resultCopy.formatLabel }}</span>
-                <span class="vt-stat-val">{{ out.formatLabel }}</span>
+                <span class="vt-stat-label">{{ out.autoSummary ? 'Loop type' : resultCopy.formatLabel }}</span>
+                <span class="vt-stat-val">
+                  @if (out.autoSummary; as sum) {
+                    {{ sum.loopType }} · {{ sum.playOnce ? 'Play once' : 'Infinite' }}
+                  } @else {
+                    {{ out.formatLabel }}
+                  }
+                </span>
               </div>
             </div>
+
+            @if (processing()) {
+              <app-vt-progress-bar
+                [stage]="progress().stage"
+                [ratio]="progress().ratio"
+                [showCancel]="true"
+                [cancelLabel]="editorCopy.cancelBtn"
+                (cancelRequested)="cancelProcessing()"
+              />
+            }
 
             <div class="vt-output-actions">
               <div class="vt-actions-left">
@@ -723,7 +1019,19 @@ async function probeClipMetadata(
                 } @else {
                   <button type="button" class="vt-btn-primary" (click)="downloadOutput()">
                     <ts-icon name="download" [size]="16" />
-                    <span>{{ resultCopy.downloadBtn }}</span>
+                    <span>{{ out.formatLabel === 'GIF' ? 'Download GIF' : resultCopy.downloadBtn }}</span>
+                  </button>
+                }
+
+                @if (isGifMaker() && out.formatLabel === 'GIF') {
+                  <button
+                    type="button"
+                    class="vt-btn-secondary"
+                    [disabled]="processing()"
+                    (click)="onExportGifAsMp4()"
+                  >
+                    <ts-icon name="film" [size]="15" />
+                    <span>Export as MP4</span>
                   </button>
                 }
 
@@ -737,7 +1045,7 @@ async function probeClipMetadata(
                   <span>{{ copiedResult() ? resultCopy.copiedBtn : resultCopy.copyBtn }}</span>
                 </button>
 
-                <button type="button" class="vt-btn-secondary" (click)="editAgain()">
+                <button type="button" class="vt-btn-secondary" [disabled]="processing()" (click)="editAgain()">
                   <ts-icon name="sliders-horizontal" [size]="15" />
                   <span>{{ resultCopy.editAgainBtn }}</span>
                 </button>
@@ -759,6 +1067,197 @@ async function probeClipMetadata(
             />
           </div>
         </section>
+      }
+
+      @if (clipReplaceConfirm(); as confirmMode) {
+        <div class="vt-confirm-backdrop" role="presentation" (click)="clipReplaceConfirm.set(null)">
+          <div
+            class="vt-confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Clip replacement confirmation"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="vt-confirm-head">
+              <ts-icon name="list-video" [size]="18" />
+              <h2 class="vt-confirm-title">Replace this clip, or add it to the sequence?</h2>
+            </div>
+            <p class="vt-confirm-desc">
+              Keep your current edits as part of a multi-clip sequence, or replace it cleanly.
+            </p>
+            <div class="vt-confirm-actions">
+              <button type="button" hlmBtn variant="outline" size="sm" (click)="clipReplaceConfirm.set(null)">
+                Cancel
+              </button>
+              <button type="button" hlmBtn variant="outline" size="sm" (click)="onConfirmAddToSequence()">
+                <span class="vt-film-plus-btn-icon" aria-hidden="true">
+                  <ts-icon name="film" [size]="14" />
+                  <ts-icon name="plus" [size]="8" />
+                </span>
+                <span>Add to sequence</span>
+              </button>
+              <button type="button" hlmBtn variant="default" size="sm" (click)="onConfirmReplace(confirmMode)">
+                Replace
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (pendingLayerPlacement(); as pending) {
+        <div class="vt-confirm-backdrop" role="presentation" (click)="onCancelLayerPlacement()">
+          <div
+            class="vt-confirm-dialog vt-timing-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Choose overlay duration"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="vt-confirm-head vt-timing-head">
+              @if (layerPlacementThumb(pending.layer); as thumbUrl) {
+                <img
+                  class="vt-timing-thumb"
+                  [src]="thumbUrl"
+                  [alt]="pending.layer.name"
+                />
+              } @else {
+                <ts-icon [name]="pending.layer.kind === 'caption' ? 'type' : 'smile'" [size]="18" />
+              }
+              <div class="vt-timing-head-copy">
+                <h2 class="vt-confirm-title">
+                  {{ layerPlacementHeading(pending.layer) }}
+                </h2>
+                <span class="vt-timing-item-name">{{ pending.layer.name }}</span>
+              </div>
+            </div>
+
+            <div class="vt-timing-options" role="radiogroup" aria-label="Display duration">
+              <button
+                type="button"
+                class="vt-timing-option"
+                [class.is-active]="layerPlacementScope() === 'entire'"
+                [attr.aria-checked]="layerPlacementScope() === 'entire'"
+                role="radio"
+                (click)="layerPlacementScope.set('entire')"
+              >
+                <ts-icon name="film" [size]="16" />
+                <span class="vt-timing-option-copy">
+                  <strong>
+                    {{
+                      state.sequenceClips().length > 1
+                        ? 'Entire video (all ' + state.sequenceClips().length + ' clips)'
+                        : 'Entire video'
+                    }}
+                  </strong>
+                  <small>
+                    {{
+                      state.sequenceClips().length > 1
+                        ? 'Applies across every clip in your sequence'
+                        : 'Visible from ' + formatClock(state.trimStart()) + ' to ' + formatClock(state.trimEnd() || state.videoMeta().duration)
+                    }}
+                  </small>
+                </span>
+              </button>
+
+              @if (state.sequenceClips().length > 1) {
+                <button
+                  type="button"
+                  class="vt-timing-option"
+                  [class.is-active]="layerPlacementScope() === 'clip'"
+                  [attr.aria-checked]="layerPlacementScope() === 'clip'"
+                  role="radio"
+                  (click)="layerPlacementScope.set('clip')"
+                >
+                  <ts-icon name="scissors" [size]="16" />
+                  <span class="vt-timing-option-copy">
+                    <strong>This clip only</strong>
+                    <small>
+                      Visible from {{ formatClock(state.trimStart()) }} to {{ formatClock(state.trimEnd() || state.videoMeta().duration) }}
+                    </small>
+                  </span>
+                </button>
+              }
+
+              <button
+                type="button"
+                class="vt-timing-option"
+                [class.is-active]="layerPlacementScope() === 'range'"
+                [attr.aria-checked]="layerPlacementScope() === 'range'"
+                role="radio"
+                (click)="onSelectCustomLayerRange()"
+              >
+                <ts-icon name="clock" [size]="16" />
+                <span class="vt-timing-option-copy">
+                  <strong>Specific time range</strong>
+                  <small>Show only between a custom start and end time</small>
+                </span>
+              </button>
+            </div>
+
+            @if (layerPlacementScope() === 'range') {
+              <div class="vt-timing-range-panel">
+                <div class="vt-timing-range-fields">
+                  <label class="vt-timing-field">
+                    <span>Start (s)</span>
+                    <input
+                      type="number"
+                      class="vt-timing-num-input"
+                      step="0.1"
+                      [min]="state.trimStart()"
+                      [max]="maxLayerRangeEnd()"
+                      [value]="layerPlacementStart()"
+                      (input)="onLayerStartInput($event)"
+                    />
+                  </label>
+                  <label class="vt-timing-field">
+                    <span>End (s)</span>
+                    <input
+                      type="number"
+                      class="vt-timing-num-input"
+                      step="0.1"
+                      [min]="state.trimStart()"
+                      [max]="maxLayerRangeEnd()"
+                      [value]="layerPlacementEnd()"
+                      (input)="onLayerEndInput($event)"
+                    />
+                  </label>
+                </div>
+                <div class="vt-timing-range-meta">
+                  <span>
+                    {{ formatClock(layerPlacementStart()) }} – {{ formatClock(layerPlacementEnd()) }}
+                    · {{ formatRangeDuration(layerPlacementEnd() - layerPlacementStart()) }}
+                  </span>
+                  <button
+                    type="button"
+                    class="vt-timing-playhead-btn"
+                    (click)="onSetLayerStartFromPlayhead()"
+                  >
+                    Use playhead ({{ formatClock(currentTime()) }})
+                  </button>
+                </div>
+                @if (layerPlacementError(); as rangeErr) {
+                  <p class="vt-timing-error" role="alert">{{ rangeErr }}</p>
+                }
+              </div>
+            }
+
+            <div class="vt-confirm-actions">
+              <button type="button" hlmBtn variant="outline" size="sm" (click)="onCancelLayerPlacement()">
+                Cancel
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                variant="default"
+                size="sm"
+                [disabled]="layerPlacementScope() === 'range' && !!layerPlacementError()"
+                (click)="onConfirmLayerPlacement()"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
       }
 
       <app-vt-shortcuts-modal [open]="shortcutsOpen()" (close)="shortcutsOpen.set(false)" />
@@ -1146,16 +1645,108 @@ async function probeClipMetadata(
         gap: var(--ts-space-12, 12px);
         padding: var(--ts-space-16, 16px);
         justify-content: flex-start;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+      }
+
+      .vt-preview-rail-row {
+        display: flex;
+        flex: 1 1 0%;
+        min-height: 228px;
+        gap: var(--ts-space-8, 8px);
+        align-items: stretch;
+      }
+
+      .vt-preview-stage-col {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0%;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .vt-icon-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface-subtle);
+        align-items: center;
+        align-self: flex-start;
+        height: fit-content;
+        max-height: 100%;
+        overflow-y: auto;
+        scrollbar-width: none;
+        flex-shrink: 0;
+      }
+
+      .vt-icon-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .vt-icon-rail.is-dense {
+        gap: 2px;
+        padding: 4px;
+      }
+
+      .vt-rail-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 140ms ease;
+      }
+
+      .vt-icon-rail.is-dense .vt-rail-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .vt-rail-btn:hover {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-subtle);
+      }
+
+      .vt-rail-btn.is-active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      @media (max-width: 960px) {
+        .vt-preview-rail-row.has-rail {
+          flex-direction: column;
+        }
+
+        .vt-icon-rail {
+          flex-direction: row;
+          flex-wrap: wrap;
+          justify-content: center;
+          align-self: stretch;
+          width: 100%;
+          padding: 4px 8px;
+        }
       }
 
       .vt-controls-card {
         padding: 0;
         gap: 0;
+        height: 100%;
         overflow: hidden;
       }
 
       .vt-controls-scroll {
-        flex: 1 1 auto;
+        flex: 1 1 0%;
         min-height: 0;
         overflow-y: auto;
         scrollbar-width: thin;
@@ -1190,16 +1781,21 @@ async function probeClipMetadata(
       @media (min-width: 961px) and (max-height: 760px) {
         .vt-workspace-section {
           flex: 0 0 auto;
+          height: max(560px, calc(100dvh - 104px));
         }
 
         .vt-editor-grid {
-          flex: 0 0 auto;
+          flex: 1 1 0%;
           min-height: 560px;
-          grid-template-rows: minmax(560px, auto);
+          grid-template-rows: minmax(0, 1fr);
+          align-items: stretch;
         }
 
+        .vt-preview-card,
         .vt-controls-card {
-          height: 560px;
+          height: 100%;
+          min-height: 0;
+          align-self: stretch;
         }
       }
 
@@ -1302,18 +1898,44 @@ async function probeClipMetadata(
         color: var(--tool-accent, var(--accent, #2563EB));
       }
 
-      .vt-rename-input {
+      .vt-rename-edit-wrap {
+        display: inline-flex;
+        align-items: center;
         flex: 1 1 200px;
         min-width: 160px;
-        max-width: 320px;
+        max-width: 340px;
         height: 30px;
-        padding: 0 var(--ts-space-8, 8px);
         border-radius: 8px;
         border: 1px solid var(--tool-accent, var(--accent, #2563EB));
         background: var(--surface);
+        overflow: hidden;
+      }
+
+      .vt-rename-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0 var(--ts-space-8, 8px);
+        border: 0;
+        background: transparent;
         color: var(--text);
         font-size: var(--ts-type-body-size, 14px);
         font-weight: 600;
+        outline: none;
+      }
+
+      .vt-rename-ext {
+        padding: 0 9px 0 6px;
+        height: 100%;
+        display: inline-flex;
+        align-items: center;
+        font-size: var(--ts-type-caption-size, 12px);
+        font-weight: 600;
+        color: var(--text-3);
+        background: var(--bg-surface-subtle);
+        border-left: 1px solid var(--border-subtle);
+        user-select: none;
+        flex-shrink: 0;
       }
 
       .vt-file-meta {
@@ -1508,6 +2130,231 @@ async function probeClipMetadata(
           padding: 12px 0;
         }
       }
+
+      .vt-confirm-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(10, 14, 23, 0.56);
+        backdrop-filter: blur(4px);
+      }
+
+      .vt-confirm-dialog {
+        width: min(440px, 100%);
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        padding: 18px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .vt-confirm-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--accent, #2563eb);
+      }
+
+      .vt-confirm-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .vt-confirm-desc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-2);
+      }
+
+      .vt-confirm-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .vt-film-plus-btn-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+      }
+
+      .vt-timing-dialog {
+        width: min(460px, 100%);
+        gap: 14px;
+      }
+
+      .vt-timing-head {
+        align-items: center;
+        gap: 12px;
+      }
+
+      .vt-timing-head-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .vt-timing-item-name {
+        font-size: 12px;
+        color: var(--text-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .vt-timing-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+
+      .vt-timing-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .vt-timing-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2, var(--bg));
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      }
+
+      .vt-timing-option:hover {
+        border-color: var(--border-strong);
+      }
+
+      .vt-timing-option.is-active {
+        border-color: var(--accent, #2563eb);
+        background: color-mix(in srgb, var(--accent, #2563eb) 10%, var(--surface));
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #2563eb) 28%, transparent);
+      }
+
+      .vt-timing-option ts-icon {
+        color: var(--text-2);
+        flex-shrink: 0;
+      }
+
+      .vt-timing-option.is-active ts-icon {
+        color: var(--accent, #2563eb);
+      }
+
+      .vt-timing-option-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .vt-timing-option-copy strong {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .vt-timing-option-copy small {
+        font-size: 12px;
+        color: var(--text-2);
+      }
+
+      .vt-timing-range-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2, var(--bg));
+      }
+
+      .vt-timing-range-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .vt-timing-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-2);
+      }
+
+      .vt-timing-num-input {
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .vt-timing-num-input:focus {
+        outline: none;
+        border-color: var(--accent, #2563eb);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #2563eb) 22%, transparent);
+      }
+
+      .vt-timing-range-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-2);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .vt-timing-playhead-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--accent, #2563eb);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .vt-timing-playhead-btn:hover {
+        text-decoration: underline;
+      }
+
+      .vt-timing-error {
+        margin: 0;
+        font-size: 12px;
+        color: var(--danger, #dc2626);
+      }
     `,
   ],
 })
@@ -1546,8 +2393,8 @@ export class VideoTrimmerComponent implements OnDestroy {
   readonly resultCopy = VIDEO_TRIMMER_CONTENT.result;
   readonly brandIcons = CLOUD_BRAND_ICONS;
 
-  readonly acceptedExtensionsList = Array.from(ACCEPTED_EXTENSIONS);
-  readonly acceptedMimeList = Array.from(ACCEPTED_MIME_TYPES);
+  readonly acceptedExtensionsList = Array.from(ACCEPTED_EDITOR_MEDIA_EXTENSIONS);
+  readonly acceptedMimeList = Array.from(ACCEPTED_EDITOR_MEDIA_MIME_TYPES);
   readonly maxFileBytes = MAX_FILE_SIZE_BYTES;
 
   readonly popularChipGroups = computed<PresetChipItem[][]>(() => {
@@ -1567,9 +2414,7 @@ export class VideoTrimmerComponent implements OnDestroy {
   readonly primaryActionLabel = computed(() => {
     if (this.processing()) return this.editorCopy.processingBtn;
     if (this.isGifMaker()) {
-      return this.state.gif().exportFormat === 'mp4'
-        ? this.editorCopy.exportGifAsMp4Btn
-        : this.editorCopy.exportGifBtn;
+      return this.editorCopy.exportGifBtn;
     }
     const ed = this.state.videoEditor();
     if (ed.batchExport) return this.editorCopy.exportBatchBtn;
@@ -1579,15 +2424,247 @@ export class VideoTrimmerComponent implements OnDestroy {
       : this.editorCopy.exportVideoBtn;
   });
 
+  readonly gifRailItems: readonly StudioRailItem<GifPanelId>[] = [
+    { id: 'text', icon: 'type', label: 'Text' },
+    { id: 'stickers', icon: 'smile', label: 'GIF & Emoji' },
+    { id: 'annotate', icon: 'pen-tool', label: 'Annotate frame' },
+    { id: 'sequence', icon: 'list-video', label: 'Sequence' },
+    { id: 'filters', icon: 'blend', label: 'Filters' },
+    { id: 'vibe', icon: 'wand-2', label: 'Vibe' },
+    { id: 'loop', icon: 'repeat', label: 'Loop' },
+    { id: 'crop', icon: 'crop', label: 'Crop' },
+    { id: 'layers', icon: 'layers', label: 'Layers' },
+  ];
+
+  readonly videoEditorRailItems = computed<readonly StudioRailItem<VideoEditorPanelId>[]>(() => {
+    const muted = this.state.videoEditor().mute || this.isMuted();
+    return [
+      { id: 'trim', icon: 'scissors', label: 'Trim' },
+      { id: 'text', icon: 'type', label: 'Text' },
+      { id: 'gif-emoji', icon: 'smile', label: 'GIF & Emoji' },
+      { id: 'annotate', icon: 'pen-tool', label: 'Annotate frame' },
+      { id: 'sequence', icon: 'list-video', label: 'Sequence' },
+      { id: 'layers', icon: 'layers', label: 'Layers' },
+      { id: 'speed', icon: 'gauge', label: 'Speed' },
+      { id: 'crop', icon: 'crop', label: 'Crop and aspect' },
+      { id: 'resize', icon: 'maximize-2', label: 'Resize' },
+      { id: 'rotate', icon: 'rotate-cw', label: 'Rotate and flip' },
+      { id: 'audio', icon: muted ? 'volume-x' : 'volume-2', label: 'Audio' },
+      { id: 'format', icon: 'file-video', label: 'Output format' },
+      { id: 'loudness', icon: 'audio-waveform', label: 'Loudness' },
+    ];
+  });
+
+  readonly activeAnnotationToolForPlayer = computed(() => {
+    if (this.isGifMaker()) {
+      const p = this.state.activeGifPanel();
+      if (p === 'crop') return null;
+      if (p === 'annotate') return this.state.annotationToolState().tool;
+      return this.state.annotations().length > 0 ? 'select' : null;
+    }
+    const p = this.state.activeVideoEditorPanel();
+    if (p === 'crop') return 'crop';
+    if (p === 'annotate') return this.state.annotationToolState().tool;
+    return this.state.annotations().length > 0 ? 'select' : null;
+  });
+
+  readonly studioRailItems = computed<readonly StudioRailItem[]>(() =>
+    this.isGifMaker() ? this.gifRailItems : this.videoEditorRailItems()
+  );
+
+  readonly activeStudioPanelId = computed<string | null>(() =>
+    this.isGifMaker() ? this.state.activeGifPanel() : this.state.activeVideoEditorPanel()
+  );
+
+  onToggleStudioPanel(id: string): void {
+    if (this.isGifMaker()) {
+      this.state.setActiveGifPanel(id as GifPanelId);
+    } else {
+      this.state.setActiveVideoEditorPanel(id as VideoEditorPanelId);
+    }
+  }
+
+  readonly customGifCropRatio = computed<number | null>(() => {
+    const g = this.state.gif();
+    if (g.crop !== 'custom') return null;
+    if (g.customCropWidth > 0 && g.customCropHeight > 0) {
+      return g.customCropWidth / g.customCropHeight;
+    }
+    return null;
+  });
+
   readonly sourceMenu = createAnimatedDisclosure(170);
   readonly isSourceMenuOpen = this.sourceMenu.open;
   readonly clipboardSourceHovered = signal(false);
   readonly timelineFrames = signal<string[]>([]);
+  readonly timelineHoverPreview = signal<TimelineHoverPreview | null>(null);
   readonly shortcutsOpen = signal(false);
+  readonly clipReplaceConfirm = signal<'replace' | 'start-over' | null>(null);
+  readonly pendingLayerPlacement = signal<{
+    layer: GifLayerItem;
+    replacePreset: boolean;
+  } | null>(null);
+  readonly layerPlacementScope = signal<'entire' | 'clip' | 'range'>('entire');
+  readonly layerPlacementStart = signal<number>(0);
+  readonly layerPlacementEnd = signal<number>(0);
+  readonly maxLayerRangeEnd = computed(() =>
+    Number((this.state.trimEnd() || this.state.videoMeta().duration || 0).toFixed(2))
+  );
+  readonly layerPlacementError = computed<string | null>(() => {
+    const minT = this.state.trimStart();
+    const maxT = this.maxLayerRangeEnd();
+    const s = this.layerPlacementStart();
+    const e = this.layerPlacementEnd();
+    if (!Number.isFinite(s) || !Number.isFinite(e)) return 'Enter valid start and end times.';
+    if (s < minT - 0.01 || e > maxT + 0.01) {
+      return `Keep times between ${this.formatClock(minT)} and ${this.formatClock(maxT)}.`;
+    }
+    if (e - s < 0.2) {
+      return 'End time must be at least 0.20 s after start time.';
+    }
+    return null;
+  });
+  readonly nextClipBannerText = signal<string | null>(null);
   readonly isEditingFilename = signal(false);
   readonly isEditingResultFilename = signal(false);
 
+  readonly canSplitActiveClip = computed(() => {
+    if (this.processing()) return false;
+    const dur = this.state.videoMeta().duration;
+    const t = this.currentTime();
+    const lo = this.state.trimStart();
+    const hi = this.state.trimEnd();
+    return dur > 0 && t - lo >= 0.2 && hi - t >= 0.2;
+  });
+
+  readonly transitionPanelHeading = computed(() => {
+    const target = this.state.activeTransitionTarget();
+    if (!target || target.kind === 'start') return 'Fade in at start';
+    if (target.kind === 'end') return 'Fade out at end';
+    const clips = this.state.sequenceClips();
+    const li = clips.findIndex((c) => c.id === target.leftClipId);
+    const ri = clips.findIndex((c) => c.id === target.rightClipId);
+    if (li >= 0 && ri >= 0) return `Clip ${li + 1} to Clip ${ri + 1}`;
+    return 'Transition';
+  });
+
+  readonly activeTransitionSpec = computed<TransitionSpec>(() => {
+    const target = this.state.activeTransitionTarget();
+    if (!target || target.kind === 'start') return this.state.startTransition();
+    if (target.kind === 'end') return this.state.endTransition();
+    return this.state.boundaryTransitions()[buildBoundaryKey(target.leftClipId, target.rightClipId)] ?? {
+      type: 'none',
+      durationSec: 0.5,
+    };
+  });
+
+  readonly activeTransitionResolved = computed(() => {
+    const target = this.state.activeTransitionTarget();
+    const spec = this.activeTransitionSpec();
+    const clips = this.state.sequenceClips();
+    const activeId = this.state.activeSequenceClipId();
+    const clipDur = (c: typeof clips[number] | undefined): number => {
+      if (!c) return Math.max(0, this.state.selectedDuration());
+      if (c.id === activeId) return Math.max(0, this.state.trimEnd() - this.state.trimStart());
+      return Math.max(0, c.trimEnd - c.trimStart);
+    };
+    if (!target || target.kind === 'start') {
+      return resolveEdgeTransitionDuration(spec.durationSec, clipDur(clips[0]));
+    }
+    if (target.kind === 'end') {
+      return resolveEdgeTransitionDuration(spec.durationSec, clipDur(clips[clips.length - 1]));
+    }
+    const left = clips.find((c) => c.id === target.leftClipId);
+    const right = clips.find((c) => c.id === target.rightClipId);
+    return resolveBoundaryTransitionDuration(spec.durationSec, clipDur(left), clipDur(right));
+  });
+
+  readonly activeTransitionPreviewEffect = computed<{
+    type: TransitionType;
+    progress: number;
+    role: 'in' | 'out';
+  } | null>(() => {
+    if (this.isGifMaker() || !this.isPlaying()) return null;
+    const clips = this.state.sequenceClips();
+    const activeId = this.state.activeSequenceClipId();
+    const activeIdx = clips.findIndex((c) => c.id === activeId);
+    const lo = this.state.trimStart();
+    const hi = this.state.trimEnd();
+    const dur = Math.max(0, hi - lo);
+    const t = this.currentTime();
+    if (dur <= 0.05) return null;
+
+    // Start edge transition on Clip 1
+    if (activeIdx <= 0) {
+      const startSpec = this.state.startTransition();
+      if (startSpec.type !== 'none') {
+        const res = resolveEdgeTransitionDuration(startSpec.durationSec, dur);
+        if (res.effectiveSec > 0.01 && t >= lo && t <= lo + res.effectiveSec) {
+          return {
+            type: startSpec.type,
+            progress: (t - lo) / res.effectiveSec,
+            role: 'in',
+          };
+        }
+      }
+    }
+
+    // End edge transition on last clip
+    if (activeIdx === -1 || activeIdx === clips.length - 1) {
+      const endSpec = this.state.endTransition();
+      if (endSpec.type !== 'none') {
+        const res = resolveEdgeTransitionDuration(endSpec.durationSec, dur);
+        if (res.effectiveSec > 0.01 && t >= hi - res.effectiveSec && t <= hi) {
+          return {
+            type: endSpec.type,
+            progress: (t - (hi - res.effectiveSec)) / res.effectiveSec,
+            role: 'out',
+          };
+        }
+      }
+    }
+
+    // Incoming boundary transition from previous clip
+    if (activeIdx > 0) {
+      const prev = clips[activeIdx - 1];
+      const cur = clips[activeIdx];
+      const spec = this.state.boundaryTransitions()[buildBoundaryKey(prev.id, cur.id)];
+      if (spec && spec.type !== 'none') {
+        const prevDur = Math.max(0, prev.trimEnd - prev.trimStart);
+        const res = resolveBoundaryTransitionDuration(spec.durationSec, prevDur, dur);
+        if (res.effectiveSec > 0.01 && t >= lo && t <= lo + res.effectiveSec) {
+          return {
+            type: spec.type,
+            progress: (t - lo) / res.effectiveSec,
+            role: 'in',
+          };
+        }
+      }
+    }
+
+    // Outgoing boundary transition into next clip
+    if (activeIdx >= 0 && activeIdx < clips.length - 1) {
+      const cur = clips[activeIdx];
+      const next = clips[activeIdx + 1];
+      const spec = this.state.boundaryTransitions()[buildBoundaryKey(cur.id, next.id)];
+      if (spec && spec.type !== 'none') {
+        const nextDur = Math.max(0, next.trimEnd - next.trimStart);
+        const res = resolveBoundaryTransitionDuration(spec.durationSec, dur, nextDur);
+        if (res.effectiveSec > 0.01 && t >= hi - res.effectiveSec && t <= hi) {
+          return {
+            type: spec.type,
+            progress: (t - (hi - res.effectiveSec)) / res.effectiveSec,
+            role: 'out',
+          };
+        }
+      }
+    }
+
+    return null;
+  });
+
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('sequenceFileInput') sequenceFileInput?: ElementRef<HTMLInputElement>;
   @ViewChild('playerRef') playerRef?: VideoPlayerComponent;
   @ViewChild('filenameEditInput') filenameEditInput?: ElementRef<HTMLInputElement>;
   @ViewChild('resultFilenameEditInput') resultFilenameEditInput?: ElementRef<HTMLInputElement>;
@@ -1602,30 +2679,22 @@ export class VideoTrimmerComponent implements OnDestroy {
   private abortController: AbortController | null = null;
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
   private thumbRunId = 0;
+  private reverseRafId: number | null = null;
+  private reverseLastStepMs = 0;
+  private imagePlayRafId: number | null = null;
+  private imagePlayLastMs = 0;
+  private nextClipTimer: ReturnType<typeof setTimeout> | null = null;
   private loadedFileEventEmittedFor: File | null = null;
   private pendingMergeMismatch = false;
   private renameCanceled = false;
   private resultRenameCanceled = false;
+  private gifUserPaused = false;
+  private pendingSeekAfterClipSwitch: number | null = null;
 
   readonly activeAppliedCropForPreview = computed(() => {
     const ac = this.state.appliedCrop();
     if (!ac) return null;
     return isAnnotationVisibleAtTime(ac, this.currentTime()) ? ac.rect : null;
-  });
-
-  readonly editorStatusLine = computed(() => {
-    const c = this.state.videoEditor();
-    const ca = this.state.customAudio();
-    if (c.batchExport) return this.editorCopy.batchExportStatus;
-    if (c.speedPreset === 'ramp') return this.editorCopy.speedRampStatus;
-    if (ca) {
-      return `Attached audio (${ca.mode === 'mix' ? 'mixed' : 'replaces original'}) will export with clip.`;
-    }
-    if (c.aspectMode === 'pad' && c.crop !== 'original') return this.editorCopy.padStatusNote;
-    if (c.loudness === 'youtube') return this.editorCopy.loudnessYoutubeStatus;
-    if (c.loudness === 'podcast') return this.editorCopy.loudnessPodcastStatus;
-
-    return '';
   });
 
   readonly estimate = computed(() =>
@@ -1655,6 +2724,12 @@ export class VideoTrimmerComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.thumbRunId += 1;
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    if (this.nextClipTimer) {
+      clearTimeout(this.nextClipTimer);
+      this.nextClipTimer = null;
+    }
     this.sourceMenu.destroy();
     if (this.copiedTimer) {
       clearTimeout(this.copiedTimer);
@@ -1678,6 +2753,10 @@ export class VideoTrimmerComponent implements OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.clipReplaceConfirm()) {
+      this.clipReplaceConfirm.set(null);
+      return;
+    }
     if (this.shortcutsOpen()) {
       this.shortcutsOpen.set(false);
     }
@@ -1690,10 +2769,31 @@ export class VideoTrimmerComponent implements OnDestroy {
     if (this.state.selectedAnnotationId()) {
       this.state.selectedAnnotationId.set(null);
     }
+    if (this.state.selectedGifLayerId()) {
+      this.state.selectedGifLayerId.set(null);
+    }
   }
 
   @HostListener('window:keydown', ['$event'])
   onWindowKeydown(event: KeyboardEvent): void {
+    if (this.pendingLayerPlacement()) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.onCancelLayerPlacement();
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        (event.target as HTMLElement | null)?.tagName.toLowerCase() !== 'button' &&
+        !this.layerPlacementError()
+      ) {
+        event.preventDefault();
+        this.onConfirmLayerPlacement();
+        return;
+      }
+      return;
+    }
+
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName.toLowerCase();
     const isEditable =
@@ -1711,16 +2811,23 @@ export class VideoTrimmerComponent implements OnDestroy {
     if (
       this.state.screen() === 'editor' &&
       (event.ctrlKey || event.metaKey) &&
-      !event.altKey &&
-      event.key.toLowerCase() === 'z'
+      !event.altKey
     ) {
-      event.preventDefault();
-      if (event.shiftKey) {
-        this.performRedo();
-      } else {
-        this.performUndo();
+      const k = event.key.toLowerCase();
+      if (k === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) {
+          this.performRedo();
+        } else {
+          this.performUndo();
+        }
+        return;
       }
-      return;
+      if (k === 'y' && !event.shiftKey) {
+        event.preventDefault();
+        this.performRedo();
+        return;
+      }
     }
 
     if (
@@ -1745,7 +2852,13 @@ export class VideoTrimmerComponent implements OnDestroy {
     }
 
     const key = event.key.toLowerCase();
-    if ((event.key === 'Delete' || event.key === 'Backspace') && !this.isGifMaker()) {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      const layerId = this.state.selectedGifLayerId();
+      if (layerId) {
+        event.preventDefault();
+        this.state.removeGifLayer(layerId);
+        return;
+      }
       const selId = this.state.selectedAnnotationId();
       if (selId) {
         event.preventDefault();
@@ -1763,12 +2876,21 @@ export class VideoTrimmerComponent implements OnDestroy {
     } else if (key === 'o') {
       event.preventDefault();
       this.setOutToPlayhead();
+    } else if (key === 'j') {
+      event.preventDefault();
+      this.stepTimelineByDelta(-1);
+    } else if (key === 'l') {
+      event.preventDefault();
+      this.stepTimelineByDelta(1);
+    } else if (key === 's') {
+      event.preventDefault();
+      this.onSplitActiveClip();
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       this.videoEl?.pause();
       const stepFps = this.isGifMaker() ? this.state.gif().fps : 30;
       const delta = (event.shiftKey ? 1 : 1 / stepFps) * (event.key === 'ArrowRight' ? 1 : -1);
-      this.seekTo((this.videoEl?.currentTime ?? this.currentTime()) + delta);
+      this.stepTimelineByDelta(delta);
     }
   }
 
@@ -1782,6 +2904,274 @@ export class VideoTrimmerComponent implements OnDestroy {
     if (el) {
       el.value = '';
       el.click();
+    }
+  }
+
+  openSequenceFilePicker(): void {
+    const el = this.sequenceFileInput?.nativeElement;
+    if (el) {
+      el.value = '';
+      el.click();
+    }
+  }
+
+  requestReplaceVideo(): void {
+    if (this.processing()) return;
+    if (this.state.screen() === 'editor' && this.state.file()) {
+      this.clipReplaceConfirm.set('replace');
+      return;
+    }
+    this.openFilePicker();
+  }
+
+  requestStartOver(): void {
+    if (this.processing()) return;
+    if (this.state.screen() === 'editor' && this.state.file()) {
+      this.clipReplaceConfirm.set('start-over');
+      return;
+    }
+    this.startOver();
+  }
+
+  onConfirmReplace(mode: 'replace' | 'start-over'): void {
+    this.clipReplaceConfirm.set(null);
+    if (mode === 'replace') {
+      this.openFilePicker();
+    } else {
+      this.startOver();
+    }
+  }
+
+  onConfirmAddToSequence(): void {
+    this.clipReplaceConfirm.set(null);
+    if (this.isGifMaker()) {
+      this.state.setActiveGifPanel('sequence');
+    } else {
+      this.state.setActiveVideoEditorPanel('sequence');
+    }
+    this.openSequenceFilePicker();
+  }
+
+  async onSequenceFileInputChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    input.value = '';
+    for (const file of files) {
+      await this.addSingleClipToSequence(file);
+    }
+  }
+
+  async addSingleClipToSequence(file: File): Promise<void> {
+    const check = validateEditorMediaFile(file);
+    if (!check.valid) {
+      this.notifyError(
+        check.title ?? 'Invalid file',
+        check.message ?? 'Choose a supported MP4, MOV, WebM video or PNG, JPG, WebP image.',
+        { file: file.name, type: file.type, size: file.size }
+      );
+      return;
+    }
+    const kind: MediaSourceKind = check.mediaKind ?? 'video';
+    const url = URL.createObjectURL(file);
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    this.isPlaying.set(false);
+    this.gifUserPaused = false;
+    this.thumbRunId += 1;
+    this.timelineFrames.set([]);
+    this.currentTime.set(0);
+
+    if (kind === 'image') {
+      const dims = await probeImageDimensionsFromUrl(url);
+      const id = this.state.addClipToSequence(file, url, {
+        mediaKind: 'image',
+        initialMeta: {
+          duration: IMAGE_DEFAULT_CLIP_SECONDS,
+          width: dims.width,
+          height: dims.height,
+        },
+      });
+      const imgFrames = Array.from({ length: 6 }, () => url);
+      this.state.updateSequenceClipThumbnails(id, imgFrames);
+      this.timelineFrames.set(imgFrames);
+      return;
+    }
+
+    const meta = await probeClipMetadata(file);
+    const id = this.state.addClipToSequence(file, url, {
+      mediaKind: 'video',
+      initialMeta: {
+        duration: meta.duration,
+        width: meta.width,
+        height: meta.height,
+      },
+    });
+    if (meta.duration > 0) {
+      void this.extractTimelineThumbnails(url, meta.duration, meta.width, meta.height, 10, id);
+    }
+  }
+
+  onTimelineHoverPreview(hp: TimelineHoverPreview | null): void {
+    if (this.isPlaying() || this.processing()) {
+      if (this.timelineHoverPreview() !== null) {
+        this.timelineHoverPreview.set(null);
+      }
+      return;
+    }
+    this.timelineHoverPreview.set(hp);
+  }
+
+  onOpenBoundaryTransition(ev: { leftClipId: string; rightClipId: string }): void {
+    this.state.activeTransitionTarget.set({
+      kind: 'boundary',
+      leftClipId: ev.leftClipId,
+      rightClipId: ev.rightClipId,
+    });
+    this.state.setActiveVideoEditorPanel('transitions');
+  }
+
+  onOpenEdgeTransition(kind: 'start' | 'end'): void {
+    this.state.activeTransitionTarget.set({ kind });
+    this.state.setActiveVideoEditorPanel('transitions');
+  }
+
+  onActiveTransitionChange(patch: Partial<TransitionSpec>): void {
+    const target = this.state.activeTransitionTarget();
+    if (!target || target.kind === 'start') {
+      this.state.setStartTransition(patch);
+      return;
+    }
+    if (target.kind === 'end') {
+      this.state.setEndTransition(patch);
+      return;
+    }
+    this.state.setBoundaryTransition(target.leftClipId, target.rightClipId, patch);
+  }
+
+  onSelectSequenceLayerItem(ev: {
+    clipId: string;
+    source: 'layer' | 'annotation';
+    itemId: string;
+    startTime: number;
+  }): void {
+    const applySel = () => {
+      if (ev.source === 'layer') {
+        this.state.selectedAnnotationId.set(null);
+        this.state.selectedGifLayerId.set(ev.itemId);
+      } else {
+        this.state.selectedGifLayerId.set(null);
+        this.state.selectedAnnotationId.set(ev.itemId);
+      }
+      this.seekTo(ev.startTime);
+    };
+    if (this.state.activeSequenceClipId() !== ev.clipId) {
+      this.pendingSeekAfterClipSwitch = ev.startTime;
+      this.onSelectSequenceClip(ev.clipId);
+      setTimeout(applySel, 30);
+    } else {
+      applySel();
+    }
+  }
+
+  onGlobalSeek(ev: { clipId: string; localTime: number }): void {
+    this.timelineHoverPreview.set(null);
+    if (this.state.activeSequenceClipId() !== ev.clipId) {
+      this.pendingSeekAfterClipSwitch = ev.localTime;
+      this.onSelectSequenceClip(ev.clipId);
+      if (this.state.sourceKind() === 'image') {
+        this.currentTime.set(ev.localTime);
+        this.pendingSeekAfterClipSwitch = null;
+      }
+    } else {
+      this.seekTo(ev.localTime);
+    }
+  }
+
+  onSplitActiveClip(): void {
+    if (!this.canSplitActiveClip()) return;
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    if (this.videoEl && !this.videoEl.paused) {
+      this.videoEl.pause();
+    }
+    this.isPlaying.set(false);
+    this.timelineHoverPreview.set(null);
+    const nextEntry = this.state.splitActiveSequenceClip(this.currentTime());
+    if (!nextEntry) return;
+    this.pendingSeekAfterClipSwitch = nextEntry.trimStart;
+    this.currentTime.set(nextEntry.trimStart);
+    if (nextEntry.thumbnails && nextEntry.thumbnails.length > 0) {
+      this.timelineFrames.set([...nextEntry.thumbnails]);
+    }
+    if (this.videoEl && nextEntry.sourceKind === 'video' && this.videoEl.readyState >= 1) {
+      this.videoEl.currentTime = nextEntry.trimStart;
+    }
+  }
+
+  stepTimelineByDelta(deltaSeconds: number): void {
+    const seqClips = this.state.sequenceClips();
+    if (seqClips.length <= 1) {
+      this.seekTo((this.videoEl?.currentTime ?? this.currentTime()) + deltaSeconds);
+      return;
+    }
+    this.state.flushActiveClipToSequence();
+    const updatedClips = this.state.sequenceClips();
+    const activeId = this.state.activeSequenceClipId();
+    const segs: { clipId: string; tStart: number; tEnd: number; segStart: number; segEnd: number }[] = [];
+    let cursor = 0;
+    for (const c of updatedClips) {
+      const segDur = Math.max(0.2, c.trimEnd - c.trimStart);
+      segs.push({
+        clipId: c.id,
+        tStart: c.trimStart,
+        tEnd: c.trimEnd,
+        segStart: cursor,
+        segEnd: cursor + segDur,
+      });
+      cursor += segDur;
+    }
+    const activeSeg = segs.find((s) => s.clipId === activeId) ?? segs[0];
+    if (!activeSeg) return;
+    const localCur = this.videoEl?.currentTime ?? this.currentTime();
+    const globalCur = activeSeg.segStart + clamp(localCur - activeSeg.tStart, 0, activeSeg.tEnd - activeSeg.tStart);
+    const nextGlobal = clamp(globalCur + deltaSeconds, 0, cursor);
+    const targetSeg = segs.find((s) => nextGlobal >= s.segStart && nextGlobal <= s.segEnd) ?? segs[segs.length - 1];
+    const targetLocal = clamp(targetSeg.tStart + (nextGlobal - targetSeg.segStart), targetSeg.tStart, targetSeg.tEnd);
+    this.onGlobalSeek({ clipId: targetSeg.clipId, localTime: targetLocal });
+  }
+
+  onSelectSequenceClip(id: string): void {
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    if (this.videoEl && !this.videoEl.paused) {
+      this.videoEl.pause();
+    }
+    this.isPlaying.set(false);
+    this.nextClipBannerText.set(null);
+    this.timelineHoverPreview.set(null);
+    const entry = this.state.selectSequenceClip(id);
+    if (!entry) return;
+    const targetTime = this.pendingSeekAfterClipSwitch ?? entry.trimStart;
+    this.currentTime.set(targetTime);
+    this.thumbRunId += 1;
+    if (entry.thumbnails && entry.thumbnails.length > 0) {
+      this.timelineFrames.set([...entry.thumbnails]);
+      return;
+    }
+    this.timelineFrames.set([]);
+    if (entry.sourceKind === 'image') {
+      const imgFrames = Array.from({ length: 6 }, () => entry.url);
+      this.state.updateSequenceClipThumbnails(entry.id, imgFrames);
+      this.timelineFrames.set(imgFrames);
+    } else if (entry.meta.duration > 0) {
+      void this.extractTimelineThumbnails(
+        entry.url,
+        entry.meta.duration,
+        entry.meta.width,
+        entry.meta.height,
+        10,
+        entry.id
+      );
     }
   }
 
@@ -1806,10 +3196,10 @@ export class VideoTrimmerComponent implements OnDestroy {
         const files = await this.cloudClipboard.openImportPicker({
           title: copy.importClipboardTitle,
           acceptExtensions: this.acceptedExtensionsList,
-          multiple: false,
+          multiple: true,
         });
         if (files.length > 0) {
-          this.handleFileSelect(files[0]);
+          void this.onDropZoneAccepted(files);
         }
         return;
       }
@@ -1820,10 +3210,10 @@ export class VideoTrimmerComponent implements OnDestroy {
       const files = await this.cloudDropbox.openImportPicker({
         title: copy.importDropboxTitle,
         acceptExtensions: this.acceptedExtensionsList,
-        multiple: false,
+        multiple: true,
       });
       if (files.length > 0) {
-        this.handleFileSelect(files[0]);
+        void this.onDropZoneAccepted(files);
       }
       return;
     }
@@ -1831,10 +3221,10 @@ export class VideoTrimmerComponent implements OnDestroy {
       const files = await this.cloudGoogleDrive.openImportPicker({
         title: copy.importDriveTitle,
         acceptExtensions: this.acceptedExtensionsList,
-        multiple: false,
+        multiple: true,
       });
       if (files.length > 0) {
-        this.handleFileSelect(files[0]);
+        void this.onDropZoneAccepted(files);
       }
     }
   }
@@ -1850,21 +3240,21 @@ export class VideoTrimmerComponent implements OnDestroy {
       const files = await this.cloudGoogleDrive.openImportPicker({
         title: copy.importDriveTitle,
         acceptExtensions: this.acceptedExtensionsList,
-        multiple: false,
+        multiple: true,
         accountId: account.id,
       });
       if (files.length > 0) {
-        this.handleFileSelect(files[0]);
+        void this.onDropZoneAccepted(files);
       }
     } else if (source === 'dropbox' && this.isDropboxConfigured && this.cloudDropbox) {
       const files = await this.cloudDropbox.openImportPicker({
         title: copy.importDropboxTitle,
         acceptExtensions: this.acceptedExtensionsList,
-        multiple: false,
+        multiple: true,
         accountId: account.id,
       });
       if (files.length > 0) {
-        this.handleFileSelect(files[0]);
+        void this.onDropZoneAccepted(files);
       }
     }
   }
@@ -1876,17 +3266,24 @@ export class VideoTrimmerComponent implements OnDestroy {
     }
     try {
       const items = await navigator.clipboard.read();
+      const collected: File[] = [];
       for (const item of items) {
         for (const type of item.types) {
           const mediaType = type.startsWith('web ') ? type.slice(4) : type;
-          if (mediaType.startsWith('video/')) {
+          if (mediaType.startsWith('video/') || mediaType.startsWith('image/')) {
             const blob = await item.getType(type);
-            const ext = mediaType.split('/')[1] || 'mp4';
-            const file = new File([blob], `clipboard-${Date.now()}.${ext}`, { type: mediaType });
-            this.handleFileSelect(file);
-            return;
+            const ext = mediaType.split('/')[1]?.replace('jpeg', 'jpg') || 'mp4';
+            collected.push(
+              new File([blob], `clipboard-${Date.now()}-${collected.length}.${ext}`, {
+                type: mediaType,
+              })
+            );
           }
         }
+      }
+      if (collected.length > 0) {
+        await this.onDropZoneAccepted(collected);
+        return;
       }
       this.openFilePicker();
     } catch {
@@ -1896,24 +3293,95 @@ export class VideoTrimmerComponent implements OnDestroy {
 
   onFileInputChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file) {
-      this.handleFileSelect(file);
-    }
+    const files = input.files ? Array.from(input.files) : [];
     input.value = '';
+    if (files.length === 1) {
+      this.handleFileSelect(files[0]);
+    } else if (files.length > 1) {
+      void this.onDropZoneAccepted(files);
+    }
   }
 
-  onDropZoneAccepted(files: File[]): void {
+  async onDropZoneAccepted(files: File[]): Promise<void> {
     if (this.processing() || files.length === 0) return;
+    if (this.state.screen() !== 'editor' && files.length > 1) {
+      const first = files[0];
+      const check0 = validateEditorMediaFile(first);
+      if (!check0.valid) {
+        this.notifyError(
+          check0.title ?? 'Invalid file',
+          check0.message ?? 'Please choose an MP4, MOV, WebM video or PNG, JPG, WebP image.',
+          { file: first.name, type: first.type, size: first.size }
+        );
+        return;
+      }
+      const url0 = URL.createObjectURL(first);
+      if (check0.mediaKind === 'image') {
+        const dims = await probeImageDimensionsFromUrl(url0);
+        this.state.setFile(first, url0, {
+          mediaKind: 'image',
+          initialMeta: { duration: IMAGE_DEFAULT_CLIP_SECONDS, width: dims.width, height: dims.height },
+        });
+        const imgFrames = Array.from({ length: 6 }, () => url0);
+        this.timelineFrames.set(imgFrames);
+        const seqId0 = this.state.activeSequenceClipId();
+        if (seqId0) {
+          this.state.updateSequenceClipThumbnails(seqId0, imgFrames);
+        }
+      } else {
+        const meta0 = await probeClipMetadata(first);
+        const durCheck0 = validateDuration(meta0.duration);
+        if (!durCheck0.valid) {
+          URL.revokeObjectURL(url0);
+          this.notifyError(
+            durCheck0.title ?? 'Video is too long',
+            durCheck0.message ?? 'Maximum 3 minutes per file.',
+            { file: first.name, duration: meta0.duration }
+          );
+          return;
+        }
+        this.state.setFile(first, url0, {
+          mediaKind: 'video',
+          initialMeta: meta0,
+        });
+        const seqId0 = this.state.activeSequenceClipId();
+        if (seqId0 && meta0.duration > 0) {
+          void this.extractTimelineThumbnails(url0, meta0.duration, meta0.width, meta0.height, 10, seqId0);
+        }
+      }
+      for (let i = 1; i < files.length; i += 1) {
+        await this.addSingleClipToSequence(files[i]);
+      }
+      if (this.isGifMaker()) {
+        this.state.setActiveGifPanel('sequence');
+      } else {
+        this.state.setActiveVideoEditorPanel('sequence');
+      }
+      return;
+    }
+    if (
+      this.state.screen() === 'editor' &&
+      (this.activeStudioPanelId() === 'sequence' || files.length > 1)
+    ) {
+      if (this.isGifMaker()) {
+        this.state.setActiveGifPanel('sequence');
+      } else {
+        this.state.setActiveVideoEditorPanel('sequence');
+      }
+      for (const file of files) {
+        await this.addSingleClipToSequence(file);
+      }
+      return;
+    }
     this.handleFileSelect(files[0]);
   }
 
   onDropZoneRejected(rejected: DropZoneRejectedFile[]): void {
     if (!rejected.length) return;
     const first = rejected[0];
-    const check = validateVideoFile(first.file);
+    const check = validateEditorMediaFile(first.file);
     this.notifyError(
-      check.title ?? 'Unsupported video',
+      check.title ?? 'Unsupported file',
       check.message ?? first.message,
       { file: first.file.name, reason: first.reason, detail: first.message }
     );
@@ -1933,23 +3401,51 @@ export class VideoTrimmerComponent implements OnDestroy {
   }
 
   handleFileSelect(file: File): void {
-    const check = validateVideoFile(file);
+    const check = validateEditorMediaFile(file);
     if (!check.valid) {
       this.notifyError(
         check.title ?? 'Invalid file',
-        check.message ?? 'Please choose a supported MP4, MOV, or WebM video.',
+        check.message ?? 'Please choose an MP4, MOV, WebM video or PNG, JPG, WebP image.',
         { file: file.name, type: file.type, size: file.size }
       );
       return;
     }
     this.thumbRunId += 1;
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    this.nextClipBannerText.set(null);
     this.timelineFrames.set([]);
     this.loadedFileEventEmittedFor = null;
     this.pendingMergeMismatch = false;
     const url = URL.createObjectURL(file);
     this.currentTime.set(0);
     this.isPlaying.set(false);
-    this.state.setFile(file, url);
+    this.gifUserPaused = false;
+    const kind: MediaSourceKind = check.mediaKind ?? 'video';
+
+    if (kind === 'image') {
+      this.state.setFile(file, url, {
+        mediaKind: 'image',
+        initialMeta: { duration: IMAGE_DEFAULT_CLIP_SECONDS, width: 1280, height: 720 },
+      });
+      const imgFrames = Array.from({ length: 6 }, () => url);
+      this.timelineFrames.set(imgFrames);
+      const seqId = this.state.activeSequenceClipId();
+      if (seqId) {
+        this.state.updateSequenceClipThumbnails(seqId, imgFrames);
+      }
+      void probeImageDimensionsFromUrl(url).then((dims) => {
+        if (this.state.file() !== file) return;
+        this.state.setVideoMeta({
+          duration: IMAGE_DEFAULT_CLIP_SECONDS,
+          width: dims.width,
+          height: dims.height,
+        });
+      });
+      return;
+    }
+
+    this.state.setFile(file, url, { mediaKind: 'video' });
   }
 
   fileMetaText(): string {
@@ -1959,6 +3455,16 @@ export class VideoTrimmerComponent implements OnDestroy {
     const dims = meta.width > 0 && meta.height > 0 ? `${meta.width}×${meta.height} · ` : '';
     const dur = meta.duration > 0 ? ` · ${formatTime(meta.duration)}` : '';
     return `${dims}${formatBytes(file.size)}${dur}`;
+  }
+
+  filenameBase(name: string): string {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(0, dot) : name;
+  }
+
+  filenameExt(name: string): string {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(dot) : '';
   }
 
   startFilenameEdit(): void {
@@ -1979,17 +3485,20 @@ export class VideoTrimmerComponent implements OnDestroy {
     this.renameCanceled = true;
     const el = this.filenameEditInput?.nativeElement;
     if (el) {
-      el.value = this.state.displayFilename();
+      el.value = this.filenameBase(this.state.displayFilename());
     }
     this.isEditingFilename.set(false);
   }
 
-  commitFilenameEdit(rawName: string): void {
+  commitFilenameEdit(rawBase: string): void {
     const canceled = this.renameCanceled;
     this.renameCanceled = false;
     this.isEditingFilename.set(false);
     if (canceled) return;
-    this.state.renameFile(rawName);
+    const cleanBase = rawBase.replace(/[\\/:*?"<>|]/g, '').trim();
+    if (!cleanBase) return;
+    const ext = this.filenameExt(this.state.displayFilename());
+    this.state.renameFile(`${cleanBase}${ext}`);
   }
 
   startResultFilenameEdit(): void {
@@ -2012,17 +3521,22 @@ export class VideoTrimmerComponent implements OnDestroy {
     const out = this.state.output();
     const el = this.resultFilenameEditInput?.nativeElement;
     if (el && out) {
-      el.value = out.filename;
+      el.value = this.filenameBase(out.filename);
     }
     this.isEditingResultFilename.set(false);
   }
 
-  commitResultFilenameEdit(rawName: string): void {
+  commitResultFilenameEdit(rawBase: string): void {
     const canceled = this.resultRenameCanceled;
     this.resultRenameCanceled = false;
     this.isEditingResultFilename.set(false);
     if (canceled) return;
-    this.state.renameOutput(rawName);
+    const out = this.state.output();
+    if (!out) return;
+    const cleanBase = rawBase.replace(/[\\/:*?"<>|]/g, '').trim();
+    if (!cleanBase) return;
+    const ext = this.filenameExt(out.filename);
+    this.state.renameOutput(`${cleanBase}${ext}`);
   }
 
   retryLoadEngine(): void {
@@ -2055,10 +3569,28 @@ export class VideoTrimmerComponent implements OnDestroy {
   }
 
   onLoadedMetadata(): void {
+    const file = this.state.file();
+    if (!file) return;
+    if (this.state.sourceKind() === 'image') {
+      this.state.setHasAudioTrack(false);
+      if (this.loadedFileEventEmittedFor !== file) {
+        this.loadedFileEventEmittedFor = file;
+        this.toolEvents.emitFileLoaded(this.toolId(), {
+          type: file.type || 'image/png',
+          size: file.size,
+          duration: this.state.videoMeta().duration || IMAGE_DEFAULT_CLIP_SECONDS,
+          'has-audio': false,
+        });
+      }
+      if (this.isGifMaker()) {
+        this.startImagePlayback();
+      }
+      return;
+    }
+
     const v = this.videoEl;
     const src = this.state.sourceUrl();
-    const file = this.state.file();
-    if (!v || !file) return;
+    if (!v) return;
     const check = validateDuration(v.duration);
     if (!check.valid) {
       this.notifyError(
@@ -2070,13 +3602,33 @@ export class VideoTrimmerComponent implements OnDestroy {
     }
     const w = v.videoWidth || 0;
     const h = v.videoHeight || 0;
-    this.state.setVideoMeta({
-      duration: v.duration,
-      width: w,
-      height: h,
-    });
+    this.state.setVideoMeta(
+      {
+        duration: v.duration,
+        width: w,
+        height: h,
+      },
+      true
+    );
+    const savedStart = this.state.trimStart();
+    const targetInitialTime = this.pendingSeekAfterClipSwitch ?? (savedStart > 0.02 ? savedStart : 0);
+    this.pendingSeekAfterClipSwitch = null;
+    if (targetInitialTime > 0.02 && targetInitialTime <= v.duration) {
+      v.currentTime = targetInitialTime;
+      this.currentTime.set(targetInitialTime);
+    }
     if (src && v.duration > 0) {
-      void this.extractTimelineThumbnails(src, v.duration, w, h);
+      void this.extractTimelineThumbnails(
+        src,
+        v.duration,
+        w,
+        h,
+        10,
+        this.state.activeSequenceClipId() ?? undefined
+      );
+    }
+    if (this.isGifMaker()) {
+      this.startGifLoopPlayback(true);
     }
     void this.detectAndEmitFileLoaded(file, v, v.duration);
   }
@@ -2106,7 +3658,8 @@ export class VideoTrimmerComponent implements OnDestroy {
     duration: number,
     videoWidth: number,
     videoHeight: number,
-    frameCount = 10
+    frameCount = 10,
+    sequenceClipId?: string
   ): Promise<void> {
     if (typeof document === 'undefined' || duration <= 0) return;
     const runId = ++this.thumbRunId;
@@ -2171,6 +3724,9 @@ export class VideoTrimmerComponent implements OnDestroy {
 
       if (runId === this.thumbRunId && frames.length > 0) {
         this.timelineFrames.set(frames);
+        if (sequenceClipId) {
+          this.state.updateSequenceClipThumbnails(sequenceClipId, frames);
+        }
       }
     } catch {
       // Non-critical visual enhancement; keep empty track on decode failure.
@@ -2180,12 +3736,44 @@ export class VideoTrimmerComponent implements OnDestroy {
   }
 
   onTimeUpdate(): void {
+    if (this.state.sourceKind() === 'image') return;
     const v = this.videoEl;
     if (!v) return;
+    const start = this.state.trimStart();
     const end = this.state.trimEnd();
+    const seqClips = this.state.sequenceClips();
+    const activeIdx = seqClips.findIndex((c) => c.id === this.state.activeSequenceClipId());
+    const hasNextInSeq = seqClips.length > 1 && activeIdx >= 0 && activeIdx < seqClips.length - 1;
+
+    if (hasNextInSeq && !v.paused && end > 0 && v.currentTime >= end - 0.04) {
+      v.pause();
+      v.currentTime = end;
+      this.currentTime.set(end);
+      this.advanceToNextSequenceClip(seqClips[activeIdx + 1]);
+      return;
+    }
+
+    if (this.isGifMaker()) {
+      if (this.state.gif().direction !== 'reverse' && !v.paused && end > 0 && v.currentTime >= end - 0.04) {
+        if (this.state.gif().playOnce) {
+          v.pause();
+          v.currentTime = end;
+          this.gifUserPaused = true;
+          this.isPlaying.set(false);
+        } else if (seqClips.length > 1) {
+          v.pause();
+          this.advanceToNextSequenceClip(seqClips[0]);
+        } else {
+          v.currentTime = start;
+        }
+      }
+      this.currentTime.set(v.currentTime);
+      return;
+    }
     if (!v.paused && end > 0 && v.currentTime >= end) {
       v.pause();
       v.currentTime = end;
+      this.isPlaying.set(false);
     }
     this.currentTime.set(v.currentTime);
   }
@@ -2199,30 +3787,258 @@ export class VideoTrimmerComponent implements OnDestroy {
     );
   }
 
+  onVideoEnded(): void {
+    const seqClips = this.state.sequenceClips();
+    const activeIdx = seqClips.findIndex((c) => c.id === this.state.activeSequenceClipId());
+    if (seqClips.length > 1 && activeIdx >= 0 && activeIdx < seqClips.length - 1) {
+      this.advanceToNextSequenceClip(seqClips[activeIdx + 1]);
+      return;
+    }
+    if (!this.isGifMaker()) {
+      this.isPlaying.set(false);
+      return;
+    }
+    if (this.state.gif().playOnce) {
+      this.gifUserPaused = true;
+      this.isPlaying.set(false);
+      return;
+    }
+    if (seqClips.length > 1) {
+      this.advanceToNextSequenceClip(seqClips[0]);
+      return;
+    }
+    if (!this.gifUserPaused) {
+      this.startGifLoopPlayback(true);
+    }
+  }
+
+  private advanceToNextSequenceClip(nextClip: import('../services/video-trimmer-state.service').SequenceClipEntry): void {
+    if (this.nextClipTimer) {
+      clearTimeout(this.nextClipTimer);
+    }
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    this.isPlaying.set(false);
+    this.nextClipBannerText.set(nextClip.name);
+
+    this.nextClipTimer = setTimeout(() => {
+      this.nextClipTimer = null;
+      this.nextClipBannerText.set(null);
+      this.onSelectSequenceClip(nextClip.id);
+      setTimeout(() => {
+        if (this.state.sourceKind() === 'image') {
+          this.startImagePlayback();
+        } else if (this.isGifMaker()) {
+          this.startGifLoopPlayback(true);
+        } else if (this.videoEl) {
+          const v = this.videoEl;
+          v.currentTime = this.state.trimStart();
+          v.playbackRate = this.state.videoEditor().speed;
+          this.isPlaying.set(true);
+          void v.play().catch(() => { });
+        }
+      }, 60);
+    }, 550);
+  }
+
   togglePlayPause(): void {
-    const v = this.videoEl;
     const dur = this.state.videoMeta().duration;
-    if (!v || dur <= 0) return;
+    if (dur <= 0) return;
+
+    if (this.state.sourceKind() === 'image') {
+      if (this.isPlaying()) {
+        this.gifUserPaused = true;
+        this.stopImagePlayback();
+        this.isPlaying.set(false);
+      } else {
+        this.gifUserPaused = false;
+        this.startImagePlayback();
+      }
+      return;
+    }
+
+    const v = this.videoEl;
+    if (!v) return;
+
+    if (this.isGifMaker()) {
+      if (this.isPlaying() || !v.paused || this.reverseRafId !== null) {
+        this.gifUserPaused = true;
+        this.stopReversePlayback();
+        v.pause();
+        this.isPlaying.set(false);
+      } else {
+        this.timelineHoverPreview.set(null);
+        this.gifUserPaused = false;
+        this.startGifLoopPlayback(false);
+      }
+      return;
+    }
+
     if (v.paused) {
+      this.timelineHoverPreview.set(null);
       const start = this.state.trimStart();
       const end = this.state.trimEnd();
       if (v.currentTime < start || v.currentTime >= end - 0.04) {
         v.currentTime = start;
         this.currentTime.set(start);
       }
-      v.playbackRate = this.isGifMaker() ? this.state.gif().speed : this.state.videoEditor().speed;
-      void v.play().catch(() => {});
+      v.playbackRate = this.state.videoEditor().speed;
+      void v.play().catch(() => { });
     } else {
       v.pause();
     }
   }
 
-  seekTo(time: number): void {
+  private startImagePlayback(): void {
+    this.stopImagePlayback();
+    if (typeof requestAnimationFrame === 'undefined') return;
+    const lo = this.state.trimStart();
+    const hi = this.state.trimEnd() || this.state.videoMeta().duration || IMAGE_DEFAULT_CLIP_SECONDS;
+    if (this.currentTime() < lo || this.currentTime() >= hi - 0.02) {
+      this.currentTime.set(lo);
+    }
+    this.isPlaying.set(true);
+    this.imagePlayLastMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+    const step = (nowMs: number) => {
+      if (this.state.sourceKind() !== 'image' || !this.isPlaying()) {
+        this.imagePlayRafId = null;
+        return;
+      }
+      const elapsedSec = Math.min(0.1, Math.max(0, (nowMs - this.imagePlayLastMs) / 1000));
+      this.imagePlayLastMs = nowMs;
+      const rate = this.isGifMaker() ? (this.state.gif().speed || 1) : this.state.videoEditor().speed;
+      const loCur = this.state.trimStart();
+      const hiCur = this.state.trimEnd() || this.state.videoMeta().duration || IMAGE_DEFAULT_CLIP_SECONDS;
+      const nextT = this.currentTime() + elapsedSec * Math.max(0.25, rate);
+      if (nextT >= hiCur) {
+        const seqClips = this.state.sequenceClips();
+        const activeIdx = seqClips.findIndex((c) => c.id === this.state.activeSequenceClipId());
+        if (seqClips.length > 1 && activeIdx >= 0 && activeIdx < seqClips.length - 1) {
+          this.currentTime.set(hiCur);
+          this.stopImagePlayback();
+          this.advanceToNextSequenceClip(seqClips[activeIdx + 1]);
+          return;
+        }
+        if (this.isGifMaker() && !this.state.gif().playOnce) {
+          if (seqClips.length > 1) {
+            this.stopImagePlayback();
+            this.advanceToNextSequenceClip(seqClips[0]);
+            return;
+          }
+          this.currentTime.set(loCur);
+        } else {
+          this.currentTime.set(loCur);
+          this.stopImagePlayback();
+          this.isPlaying.set(false);
+          return;
+        }
+      } else {
+        this.currentTime.set(nextT);
+      }
+      this.imagePlayRafId = requestAnimationFrame(step);
+    };
+
+    this.imagePlayRafId = requestAnimationFrame(step);
+  }
+
+  private stopImagePlayback(): void {
+    if (this.imagePlayRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.imagePlayRafId);
+      this.imagePlayRafId = null;
+    }
+  }
+
+  private startGifLoopPlayback(allowMutedAutoplayFallback: boolean): void {
     const v = this.videoEl;
     const dur = this.state.videoMeta().duration;
     if (!v || dur <= 0) return;
+    const start = this.state.trimStart();
+    const end = this.state.trimEnd() || dur;
+    const g = this.state.gif();
+
+    if (g.direction === 'reverse') {
+      v.pause();
+      if (v.currentTime <= start + 0.04 || v.currentTime > end) {
+        v.currentTime = end;
+        this.currentTime.set(end);
+      }
+      this.startReversePlayback();
+      return;
+    }
+
+    this.stopReversePlayback();
+    if (v.currentTime < start || v.currentTime >= end - 0.04) {
+      v.currentTime = start;
+      this.currentTime.set(start);
+    }
+    v.playbackRate = g.speed || 1;
+    void v.play().catch(() => {
+      if (allowMutedAutoplayFallback) {
+        this.isMuted.set(true);
+        v.muted = true;
+        void v.play().catch(() => { });
+      }
+    });
+  }
+
+  private startReversePlayback(): void {
+    this.stopReversePlayback();
+    const v = this.videoEl;
+    if (!v || typeof requestAnimationFrame === 'undefined') return;
+    this.isPlaying.set(true);
+    this.reverseLastStepMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    let virtualTime = clamp(v.currentTime || this.state.trimEnd(), this.state.trimStart(), this.state.trimEnd());
+
+    const tick = (nowMs: number) => {
+      if (!this.isGifMaker() || this.state.gif().direction !== 'reverse' || !this.isPlaying()) {
+        this.reverseRafId = null;
+        return;
+      }
+      const elapsed = nowMs - this.reverseLastStepMs;
+      if (elapsed >= 50) {
+        this.reverseLastStepMs = nowMs;
+        const lo = this.state.trimStart();
+        const hi = this.state.trimEnd() || this.state.videoMeta().duration;
+        const rate = Math.max(0.25, this.state.gif().speed || 1);
+        virtualTime -= (elapsed / 1000) * rate;
+        if (virtualTime <= lo + 0.02) {
+          if (this.state.gif().playOnce) {
+            v.currentTime = lo;
+            this.currentTime.set(lo);
+            this.stopReversePlayback();
+            this.isPlaying.set(false);
+            return;
+          }
+          virtualTime = hi;
+        }
+        try {
+          v.currentTime = virtualTime;
+        } catch {
+          // ignore before seekable
+        }
+        this.currentTime.set(virtualTime);
+      }
+      this.reverseRafId = requestAnimationFrame(tick);
+    };
+
+    this.reverseRafId = requestAnimationFrame(tick);
+  }
+
+  private stopReversePlayback(): void {
+    if (this.reverseRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.reverseRafId);
+      this.reverseRafId = null;
+    }
+  }
+
+  seekTo(time: number): void {
+    const dur = this.state.videoMeta().duration;
+    if (dur <= 0) return;
     const clamped = clamp(time, 0, dur);
-    v.currentTime = clamped;
+    if (this.state.sourceKind() === 'video' && this.videoEl) {
+      this.videoEl.currentTime = clamped;
+    }
     this.currentTime.set(clamped);
   }
 
@@ -2244,23 +4060,218 @@ export class VideoTrimmerComponent implements OnDestroy {
     }
   }
 
+  formatClock(sec: number): string {
+    return formatTime(Math.max(0, sec));
+  }
+
+  formatRangeDuration(sec: number): string {
+    return `${Math.max(0, sec).toFixed(2)} s`;
+  }
+
+  layerPlacementThumb(layer: GifLayerItem): string | null {
+    if (layer.externalPreviewUrl) return layer.externalPreviewUrl;
+    if (layer.stickerId) {
+      const s = getBundledSticker(layer.stickerId);
+      return s ? getStickerAssetUrl(s) : null;
+    }
+    return null;
+  }
+
+  layerPlacementHeading(layer: GifLayerItem): string {
+    if (layer.kind === 'caption') return 'Where should this caption appear?';
+    if (layer.provider === 'giphy') return 'Where should this GIF or sticker appear?';
+    return 'Where should this sticker appear?';
+  }
+
+  onRequestAddLayer(layer: GifLayerItem, replacePreset = false): void {
+    const dur = Math.max(0.2, this.state.videoMeta().duration || 3);
+    const lo = clamp(this.state.trimStart(), 0, dur);
+    const hi = clamp(this.state.trimEnd() || dur, Math.min(dur, lo + 0.2), dur);
+    const defStart = Number(clamp(this.currentTime(), lo, Math.max(lo, hi - 0.2)).toFixed(2));
+    const defEnd = Number(clamp(defStart + Math.min(2, hi - lo), defStart + 0.2, hi).toFixed(2));
+    this.layerPlacementScope.set('entire');
+    this.layerPlacementStart.set(defStart);
+    this.layerPlacementEnd.set(Math.max(defStart, defEnd));
+    this.pendingLayerPlacement.set({ layer, replacePreset });
+  }
+
+  onRequestReactionPreset(presetId: GifReactionPresetId): void {
+    const layer = this.state.buildReactionPresetLayer(presetId);
+    if (!layer) return;
+    this.onRequestAddLayer(layer, true);
+  }
+
+  onSelectCustomLayerRange(): void {
+    this.layerPlacementScope.set('range');
+    const lo = this.state.trimStart();
+    const hi = this.maxLayerRangeEnd();
+    if (this.layerPlacementEnd() - this.layerPlacementStart() < 0.2) {
+      const defStart = Number(clamp(this.currentTime(), lo, Math.max(lo, hi - 0.2)).toFixed(2));
+      const defEnd = Number(clamp(defStart + Math.min(2, hi - lo), defStart + 0.2, hi).toFixed(2));
+      this.layerPlacementStart.set(defStart);
+      this.layerPlacementEnd.set(defEnd);
+    }
+  }
+
+  onLayerStartInput(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    this.layerPlacementStart.set(Number.isFinite(val) ? Number(val.toFixed(2)) : 0);
+  }
+
+  onLayerEndInput(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    this.layerPlacementEnd.set(Number.isFinite(val) ? Number(val.toFixed(2)) : 0);
+  }
+
+  onSetLayerStartFromPlayhead(): void {
+    const lo = this.state.trimStart();
+    const hi = this.maxLayerRangeEnd();
+    const nextStart = Number(clamp(this.currentTime(), lo, Math.max(lo, hi - 0.2)).toFixed(2));
+    this.layerPlacementStart.set(nextStart);
+    if (this.layerPlacementEnd() - nextStart < 0.2) {
+      this.layerPlacementEnd.set(Number(Math.min(hi, nextStart + 2).toFixed(2)));
+    }
+  }
+
+  onCancelLayerPlacement(): void {
+    this.pendingLayerPlacement.set(null);
+  }
+
+  onConfirmLayerPlacement(): void {
+    const pending = this.pendingLayerPlacement();
+    if (!pending) return;
+    const scope = this.layerPlacementScope();
+    if (scope === 'range' && this.layerPlacementError()) return;
+
+    const dur = Math.max(0.2, this.state.videoMeta().duration || 3);
+    const lo = clamp(this.state.trimStart(), 0, dur);
+    const hi = clamp(this.state.trimEnd() || dur, Math.min(dur, lo + 0.2), dur);
+
+    if (scope === 'entire') {
+      this.state.addGifLayerToAllClips(pending.layer, { replacePreset: pending.replacePreset });
+    } else if (scope === 'clip') {
+      this.state.addGifLayer(
+        {
+          ...pending.layer,
+          startTime: Number(lo.toFixed(2)),
+          endTime: Number(hi.toFixed(2)),
+        },
+        { replacePreset: pending.replacePreset }
+      );
+    } else {
+      const s = Number(clamp(this.layerPlacementStart(), lo, Math.max(lo, hi - 0.2)).toFixed(2));
+      const e = Number(clamp(this.layerPlacementEnd(), Math.min(hi, s + 0.2), hi).toFixed(2));
+      this.state.addGifLayer(
+        {
+          ...pending.layer,
+          startTime: s,
+          endTime: e,
+        },
+        { replacePreset: pending.replacePreset }
+      );
+      if (this.currentTime() < s || this.currentTime() > e) {
+        this.seekTo(s);
+      }
+    }
+
+    this.pendingLayerPlacement.set(null);
+  }
+
+  onGifLayerSelect(id: string | null): void {
+    this.state.selectedGifLayerId.set(id);
+  }
+
+  onGifLayerAction(ev: {
+    action: 'edit' | 'duplicate' | 'bring-to-front' | 'send-to-back' | 'reset-rotation' | 'delete';
+    layerId: string;
+  }): void {
+    const layer = this.state.gif().layers.find((item) => item.id === ev.layerId);
+    if (!layer) return;
+    switch (ev.action) {
+      case 'edit':
+        this.state.selectedGifLayerId.set(layer.id);
+        this.state.setActiveGifPanel(layer.kind === 'caption' ? 'text' : 'stickers');
+        break;
+      case 'duplicate':
+        this.state.duplicateGifLayer(layer.id);
+        break;
+      case 'bring-to-front':
+        this.state.moveGifLayerEdge(layer.id, 'front');
+        break;
+      case 'send-to-back':
+        this.state.moveGifLayerEdge(layer.id, 'back');
+        break;
+      case 'reset-rotation':
+        this.state.updateGifLayer(layer.id, { rotationDeg: 0 });
+        break;
+      case 'delete':
+        this.state.removeGifLayer(layer.id);
+        break;
+    }
+  }
+
+  onGifLayerTransform(ev: {
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    rotationDeg: number;
+  }): void {
+    this.state.updateGifLayer(
+      ev.id,
+      {
+        x: ev.x,
+        y: ev.y,
+        w: ev.w,
+        h: ev.h,
+        rotationDeg: ev.rotationDeg,
+      },
+      true
+    );
+  }
+
+  onStickerDecodeError(ev: { id: string; message: string }): void {
+    this.state.removeGifLayer(ev.id);
+    this.toast?.warning(ev.message, 'Format unavailable', { durationMs: 5000 });
+  }
+
+  onPreviewPendingCropChange(rect: import('../lib/presets').NormalizedCropRect | null): void {
+    if (!rect) {
+      this.state.clearPendingCropPreview();
+      return;
+    }
+    this.state.pendingCropAspect.set(null);
+    this.state.pendingCropRect.set(rect);
+  }
+
   onApplyPendingCrop(): void {
+    const pendingAspect = this.state.pendingCropAspect();
+    if (pendingAspect) {
+      this.state.updateVideoEditor({ crop: pendingAspect, cropRect: null });
+      this.state.clearPendingCropPreview();
+      return;
+    }
     const rect = this.state.pendingCropRect();
     if (!rect) return;
     const toolSt = this.state.annotationToolState();
+    const scope =
+      this.state.activeVideoEditorPanel() === 'crop' && toolSt.tool !== 'crop'
+        ? 'whole-clip'
+        : toolSt.scope;
     const dur = this.state.videoMeta().duration;
     let startTime = this.currentTime();
     let endTime = startTime + 0.08;
-    if (toolSt.scope === 'time-range') {
+    if (scope === 'time-range') {
       startTime = Math.min(toolSt.rangeStart, toolSt.rangeEnd);
       endTime = Math.max(startTime + 0.1, Math.max(toolSt.rangeStart, toolSt.rangeEnd));
-    } else if (toolSt.scope === 'whole-clip') {
+    } else if (scope === 'whole-clip') {
       startTime = 0;
       endTime = dur;
     }
     this.state.applyScopedCrop({
       rect,
-      scope: toolSt.scope,
+      scope,
       startTime,
       endTime,
     });
@@ -2349,6 +4360,9 @@ export class VideoTrimmerComponent implements OnDestroy {
   }
 
   onPlayStateChange(playing: boolean): void {
+    if (this.isGifMaker() && this.reverseRafId !== null && !playing) {
+      return;
+    }
     this.isPlaying.set(playing);
     if (playing) {
       this.state.selectedAnnotationId.set(null);
@@ -2451,10 +4465,26 @@ export class VideoTrimmerComponent implements OnDestroy {
 
   onVideoEditorConfigChange(patch: Partial<VideoEditorConfig>): void {
     this.state.updateVideoEditor(patch);
+    if (patch.startAnimation !== undefined) {
+      this.state.updateGif({ defaultStartAnimation: patch.startAnimation }, false);
+    }
   }
 
   onGifConfigChange(patch: Partial<GifConfig>): void {
     this.state.updateGif(patch);
+    if (!this.isGifMaker() && patch.defaultStartAnimation !== undefined) {
+      this.state.updateVideoEditor({ startAnimation: patch.defaultStartAnimation }, false);
+    }
+    if (this.isGifMaker() && this.state.screen() === 'editor') {
+      if (patch.playOnce === false) {
+        this.gifUserPaused = false;
+      }
+      const g = this.state.gif();
+      const shouldKeepLooping = !g.playOnce && !this.gifUserPaused;
+      if (shouldKeepLooping || patch.direction !== undefined || patch.playOnce === false) {
+        this.startGifLoopPlayback(true);
+      }
+    }
   }
 
   async onMergeFilesAdded(files: File[]): Promise<void> {
@@ -2501,6 +4531,11 @@ export class VideoTrimmerComponent implements OnDestroy {
     this.state.setError(null);
     this.pendingMergeMismatch = false;
 
+    this.stopReversePlayback();
+    if (this.videoEl && !this.videoEl.paused) {
+      this.videoEl.pause();
+    }
+    this.isPlaying.set(false);
     const controller = new AbortController();
     this.abortController = controller;
     this.processing.set(true);
@@ -2582,11 +4617,11 @@ export class VideoTrimmerComponent implements OnDestroy {
     const file = this.state.file();
     if (!file) return;
 
-    const fileCheck = validateVideoFile(file);
+    const fileCheck = validateEditorMediaFile(file);
     if (!fileCheck.valid) {
       this.notifyError(
         fileCheck.title ?? 'Invalid file',
-        fileCheck.message ?? 'Please choose a supported MP4, MOV, or WebM video.',
+        fileCheck.message ?? 'Please choose an MP4, MOV, WebM video or PNG, JPG, WebP image.',
         { file: file.name, type: file.type, size: file.size }
       );
       return;
@@ -2613,27 +4648,56 @@ export class VideoTrimmerComponent implements OnDestroy {
       return;
     }
 
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    if (this.videoEl && !this.videoEl.paused) {
+      this.videoEl.pause();
+    }
+    this.isPlaying.set(false);
     const controller = new AbortController();
     this.abortController = controller;
     this.processing.set(true);
     this.progress.set({ stage: 'Preparing engine…', ratio: null });
 
     try {
+      this.state.flushActiveClipToSequence();
       const ed = this.state.videoEditor();
       const g = this.state.gif();
+      const seqClips = this.state.sequenceClips();
 
-      const isSilentFile = this.state.hasAudioTrack() === false;
+      const hasStartOrEndTrans =
+        !this.isGifMaker() &&
+        (this.state.startTransition().type !== 'none' || this.state.endTransition().type !== 'none');
+      if (seqClips.length > 1 || hasStartOrEndTrans) {
+        const result = await this.ffmpeg.exportSequence({
+          variant: this.state.toolVariant(),
+          clips: seqClips,
+          transitionsEnabled: this.state.sequenceTransitionsEnabled(),
+          boundaryTransitions: this.state.boundaryTransitions(),
+          startTransition: this.isGifMaker() ? null : this.state.startTransition(),
+          endTransition: this.isGifMaker() ? null : this.state.endTransition(),
+          videoFormat: ed.format === 'webm' ? 'webm' : 'mp4',
+          loopCount: resolveLoopCountValue(g),
+          onProgress: (p) => this.progress.set(p),
+          signal: controller.signal,
+        });
+        await this.finalizeResult(file, result, controller.signal);
+        return;
+      }
+
+      const isSilentFile =
+        this.state.sourceKind() === 'image' || this.state.hasAudioTrack() === false;
       if (!this.isGifMaker() && ed.batchExport) {
         const ca = this.state.customAudio();
         const customAudioReq = ca
           ? {
-              file: ca.file,
-              mode: ca.mode,
-              volumePercent: ca.volumePercent,
-              loop: ca.loop,
-              startOffsetSec: ca.startOffsetSec,
-              applyFade: ca.applyFade,
-            }
+            file: ca.file,
+            mode: ca.mode,
+            volumePercent: ca.volumePercent,
+            loop: ca.loop,
+            startOffsetSec: ca.startOffsetSec,
+            applyFade: ca.applyFade,
+          }
           : null;
         const baseTrimReq = {
           file,
@@ -2646,6 +4710,9 @@ export class VideoTrimmerComponent implements OnDestroy {
           cropRect: ed.cropRect,
           scopedCrop: this.state.appliedCrop(),
           annotations: this.state.annotations(),
+          layers: g.layers,
+          startAnimation: ed.startAnimation,
+          sourceKind: this.state.sourceKind(),
           resize: ed.resize,
           rotate: ed.rotate,
           flipH: ed.flipH,
@@ -2676,63 +4743,71 @@ export class VideoTrimmerComponent implements OnDestroy {
       const ca = this.state.customAudio();
       const result = !this.isGifMaker()
         ? await this.ffmpeg.trimVideo({
-            file,
-            start: this.state.trimStart(),
-            end: this.state.trimEnd(),
-            speed: ed.speed,
-            speedRamp: ed.speedPreset === 'ramp',
-            crop: ed.crop,
-            aspectMode: ed.aspectMode,
-            cropRect: ed.cropRect,
-            scopedCrop: this.state.appliedCrop(),
-            annotations: this.state.annotations(),
-            resize: ed.resize,
-            rotate: ed.rotate,
-            flipH: ed.flipH,
-            flipV: ed.flipV,
-            volumePercent: ed.volumePercent,
-            mute: ed.mute || isSilentFile,
-            customAudio: ca
-              ? {
-                  file: ca.file,
-                  mode: ca.mode,
-                  volumePercent: ca.volumePercent,
-                  loop: ca.loop,
-                  startOffsetSec: ca.startOffsetSec,
-                  applyFade: ca.applyFade,
-                }
-              : null,
-            fade: ed.fade,
-            loudness: ed.loudness,
-            format: ed.format,
-            sourceWidth: this.state.videoMeta().width,
-            sourceHeight: this.state.videoMeta().height,
-            onProgress: (p) => this.progress.set(p),
-            signal: controller.signal,
-          })
+          file,
+          start: this.state.trimStart(),
+          end: this.state.trimEnd(),
+          speed: ed.speed,
+          speedRamp: ed.speedPreset === 'ramp',
+          crop: ed.crop,
+          aspectMode: ed.aspectMode,
+          cropRect: ed.cropRect,
+          scopedCrop: this.state.appliedCrop(),
+          annotations: this.state.annotations(),
+          layers: g.layers,
+          startAnimation: ed.startAnimation,
+          sourceKind: this.state.sourceKind(),
+          resize: ed.resize,
+          rotate: ed.rotate,
+          flipH: ed.flipH,
+          flipV: ed.flipV,
+          volumePercent: ed.volumePercent,
+          mute: ed.mute || isSilentFile,
+          customAudio: ca
+            ? {
+              file: ca.file,
+              mode: ca.mode,
+              volumePercent: ca.volumePercent,
+              loop: ca.loop,
+              startOffsetSec: ca.startOffsetSec,
+              applyFade: ca.applyFade,
+            }
+            : null,
+          fade: ed.fade,
+          loudness: ed.loudness,
+          format: ed.format,
+          sourceWidth: this.state.videoMeta().width,
+          sourceHeight: this.state.videoMeta().height,
+          onProgress: (p) => this.progress.set(p),
+          signal: controller.signal,
+        })
         : await this.ffmpeg.convertToGif({
-            file,
-            start: this.state.trimStart(),
-            end: this.state.trimEnd(),
-            fps: g.fps,
-            width: g.width,
-            loopCount: resolveLoopCountValue(g),
-            targetMB: this.state.parsedTargetMB(),
-            direction: g.direction,
-            speed: g.speed,
-            crop: g.crop,
-            cropRect: g.cropRect,
-            quality: g.quality,
-            frameDrop: g.frameDrop,
-            exportFormat: g.exportFormat,
-            captionText: g.captionText,
-            captionPosition: g.captionPosition,
-            captionSize: g.captionSize,
-            sourceWidth: this.state.videoMeta().width,
-            sourceHeight: this.state.videoMeta().height,
-            onProgress: (p) => this.progress.set(p),
-            signal: controller.signal,
-          });
+          file,
+          start: this.state.trimStart(),
+          end: this.state.trimEnd(),
+          loopCount: resolveLoopCountValue(g),
+          targetMB: null,
+          direction: g.direction === 'reverse' ? 'reverse' : 'forward',
+          speed: 1,
+          crop: g.crop,
+          cropRect: g.cropRect,
+          customCropWidth: g.customCropWidth,
+          customCropHeight: g.customCropHeight,
+          exportFormat: 'gif',
+          filter: g.filter,
+          filters: g.filters,
+          filterIntensity: g.filterIntensity,
+          vibe: g.vibe,
+          vibeIntensity: g.vibeIntensity,
+          layers: g.layers,
+          annotations: this.state.annotations(),
+          startAnimation: g.defaultStartAnimation,
+          sourceKind: this.state.sourceKind(),
+          sourceWidth: this.state.videoMeta().width,
+          sourceHeight: this.state.videoMeta().height,
+          autoQuality: true,
+          onProgress: (p) => this.progress.set(p),
+          signal: controller.signal,
+        });
 
       await this.finalizeResult(file, result, controller.signal);
     } catch (err) {
@@ -2740,11 +4815,78 @@ export class VideoTrimmerComponent implements OnDestroy {
       this.processing.set(false);
       this.progress.set({ stage: '', ratio: null });
       if (err instanceof DOMException && err.name === 'AbortError') return;
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isTechnical =
+        /memory access out of bounds|runtimeerror|wasm|unreachable|table index|err_/i.test(rawMsg);
+      if (isTechnical) {
+        this.ffmpeg.reset();
+      }
       this.notifyError(
         'Export could not finish',
+        !isTechnical && rawMsg
+          ? rawMsg
+          : isTechnical
+            ? 'The video engine ran out of memory on this export. Please try again with shorter trims or fewer clips.'
+            : 'We ran into an issue exporting this clip. Try adjusting your trim or trying another file.',
+        err
+      );
+    }
+  }
+
+  async onExportGifAsMp4(): Promise<void> {
+    const file = this.state.file();
+    if (!file || this.processing()) return;
+    const g = this.state.gif();
+    this.stopReversePlayback();
+    if (this.videoEl && !this.videoEl.paused) {
+      this.videoEl.pause();
+    }
+    this.isPlaying.set(false);
+    const controller = new AbortController();
+    this.abortController = controller;
+    this.processing.set(true);
+    this.progress.set({ stage: 'Preparing MP4 export…', ratio: null });
+
+    try {
+      const result = await this.ffmpeg.convertToGif({
+        file,
+        start: this.state.trimStart(),
+        end: this.state.trimEnd(),
+        loopCount: g.playOnce ? 1 : null,
+        targetMB: null,
+        direction: g.direction === 'reverse' ? 'reverse' : 'forward',
+        speed: 1,
+        crop: g.crop,
+        cropRect: g.cropRect,
+        customCropWidth: g.customCropWidth,
+        customCropHeight: g.customCropHeight,
+        exportFormat: 'mp4',
+        filter: g.filter,
+        filters: g.filters,
+        filterIntensity: g.filterIntensity,
+        vibe: g.vibe,
+        vibeIntensity: g.vibeIntensity,
+        layers: g.layers,
+        annotations: this.state.annotations(),
+        startAnimation: g.defaultStartAnimation,
+        sourceKind: this.state.sourceKind(),
+        sourceWidth: this.state.videoMeta().width,
+        sourceHeight: this.state.videoMeta().height,
+        autoQuality: true,
+        onProgress: (p) => this.progress.set(p),
+        signal: controller.signal,
+      });
+      await this.finalizeResult(file, result, controller.signal);
+    } catch (err) {
+      this.abortController = null;
+      this.processing.set(false);
+      this.progress.set({ stage: '', ratio: null });
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      this.notifyError(
+        'MP4 export could not finish',
         err instanceof Error
           ? err.message
-          : 'We ran into an issue exporting this clip. Try adjusting your trim or trying another file.',
+          : 'Could not export this GIF clip as MP4.',
         err
       );
     }
@@ -2781,6 +4923,7 @@ export class VideoTrimmerComponent implements OnDestroy {
       beforeSizeBytes: result.beforeSizeBytes,
       afterSizeBytes: result.afterSizeBytes,
       savedPercent: result.savedPercent,
+      autoSummary: result.autoSummary,
     };
   }
 
@@ -2902,14 +5045,16 @@ export class VideoTrimmerComponent implements OnDestroy {
           this.toast?.success(this.resultCopy.copiedFileToast, undefined, { durationMs: 5000 });
           return;
         } catch {
-          // Chromium rejects raw video/gif MIME writes; retry via Chromium Web Custom Format.
+          // Chromium rejects raw video/gif MIME writes; write Chromium custom web format (and image/png for GIF) without filename text.
           try {
-            await navigator.clipboard.write([
-              new ClipboardItem({
-                [`web ${mime}`]: fileObj,
-                'text/plain': new Blob([out.filename], { type: 'text/plain' }),
-              }),
-            ]);
+            const items: Record<string, Blob> = { [`web ${mime}`]: fileObj };
+            if (out.formatLabel === 'GIF') {
+              const pngBlob = await this.renderImageBlobAsPng(out.url);
+              if (pngBlob) {
+                items['image/png'] = pngBlob;
+              }
+            }
+            await navigator.clipboard.write([new ClipboardItem(items)]);
             this.markCopiedFeedback();
             this.toast?.success(this.resultCopy.copiedFileToast, undefined, { durationMs: 5000 });
             return;
@@ -2918,12 +5063,33 @@ export class VideoTrimmerComponent implements OnDestroy {
           }
         }
       }
-      await navigator.clipboard.writeText(out.filename);
-      this.markCopiedFeedback();
-      this.toast?.info(this.resultCopy.copiedFilenameToast, undefined, { durationMs: 5000 });
+      this.toast?.info(this.resultCopy.copyFailedToast, undefined, { durationMs: 5000 });
     } catch (err) {
       console.warn('[VideoEditor] Clipboard copy failed:', err);
       this.toast?.info(this.resultCopy.copyFailedToast, undefined, { durationMs: 5000 });
+    }
+  }
+
+  private async renderImageBlobAsPng(objectUrl: string): Promise<Blob | null> {
+    if (typeof document === 'undefined') return null;
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('PNG frame render failed'));
+        el.src = objectUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || 1;
+      canvas.height = img.naturalHeight || 1;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0);
+      return await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((blob) => resolve(blob), 'image/png')
+      );
+    } catch {
+      return null;
     }
   }
 
@@ -2938,10 +5104,23 @@ export class VideoTrimmerComponent implements OnDestroy {
 
   editAgain(): void {
     this.state.editAgain();
+    if (this.isGifMaker()) {
+      this.gifUserPaused = false;
+      setTimeout(() => this.startGifLoopPlayback(true), 40);
+    }
   }
 
   startOver(): void {
     this.thumbRunId += 1;
+    this.stopReversePlayback();
+    this.stopImagePlayback();
+    if (this.nextClipTimer) {
+      clearTimeout(this.nextClipTimer);
+      this.nextClipTimer = null;
+    }
+    this.nextClipBannerText.set(null);
+    this.clipReplaceConfirm.set(null);
+    this.gifUserPaused = false;
     this.timelineFrames.set([]);
     this.pendingMergeMismatch = false;
     if (this.abortController) {

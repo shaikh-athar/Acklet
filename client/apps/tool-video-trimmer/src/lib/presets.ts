@@ -1,6 +1,78 @@
+import type { StartAnimationConfig } from './start-animation';
+
 export type ToolVariant = 'video-editor' | 'gif-maker';
 export type OutputMode = 'trim' | 'gif';
-export type CropAspect = 'original' | '16:9' | '9:16' | '1:1' | '4:5';
+export type MediaSourceKind = 'video' | 'image';
+export const IMAGE_DEFAULT_CLIP_SECONDS = 3;
+export type CropAspect = 'original' | '16:9' | '9:16' | '1:1' | '4:5' | 'custom';
+export type GifPanelId =
+  | 'text'
+  | 'stickers'
+  | 'filters'
+  | 'vibe'
+  | 'loop'
+  | 'crop'
+  | 'annotate'
+  | 'sequence'
+  | 'layers';
+export type VideoEditorPanelId =
+  | 'trim'
+  | 'text'
+  | 'gif-emoji'
+  | 'annotate'
+  | 'sequence'
+  | 'layers'
+  | 'transitions'
+  | 'speed'
+  | 'crop'
+  | 'resize'
+  | 'rotate'
+  | 'audio'
+  | 'format'
+  | 'merge'
+  | 'loudness';
+
+export interface StudioRailItem<T extends string = string> {
+  id: T;
+  icon: string;
+  label: string;
+}
+export type GifFilterId = 'none' | 'bw' | 'rainbow' | 'rumble' | 'vhs' | 'groovy';
+export type GifVibeId = 'none' | 'glitch' | 'neon' | 'dreamy' | 'retro';
+export type GifStickerCategory = 'trending' | 'favorites' | 'effects' | 'emoji' | 'accessories';
+export type GifLayerKind = 'caption' | 'sticker';
+export type GifTextAlign = 'left' | 'center' | 'right';
+export type GifTextAnimation = 'none' | 'fade-in' | 'bounce' | 'typewriter' | 'shake';
+export type GifFontFamily = 'sans' | 'serif' | 'mono' | 'impact';
+export type GifReactionPresetId = 'mood' | 'vibe-check' | 'pov' | 'me-when' | 'unhinged';
+
+export interface GifLayerItem {
+  id: string;
+  kind: GifLayerKind;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rotationDeg: number;
+  startTime: number;
+  endTime: number;
+  text?: string;
+  color?: string;
+  fontSize?: number;
+  fontFamily?: GifFontFamily;
+  align?: GifTextAlign;
+  bgEnabled?: boolean;
+  animation?: GifTextAnimation;
+  startAnimation?: StartAnimationConfig;
+  presetId?: GifReactionPresetId;
+  stickerId?: string;
+  provider?: 'bundled' | 'giphy';
+  externalId?: string;
+  externalPreviewUrl?: string;
+  externalAnimatedUrl?: string;
+  attribution?: string;
+}
 export type AspectMode = 'crop' | 'pad';
 export type SpeedMode = 0.5 | 1 | 1.5 | 2 | 'ramp';
 export type LoudnessTarget = 'off' | 'youtube' | 'podcast';
@@ -413,7 +485,7 @@ export const VIDEO_EDITOR_CHIP_GROUPS: readonly PopularChipEntry[][] = [
 export const GIF_MAKER_CHIP_GROUPS: readonly PopularChipEntry[][] = [
   [
     mapGifChip('under-2mb-gif'),
-    mapGifChip('boomerang-gif'),
+    mapGifChip('reverse-gif'),
     mapGifChip('x-post'),
     mapGifChip('discord-gif'),
     mapGifChip('email-friendly'),
@@ -422,9 +494,19 @@ export const GIF_MAKER_CHIP_GROUPS: readonly PopularChipEntry[][] = [
   [
     mapGifChip('under-2mb-gif', 'MOV → GIF (under 2 MB)'),
     mapGifChip('x-post', 'WebM → GIF (Slack 5 MB)'),
-    mapGifChip('reverse-gif'),
-    mapGifChip('fast-gif'),
     mapGifChip('no-loop-gif'),
-    mapGifChip('boomerang-gif', 'MOV → GIF (Boomerang)'),
+    mapGifChip('sticker-square', 'MOV → GIF (1:1 crop)'),
+    mapGifChip('reverse-gif', 'WebM → GIF (Reverse)'),
+    mapGifChip('email-friendly', 'MOV → GIF (Email 1 MB)'),
   ],
 ];
+
+export interface TimelineHoverPreview {
+  clipId: string;
+  url: string;
+  sourceKind: MediaSourceKind;
+  localTime: number;
+  globalTime: number;
+  clipName: string;
+  fallbackThumb: string | null;
+}

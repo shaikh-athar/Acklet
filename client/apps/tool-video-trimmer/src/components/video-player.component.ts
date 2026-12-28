@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   OnDestroy,
   ViewChild,
   computed,
@@ -19,6 +20,34 @@ import {
   fitVideoRectInStage,
   isAnnotationVisibleAtTime,
 } from '../lib/annotations';
+import {
+  AnimatedFormatDecodeError,
+  decodeAnimatedMediaFromUrl,
+  getCachedDecodedMedia,
+  pickDecodedFrameForTime,
+} from '../lib/gif-frame-decoder';
+import {
+  buildCssFilterPreview,
+  buildCssFiltersPreview,
+  buildFilterMotionTransform,
+  drawCanvasFxStage,
+  drawGifLayerOnContextSync,
+  getBundledSticker,
+  getStickerAssetUrl,
+  hitTestGifLayer,
+  isGifLayerVisibleAtTime,
+  needsCanvasFxStage,
+} from '../lib/gif-studio';
+import {
+  computeStartAnimationTransform,
+  DEFAULT_START_ANIMATION,
+  START_ANIMATION_DEFAULT_DURATION_SEC,
+  type StartAnimationConfig,
+} from '../lib/start-animation';
+import {
+  computeTransitionPreviewStyle,
+  type TransitionType,
+} from '../lib/transitions';
 import type {
   AnnotationPoint,
   AnnotationScope,
@@ -27,8 +56,14 @@ import type {
   CaptionPosition,
   CaptionSize,
   CropAspect,
+  GifDirection,
+  GifFilterId,
+  GifLayerItem,
+  GifVibeId,
+  MediaSourceKind,
   NormalizedCropRect,
   RotationAngle,
+  TimelineHoverPreview,
   VideoAnnotation,
 } from '../lib/presets';
 import type { CustomAudioConfig } from '../services/video-trimmer-state.service';
@@ -67,42 +102,105 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
           (pointermove)="onStagePointerMove($event)"
           (pointerup)="onStagePointerUp($event)"
           (pointercancel)="onStagePointerUp($event)"
+          (dblclick)="onStageDoubleClick($event)"
         >
           @if (!playbackOnly() && isPadBlurActive()) {
-            <video
-              #padBgVideoEl
-              [src]="src()"
-              playsinline
-              preload="metadata"
-              muted
-              aria-hidden="true"
-              [style.transform]="padBgTransform()"
-              class="vt-pad-bg-video"
-            ></video>
+            @if (sourceKind() === 'image') {
+              <img
+                [src]="src()"
+                alt=""
+                aria-hidden="true"
+                [style.transform]="padBgTransform()"
+                class="vt-pad-bg-video"
+              />
+            } @else {
+              <video
+                #padBgVideoEl
+                [src]="src()"
+                playsinline
+                preload="metadata"
+                muted
+                aria-hidden="true"
+                [style.transform]="padBgTransform()"
+                class="vt-pad-bg-video"
+              ></video>
+            }
           }
 
-          <video
-            #videoEl
-            [src]="src()"
-            playsinline
-            [attr.preload]="playbackOnly() ? 'auto' : 'metadata'"
-            [muted]="effectiveMuted()"
-            (click)="onVideoClick()"
-            (loadedmetadata)="onVideoLoadedMetadata()"
-            (timeupdate)="onVideoTimeEvent()"
-            (seeked)="onVideoTimeEvent()"
-            (play)="onNativePlay()"
-            (pause)="onNativePause()"
-            (error)="mediaError.emit()"
-            [style.width]="playbackOnly() ? '100%' : liveVideoStyle().width"
-            [style.height]="playbackOnly() ? '100%' : liveVideoStyle().height"
-            [style.left]="playbackOnly() ? 'auto' : liveVideoStyle().left"
-            [style.top]="playbackOnly() ? 'auto' : liveVideoStyle().top"
-            [style.object-fit]="playbackOnly() ? 'contain' : liveVideoStyle().objectFit"
-            [style.transform]="playbackOnly() ? 'none' : videoTransform()"
-            class="vt-video"
-            [class.is-cropped-live]="!playbackOnly() && liveVideoStyle().isPositioned"
-          ></video>
+          <div
+            class="vt-filtered-viewport"
+            [style.filter]="playbackOnly() || !gifStudioMode() ? 'none' : gifCssFilter()"
+            [style.transform]="transitionViewportTransform()"
+            [style.opacity]="transitionViewportOpacity()"
+            [style.clip-path]="transitionViewportClipPath()"
+          >
+            @if (!playbackOnly() && sourceKind() === 'image') {
+              <img
+                #imageEl
+                [src]="src()"
+                alt="Uploaded image preview"
+                draggable="false"
+                (click)="onVideoClick()"
+                (load)="onImageLoaded()"
+                (error)="mediaError.emit()"
+                [style.width]="liveVideoStyle().width"
+                [style.height]="liveVideoStyle().height"
+                [style.left]="liveVideoStyle().left"
+                [style.top]="liveVideoStyle().top"
+                [style.object-fit]="liveVideoStyle().objectFit"
+                [style.opacity]="imageStartAnimCss().alpha"
+                [style.transform]="imageStartAnimCss().transform"
+                class="vt-video"
+                [class.is-cropped-live]="liveVideoStyle().isPositioned"
+              />
+            } @else {
+              <video
+                #videoEl
+                [src]="src()"
+                playsinline
+                [attr.preload]="playbackOnly() ? 'auto' : 'metadata'"
+                [muted]="effectiveMuted()"
+                (click)="onVideoClick()"
+                (loadedmetadata)="onVideoLoadedMetadata()"
+                (timeupdate)="onVideoTimeEvent()"
+                (seeked)="onVideoTimeEvent()"
+                (play)="onNativePlay()"
+                (pause)="onNativePause()"
+                (ended)="onVideoEnded()"
+                (error)="mediaError.emit()"
+                [style.width]="playbackOnly() ? '100%' : liveVideoStyle().width"
+                [style.height]="playbackOnly() ? '100%' : liveVideoStyle().height"
+                [style.left]="playbackOnly() ? 'auto' : liveVideoStyle().left"
+                [style.top]="playbackOnly() ? 'auto' : liveVideoStyle().top"
+                [style.object-fit]="playbackOnly() ? 'contain' : liveVideoStyle().objectFit"
+                [style.transform]="playbackOnly() ? 'none' : videoTransform()"
+                class="vt-video"
+                [class.is-cropped-live]="!playbackOnly() && liveVideoStyle().isPositioned"
+              ></video>
+            }
+
+            @if (!playbackOnly() && gifStudioMode() && showCanvasFxStage()) {
+              <canvas #groovyStageCanvas class="vt-groovy-stage-canvas" aria-hidden="true"></canvas>
+            }
+
+            @if (!playbackOnly() && showLayers()) {
+              @for (st of visibleStickerLayers(); track st.id) {
+                <img
+                  [src]="st.src"
+                  alt=""
+                  draggable="false"
+                  class="vt-animated-sticker-layer"
+                  [style.left.%]="st.x * 100"
+                  [style.top.%]="st.y * 100"
+                  [style.width.%]="st.w * 100"
+                  [style.height.%]="st.h * 100"
+                  [style.opacity]="st.alpha"
+                  [style.transform]="st.transform"
+                  aria-hidden="true"
+                />
+              }
+            }
+          </div>
 
           @if (!playbackOnly()) {
             <canvas #annotationCanvas class="vt-annotation-canvas" aria-hidden="true"></canvas>
@@ -169,7 +267,73 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
               {{ captionPreview() }}
             </div>
           }
+
+          @if (!playbackOnly() && nextClipLabel(); as nextLabel) {
+            <div class="vt-next-clip-pill" role="status" aria-live="polite">
+              <ts-icon name="list-video" [size]="13" />
+              <span>Next clip: {{ nextLabel }}</span>
+            </div>
+          }
+
+          @if (!playbackOnly() && decodingExternalCount() > 0) {
+            <div class="vt-stage-loading-pill" role="status" aria-live="polite">
+              <ts-icon name="loader-circle" [size]="13" class="vt-spin-icon" />
+              <span>Loading animation…</span>
+            </div>
+          }
+
+          @if (!playbackOnly() && layerContextMenu(); as menu) {
+            <div
+              class="vt-layer-ctx-menu"
+              role="menu"
+              aria-label="Layer actions"
+              [style.left.px]="menu.xPx"
+              [style.top.px]="menu.yPx"
+              (pointerdown)="$event.stopPropagation()"
+              (click)="$event.stopPropagation()"
+              (dblclick)="$event.stopPropagation()"
+            >
+              @if (menu.layer.kind === 'caption') {
+                <button type="button" role="menuitem" class="vt-ctx-item" (click)="triggerLayerAction('edit', menu.layer.id)">
+                  <ts-icon name="sliders-horizontal" [size]="13" />
+                  <span>Edit text &amp; style</span>
+                </button>
+              }
+              <button type="button" role="menuitem" class="vt-ctx-item" (click)="triggerLayerAction('duplicate', menu.layer.id)">
+                <ts-icon name="copy" [size]="13" />
+                <span>Duplicate</span>
+              </button>
+              <button type="button" role="menuitem" class="vt-ctx-item" (click)="triggerLayerAction('bring-to-front', menu.layer.id)">
+                <ts-icon name="arrow-up-to-line" [size]="13" />
+                <span>Bring to front</span>
+              </button>
+              <button type="button" role="menuitem" class="vt-ctx-item" (click)="triggerLayerAction('send-to-back', menu.layer.id)">
+                <ts-icon name="arrow-down-to-line" [size]="13" />
+                <span>Send to back</span>
+              </button>
+              @if (Math.abs(menu.layer.rotationDeg || 0) > 0.5) {
+                <button type="button" role="menuitem" class="vt-ctx-item" (click)="triggerLayerAction('reset-rotation', menu.layer.id)">
+                  <ts-icon name="rotate-ccw" [size]="13" />
+                  <span>Reset angle</span>
+                </button>
+              }
+              <div class="vt-ctx-sep" role="separator"></div>
+              <button type="button" role="menuitem" class="vt-ctx-item is-danger" (click)="triggerLayerAction('delete', menu.layer.id)">
+                <ts-icon name="trash-2" [size]="13" />
+                <span>Delete</span>
+              </button>
+            </div>
+          }
         </div>
+
+        @if (!playbackOnly() && hoverPreview(); as hp) {
+          <div class="vt-hover-stage-overlay" aria-hidden="true">
+            <canvas #hoverCanvasEl class="vt-hover-canvas"></canvas>
+            <span class="vt-hover-time-pill">
+              {{ hp.clipName }} · {{ format(hp.localTime) }}
+            </span>
+          </div>
+        }
       </div>
 
       <div class="vt-transport">
@@ -183,23 +347,25 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
           ></audio>
         }
         <div class="vt-transport-controls">
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="vt-ctrl-btn"
-            [attr.aria-label]="effectivePlaying() ? copy.pauseAria : copy.playAria"
-            (click)="onTransportPlayClick()"
-          >
-            @if (effectivePlaying()) {
-              <ts-icon name="pause" [size]="14" />
-              <span>{{ copy.pause }}</span>
-            } @else {
-              <ts-icon name="play" [size]="14" />
-              <span>{{ copy.play }}</span>
-            }
-          </button>
+          @if (playbackOnly()) {
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="vt-ctrl-btn"
+              [attr.aria-label]="effectivePlaying() ? copy.pauseAria : copy.playAria"
+              (click)="onTransportPlayClick()"
+            >
+              @if (effectivePlaying()) {
+                <ts-icon name="pause" [size]="14" />
+                <span>{{ copy.pause }}</span>
+              } @else {
+                <ts-icon name="play" [size]="14" />
+                <span>{{ copy.play }}</span>
+              }
+            </button>
+          }
 
           <button
             type="button"
@@ -240,6 +406,35 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
               <span>{{ copy.grabFrameBtn }}</span>
             </button>
           }
+
+          @if (!playbackOnly()) {
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              size="icon-sm"
+              class="vt-transport-undo-btn"
+              tsTooltip="Undo (Ctrl/Cmd+Z)"
+              aria-label="Undo"
+              [disabled]="!canUndo()"
+              (click)="undoRequested.emit()"
+            >
+              <ts-icon name="undo" [size]="14" />
+            </button>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              size="icon-sm"
+              class="vt-transport-undo-btn"
+              tsTooltip="Redo (Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y)"
+              aria-label="Redo"
+              [disabled]="!canRedo()"
+              (click)="redoRequested.emit()"
+            >
+              <ts-icon name="redo" [size]="14" />
+            </button>
+          }
         </div>
 
         @if (playbackOnly()) {
@@ -258,9 +453,10 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
 
         <p class="vt-duration-readout">
           @if (!playbackOnly()) {
-            <strong>{{ format(selectedDuration()) }}</strong><span class="vt-selected-word"> {{ copy.selectedLabel }}</span> ·
+            <strong>{{ format(selectedDuration()) }}</strong><span class="vt-selected-word"> {{ copy.selectedLabel }}</span>
+          } @else {
+            {{ format(effectiveCurrentTime()) }} / {{ format(effectiveDuration()) }}
           }
-          {{ format(effectiveCurrentTime()) }} / {{ format(effectiveDuration()) }}
         </p>
       </div>
     </div>
@@ -290,7 +486,7 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         position: relative;
         width: 100%;
         flex: 1 1 0%;
-        min-height: 180px;
+        min-height: 160px;
         background: transparent;
         display: flex;
         align-items: center;
@@ -302,6 +498,46 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         flex: 0 0 auto;
         height: clamp(220px, 42dvh, 420px);
         min-height: 200px;
+      }
+
+      .vt-hover-stage-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 13, 20, 0.92);
+        border-radius: 12px;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .vt-hover-canvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .vt-hover-time-pill {
+        position: absolute;
+        left: 12px;
+        bottom: 10px;
+        max-width: calc(100% - 24px);
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.84);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border: 1px solid rgba(255, 255, 255, 0.16);
       }
 
       .vt-playback-scrubber {
@@ -370,6 +606,45 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         z-index: 0;
       }
 
+      .vt-filtered-viewport {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      .vt-groovy-stage-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .vt-vhs-overlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 3px,
+          rgba(0, 0, 0, 0.28) 3px 4px
+        );
+        box-shadow: inset 3px 0 0 rgba(255, 0, 80, 0.22), inset -3px 0 0 rgba(0, 220, 255, 0.22);
+      }
+
+      .vt-animated-sticker-layer {
+        position: absolute;
+        object-fit: contain;
+        pointer-events: none;
+        user-select: none;
+        z-index: 4;
+        transform-origin: center center;
+      }
+
       .vt-video {
         position: relative;
         width: 100%;
@@ -393,7 +668,7 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         width: 100%;
         height: 100%;
         pointer-events: none;
-        z-index: 2;
+        z-index: 5;
       }
 
       .vt-drag-crop-box {
@@ -401,7 +676,7 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         border: 2px dashed #3b82f6;
         box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.48);
         pointer-events: none;
-        z-index: 3;
+        z-index: 6;
       }
 
       .vt-drag-crop-box.is-pending {
@@ -416,7 +691,7 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        z-index: 4;
+        z-index: 7;
       }
 
       .vt-crop-badge {
@@ -520,6 +795,13 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
         flex-shrink: 0;
       }
 
+      .vt-transport-undo-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        flex-shrink: 0;
+      }
+
       .vt-duration-readout {
         margin: 0;
         font-size: var(--ts-type-caption-size, 12px);
@@ -614,6 +896,106 @@ const HANDLE_LIST: readonly { kind: ResizeHandleKind; fx: number; fy: number; cu
           letter-spacing: -0.02em;
         }
       }
+
+      .vt-next-clip-pill {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 14;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 55%, transparent);
+        background: color-mix(in srgb, var(--surface, #ffffff) 92%, transparent);
+        color: var(--text);
+        font-size: 11.5px;
+        font-weight: 700;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+        pointer-events: none;
+        backdrop-filter: blur(6px);
+      }
+
+      .vt-stage-loading-pill {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        z-index: 12;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: color-mix(in srgb, var(--surface, #ffffff) 90%, transparent);
+        color: var(--text);
+        font-size: 11.5px;
+        font-weight: 600;
+        pointer-events: none;
+        backdrop-filter: blur(6px);
+      }
+
+      .vt-spin-icon {
+        display: inline-flex;
+        color: var(--accent, #2563eb);
+        animation: vtPlayerSpin 0.85s linear infinite;
+      }
+
+      @keyframes vtPlayerSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .vt-layer-ctx-menu {
+        position: absolute;
+        z-index: 20;
+        min-width: 162px;
+        padding: 5px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface, #ffffff);
+        color: var(--text, #0f172a);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .vt-ctx-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .vt-ctx-item:hover {
+        background: var(--bg-surface-subtle);
+      }
+
+      .vt-ctx-item.is-danger {
+        color: var(--error, #ef4444);
+      }
+
+      .vt-ctx-item.is-danger:hover {
+        background: color-mix(in srgb, var(--error, #ef4444) 12%, transparent);
+      }
+
+      .vt-ctx-sep {
+        height: 1px;
+        margin: 2px 4px;
+        background: var(--border-subtle);
+      }
     `,
   ],
 })
@@ -643,6 +1025,31 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
   readonly captionSize = input<CaptionSize>('medium');
   readonly showGrabFrame = input<boolean>(true);
   readonly playbackOnly = input<boolean>(false);
+  readonly sourceKind = input<MediaSourceKind>('video');
+  readonly clipStartAnimation = input<StartAnimationConfig>(DEFAULT_START_ANIMATION);
+  readonly nextClipLabel = input<string | null>(null);
+  readonly hasMultiClipSequence = input<boolean>(false);
+  readonly showLayers = input<boolean>(true);
+  readonly hoverPreview = input<TimelineHoverPreview | null>(null);
+  readonly activeTransitionEffect = input<{
+    type: TransitionType;
+    progress: number;
+    role: 'in' | 'out';
+  } | null>(null);
+
+  readonly gifStudioMode = input<boolean>(false);
+  readonly gifLayers = input<readonly GifLayerItem[]>([]);
+  readonly selectedGifLayerId = input<string | null>(null);
+  readonly gifFilter = input<GifFilterId>('none');
+  readonly gifFilters = input<readonly GifFilterId[]>([]);
+  readonly gifFilterIntensity = input<number>(100);
+  readonly gifVibe = input<GifVibeId>('none');
+  readonly gifVibeIntensity = input<number>(80);
+  readonly gifPlayOnce = input<boolean>(false);
+  readonly gifDirection = input<GifDirection>('forward');
+  readonly canUndo = input<boolean>(false);
+  readonly canRedo = input<boolean>(false);
+  readonly customCropRatio = input<number | null>(null);
 
   readonly annotations = input<readonly VideoAnnotation[]>([]);
   readonly selectedAnnotationId = input<string | null>(null);
@@ -655,6 +1062,9 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
   readonly togglePlay = output<void>();
   readonly toggleMute = output<void>();
   readonly grabFrame = output<void>();
+  readonly undoRequested = output<void>();
+  readonly redoRequested = output<void>();
+  readonly ended = output<void>();
   readonly dragCropChange = output<NormalizedCropRect | null>();
   readonly pendingCropChange = output<NormalizedCropRect | null>();
   readonly applyPendingCrop = output<void>();
@@ -682,13 +1092,44 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     h?: number;
     points?: AnnotationPoint[];
   }>();
+  readonly gifLayerSelect = output<string | null>();
+  readonly gifLayerTransform = output<{
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    rotationDeg: number;
+  }>();
+  readonly gifLayerAction = output<{
+    action: 'edit' | 'duplicate' | 'bring-to-front' | 'send-to-back' | 'reset-rotation' | 'delete';
+    layerId: string;
+  }>();
+  readonly stickerDecodeError = output<{ id: string; message: string }>();
+
+  readonly Math = Math;
+  readonly decodingExternalCount = signal<number>(0);
+  readonly layerContextMenu = signal<{
+    layer: GifLayerItem;
+    xPx: number;
+    yPx: number;
+  } | null>(null);
 
   @ViewChild('videoEl') videoEl?: ElementRef<HTMLVideoElement>;
+  @ViewChild('imageEl') imageEl?: ElementRef<HTMLImageElement>;
   @ViewChild('padBgVideoEl') padBgVideoEl?: ElementRef<HTMLVideoElement>;
   @ViewChild('customAudioEl') customAudioEl?: ElementRef<HTMLAudioElement>;
   @ViewChild('stageEl') stageEl?: ElementRef<HTMLDivElement>;
   @ViewChild('mediaFrameEl') mediaFrameEl?: ElementRef<HTMLDivElement>;
   @ViewChild('annotationCanvas') annotationCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('groovyStageCanvas') groovyStageCanvas?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('hoverCanvasEl') hoverCanvasEl?: ElementRef<HTMLCanvasElement>;
+
+  private readonly hoverProbeVideos = new Map<
+    string,
+    { video: HTMLVideoElement; seeking: boolean; pendingTime: number | null }
+  >();
+  private readonly hoverProbeImages = new Map<string, HTMLImageElement>();
 
   readonly copy = VIDEO_TRIMMER_CONTENT.editor;
   readonly draftCropRect = signal<NormalizedCropRect | null>(null);
@@ -716,8 +1157,139 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     w: number;
     h: number;
     points?: AnnotationPoint[];
+    rotationDeg?: number;
   } | null>(null);
   readonly selectHoverCursor = signal<string | null>(null);
+
+  readonly effectiveGifFilters = computed<readonly GifFilterId[]>(() => {
+    const list = this.gifFilters();
+    if (list.length > 0) return list;
+    const single = this.gifFilter();
+    return single !== 'none' ? [single] : [];
+  });
+
+  readonly showCanvasFxStage = computed(() =>
+    needsCanvasFxStage(
+      this.effectiveGifFilters(),
+      this.gifFilterIntensity(),
+      this.gifVibe(),
+      this.gifVibeIntensity()
+    )
+  );
+
+  readonly gifCssFilter = computed(() => {
+    if (this.showCanvasFxStage()) {
+      return 'none';
+    }
+    const active = this.effectiveGifFilters();
+    const intensity = this.gifFilterIntensity();
+    if (active.length === 0) return 'none';
+    return buildCssFiltersPreview(active, intensity, Math.max(0, this.currentTime() - this.trimStart()));
+  });
+
+  readonly gifFilterMotionTransform = computed(() =>
+    buildFilterMotionTransform(
+      this.effectiveGifFilters(),
+      this.gifFilterIntensity(),
+      Math.max(0, this.currentTime() - this.trimStart())
+    )
+  );
+
+  readonly transitionViewportStyle = computed(() => {
+    if (this.playbackOnly()) return null;
+    const eff = this.activeTransitionEffect();
+    if (!eff || eff.type === 'none') return null;
+    return computeTransitionPreviewStyle(eff.type, eff.progress, eff.role);
+  });
+
+  readonly transitionViewportTransform = computed(() => {
+    const base = this.playbackOnly() || !this.gifStudioMode() ? 'none' : this.gifFilterMotionTransform();
+    const tx = this.transitionViewportStyle()?.transform ?? 'none';
+    if (tx === 'none') return base;
+    return base === 'none' ? tx : `${base} ${tx}`;
+  });
+
+  readonly transitionViewportOpacity = computed(() =>
+    this.transitionViewportStyle()?.opacity ?? 1
+  );
+
+  readonly transitionViewportClipPath = computed(() =>
+    this.transitionViewportStyle()?.clipPath ?? 'none'
+  );
+
+  readonly imageStartAnimCss = computed<{ alpha: number; transform: string }>(() => {
+    const base = this.videoTransform();
+    const anim = this.clipStartAnimation();
+    if (this.sourceKind() !== 'image' || !anim || anim.kind === 'none') {
+      return { alpha: 1, transform: base };
+    }
+    const fitted = this.fittedRect();
+    const w = Math.max(16, fitted.width || 640);
+    const h = Math.max(16, fitted.height || 360);
+    const relT = Math.max(0, this.currentTime() - this.trimStart());
+    const tx = computeStartAnimationTransform(anim.kind, anim.durationSec, relT, w, h);
+    const extra = `translate(${tx.dxPx.toFixed(1)}px, ${tx.dyPx.toFixed(1)}px) scale(${tx.scale.toFixed(3)})`;
+    return {
+      alpha: tx.alpha,
+      transform: base === 'none' ? extra : `${base} ${extra}`,
+    };
+  });
+
+  readonly visibleStickerLayers = computed(() => {
+    if (!this.showLayers()) return [];
+    const now = this.currentTime();
+    const tx = this.transformOverride();
+    const fitted = this.fittedRect();
+    const frameW = Math.max(16, fitted.width || 640);
+    const frameH = Math.max(16, fitted.height || 360);
+    return this.gifLayers()
+      .filter((l) => l.kind === 'sticker' && !l.externalAnimatedUrl && isGifLayerVisibleAtTime(l, now))
+      .map((l) => {
+        const eff =
+          tx && tx.id === l.id
+            ? {
+              ...l,
+              x: tx.x,
+              y: tx.y,
+              w: tx.w,
+              h: tx.h,
+              rotationDeg: tx.rotationDeg ?? l.rotationDeg,
+            }
+            : l;
+        const st = getBundledSticker(eff.stickerId);
+        const relT = Math.max(0, now - Math.min(eff.startTime, eff.endTime));
+        const animTx = eff.startAnimation
+          ? computeStartAnimationTransform(
+            eff.startAnimation.kind,
+            eff.startAnimation.durationSec,
+            relT,
+            frameW,
+            frameH
+          )
+          : { alpha: 1, dxPx: 0, dyPx: 0, scale: 1 };
+        const rot = `rotate(${eff.rotationDeg || 0}deg)`;
+        const transform =
+          eff.startAnimation && eff.startAnimation.kind !== 'none'
+            ? `translate(${animTx.dxPx.toFixed(1)}px, ${animTx.dyPx.toFixed(1)}px) ${rot} scale(${animTx.scale.toFixed(3)})`
+            : rot;
+        return {
+          id: eff.id,
+          x: eff.x,
+          y: eff.y,
+          w: eff.w,
+          h: eff.h,
+          rotationDeg: eff.rotationDeg || 0,
+          alpha: animTx.alpha,
+          transform,
+          src: st ? getStickerAssetUrl(st) : '',
+        };
+      })
+      .filter((item) => Boolean(item.src));
+  });
+
+  private groovyRafId: number | null = null;
+  private giphyLoopTimer: ReturnType<typeof setInterval> | null = null;
+  private giphyLoopTick = 0;
 
   private readonly stageSize = signal<{ width: number; height: number }>({ width: 0, height: 0 });
   private readonly naturalVideoSize = signal<{ width: number; height: number }>({ width: 16, height: 9 });
@@ -762,7 +1334,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
           0
         );
       }
-      const targetRatio = getCropAspectRatio(this.cropAspect());
+      const targetRatio = this.customCropRatio() ?? getCropAspectRatio(this.cropAspect());
       if (targetRatio != null) {
         return fitVideoRectInStage(stage.width, stage.height, targetRatio * 1000, 1000, 0);
       }
@@ -785,7 +1357,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
       };
     }
 
-    const ratio = getCropAspectRatio(this.cropAspect());
+    const ratio = this.customCropRatio() ?? getCropAspectRatio(this.cropAspect());
     if (ratio != null) {
       return {
         isPositioned: false,
@@ -858,12 +1430,14 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
   private dragOrigin: { x: number; y: number } | null = null;
   private dragFreehandPoints: AnnotationPoint[] = [];
   private dragTransformContext: {
-    mode: 'move' | ResizeHandleKind;
+    kind: 'annotation' | 'gif-layer';
+    mode: 'move' | 'rotate' | ResizeHandleKind;
     id: string;
     origX: number;
     origY: number;
     origW: number;
     origH: number;
+    origRotationDeg: number;
     origPoints?: AnnotationPoint[];
     startX: number;
     startY: number;
@@ -898,6 +1472,12 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      const hp = this.hoverPreview();
+      if (!hp || this.playbackOnly()) return;
+      queueMicrotask(() => this.renderHoverPreviewFrame(hp));
+    });
+
+    effect(() => {
       const vol = clamp(this.volumePercent(), 0, 200);
       const el = this.videoEl?.nativeElement;
       if (!el) return;
@@ -920,7 +1500,80 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      const layers = this.gifLayers();
+      const hasExternal = this.showLayers() && layers.some((l) => Boolean(l.externalAnimatedUrl));
+      if (hasExternal) {
+        layers.forEach((l) => {
+          const url = l.externalAnimatedUrl;
+          if (url) {
+            const alreadyCached = Boolean(getCachedDecodedMedia(url));
+            if (!alreadyCached) {
+              this.decodingExternalCount.update((c) => c + 1);
+            }
+            void decodeAnimatedMediaFromUrl(url)
+              .then(() => this.drawAnnotationCanvas())
+              .catch((err) => {
+                const msg =
+                  err instanceof AnimatedFormatDecodeError
+                    ? err.message
+                    : 'Could not decode animated sticker frames.';
+                this.stickerDecodeError.emit({ id: l.id, message: msg });
+              })
+              .finally(() => {
+                if (!alreadyCached) {
+                  this.decodingExternalCount.update((c) => Math.max(0, c - 1));
+                }
+              });
+          }
+        });
+        this.startGiphyLoopTimer();
+      } else {
+        this.stopGiphyLoopTimer();
+      }
+    });
+
+    effect(() => {
+      const filtersNow = this.effectiveGifFilters();
+      const hasAnimatedLayers =
+        this.showLayers() &&
+        this.gifLayers().some(
+          (l) =>
+            (l.kind === 'caption' && l.animation && l.animation !== 'none') ||
+            Boolean(l.startAnimation && l.startAnimation.kind !== 'none')
+        );
+      const activeFx =
+        !this.playbackOnly() &&
+        ((this.gifStudioMode() &&
+          (this.showCanvasFxStage() ||
+            (this.isPlaying() &&
+              (!this.gifPlayOnce() ||
+                filtersNow.includes('rainbow') ||
+                filtersNow.includes('rumble'))))) ||
+          (this.isPlaying() && hasAnimatedLayers));
+      if (activeFx) {
+        this.startGroovyStageLoop();
+      } else {
+        this.stopGroovyStageLoop();
+      }
+      this.gifFilter();
+      this.gifFilters();
+      this.gifFilterIntensity();
+      this.gifVibe();
+      this.gifVibeIntensity();
+      this.currentTime();
+      if (!this.playbackOnly() && this.gifStudioMode() && this.showCanvasFxStage()) {
+        queueMicrotask(() => this.renderFxStageFrame());
+      }
+    });
+
+    effect(() => {
       this.annotations();
+      this.gifStudioMode();
+      this.showLayers();
+      this.sourceKind();
+      this.clipStartAnimation();
+      this.gifLayers();
+      this.selectedGifLayerId();
       this.currentTime();
       this.selectedAnnotationId();
       this.isPlaying();
@@ -945,13 +1598,27 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopGroovyStageLoop();
+    this.stopGiphyLoopTimer();
+    this.clearHoverProbes();
     this.stageResizeObserver?.disconnect();
     this.stageResizeObserver = null;
     if (this.audioCtx) {
-      void this.audioCtx.close().catch(() => {});
+      void this.audioCtx.close().catch(() => { });
       this.audioCtx = null;
       this.gainNode = null;
     }
+  }
+
+  onImageLoaded(): void {
+    const img = this.imageEl?.nativeElement;
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      this.naturalVideoSize.set({ width: img.naturalWidth, height: img.naturalHeight });
+    }
+    this.localDuration.set(this.duration() || 3);
+    this.measureStage();
+    this.loadedMetadata.emit();
+    this.drawAnnotationCanvas();
   }
 
   onVideoLoadedMetadata(): void {
@@ -982,6 +1649,157 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     this.drawAnnotationCanvas();
   }
 
+  private clearHoverProbes(): void {
+    for (const entry of this.hoverProbeVideos.values()) {
+      entry.video.onseeked = null;
+      entry.video.onloadeddata = null;
+      entry.video.removeAttribute('src');
+      entry.video.load();
+    }
+    this.hoverProbeVideos.clear();
+    this.hoverProbeImages.clear();
+  }
+
+  private drawImageSourceToHoverCanvas(
+    src: CanvasImageSource,
+    srcW: number,
+    srcH: number
+  ): void {
+    const canvas = this.hoverCanvasEl?.nativeElement;
+    const stage = this.stageEl?.nativeElement;
+    if (!canvas || !stage || srcW <= 0 || srcH <= 0) return;
+    const maxW = Math.max(120, Math.floor(stage.clientWidth - 16));
+    const maxH = Math.max(90, Math.floor(stage.clientHeight - 16));
+    const scale = Math.min(maxW / srcW, maxH / srcH);
+    const drawW = Math.max(1, Math.round(srcW * scale));
+    const drawH = Math.max(1, Math.round(srcH * scale));
+    if (canvas.width !== drawW || canvas.height !== drawH) {
+      canvas.width = drawW;
+      canvas.height = drawH;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, drawW, drawH);
+    ctx.drawImage(src, 0, 0, drawW, drawH);
+  }
+
+  private renderHoverPreviewFrame(hp: TimelineHoverPreview): void {
+    if (!this.hoverCanvasEl?.nativeElement) return;
+    if (hp.sourceKind === 'image') {
+      let img = this.hoverProbeImages.get(hp.url);
+      if (!img) {
+        if (this.hoverProbeImages.size >= 5) {
+          const firstKey = this.hoverProbeImages.keys().next().value;
+          if (firstKey) this.hoverProbeImages.delete(firstKey);
+        }
+        img = new Image();
+        img.onload = () => {
+          const latest = this.hoverPreview();
+          if (latest && latest.url === hp.url) {
+            this.drawImageSourceToHoverCanvas(
+              img!,
+              img!.naturalWidth || 640,
+              img!.naturalHeight || 360
+            );
+          }
+        };
+        img.src = hp.url;
+        this.hoverProbeImages.set(hp.url, img);
+      }
+      if (img.complete && img.naturalWidth > 0) {
+        this.drawImageSourceToHoverCanvas(img, img.naturalWidth, img.naturalHeight);
+        return;
+      }
+    } else if (typeof document !== 'undefined') {
+      let entry = this.hoverProbeVideos.get(hp.url);
+      if (!entry) {
+        if (this.hoverProbeVideos.size >= 5) {
+          const firstKey = this.hoverProbeVideos.keys().next().value;
+          if (firstKey) {
+            const stale = this.hoverProbeVideos.get(firstKey);
+            stale?.video.removeAttribute('src');
+            stale?.video.load();
+            this.hoverProbeVideos.delete(firstKey);
+          }
+        }
+        const vid = document.createElement('video');
+        vid.preload = 'auto';
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.src = hp.url;
+        entry = { video: vid, seeking: false, pendingTime: null };
+        vid.onloadeddata = () => {
+          const cur = this.hoverPreview();
+          if (cur && cur.url === hp.url && entry) {
+            this.seekHoverEntry(entry, hp.url, cur.localTime);
+          }
+        };
+        vid.onseeked = () => {
+          if (!entry) return;
+          entry.seeking = false;
+          const cur = this.hoverPreview();
+          if (cur && cur.url === hp.url && entry.video.videoWidth > 0) {
+            this.drawImageSourceToHoverCanvas(
+              entry.video,
+              entry.video.videoWidth,
+              entry.video.videoHeight
+            );
+          }
+          if (entry.pendingTime !== null && cur && cur.url === hp.url) {
+            const nextT = entry.pendingTime;
+            entry.pendingTime = null;
+            this.seekHoverEntry(entry, hp.url, nextT);
+          }
+        };
+        this.hoverProbeVideos.set(hp.url, entry);
+      }
+      if (entry.video.readyState >= 2) {
+        this.seekHoverEntry(entry, hp.url, hp.localTime);
+        return;
+      }
+    }
+
+    if (hp.fallbackThumb) {
+      const thumbImg = new Image();
+      thumbImg.onload = () => {
+        if (this.hoverPreview()?.clipId === hp.clipId) {
+          this.drawImageSourceToHoverCanvas(
+            thumbImg,
+            thumbImg.naturalWidth || 320,
+            thumbImg.naturalHeight || 180
+          );
+        }
+      };
+      thumbImg.src = hp.fallbackThumb;
+    }
+  }
+
+  private seekHoverEntry(
+    entry: { video: HTMLVideoElement; seeking: boolean; pendingTime: number | null },
+    url: string,
+    targetSec: number
+  ): void {
+    const dur = Number.isFinite(entry.video.duration) ? entry.video.duration : 0;
+    const clamped = dur > 0 ? clamp(targetSec, 0, Math.max(0, dur - 0.02)) : Math.max(0, targetSec);
+    if (Math.abs(entry.video.currentTime - clamped) < 0.03 && entry.video.readyState >= 2) {
+      if (entry.video.videoWidth > 0) {
+        this.drawImageSourceToHoverCanvas(entry.video, entry.video.videoWidth, entry.video.videoHeight);
+      }
+      return;
+    }
+    if (entry.seeking) {
+      entry.pendingTime = clamped;
+      return;
+    }
+    entry.seeking = true;
+    entry.pendingTime = null;
+    try {
+      entry.video.currentTime = clamped;
+    } catch {
+      entry.seeking = false;
+    }
+  }
+
   onNativePlay(): void {
     this.localPlaying.set(true);
     this.syncPadBgVideo(true);
@@ -991,8 +1809,22 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
   }
 
   onNativePause(): void {
-    this.localPlaying.set(false);
     const vid = this.videoEl?.nativeElement;
+    if (
+      vid &&
+      !this.playbackOnly() &&
+      this.gifStudioMode() &&
+      !this.gifPlayOnce() &&
+      !this.hasMultiClipSequence() &&
+      vid.ended
+    ) {
+      // Continuous loop mode: immediately wrap and keep playing instead of flashing paused
+      const lo = this.trimStart();
+      vid.currentTime = lo;
+      void vid.play().catch(() => { });
+      return;
+    }
+    this.localPlaying.set(false);
     if (vid && Number.isFinite(vid.currentTime)) {
       this.localTime.set(vid.currentTime);
     }
@@ -1000,6 +1832,23 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     this.customAudioEl?.nativeElement.pause();
     this.timeUpdate.emit();
     this.playStateChange.emit(false);
+  }
+
+  onVideoEnded(): void {
+    const vid = this.videoEl?.nativeElement;
+    if (
+      !this.playbackOnly() &&
+      this.gifStudioMode() &&
+      !this.gifPlayOnce() &&
+      !this.hasMultiClipSequence() &&
+      vid
+    ) {
+      vid.currentTime = this.trimStart();
+      void vid.play().catch(() => { });
+      this.ended.emit();
+      return;
+    }
+    this.ended.emit();
   }
 
   onTransportPlayClick(): void {
@@ -1013,7 +1862,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
       if (vid.duration > 0 && vid.currentTime >= vid.duration - 0.04) {
         vid.currentTime = 0;
       }
-      void vid.play().catch(() => {});
+      void vid.play().catch(() => { });
     } else {
       vid.pause();
     }
@@ -1084,7 +1933,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     audioEl.playbackRate = speedFactor;
     const shouldPlay = (forcePlay || !main.paused) && !this.isMuted() && ca.volumePercent > 0;
     if (shouldPlay && audioEl.paused) {
-      void audioEl.play().catch(() => {});
+      void audioEl.play().catch(() => { });
     } else if (!shouldPlay && !audioEl.paused) {
       audioEl.pause();
     }
@@ -1103,7 +1952,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     }
     bg.playbackRate = main.playbackRate;
     if ((forcePlay || !main.paused) && bg.paused) {
-      void bg.play().catch(() => {});
+      void bg.play().catch(() => { });
     } else if (main.paused && !bg.paused) {
       bg.pause();
     }
@@ -1139,9 +1988,124 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     if (!ctx) return;
     ctx.clearRect(0, 0, targetW, targetH);
 
-    const now = this.currentTime();
+    const vidElNow = this.videoEl?.nativeElement;
     const playing = this.isPlaying();
+    const now =
+      playing && vidElNow && Number.isFinite(vidElNow.currentTime)
+        ? vidElNow.currentTime
+        : this.currentTime();
     const tx = this.transformOverride();
+
+    if (this.showLayers()) {
+      const visibleLayers = this.gifLayers().filter((l) => isGifLayerVisibleAtTime(l, now));
+      for (const layer of visibleLayers) {
+        const eff: GifLayerItem =
+          tx && tx.id === layer.id
+            ? {
+              ...layer,
+              x: tx.x,
+              y: tx.y,
+              w: tx.w,
+              h: tx.h,
+              rotationDeg: tx.rotationDeg ?? layer.rotationDeg,
+            }
+            : layer;
+        if (eff.kind === 'sticker' && eff.externalAnimatedUrl) {
+          const decoded = getCachedDecodedMedia(eff.externalAnimatedUrl);
+          if (decoded) {
+            const sampleTime = playing ? now : eff.startTime + (this.giphyLoopTick * 0.065);
+            const bmp = pickDecodedFrameForTime(decoded, sampleTime, eff.startTime);
+            const relT = Math.max(0, now - Math.min(eff.startTime, eff.endTime));
+            const animTx = eff.startAnimation
+              ? computeStartAnimationTransform(
+                eff.startAnimation.kind,
+                eff.startAnimation.durationSec,
+                relT,
+                targetW,
+                targetH
+              )
+              : { alpha: 1, dxPx: 0, dyPx: 0, scale: 1 };
+            const bx = eff.x * targetW;
+            const by = eff.y * targetH;
+            const bw = Math.max(12, eff.w * targetW);
+            const bh = Math.max(12, eff.h * targetH);
+            const cx = bx + bw / 2;
+            const cy = by + bh / 2;
+            const rad = ((eff.rotationDeg || 0) * Math.PI) / 180;
+            ctx.save();
+            ctx.globalAlpha *= animTx.alpha;
+            ctx.translate(cx + animTx.dxPx, cy + animTx.dyPx);
+            if (rad !== 0) ctx.rotate(rad);
+            if (Math.abs(animTx.scale - 1) > 0.002) ctx.scale(animTx.scale, animTx.scale);
+            ctx.drawImage(bmp, -bw / 2, -bh / 2, bw, bh);
+            ctx.restore();
+          }
+        } else {
+          drawGifLayerOnContextSync(ctx, eff, targetW, targetH, now);
+        }
+      }
+
+      const selLayerId = this.selectedGifLayerId();
+      if (selLayerId && !this.enableDragCrop() && this.activeAnnotationTool() !== 'crop') {
+        const selLayer = visibleLayers.find((l) => l.id === selLayerId);
+        if (selLayer) {
+          const eff: GifLayerItem =
+            tx && tx.id === selLayer.id
+              ? {
+                ...selLayer,
+                x: tx.x,
+                y: tx.y,
+                w: tx.w,
+                h: tx.h,
+                rotationDeg: tx.rotationDeg ?? selLayer.rotationDeg,
+              }
+              : selLayer;
+          const bx = eff.x * targetW;
+          const by = eff.y * targetH;
+          const bw = Math.max(12, eff.w * targetW);
+          const bh = Math.max(12, eff.h * targetH);
+          const cx = bx + bw / 2;
+          const cy = by + bh / 2;
+          const rad = ((eff.rotationDeg || 0) * Math.PI) / 180;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (rad !== 0) ctx.rotate(rad);
+
+          const lx = -bw / 2;
+          const ly = -bh / 2;
+          ctx.strokeStyle = '#2563EB';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.setLineDash([4 * dpr, 3 * dpr]);
+          ctx.strokeRect(lx, ly, bw, bh);
+          ctx.setLineDash([]);
+
+          const rotStemY = ly - 18 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(0, ly);
+          ctx.lineTo(0, rotStemY);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#2563EB';
+          ctx.lineWidth = 1.6 * dpr;
+          ctx.beginPath();
+          ctx.arc(0, rotStemY, 5.5 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const handleRadius = 4.5 * dpr;
+          for (const h of HANDLE_LIST) {
+            const hx = lx + h.fx * bw;
+            const hy = ly + h.fy * bh;
+            ctx.fillRect(hx - handleRadius, hy - handleRadius, handleRadius * 2, handleRadius * 2);
+            ctx.strokeRect(hx - handleRadius, hy - handleRadius, handleRadius * 2, handleRadius * 2);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
     const visible = this.annotations().filter((ann) => isAnnotationVisibleAtTime(ann, now));
     const draft = this.draftAnnotation();
     const vid = this.videoEl?.nativeElement;
@@ -1302,6 +2266,157 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private hitTestGifHandleOrRotate(
+    layer: GifLayerItem,
+    nx: number,
+    ny: number,
+    frameW: number,
+    frameH: number
+  ): 'rotate' | ResizeHandleKind | null {
+    const cx = (layer.x + layer.w / 2) * frameW;
+    const cy = (layer.y + layer.h / 2) * frameH;
+    const px = nx * frameW - cx;
+    const py = ny * frameH - cy;
+    const rad = -((layer.rotationDeg || 0) * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const lx = px * cos - py * sin;
+    const ly = px * sin + py * cos;
+
+    const bw = Math.max(12, layer.w * frameW);
+    const bh = Math.max(12, layer.h * frameH);
+    const rotHandleX = 0;
+    const rotHandleY = -bh / 2 - 18;
+    if (Math.hypot(lx - rotHandleX, ly - rotHandleY) <= 11) {
+      return 'rotate';
+    }
+    for (const h of HANDLE_LIST) {
+      const hx = -bw / 2 + h.fx * bw;
+      const hy = -bh / 2 + h.fy * bh;
+      if (Math.abs(lx - hx) <= 9 && Math.abs(ly - hy) <= 9) {
+        return h.kind;
+      }
+    }
+    return null;
+  }
+
+  private startGiphyLoopTimer(): void {
+    if (this.giphyLoopTimer || typeof setInterval === 'undefined') return;
+    this.giphyLoopTimer = setInterval(() => {
+      if (!this.isPlaying() && this.showLayers()) {
+        this.giphyLoopTick += 1;
+        this.drawAnnotationCanvas();
+      }
+    }, 65);
+  }
+
+  private stopGiphyLoopTimer(): void {
+    if (this.giphyLoopTimer) {
+      clearInterval(this.giphyLoopTimer);
+      this.giphyLoopTimer = null;
+    }
+  }
+
+  private renderFxStageFrame(): void {
+    const canvas = this.groovyStageCanvas?.nativeElement;
+    const vid = this.videoEl?.nativeElement;
+    const fitted = this.fittedRect();
+    if (!canvas || !vid || vid.readyState < 2 || fitted.width <= 0 || fitted.height <= 0) {
+      return;
+    }
+    const maxStageW = 480;
+    const scale = fitted.width > maxStageW ? maxStageW / fitted.width : 1;
+    const cw = Math.max(16, Math.round(fitted.width * scale));
+    const ch = Math.max(16, Math.round(fitted.height * scale));
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+
+    const lo = this.trimStart();
+    const hi = this.trimEnd() || this.duration() || 4.0;
+    const clipDur = Math.max(0.2, hi - lo);
+    const liveTime = Number.isFinite(vid.currentTime) ? vid.currentTime : this.currentTime();
+    const relTime = Math.max(0, liveTime - lo);
+
+    drawCanvasFxStage(
+      ctx,
+      vid,
+      vid.videoWidth || cw,
+      vid.videoHeight || ch,
+      cw,
+      ch,
+      this.effectiveGifFilters(),
+      this.gifFilterIntensity(),
+      this.gifVibe(),
+      this.gifVibeIntensity(),
+      relTime,
+      clipDur
+    );
+  }
+
+  private startGroovyStageLoop(): void {
+    if (this.groovyRafId !== null || typeof requestAnimationFrame === 'undefined') return;
+    const render = () => {
+      const vid = this.videoEl?.nativeElement;
+      if (
+        vid &&
+        !this.playbackOnly() &&
+        this.gifStudioMode() &&
+        this.isPlaying() &&
+        !this.gifPlayOnce() &&
+        !this.hasMultiClipSequence() &&
+        this.gifDirection() === 'forward'
+      ) {
+        const lo = this.trimStart();
+        const hi = this.trimEnd() || this.duration();
+        if (hi > lo && vid.currentTime >= hi - 0.03) {
+          vid.currentTime = lo;
+          if (vid.paused) {
+            void vid.play().catch(() => { });
+          }
+        }
+      }
+      if (this.showCanvasFxStage()) {
+        this.renderFxStageFrame();
+      }
+      if (this.isPlaying() && this.gifStudioMode()) {
+        this.drawAnnotationCanvas();
+      }
+      this.groovyRafId = requestAnimationFrame(render);
+    };
+    this.groovyRafId = requestAnimationFrame(render);
+  }
+
+  private stopGroovyStageLoop(): void {
+    if (this.groovyRafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.groovyRafId);
+      this.groovyRafId = null;
+    }
+  }
+
+  private getEffectiveSelectedGifLayer(): GifLayerItem | null {
+    const selId = this.selectedGifLayerId();
+    if (!selId) return null;
+    const found = this.gifLayers().find(
+      (l) => l.id === selId && isGifLayerVisibleAtTime(l, this.currentTime())
+    );
+    return found ?? null;
+  }
+
+  private findHitGifLayer(nx: number, ny: number, boundsW: number, boundsH: number): GifLayerItem | null {
+    const aspect = boundsW / Math.max(1, boundsH);
+    const visible = this.gifLayers().filter((l) => isGifLayerVisibleAtTime(l, this.currentTime()));
+    for (let i = visible.length - 1; i >= 0; i -= 1) {
+      if (hitTestGifLayer(nx, ny, visible[i], aspect)) {
+        return visible[i];
+      }
+    }
+    return null;
+  }
+
   private hitTestHandle(ann: VideoAnnotation, nx: number, ny: number, frameW: number, frameH: number): ResizeHandleKind | null {
     const tolX = 9 / Math.max(1, frameW);
     const tolY = 9 / Math.max(1, frameH);
@@ -1324,7 +2439,58 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     return found ?? null;
   }
 
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDownForMenu(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (this.layerContextMenu() && !target?.closest('.vt-layer-ctx-menu')) {
+      this.layerContextMenu.set(null);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKeyForMenu(): void {
+    if (this.layerContextMenu()) {
+      this.layerContextMenu.set(null);
+    }
+  }
+
+  triggerLayerAction(
+    action: 'edit' | 'duplicate' | 'bring-to-front' | 'send-to-back' | 'reset-rotation' | 'delete',
+    layerId: string
+  ): void {
+    this.layerContextMenu.set(null);
+    this.gifLayerAction.emit({ action, layerId });
+  }
+
+  onStageDoubleClick(event: MouseEvent): void {
+    if (this.playbackOnly() || !this.showLayers() || this.duration() <= 0) return;
+    const frame = this.mediaFrameEl?.nativeElement;
+    if (!frame) return;
+    const bounds = frame.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+
+    const nx = clamp((event.clientX - bounds.left) / bounds.width, 0, 1);
+    const ny = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
+    const hitLayer = this.findHitGifLayer(nx, ny, bounds.width, bounds.height);
+    if (!hitLayer) {
+      this.layerContextMenu.set(null);
+      return;
+    }
+
+    this.gifLayerSelect.emit(hitLayer.id);
+    const menuW = 172;
+    const menuH = hitLayer.kind === 'caption' ? 196 : 168;
+    const rawX = event.clientX - bounds.left + 6;
+    const rawY = event.clientY - bounds.top + 6;
+    this.layerContextMenu.set({
+      layer: hitLayer,
+      xPx: Math.round(clamp(rawX, 6, Math.max(6, bounds.width - menuW))),
+      yPx: Math.round(clamp(rawY, 6, Math.max(6, bounds.height - menuH))),
+    });
+  }
+
   onStagePointerDown(event: PointerEvent): void {
+    this.layerContextMenu.set(null);
     if (this.playbackOnly() || this.duration() <= 0) return;
     if ((event.target as HTMLElement)?.closest('button')) return;
     const frame = this.mediaFrameEl?.nativeElement;
@@ -1335,21 +2501,74 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
 
     const nx = clamp((event.clientX - bounds.left) / bounds.width, 0, 1);
     const ny = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
-    const tool = this.activeAnnotationTool();
 
-    if (tool === 'select') {
+    const tool = this.activeAnnotationTool();
+    const canDragLayer =
+      this.showLayers() &&
+      !this.enableDragCrop() &&
+      (tool === null || tool === 'select');
+
+    if (canDragLayer) {
+      const selLayer = this.getEffectiveSelectedGifLayer();
+      if (selLayer) {
+        const handle = this.hitTestGifHandleOrRotate(selLayer, nx, ny, bounds.width, bounds.height);
+        if (handle) {
+          this.dragTransformContext = {
+            kind: 'gif-layer',
+            mode: handle,
+            id: selLayer.id,
+            origX: selLayer.x,
+            origY: selLayer.y,
+            origW: selLayer.w,
+            origH: selLayer.h,
+            origRotationDeg: selLayer.rotationDeg || 0,
+            startX: nx,
+            startY: ny,
+          };
+          this.didDragMove = false;
+          frame.setPointerCapture(event.pointerId);
+          return;
+        }
+      }
+
+      const hitLayer = this.findHitGifLayer(nx, ny, bounds.width, bounds.height);
+      if (hitLayer) {
+        this.annotationSelect.emit(null);
+        this.gifLayerSelect.emit(hitLayer.id);
+        this.dragTransformContext = {
+          kind: 'gif-layer',
+          mode: 'move',
+          id: hitLayer.id,
+          origX: hitLayer.x,
+          origY: hitLayer.y,
+          origW: hitLayer.w,
+          origH: hitLayer.h,
+          origRotationDeg: hitLayer.rotationDeg || 0,
+          startX: nx,
+          startY: ny,
+        };
+        this.didDragMove = false;
+        frame.setPointerCapture(event.pointerId);
+        return;
+      }
+      this.gifLayerSelect.emit(null);
+    }
+
+    if (tool === 'select' || (tool === null && this.annotations().length > 0 && !this.enableDragCrop())) {
       // First check if user clicked a resize handle on the currently selected annotation
       const currentSelected = this.getEffectiveSelected();
       if (currentSelected) {
         const handle = this.hitTestHandle(currentSelected, nx, ny, bounds.width, bounds.height);
         if (handle) {
           this.dragTransformContext = {
+            kind: 'annotation',
             mode: handle,
             id: currentSelected.id,
             origX: currentSelected.x,
             origY: currentSelected.y,
             origW: currentSelected.w,
             origH: currentSelected.h,
+            origRotationDeg: 0,
             origPoints: currentSelected.points ? currentSelected.points.map((p) => ({ ...p })) : undefined,
             startX: nx,
             startY: ny,
@@ -1364,12 +2583,14 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
       this.annotationSelect.emit(hit?.id ?? null);
       if (hit) {
         this.dragTransformContext = {
+          kind: 'annotation',
           mode: 'move',
           id: hit.id,
           origX: hit.x,
           origY: hit.y,
           origW: hit.w,
           origH: hit.h,
+          origRotationDeg: 0,
           origPoints: hit.points ? hit.points.map((p) => ({ ...p })) : undefined,
           startX: nx,
           startY: ny,
@@ -1411,7 +2632,91 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
 
     const curX = clamp((event.clientX - bounds.left) / bounds.width, 0, 1);
     const curY = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
+
     const tool = this.activeAnnotationTool();
+    const activeLayerDrag = this.dragTransformContext?.kind === 'gif-layer';
+    const canHoverLayer =
+      this.showLayers() &&
+      !this.enableDragCrop() &&
+      (tool === null || tool === 'select');
+
+    if (canHoverLayer && !this.dragTransformContext) {
+      const sel = this.getEffectiveSelectedGifLayer();
+      if (sel) {
+        const hk = this.hitTestGifHandleOrRotate(sel, curX, curY, bounds.width, bounds.height);
+        if (hk === 'rotate') {
+          this.selectHoverCursor.set('grab');
+          return;
+        }
+        if (hk) {
+          this.selectHoverCursor.set(HANDLE_LIST.find((h) => h.kind === hk)?.cursor ?? null);
+          return;
+        }
+      }
+      const hitLayer = this.findHitGifLayer(curX, curY, bounds.width, bounds.height);
+      if (hitLayer) {
+        this.selectHoverCursor.set('move');
+        return;
+      }
+    }
+
+    if (activeLayerDrag && this.dragTransformContext) {
+
+      const ctx = this.dragTransformContext;
+      const dx = curX - ctx.startX;
+      const dy = curY - ctx.startY;
+      if (Math.hypot(dx * bounds.width, dy * bounds.height) < 2 && !this.didDragMove) {
+        return;
+      }
+      this.didDragMove = true;
+
+      if (ctx.mode === 'rotate') {
+        const cx = (ctx.origX + ctx.origW / 2) * bounds.width;
+        const cy = (ctx.origY + ctx.origH / 2) * bounds.height;
+        const px = curX * bounds.width;
+        const py = curY * bounds.height;
+        const angleRad = Math.atan2(px - cx, -(py - cy));
+        const angleDeg = Math.round((angleRad * 180) / Math.PI);
+        this.transformOverride.set({
+          id: ctx.id,
+          x: ctx.origX,
+          y: ctx.origY,
+          w: ctx.origW,
+          h: ctx.origH,
+          rotationDeg: angleDeg,
+        });
+      } else if (ctx.mode === 'move') {
+        const nextX = clamp(ctx.origX + dx, -0.25, 1.25 - ctx.origW);
+        const nextY = clamp(ctx.origY + dy, -0.25, 1.25 - ctx.origH);
+        this.transformOverride.set({
+          id: ctx.id,
+          x: nextX,
+          y: nextY,
+          w: ctx.origW,
+          h: ctx.origH,
+          rotationDeg: ctx.origRotationDeg,
+        });
+      } else {
+        const minSize = 0.04;
+        let left = ctx.origX;
+        let top = ctx.origY;
+        let right = ctx.origX + ctx.origW;
+        let bottom = ctx.origY + ctx.origH;
+        if (ctx.mode.includes('w')) left = clamp(ctx.origX + dx, -0.2, right - minSize);
+        if (ctx.mode.includes('e')) right = clamp(ctx.origX + ctx.origW + dx, left + minSize, 1.2);
+        if (ctx.mode.includes('n')) top = clamp(ctx.origY + dy, -0.2, bottom - minSize);
+        if (ctx.mode.includes('s')) bottom = clamp(ctx.origY + ctx.origH + dy, top + minSize, 1.2);
+        this.transformOverride.set({
+          id: ctx.id,
+          x: left,
+          y: top,
+          w: Math.max(minSize, right - left),
+          h: Math.max(minSize, bottom - top),
+          rotationDeg: ctx.origRotationDeg,
+        });
+      }
+      return;
+    }
 
     if (tool === 'select' && !this.dragTransformContext) {
       const sel = this.getEffectiveSelected();
@@ -1582,10 +2887,22 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
 
     if (this.dragTransformContext) {
       const moved = this.transformOverride();
+      const ctxKind = this.dragTransformContext.kind;
       this.dragTransformContext = null;
       this.transformOverride.set(null);
       if (moved && this.didDragMove) {
-        this.annotationMove.emit(moved);
+        if (ctxKind === 'gif-layer') {
+          this.gifLayerTransform.emit({
+            id: moved.id,
+            x: moved.x,
+            y: moved.y,
+            w: moved.w,
+            h: moved.h,
+            rotationDeg: moved.rotationDeg ?? 0,
+          });
+        } else {
+          this.annotationMove.emit(moved);
+        }
       }
       return;
     }
@@ -1666,7 +2983,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
       this.didDragMove = false;
       return;
     }
-    if (this.activeAnnotationTool() !== null) {
+    if (this.gifStudioMode() || this.activeAnnotationTool() !== null) {
       return;
     }
     this.togglePlay.emit();
@@ -1727,7 +3044,7 @@ export class VideoPlayerComponent implements AfterViewInit, OnDestroy {
     let w = Math.abs(cx - ox);
     let h = Math.abs(cy - oy);
 
-    const targetRatio = getCropAspectRatio(this.cropAspect());
+    const targetRatio = this.customCropRatio() ?? getCropAspectRatio(this.cropAspect());
     if (targetRatio != null && stageW > 0 && stageH > 0) {
       const pxW = w * stageW;
       let pxH = pxW / targetRatio;

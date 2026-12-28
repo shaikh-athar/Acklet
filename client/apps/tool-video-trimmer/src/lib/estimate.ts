@@ -97,6 +97,88 @@ export function computeScaledHeight(
   return Math.max(2, Math.round(scaled / 2) * 2);
 }
 
+export const AUTO_GIF_BUDGET_BYTES = 4.5 * 1024 * 1024;
+export const AUTO_GIF_HARD_LIMIT_BYTES = 18 * 1024 * 1024;
+
+export interface AutoGifQualityInput {
+  durationSeconds: number;
+  sourceWidth?: number;
+  sourceHeight?: number;
+  sourceFps?: number;
+  crop?: CropAspect;
+  cropRect?: NormalizedCropRect | null;
+  budgetBytes?: number;
+}
+
+export interface AutoGifQualityResult {
+  fps: number;
+  width: number;
+  quality: GifQuality;
+  frameDrop: FrameDropStep;
+  estimatedBytes: number;
+}
+
+/**
+ * Deterministically picks GIF encoding settings (width, fps 10..15, palette, frame drop)
+ * from source clip metadata without exposing manual sliders to the user.
+ */
+export function chooseAutoGifQuality(input: AutoGifQualityInput): AutoGifQualityResult {
+  const duration = Number.isFinite(input.durationSeconds)
+    ? Math.max(0.1, input.durationSeconds)
+    : 3;
+  const budgetBytes =
+    input.budgetBytes != null && Number.isFinite(input.budgetBytes) && input.budgetBytes > 0
+      ? input.budgetBytes
+      : AUTO_GIF_BUDGET_BYTES;
+  const sourceWidth = input.sourceWidth && input.sourceWidth > 0 ? input.sourceWidth : 480;
+  const width =
+    duration > 6 ? 480 : clamp(Math.round(sourceWidth / 2) * 2, 240, 720);
+  const baseQuality: GifQuality = duration < 3 ? 'sharp' : 'balanced';
+
+  let chosenFps = 10;
+  let chosenQuality: GifQuality = baseQuality;
+  let chosenEstBytes = 0;
+
+  const tryPalette = (q: GifQuality): boolean => {
+    for (let fps = 15; fps >= 10; fps -= 1) {
+      const est = estimateGifOutput({
+        durationSeconds: duration,
+        fps,
+        width,
+        sourceWidth: input.sourceWidth,
+        sourceHeight: input.sourceHeight,
+        crop: input.crop ?? 'original',
+        cropRect: input.cropRect,
+        quality: q,
+        frameDrop: 1,
+      });
+      chosenFps = fps;
+      chosenQuality = q;
+      chosenEstBytes = est.estimatedBytes;
+      if (est.estimatedBytes <= budgetBytes) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  if (!tryPalette(baseQuality)) {
+    tryPalette('compact');
+  }
+
+  const srcFps = input.sourceFps && input.sourceFps > 0 ? clamp(input.sourceFps, 10, 120) : 30;
+  const dropRatio = srcFps / chosenFps;
+  const frameDrop: FrameDropStep = dropRatio >= 2.6 ? 3 : dropRatio >= 1.7 ? 2 : 1;
+
+  return {
+    fps: chosenFps,
+    width,
+    quality: chosenQuality,
+    frameDrop,
+    estimatedBytes: chosenEstBytes,
+  };
+}
+
 /**
  * Pure deterministic estimate of GIF frame count, GIF LZW size, and equivalent H.264 MP4 size.
  */

@@ -4,8 +4,10 @@ import {
   MAX_DURATION_SECONDS,
   MAX_FILE_SIZE_BYTES,
   hasAudioMarkersInBytes,
+  isImageFile,
   validateAudioFile,
   validateDuration,
+  validateEditorMediaFile,
   validateTrimRange,
   validateVideoFile,
 } from './validation';
@@ -55,5 +57,20 @@ describe('Video Trimmer validation utilities', () => {
     expect(
       validateAudioFile({ name: 'huge.mp3', size: MAX_AUDIO_FILE_SIZE_BYTES + 1, type: 'audio/mpeg' }).valid
     ).toBe(false);
+  });
+
+  it('accepts supported image files and detects image vs video media kind', () => {
+    expect(isImageFile({ name: 'banner.png', type: 'image/png' })).toBe(true);
+    expect(isImageFile({ name: 'clip.mp4', type: 'video/mp4' })).toBe(false);
+
+    const imgCheck = validateEditorMediaFile({ name: 'cover.webp', size: 2048, type: 'image/webp' });
+    expect(imgCheck.valid).toBe(true);
+    expect(imgCheck.mediaKind).toBe('image');
+
+    const vidCheck = validateEditorMediaFile({ name: 'clip.mp4', size: 2048, type: 'video/mp4' });
+    expect(vidCheck.valid).toBe(true);
+    expect(vidCheck.mediaKind).toBe('video');
+
+    expect(validateEditorMediaFile({ name: 'bad.txt', size: 2048, type: 'text/plain' }).valid).toBe(false);
   });
 });

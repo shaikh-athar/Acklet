@@ -58,6 +58,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/translate/**").permitAll()
                 // Public background remover & watermark remover endpoints
                 .requestMatchers("/api/background-remover/**", "/api/watermark-remover/**").permitAll()
+                // Public GIF Maker GIPHY search proxy & proxied animated assets
+                .requestMatchers(HttpMethod.GET, "/api/giphy/**").permitAll()
                 // Public online clipboard endpoints (anonymous cross-device sharing)
                 .requestMatchers("/api/v1/clipboard/**").permitAll()
                 // Public dynamic QR short links & anonymous QR generation

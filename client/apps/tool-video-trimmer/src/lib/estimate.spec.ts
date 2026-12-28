@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chooseAutoGifQuality,
   computeScaledHeight,
   estimateGifOutput,
   fitGifSettingsToTarget,
@@ -139,5 +140,30 @@ describe('Video Trimmer estimate utilities', () => {
       h: 1,
     });
     expect(tallCropHeight).toBe(406);
+  });
+
+  it('selects automatic GIF quality based on duration and resolution', () => {
+    const shortClip = chooseAutoGifQuality({
+      durationSeconds: 2,
+      sourceWidth: 1280,
+      sourceHeight: 720,
+      sourceFps: 30,
+    });
+    expect(shortClip.width).toBe(720);
+    expect(shortClip.quality).toBe('sharp');
+    expect(shortClip.fps).toBeGreaterThanOrEqual(10);
+    expect(shortClip.fps).toBeLessThanOrEqual(15);
+
+    const longClip = chooseAutoGifQuality({
+      durationSeconds: 12,
+      sourceWidth: 1920,
+      sourceHeight: 1080,
+      sourceFps: 30,
+    });
+    expect(longClip.width).toBe(480);
+    expect(longClip.quality).not.toBe('sharp');
+    expect(longClip.fps).toBeGreaterThanOrEqual(10);
+    expect(longClip.fps).toBeLessThanOrEqual(15);
+    expect(longClip.frameDrop).toBeGreaterThanOrEqual(2);
   });
 });

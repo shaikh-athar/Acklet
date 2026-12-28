@@ -116,6 +116,10 @@ import {
   LucideItalic,
   LucideUnderline,
   LucidePalette,
+  LucideSticker,
+  LucideAlignLeft,
+  LucideAlignCenter,
+  LucideAlignRight,
   LucideEllipsis,
   LucideEllipsisVertical,
   LucideHeading,
@@ -218,9 +222,22 @@ import {
   LucideCircle,
   LucideSignature,
   LucideBlend,
+  LucideSmilePlus,
+  LucideLoaderCircle,
+  LucideArrowUpToLine,
+  LucideArrowDownToLine,
   LucideGrid2x2,
   LucideGrid3x3,
   LucidePaintBucket,
+  LucideFileVideo,
+  LucidePenTool,
+  LucideAudioWaveform,
+  LucideSmile,
+  LucideListVideo,
+  LucideFilm,
+  LucideRewind,
+  LucideFastForward,
+  LucideArrowRightLeft,
 } from '@lucide/angular';
 import { FORMAT_ICONS_DATA } from '../icons/format-icons.data';
 
@@ -1079,7 +1096,7 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
     lucide: LucideVideo
   },
   film: {
-    lucide: LucideVideo
+    lucide: LucideFilm
   },
   music: {
     lucide: LucideMusic
@@ -1313,6 +1330,9 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   'arrow-left-right': {
     lucide: LucideArrowLeftRight
   },
+  'arrow-right-left': {
+    lucide: LucideArrowRightLeft
+  },
   swap: {
     lucide: LucideArrowLeftRight
   },
@@ -1453,6 +1473,12 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   play: {
     lucide: LucidePlay
+  },
+  rewind: {
+    lucide: LucideRewind
+  },
+  'fast-forward': {
+    lucide: LucideFastForward
   },
   deactivate: {
     lucide: LucidePause
@@ -1691,6 +1717,62 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   'gif-maker': {
     lucide: LucideSparkles,
     notes: 'GIF Maker tool identity'
+  },
+  sticker: {
+    lucide: LucideSticker,
+    notes: 'GIF stickers panel icon'
+  },
+  smile: {
+    lucide: LucideSmile,
+    notes: 'GIF and emoji panel icon'
+  },
+  'list-video': {
+    lucide: LucideListVideo,
+    notes: 'Multi-clip sequence panel icon'
+  },
+  'smile-plus': {
+    lucide: LucideSmilePlus,
+    notes: 'Face slightly smiling plus icon'
+  },
+  'face-slightly-smiling-plus': {
+    lucide: LucideSmilePlus,
+    notes: 'GIF stickers studio rail icon'
+  },
+  'loader-circle': {
+    lucide: LucideLoaderCircle,
+    notes: 'Spinning loading indicator'
+  },
+  'arrow-up-to-line': {
+    lucide: LucideArrowUpToLine,
+    notes: 'Bring layer to front'
+  },
+  'arrow-down-to-line': {
+    lucide: LucideArrowDownToLine,
+    notes: 'Send layer to back'
+  },
+  'file-video': {
+    lucide: LucideFileVideo,
+    notes: 'Video output format panel icon'
+  },
+  'pen-tool': {
+    lucide: LucidePenTool,
+    notes: 'Annotate frame panel icon'
+  },
+  'audio-waveform': {
+    lucide: LucideAudioWaveform,
+    notes: 'Audio loudness panel icon'
+  },
+  'align-left': {
+    lucide: LucideAlignLeft,
+    notes: 'Text align left'
+  },
+  'align-center': {
+    lucide: LucideAlignCenter,
+    notes: 'Text align center'
+  },
+  'align-right': {
+    lucide: LucideAlignRight,
+    notes: 'Text align right'
   },
   'google-drive': {
     customSrc: CLOUD_BRAND_ICONS.googleDrive,

@@ -6,12 +6,27 @@ export const MAX_DURATION_SECONDS = 180; // 3 minutes max for client-side WASM m
 export const MIN_CLIP_SECONDS = 0.2;
 
 export const ACCEPTED_EXTENSIONS = new Set(['mp4', 'mov', 'webm']);
+export const ACCEPTED_IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp']);
+export const ACCEPTED_EDITOR_MEDIA_EXTENSIONS = new Set([
+  ...ACCEPTED_EXTENSIONS,
+  ...ACCEPTED_IMAGE_EXTENSIONS,
+]);
 export const ACCEPTED_AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac']);
 export const ACCEPTED_MIME_TYPES = new Set([
   'video/mp4',
   'video/quicktime',
   'video/webm',
   'video/x-m4v',
+]);
+export const ACCEPTED_IMAGE_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+]);
+export const ACCEPTED_EDITOR_MEDIA_MIME_TYPES = new Set([
+  ...ACCEPTED_MIME_TYPES,
+  ...ACCEPTED_IMAGE_MIME_TYPES,
 ]);
 export const ACCEPTED_AUDIO_MIME_TYPES = new Set([
   'audio/mpeg',
@@ -60,6 +75,55 @@ export interface ValidationResult {
   valid: boolean;
   title?: string;
   message?: string;
+  mediaKind?: 'video' | 'image';
+}
+
+export function isImageFile(file: Pick<File, 'name' | 'type'>): boolean {
+  const ext = getFileExtension(file.name);
+  const mime = (file.type || '').toLowerCase();
+  if (ACCEPTED_IMAGE_EXTENSIONS.has(ext)) return true;
+  if (ACCEPTED_IMAGE_MIME_TYPES.has(mime)) return true;
+  return false;
+}
+
+export function validateEditorMediaFile(
+  file: Pick<File, 'name' | 'size' | 'type'>
+): ValidationResult {
+  const ext = getFileExtension(file.name);
+  const normalizedType = (file.type || '').toLowerCase();
+  const isImg = isImageFile(file);
+  const extAllowed = isImg
+    ? ACCEPTED_IMAGE_EXTENSIONS.has(ext) || normalizedType.startsWith('image/')
+    : ACCEPTED_EXTENSIONS.has(ext);
+  const mimeAllowed = isImg
+    ? normalizedType === '' || ACCEPTED_IMAGE_MIME_TYPES.has(normalizedType)
+    : normalizedType === '' || ACCEPTED_MIME_TYPES.has(normalizedType);
+
+  if (!extAllowed || !mimeAllowed) {
+    return {
+      valid: false,
+      title: 'Unsupported file format',
+      message: `"${file.name}" isn't supported. Choose an MP4, MOV, WebM video, or PNG, JPG, WebP image.`,
+    };
+  }
+
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      title: 'Empty file',
+      message: 'This file appears to be empty. Please choose a valid media file.',
+    };
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return {
+      valid: false,
+      title: 'File is too large',
+      message: `"${file.name}" is ${formatBytes(file.size)}. Local browser processing supports files up to ${formatBytes(MAX_FILE_SIZE_BYTES)}.`,
+    };
+  }
+
+  return { valid: true, mediaKind: isImg ? 'image' : 'video' };
 }
 
 export function validateVideoFile(file: Pick<File, 'name' | 'size' | 'type'>): ValidationResult {

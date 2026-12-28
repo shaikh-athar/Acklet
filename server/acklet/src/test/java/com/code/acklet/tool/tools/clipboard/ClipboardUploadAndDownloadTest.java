@@ -29,7 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
         "spring.flyway.enabled=false",
         "spring.data.redis.repositories.enabled=false",
         "app.security.jwt.secret=Mzg1OTM4OTVhNzM5NDgzOTBhNzM5NDgzOTBhNzM5NDgzOTBhNzM9",
-        "app.security.encryption.key=MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI="
+        "app.security.encryption.key=MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=",
+        "giphy.api-key=test-giphy-key-placeholder"
 })
 public class ClipboardUploadAndDownloadTest {
 

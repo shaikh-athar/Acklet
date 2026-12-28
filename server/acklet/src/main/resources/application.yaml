@@ -110,3 +110,8 @@ app:
     max-concurrent-jobs: 4
     models-dir: models
     temp-dir: ""
+
+giphy:
+  api-key: ${GIPHY_API_KEY}
+  base-url: https://api.giphy.com/v1
+  rating: g

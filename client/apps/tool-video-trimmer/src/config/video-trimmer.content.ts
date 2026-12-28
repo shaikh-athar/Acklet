@@ -33,10 +33,10 @@ const SHARED_SOURCES_COPY = {
   moreUploadOptionsAria: 'More upload sources',
   moreSourcesTitle: 'More upload options',
   sourceMenuAria: 'Choose video source',
-  helperLine: 'Works with MP4, MOV, and WebM. Up to 150 MB.',
+  helperLine: 'Works with MP4, MOV, WebM videos and PNG, JPG, WebP images. Up to 150 MB.',
   popularLabel: 'POPULAR OPTIONS',
   recentLabel: 'Recent this session:',
-  dropOverlayText: 'Drop video here to load',
+  dropOverlayText: 'Drop video or image here to load',
   comingSoon: 'Coming soon',
   sourceThisDevice: 'This device',
   sourceThisDeviceTitle: 'Choose a video from this device',
@@ -47,7 +47,7 @@ const SHARED_SOURCES_COPY = {
   importClipboardTitle: 'Paste video from Clipboard',
   importDropboxTitle: 'Import video from Dropbox',
   importDriveTitle: 'Import video from Google Drive',
-  fileInputAria: 'Choose MP4, MOV, or WebM video file',
+  fileInputAria: 'Choose MP4, MOV, WebM video or PNG, JPG, WebP image file',
 } as const;
 
 export const VARIANT_HERO_COPY: Record<ToolVariant, VariantHeroCopy> = {
@@ -225,8 +225,8 @@ export const VIDEO_TRIMMER_CONTENT = {
     markersBtn: 'Markers',
     markersEmptyHint: 'No markers yet. Add one at the current playhead.',
     exportMarkersBtn: 'Export .txt',
-    exportVideoBtn: 'Export video',
-    exportBatchBtn: 'Export MP4 + WebM',
+    exportVideoBtn: 'Render clip',
+    exportBatchBtn: 'Render MP4 + WebM',
     exportAudioBtn: 'Extract audio',
 
     // GIF Maker controls
@@ -280,9 +280,11 @@ export const VIDEO_TRIMMER_CONTENT = {
       { keys: 'Space', desc: 'Play or pause video preview' },
       { keys: 'I', desc: 'Set trim In point at playhead' },
       { keys: 'O', desc: 'Set trim Out point at playhead' },
-      { keys: '← / →', desc: 'Step 1 frame backward / forward (Shift = 1s)' },
+      { keys: '← / →', desc: 'Step 1 frame backward / forward' },
+      { keys: 'J / L or Shift + ← / →', desc: 'Step back / forward 1 second' },
+      { keys: 'S', desc: 'Split active clip at playhead' },
       { keys: 'Ctrl / Cmd + Z', desc: 'Undo last settings change' },
-      { keys: 'Ctrl / Cmd + Shift + Z', desc: 'Redo settings change' },
+      { keys: 'Ctrl / Cmd + Shift + Z / Y', desc: 'Redo settings change' },
       { keys: 'Ctrl / Cmd + V', desc: 'Paste video file from clipboard' },
       { keys: 'Ctrl / Cmd + C', desc: 'Copy processed output' },
       { keys: '?', desc: 'Open or close this shortcuts help' },
@@ -307,10 +309,10 @@ export const VIDEO_TRIMMER_CONTENT = {
     editAgainBtn: 'Edit again',
     startOverBtn: 'Start over',
     copyTitle: 'Copy file to clipboard (up to 30 MB, Ctrl/Cmd+C)',
-    copiedFileToast: 'File copied to clipboard.',
+    copiedFileToast: 'Media copied to clipboard.',
     copiedTooLargeToast: 'This file is over 30 MB — use Download to save it.',
     copiedFilenameToast:
-      'File name copied — your browser blocks copying this media file directly. Use Download.',
-    copyFailedToast: 'Unable to copy to clipboard. Use Download.',
+      'Use Download to save this file — your browser blocks copying this media directly.',
+    copyFailedToast: 'Use Download to save this file — your browser blocks copying media directly.',
   },
 } as const;

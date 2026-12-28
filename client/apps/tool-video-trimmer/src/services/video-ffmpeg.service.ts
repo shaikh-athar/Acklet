@@ -2,10 +2,32 @@ import { Injectable, OnDestroy, signal } from '@angular/core';
 import type { FFmpeg } from '@ffmpeg/ffmpeg';
 import { clamp, formatBytes, getFileExtension, toSafeBaseName } from '../lib/format';
 import {
+  AUTO_GIF_BUDGET_BYTES,
+  AUTO_GIF_HARD_LIMIT_BYTES,
+  chooseAutoGifQuality,
   computeScaledHeight,
   getCropAspectRatio,
   getResizeTargetHeight,
 } from '../lib/estimate';
+import {
+  decodeAnimatedMediaFromUrl,
+  exportDecodedMediaFramesAsPngSequence,
+} from '../lib/gif-frame-decoder';
+import {
+  buildFfmpegEffectsGraph,
+  getBundledSticker,
+  getStickerAssetUrl,
+  renderAnimatedCaptionSequence,
+  renderAnimatedStickerSequence,
+  renderGifLayerOverlayPng,
+} from '../lib/gif-studio';
+import {
+  DEFAULT_START_ANIMATION,
+  clampStartAnimationDuration,
+  renderImageClipWithStartAnimation,
+  type StartAnimationConfig,
+} from '../lib/start-animation';
+import { isImageFile } from '../lib/validation';
 import {
   renderAnnotationOverlayPng,
   resolveRelativeTimeWindow,
@@ -20,15 +42,28 @@ import type {
   FrameDropStep,
   GifDirection,
   GifExportFormat,
+  GifFilterId,
+  GifLayerItem,
   GifQuality,
+  GifVibeId,
   LoudnessTarget,
+  MediaSourceKind,
   NormalizedCropRect,
   ResizePreset,
   RotationAngle,
   ScopedCropConfig,
+  ToolVariant,
   VideoAnnotation,
   VideoFormat,
 } from '../lib/presets';
+import {
+  buildBoundaryKey,
+  buildXfadeFilterClause,
+  resolveBoundaryTransitionDuration,
+  resolveEdgeTransitionDuration,
+  type TransitionSpec,
+} from '../lib/transitions';
+import type { SequenceClipEntry } from './video-trimmer-state.service';
 
 export interface CustomAudioRequest {
   file: File;
@@ -59,6 +94,14 @@ export interface VideoProcessResult {
   afterSizeBytes?: number;
   savedPercent?: number;
   operationName: string;
+  autoSummary?: {
+    fps: number;
+    width: number;
+    quality: GifQuality;
+    frameDrop: FrameDropStep;
+    loopType: 'Normal' | 'Reverse';
+    playOnce: boolean;
+  };
 }
 
 export interface TrimRequest {
@@ -72,6 +115,9 @@ export interface TrimRequest {
   cropRect?: NormalizedCropRect | null;
   scopedCrop?: ScopedCropConfig | null;
   annotations?: readonly VideoAnnotation[];
+  layers?: readonly GifLayerItem[];
+  startAnimation?: StartAnimationConfig;
+  sourceKind?: MediaSourceKind;
   resize?: ResizePreset;
   rotate?: RotationAngle;
   flipH?: boolean;
@@ -92,8 +138,8 @@ export interface GifRequest {
   file: File;
   start: number;
   end: number;
-  fps: number;
-  width: number;
+  fps?: number;
+  width?: number;
   /** Total loops: null = infinite, 1 = play once, 2..20 = repeat count. */
   loopCount: number | null;
   targetMB: number | null;
@@ -101,14 +147,26 @@ export interface GifRequest {
   speed?: number;
   crop?: CropAspect;
   cropRect?: NormalizedCropRect | null;
+  customCropWidth?: number;
+  customCropHeight?: number;
   quality?: GifQuality;
   frameDrop?: FrameDropStep;
   exportFormat?: GifExportFormat;
+  filter?: GifFilterId;
+  filters?: readonly GifFilterId[];
+  filterIntensity?: number;
+  vibe?: GifVibeId;
+  vibeIntensity?: number;
+  layers?: readonly GifLayerItem[];
+  annotations?: readonly VideoAnnotation[];
+  startAnimation?: StartAnimationConfig;
+  sourceKind?: MediaSourceKind;
   captionText?: string;
   captionPosition?: CaptionPosition;
   captionSize?: CaptionSize;
   sourceWidth?: number;
   sourceHeight?: number;
+  autoQuality?: boolean;
   onProgress: (p: ProcessProgress) => void;
   signal?: AbortSignal;
 }
@@ -123,6 +181,19 @@ export interface MergeClipInput {
 export interface MergeRequest {
   clips: readonly MergeClipInput[];
   resizeToMatch: boolean;
+  onProgress: (p: ProcessProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface SequenceExportRequest {
+  variant: ToolVariant;
+  clips: readonly SequenceClipEntry[];
+  transitionsEnabled?: boolean;
+  boundaryTransitions?: Readonly<Record<string, TransitionSpec>>;
+  startTransition?: TransitionSpec | null;
+  endTransition?: TransitionSpec | null;
+  videoFormat?: 'mp4' | 'webm';
+  loopCount?: number | null;
   onProgress: (p: ProcessProgress) => void;
   signal?: AbortSignal;
 }
@@ -144,7 +215,8 @@ const FFMPEG_LOAD_TIMEOUT_MS = 35_000;
 
 function buildSpatialCropFilter(
   crop: CropAspect,
-  cropRect?: NormalizedCropRect | null
+  cropRect?: NormalizedCropRect | null,
+  customRatio?: number | null
 ): string | null {
   if (cropRect && cropRect.w > 0.02 && cropRect.h > 0.02 && (cropRect.w < 0.99 || cropRect.h < 0.99 || cropRect.x > 0.01 || cropRect.y > 0.01)) {
     const w = clamp(cropRect.w, 0.05, 1).toFixed(4);
@@ -153,7 +225,7 @@ function buildSpatialCropFilter(
     const y = clamp(cropRect.y, 0, 1 - Number(h)).toFixed(4);
     return `crop='max(2,trunc(iw*${w}/2)*2)':'max(2,trunc(ih*${h}/2)*2)':'trunc(iw*${x}/2)*2':'trunc(ih*${y}/2)*2'`;
   }
-  const ratio = getCropAspectRatio(crop);
+  const ratio = customRatio && customRatio > 0 ? customRatio : getCropAspectRatio(crop);
   if (ratio == null) return null;
   const r = ratio.toFixed(5);
   return `crop='if(gt(a,${r}),trunc(ih*${r}/2)*2,trunc(iw/2)*2)':'if(gt(a,${r}),trunc(ih/2)*2,trunc(iw/${r}/2)*2)'`;
@@ -303,6 +375,128 @@ async function renderCaptionOverlayPng(
  * Lazy-loaded single-init ffmpeg.wasm service using Acklet's bundled single-threaded
  * core at `assets/ffmpeg/` (zero COOP/COEP headers required).
  */
+interface ActiveAnnotationSpec {
+  ann: VideoAnnotation;
+  relStart: number;
+  relEnd: number;
+  wholeTrim: boolean;
+}
+
+type PreparedLayerSpec =
+  | {
+    kind: 'caption';
+    isSequence: boolean;
+    inputIdx: number;
+    relStart: number;
+    relEnd: number;
+  }
+  | {
+    kind: 'sticker';
+    isFullFrameSequence: boolean;
+    isPreRasterizedSequence: boolean;
+    inputIdx: number;
+    relStart: number;
+    relEnd: number;
+    pxW: number;
+    pxH: number;
+    cx: number;
+    cy: number;
+    rotationDeg: number;
+  };
+
+function resolveVideoOutputDimensions(
+  srcW: number,
+  srcH: number,
+  rotate: RotationAngle,
+  flipH: boolean,
+  flipV: boolean,
+  crop: CropAspect,
+  cropRect: NormalizedCropRect | null,
+  resize: ResizePreset,
+  aspectMode: AspectMode
+): { width: number; height: number } {
+  void flipH;
+  void flipV;
+  if (aspectMode === 'pad' && crop !== 'original' && !cropRect) {
+    return computeAspectPadTarget(srcW, srcH, rotate, crop, resize);
+  }
+  const even = (n: number) => Math.max(16, Math.round(n / 2) * 2);
+  let w = rotate === 90 || rotate === 270 ? srcH || 720 : srcW || 1280;
+  let h = rotate === 90 || rotate === 270 ? srcW || 1280 : srcH || 720;
+  if (cropRect && cropRect.w > 0.02 && cropRect.h > 0.02) {
+    w = Math.round(w * cropRect.w);
+    h = Math.round(h * cropRect.h);
+  } else {
+    const ratio = getCropAspectRatio(crop);
+    if (ratio != null) {
+      if (w / Math.max(1, h) > ratio) {
+        w = Math.round(h * ratio);
+      } else {
+        h = Math.round(w / ratio);
+      }
+    }
+  }
+  const targetH = getResizeTargetHeight(resize);
+  if (targetH != null && h > 0) {
+    w = Math.round((w * targetH) / h);
+    h = targetH;
+  }
+  return { width: even(w), height: even(h) };
+}
+
+function appendVideoFrameStartAnimation(
+  vCur: string,
+  anim: StartAnimationConfig | undefined,
+  w: number,
+  h: number,
+  graphParts: string[]
+): string {
+  if (!anim || anim.kind === 'none') return vCur;
+  const d = clampStartAnimationDuration(anim.durationSec);
+  const ds = d.toFixed(3);
+  if (anim.kind === 'fade-in') {
+    graphParts.push(`${vCur}fade=t=in:st=0:d=${ds}[v_sanim]`);
+    return '[v_sanim]';
+  }
+  const ew = Math.max(16, Math.round(w / 2) * 2);
+  const eh = Math.max(16, Math.round(h / 2) * 2);
+  const travelX = Math.max(16, Math.round(ew * 0.32));
+  const travelY = Math.max(16, Math.round(eh * 0.32));
+  const p = `min(1\\,max(0\\,t/${ds}))`;
+  const invCube = `pow(1-${p}\\,3)`;
+
+  let xExpr = '0';
+  let yExpr = '0';
+  if (anim.kind === 'slide-top') {
+    yExpr = `-round(${travelY}*${invCube})`;
+  } else if (anim.kind === 'slide-bottom') {
+    yExpr = `round(${travelY}*${invCube})`;
+  } else if (anim.kind === 'slide-left') {
+    xExpr = `-round(${travelX}*${invCube})`;
+  } else if (anim.kind === 'slide-right') {
+    xExpr = `round(${travelX}*${invCube})`;
+  } else if (anim.kind === 'pop-up') {
+    const hopY = Math.max(14, Math.round(eh * 0.18));
+    yExpr = `round(${hopY}*${invCube})`;
+  } else if (anim.kind === 'pop-in') {
+    // Center pop-in scale zoom over black frame canvas
+    graphParts.push(
+      `${vCur}split=2[vs_b][vs_f]`,
+      `[vs_b]drawbox=c=0x0B0F19@1:t=fill[vs_bg]`,
+      `[vs_f]scale=w='max(16,trunc(${ew}*(0.72+0.28*(1-${invCube}))/2)*2)':h='max(16,trunc(${eh}*(0.72+0.28*(1-${invCube}))/2)*2)':eval=frame[vs_fg]`,
+      `[vs_bg][vs_fg]overlay=x='(W-w)/2':y='(H-h)/2':shortest=1[v_sanim]`
+    );
+    return '[v_sanim]';
+  }
+
+  graphParts.push(
+    `${vCur}split=2[vs_b][vs_f]`,
+    `[vs_b]drawbox=c=0x0B0F19@1:t=fill[vs_bg]`,
+    `[vs_bg][vs_f]overlay=x='${xExpr}':y='${yExpr}':shortest=1[v_sanim]`
+  );
+  return '[v_sanim]';
+}
+
 @Injectable({ providedIn: 'root' })
 export class VideoFfmpegService implements OnDestroy {
   readonly status = signal<EngineStatus>('idle');
@@ -383,6 +577,9 @@ export class VideoFfmpegService implements OnDestroy {
       cropRect = null,
       scopedCrop = null,
       annotations = [],
+      layers = [],
+      startAnimation = DEFAULT_START_ANIMATION,
+      sourceKind = 'video',
       resize = 'original',
       rotate = 0,
       flipH = false,
@@ -398,11 +595,12 @@ export class VideoFfmpegService implements OnDestroy {
       onProgress,
       signal,
     } = req;
+    const isImage = sourceKind === 'image' || isImageFile(file);
     const rawDuration = Math.max(0.1, end - start);
     const outDuration = speedRamp
       ? rawDuration * 0.25 / 0.5 + rawDuration * 0.5 + rawDuration * 0.25 / 1.75
       : rawDuration / (speed > 0 ? speed : 1);
-    const inExt = getFileExtension(file.name) || 'mp4';
+    const inExt = getFileExtension(file.name) || (isImage ? 'png' : 'mp4');
     const targetFormat: VideoFormat = format ?? (inExt === 'webm' ? 'webm' : 'mp4');
 
     const isAudioOnly = targetFormat === 'mp3' || targetFormat === 'm4a';
@@ -455,19 +653,21 @@ export class VideoFfmpegService implements OnDestroy {
         effectiveWholeCropRect.y > 0.01)
     );
     const activeCustomAudio = !isAudioOnly ? customAudio : null;
-    const activeAnnotations = !isAudioOnly
+    const activeAnnotations: ActiveAnnotationSpec[] = !isAudioOnly
       ? annotations
-          .map((ann) => {
-            const win = resolveRelativeTimeWindow(ann, start, end);
-            return win ? { ann, ...win } : null;
-          })
-          .filter((item): item is { ann: VideoAnnotation; relStart: number; relEnd: number; wholeTrim: boolean } =>
-            item !== null
-          )
+        .map((ann) => {
+          const win = resolveRelativeTimeWindow(ann, start, end);
+          return win ? { ann, ...win } : null;
+        })
+        .filter((item): item is ActiveAnnotationSpec => item !== null)
       : [];
     const hasAnnotations = activeAnnotations.length > 0;
+    const activeLayers = !isAudioOnly ? layers : [];
+    const hasLayers = activeLayers.length > 0;
+    const hasVideoStartAnim = !isImage && !isAudioOnly && startAnimation.kind !== 'none';
     const usePadBlur = !isAudioOnly && aspectMode === 'pad' && crop !== 'original' && !hasDragCrop && !isScopedTimedCrop;
     const canStreamCopy =
+      !isImage &&
       !isAudioOnly &&
       !speedRamp &&
       speed === 1 &&
@@ -475,6 +675,8 @@ export class VideoFfmpegService implements OnDestroy {
       !hasDragCrop &&
       !isScopedTimedCrop &&
       !hasAnnotations &&
+      !hasLayers &&
+      !hasVideoStartAnim &&
       !activeCustomAudio &&
       resize === 'original' &&
       rotate === 0 &&
@@ -491,9 +693,33 @@ export class VideoFfmpegService implements OnDestroy {
 
     const { fetchFile } = await import('@ffmpeg/util');
     this.lastLogs = [];
-    onProgress({ stage: 'Reading video into browser memory…', ratio: null });
-    await ffmpeg.writeFile(inName, await fetchFile(file));
-    this.throwIfAborted(signal);
+    onProgress({
+      stage: isImage ? 'Preparing image frame…' : 'Reading video into browser memory…',
+      ratio: null,
+    });
+
+    const writtenOverlayFiles: string[] = [];
+    let primaryInputArgs: string[];
+    const evenSrcW = Math.max(16, Math.round((sourceWidth || 1280) / 2) * 2);
+    const evenSrcH = Math.max(16, Math.round((sourceHeight || 720) / 2) * 2);
+
+    if (isImage) {
+      primaryInputArgs = await this.writeImageSequenceInput(
+        ffmpeg,
+        file,
+        evenSrcW,
+        evenSrcH,
+        rawDuration,
+        15,
+        startAnimation,
+        writtenOverlayFiles,
+        signal
+      );
+    } else {
+      await ffmpeg.writeFile(inName, await fetchFile(file));
+      this.throwIfAborted(signal);
+      primaryInputArgs = ['-ss', start.toFixed(3), '-t', rawDuration.toFixed(3), '-i', inName];
+    }
 
     let customAudioName: string | null = null;
     if (activeCustomAudio) {
@@ -503,29 +729,53 @@ export class VideoFfmpegService implements OnDestroy {
       this.throwIfAborted(signal);
     }
 
-    const writtenOverlayFiles: string[] = [];
+    let nextInputIdx = 1;
     const annotationOverlayInputMap = new Map<string, number>();
+    const annInputArgs: string[] = [];
     if (hasAnnotations) {
-      const overlayW = Math.max(16, Math.round(sourceWidth));
-      const overlayH = Math.max(16, Math.round(sourceHeight));
-      for (const item of activeAnnotations) {
-        if (
-          item.ann.type === 'rectangle' ||
-          item.ann.type === 'circle' ||
-          item.ann.type === 'arrow' ||
-          item.ann.type === 'freehand'
-        ) {
-          const pngBytes = await renderAnnotationOverlayPng(item.ann, overlayW, overlayH);
-          if (pngBytes) {
-            const fname = `ann_${writtenOverlayFiles.length}.png`;
-            await ffmpeg.writeFile(fname, pngBytes);
-            this.throwIfAborted(signal);
-            const inputIndex = 1 + writtenOverlayFiles.length;
-            writtenOverlayFiles.push(fname);
-            annotationOverlayInputMap.set(item.ann.id, inputIndex);
-          }
-        }
-      }
+      nextInputIdx = await this.prepareAnnotationOverlayInputs(
+        ffmpeg,
+        activeAnnotations,
+        evenSrcW,
+        evenSrcH,
+        nextInputIdx,
+        annInputArgs,
+        writtenOverlayFiles,
+        annotationOverlayInputMap,
+        signal
+      );
+    }
+
+    const layerOutDims = resolveVideoOutputDimensions(
+      evenSrcW,
+      evenSrcH,
+      rotate,
+      flipH,
+      flipV,
+      crop,
+      effectiveWholeCropRect,
+      resize,
+      aspectMode
+    );
+    const layerInputArgs: string[] = [];
+    let layerSpecs: PreparedLayerSpec[] = [];
+    if (hasLayers) {
+      const res = await this.prepareLayerOverlayInputs(
+        ffmpeg,
+        fetchFile,
+        activeLayers,
+        layerOutDims.width,
+        layerOutDims.height,
+        15,
+        start,
+        end,
+        nextInputIdx,
+        writtenOverlayFiles,
+        signal
+      );
+      nextInputIdx = res.nextInputIdx;
+      layerInputArgs.push(...res.extraInputArgs);
+      layerSpecs = res.layerSpecs;
     }
 
     const bindProgress = (stage: string) => {
@@ -579,12 +829,20 @@ export class VideoFfmpegService implements OnDestroy {
       if (!bytes) {
         const useFilterComplex =
           !isAudioOnly &&
-          (hasAnnotations || isScopedTimedCrop || usePadBlur || speedRamp || Boolean(activeCustomAudio));
+          (isImage ||
+            hasAnnotations ||
+            hasLayers ||
+            hasVideoStartAnim ||
+            isScopedTimedCrop ||
+            usePadBlur ||
+            speedRamp ||
+            Boolean(activeCustomAudio));
 
         const audioTailFilters: string[] = [];
         const stripOrigAudio =
-          !isAudioOnly &&
-          (mute || volumePercent <= 0 || activeCustomAudio?.mode === 'replace');
+          isImage ||
+          (!isAudioOnly &&
+            (mute || volumePercent <= 0 || activeCustomAudio?.mode === 'replace'));
         if (!stripOrigAudio) {
           if (!speedRamp && speed !== 1 && speed >= 0.5 && speed <= 2) {
             audioTailFilters.push(`atempo=${speed}`);
@@ -616,13 +874,10 @@ export class VideoFfmpegService implements OnDestroy {
               : 'Rendering edited video…';
           bindProgress(stageMsg);
           onProgress({ stage: stageMsg, ratio: 0 });
-          const encodeArgs = ['-ss', start.toFixed(3), '-t', rawDuration.toFixed(3), '-i', inName];
-          for (const overlayFile of writtenOverlayFiles) {
-            encodeArgs.push('-i', overlayFile);
-          }
+          const encodeArgs = [...primaryInputArgs, ...annInputArgs, ...layerInputArgs];
           let customAudioInputIdx = -1;
           if (activeCustomAudio && customAudioName) {
-            customAudioInputIdx = 1 + writtenOverlayFiles.length;
+            customAudioInputIdx = nextInputIdx;
             if (activeCustomAudio.loop) {
               encodeArgs.push('-stream_loop', '-1');
             }
@@ -679,66 +934,14 @@ export class VideoFfmpegService implements OnDestroy {
 
             // 1. Apply source-space frame annotations while coordinates align 1:1 with preview
             if (hasAnnotations) {
-              activeAnnotations.forEach((item, idx) => {
-                const { ann, relStart, relEnd, wholeTrim } = item;
-                const enablePart = wholeTrim
-                  ? ''
-                  : `:enable='between(t,${relStart.toFixed(3)},${relEnd.toFixed(3)})'`;
-                const nextV = `[v_ann_${idx}]`;
-
-                if (ann.type === 'blur') {
-                  const bw = clamp(ann.w, 0.03, 1).toFixed(4);
-                  const bh = clamp(ann.h, 0.03, 1).toFixed(4);
-                  const bx = clamp(ann.x, 0, 1 - Number(bw)).toFixed(4);
-                  const by = clamp(ann.y, 0, 1 - Number(bh)).toFixed(4);
-                  const estW = Math.max(8, Math.round(refW * Number(bw)));
-                  const estH = Math.max(8, Math.round(refH * Number(bh)));
-                  const lumaR = clamp(Math.floor(Math.min(estW, estH) / 4) - 1, 1, 16);
-                  const chromaR = clamp(Math.floor(Math.min(estW, estH) / 8) - 1, 1, 8);
-                  graphParts.push(
-                    `${vCur}split=2[vb_o_${idx}][vb_s_${idx}]`,
-                    `[vb_s_${idx}]crop=w='max(4,trunc(iw*${bw}/2)*2)':h='max(4,trunc(ih*${bh}/2)*2)':x='trunc(iw*${bx}/2)*2':y='trunc(ih*${by}/2)*2',boxblur=luma_radius=${lumaR}:luma_power=2:chroma_radius=${chromaR}:chroma_power=1[vb_b_${idx}]`,
-                    `[vb_o_${idx}][vb_b_${idx}]overlay=x='trunc(W*${bx}/2)*2':y='trunc(H*${by}/2)*2'${enablePart}${nextV}`
-                  );
-                  vCur = nextV;
-                } else if (ann.type === 'pixelate') {
-                  const pw = clamp(ann.w, 0.03, 1).toFixed(4);
-                  const ph = clamp(ann.h, 0.03, 1).toFixed(4);
-                  const px = clamp(ann.x, 0, 1 - Number(pw)).toFixed(4);
-                  const py = clamp(ann.y, 0, 1 - Number(ph)).toFixed(4);
-                  const blockSize = Math.max(6, Math.round(ann.strokeWidth * 3));
-                  const estW = Math.max(8, Math.round(refW * Number(pw)));
-                  const estH = Math.max(8, Math.round(refH * Number(ph)));
-                  const smallW = Math.max(2, Math.round(estW / blockSize));
-                  const smallH = Math.max(2, Math.round(estH / blockSize));
-                  const targetW = Math.max(4, Math.floor(estW / 2) * 2);
-                  const targetH = Math.max(4, Math.floor(estH / 2) * 2);
-                  graphParts.push(
-                    `${vCur}split=2[vp_o_${idx}][vp_s_${idx}]`,
-                    `[vp_s_${idx}]crop=w='max(4,trunc(iw*${pw}/2)*2)':h='max(4,trunc(ih*${ph}/2)*2)':x='trunc(iw*${px}/2)*2':y='trunc(ih*${py}/2)*2',scale=${smallW}:${smallH}:flags=neighbor,scale=${targetW}:${targetH}:flags=neighbor[vp_b_${idx}]`,
-                    `[vp_o_${idx}][vp_b_${idx}]overlay=x='trunc(W*${px}/2)*2':y='trunc(H*${py}/2)*2'${enablePart}${nextV}`
-                  );
-                  vCur = nextV;
-                } else if (ann.type === 'solid') {
-                  const sw = clamp(ann.w, 0.02, 1).toFixed(4);
-                  const sh = clamp(ann.h, 0.02, 1).toFixed(4);
-                  const sx = clamp(ann.x, 0, 1 - Number(sw)).toFixed(4);
-                  const sy = clamp(ann.y, 0, 1 - Number(sh)).toFixed(4);
-                  const hex = toFfmpegHexColor(ann.color);
-                  graphParts.push(
-                    `${vCur}drawbox=x='trunc(iw*${sx})':y='trunc(ih*${sy})':w='max(2,trunc(iw*${sw}))':h='max(2,trunc(ih*${sh}))':color=${hex}@1.0:t=fill${enablePart}${nextV}`
-                  );
-                  vCur = nextV;
-                } else {
-                  const inputIdx = annotationOverlayInputMap.get(ann.id);
-                  if (inputIdx !== undefined) {
-                    graphParts.push(
-                      `${vCur}[${inputIdx}:v]overlay=0:0:eof_action=repeat${enablePart}${nextV}`
-                    );
-                    vCur = nextV;
-                  }
-                }
-              });
+              vCur = this.appendAnnotationsToFilterGraph(
+                vCur,
+                activeAnnotations,
+                annotationOverlayInputMap,
+                refW,
+                refH,
+                graphParts
+              );
             }
 
             // 2. Spatial transforms (time-scoped crop, rotate/flip, crop OR pad-with-blur, resize)
@@ -809,6 +1012,25 @@ export class VideoFfmpegService implements OnDestroy {
             } else if (speed !== 1 && speed > 0) {
               graphParts.push(`${vCur}setpts=${(1 / speed).toFixed(4)}*PTS[v_spd]`);
               vCur = '[v_spd]';
+            }
+
+            // 3.5 Start-of-clip animation on video frames + captions/GIF/emoji overlays
+            if (hasVideoStartAnim) {
+              vCur = appendVideoFrameStartAnimation(
+                vCur,
+                startAnimation,
+                layerOutDims.width,
+                layerOutDims.height,
+                graphParts
+              );
+            }
+
+            if (layerSpecs.length > 0) {
+              graphParts.push(
+                `${vCur}scale=${layerOutDims.width}:${layerOutDims.height}:flags=lanczos[v_lyr_base]`
+              );
+              vCur = '[v_lyr_base]';
+              vCur = this.appendLayersToFilterGraph(vCur, layerSpecs, 15, graphParts);
             }
 
             // 4. Final fade + even pixel bounds
@@ -1082,31 +1304,63 @@ export class VideoFfmpegService implements OnDestroy {
       file,
       start,
       end,
-      fps,
-      width,
       loopCount,
       targetMB,
       direction = 'forward',
       speed = 1,
       crop = 'original',
       cropRect = null,
-      quality = 'balanced',
-      frameDrop = 1,
+      customCropWidth = 0,
+      customCropHeight = 0,
       exportFormat = 'gif',
+      filter = 'none',
+      filters = [],
+      filterIntensity = 100,
+      vibe = 'none',
+      vibeIntensity = 80,
+      layers = [],
+      annotations = [],
+      startAnimation = DEFAULT_START_ANIMATION,
+      sourceKind = 'video',
       captionText = '',
       captionPosition = 'bottom',
       captionSize = 'medium',
       sourceWidth = 0,
       sourceHeight = 0,
+      autoQuality = true,
       onProgress,
       signal,
     } = req;
+    const isImage = sourceKind === 'image' || isImageFile(file);
     const rawDuration = Math.max(0.1, end - start);
     const baseOutDuration = rawDuration / (speed > 0 ? speed : 1);
     const finalOutDuration = direction === 'boomerang' ? baseOutDuration * 2 : baseOutDuration;
-    const inExt = getFileExtension(file.name) || 'mp4';
+
+    const autoCfg = chooseAutoGifQuality({
+      durationSeconds: finalOutDuration,
+      sourceWidth,
+      sourceHeight,
+      crop,
+      cropRect,
+      budgetBytes:
+        targetMB != null && Number.isFinite(targetMB) && targetMB > 0
+          ? Math.min(AUTO_GIF_BUDGET_BYTES, targetMB * 1024 * 1024)
+          : AUTO_GIF_BUDGET_BYTES,
+    });
+
+    const width = autoQuality ? autoCfg.width : (req.width ?? autoCfg.width);
+    const fps = autoQuality ? autoCfg.fps : (req.fps ?? autoCfg.fps);
+    const quality = autoQuality ? autoCfg.quality : (req.quality ?? autoCfg.quality);
+    const frameDrop = autoQuality ? autoCfg.frameDrop : (req.frameDrop ?? autoCfg.frameDrop);
+    const customRatio =
+      crop === 'custom' && customCropWidth > 0 && customCropHeight > 0
+        ? customCropWidth / customCropHeight
+        : null;
+
+    const inExt = getFileExtension(file.name) || (isImage ? 'png' : 'mp4');
     const inName = `input.${inExt}`;
     const captionName = 'caption.png';
+    const writtenOverlayNames: string[] = [];
     const isMp4Out = exportFormat === 'mp4';
     const outName = isMp4Out ? 'output.mp4' : 'output.gif';
 
@@ -1115,55 +1369,157 @@ export class VideoFfmpegService implements OnDestroy {
 
     const { fetchFile } = await import('@ffmpeg/util');
     this.lastLogs = [];
-    onProgress({ stage: 'Reading video into browser memory…', ratio: null });
-    await ffmpeg.writeFile(inName, await fetchFile(file));
-    this.throwIfAborted(signal);
+    onProgress({
+      stage: isImage ? 'Preparing image frame…' : 'Reading video into browser memory…',
+      ratio: null,
+    });
+    if (!isImage) {
+      await ffmpeg.writeFile(inName, await fetchFile(file));
+      this.throwIfAborted(signal);
+    }
+
+    const activeAnnotations: ActiveAnnotationSpec[] = annotations
+      .map((ann) => {
+        const win = resolveRelativeTimeWindow(ann, start, end);
+        return win ? { ann, ...win } : null;
+      })
+      .filter((item): item is ActiveAnnotationSpec => item !== null);
 
     const buildBaseChain = async (
       passWidth: number,
       passFps: number
-    ): Promise<{ filterPrefix: string; hasCaption: boolean; outH: number }> => {
+    ): Promise<{ filterPrefix: string; primaryInputArgs: string[]; extraInputArgs: string[]; outH: number }> => {
+      let outH = computeScaledHeight(passWidth, sourceWidth, sourceHeight, crop, cropRect);
+      if (!cropRect && customRatio && customRatio > 0) {
+        outH = Math.max(2, Math.round((passWidth / customRatio) / 2) * 2);
+      }
+
       const cleanCaption = captionText.trim();
-      const outH = computeScaledHeight(passWidth, sourceWidth, sourceHeight, crop, cropRect);
+      const extraInputArgs: string[] = [];
+      let nextInputIdx = 1;
+
+      const primaryInputArgs = isImage
+        ? await this.writeImageSequenceInput(
+          ffmpeg,
+          file,
+          Math.max(16, Math.round((sourceWidth || passWidth) / 2) * 2),
+          Math.max(16, Math.round((sourceHeight || outH) / 2) * 2),
+          rawDuration,
+          passFps,
+          startAnimation,
+          writtenOverlayNames,
+          signal
+        )
+        : ['-ss', start.toFixed(3), '-t', rawDuration.toFixed(3), '-i', inName];
+
       const captionPng = cleanCaption
         ? await renderCaptionOverlayPng(cleanCaption, passWidth, outH, captionPosition, captionSize)
         : null;
+      let captionInputIdx = -1;
       if (captionPng) {
         await ffmpeg.writeFile(captionName, captionPng);
+        extraInputArgs.push('-i', captionName);
+        captionInputIdx = nextInputIdx++;
       }
 
+      const annotationOverlayInputMap = new Map<string, number>();
+      if (activeAnnotations.length > 0) {
+        nextInputIdx = await this.prepareAnnotationOverlayInputs(
+          ffmpeg,
+          activeAnnotations,
+          passWidth,
+          outH,
+          nextInputIdx,
+          extraInputArgs,
+          writtenOverlayNames,
+          annotationOverlayInputMap,
+          signal
+        );
+      }
+
+      const preparedLayers = await this.prepareLayerOverlayInputs(
+        ffmpeg,
+        fetchFile,
+        layers,
+        passWidth,
+        outH,
+        passFps,
+        start,
+        end,
+        nextInputIdx,
+        writtenOverlayNames,
+        signal
+      );
+      nextInputIdx = preparedLayers.nextInputIdx;
+      extraInputArgs.push(...preparedLayers.extraInputArgs);
+      const layerSpecs = preparedLayers.layerSpecs;
+
       const chainParts: string[] = [];
-      const cropExpr = buildSpatialCropFilter(crop, cropRect);
+      const cropExpr = buildSpatialCropFilter(crop, cropRect, customRatio);
       if (cropExpr) chainParts.push(cropExpr);
       if (speed !== 1 && speed > 0) {
         chainParts.push(`setpts=${(1 / speed).toFixed(4)}*PTS`);
       }
       chainParts.push(`fps=${passFps}`);
-      if (frameDrop > 1) {
-        const droppedFps = Math.max(2, Math.round(passFps / frameDrop));
-        chainParts.push(`select='not(mod(n\\,${frameDrop}))'`, `setpts=N/(${droppedFps}*TB)`);
-      }
-      chainParts.push(`scale=${passWidth}:-2:flags=lanczos`);
+      chainParts.push(`scale=${passWidth}:${outH}:flags=lanczos`);
 
-      let filterComplex = `[0:v]${chainParts.join(',')}[scaled];`;
+      const filterSegments: string[] = [`[0:v]${chainParts.join(',')}[scaled]`];
       let streamLabel = '[scaled]';
 
-      if (captionPng) {
-        filterComplex += `${streamLabel}[1:v]overlay=0:0[captioned];`;
+      if (activeAnnotations.length > 0) {
+        streamLabel = this.appendAnnotationsToFilterGraph(
+          streamLabel,
+          activeAnnotations,
+          annotationOverlayInputMap,
+          passWidth,
+          outH,
+          filterSegments
+        );
+      }
+
+      if (captionInputIdx > 0) {
+        filterSegments.push(`${streamLabel}[${captionInputIdx}:v]overlay=0:0[captioned]`);
         streamLabel = '[captioned]';
       }
 
+      if (layerSpecs.length > 0) {
+        streamLabel = this.appendLayersToFilterGraph(streamLabel, layerSpecs, passFps, filterSegments);
+      }
+
+      // Filters & Vibes apply to the whole GIF (video + captions + stickers + annotations) BEFORE palette generation
+      const activeFilterInput = filters.length > 0 ? filters : filter;
+      const fxGraph = buildFfmpegEffectsGraph(
+        streamLabel,
+        activeFilterInput,
+        filterIntensity,
+        vibe,
+        vibeIntensity,
+        passWidth,
+        outH,
+        finalOutDuration
+      );
+      if (fxGraph.segments.length > 0) {
+        filterSegments.push(...fxGraph.segments);
+        streamLabel = fxGraph.outputLabel;
+      }
+
       if (direction === 'reverse') {
-        filterComplex += `${streamLabel}reverse[ordered];`;
+        filterSegments.push(`${streamLabel}reverse[ordered]`);
         streamLabel = '[ordered]';
       } else if (direction === 'boomerang') {
-        filterComplex += `${streamLabel}split[fwd][revsrc];[revsrc]reverse[rev];[fwd][rev]concat=n=2:v=1[ordered];`;
+        filterSegments.push(
+          `${streamLabel}split[fwd][revsrc]`,
+          `[revsrc]reverse[rev]`,
+          `[fwd][rev]concat=n=2:v=1[ordered]`
+        );
         streamLabel = '[ordered]';
       }
 
+      const filterPrefix = `${filterSegments.join(';')};${streamLabel}`;
       return {
-        filterPrefix: `${filterComplex}${streamLabel}`,
-        hasCaption: Boolean(captionPng),
+        filterPrefix,
+        primaryInputArgs,
+        extraInputArgs,
         outH,
       };
     };
@@ -1187,29 +1543,20 @@ export class VideoFfmpegService implements OnDestroy {
       };
       onProgress({ stage: label, ratio: 0 });
 
-      const { filterPrefix, hasCaption } = await buildBaseChain(passWidth, passFps);
+      const { filterPrefix, primaryInputArgs, extraInputArgs } = await buildBaseChain(passWidth, passFps);
       const { maxColors, paletteUse } = buildDitherParams(passQuality);
       const filterComplex = `${filterPrefix}split[s0][s1];[s0]palettegen=max_colors=${maxColors}:stats_mode=diff[p];[s1][p]paletteuse=${paletteUse}`;
 
       const args = [
-        '-ss',
-        start.toFixed(3),
-        '-t',
-        rawDuration.toFixed(3),
-        '-i',
-        inName,
-      ];
-      if (hasCaption) {
-        args.push('-i', captionName);
-      }
-      args.push(
+        ...primaryInputArgs,
+        ...extraInputArgs,
         '-filter_complex',
         filterComplex,
         '-loop',
         resolveFfmpegLoopFlag(loopCount),
         '-y',
-        outName
-      );
+        outName,
+      ];
 
       const ret = await ffmpeg.exec(args, undefined, { signal });
       this.throwIfAborted(signal);
@@ -1227,6 +1574,9 @@ export class VideoFfmpegService implements OnDestroy {
     };
 
     try {
+      const loopTypeLabel: 'Normal' | 'Reverse' = direction === 'reverse' ? 'Reverse' : 'Normal';
+      const playOnceFlag = loopCount === 1;
+
       if (isMp4Out) {
         this.activeProgressCb = (progress, timeUs) => {
           let ratio = Number.isFinite(progress) && progress >= 0 ? progress : NaN;
@@ -1239,10 +1589,9 @@ export class VideoFfmpegService implements OnDestroy {
           });
         };
         onProgress({ stage: 'Exporting GIF clip as MP4…', ratio: 0 });
-        const { filterPrefix, hasCaption } = await buildBaseChain(width, fps);
+        const { filterPrefix, primaryInputArgs, extraInputArgs } = await buildBaseChain(width, fps);
         const filterComplex = `${filterPrefix}scale='trunc(iw/2)*2':'trunc(ih/2)*2'[vout]`;
-        const args = ['-ss', start.toFixed(3), '-t', rawDuration.toFixed(3), '-i', inName];
-        if (hasCaption) args.push('-i', captionName);
+        const args = [...primaryInputArgs, ...extraInputArgs];
         args.push(
           '-filter_complex',
           filterComplex,
@@ -1292,57 +1641,47 @@ export class VideoFfmpegService implements OnDestroy {
           afterSizeBytes: blob.size,
           savedPercent: savedPct,
           operationName: 'gif-to-mp4',
+          autoSummary: {
+            fps,
+            width,
+            quality,
+            frameDrop,
+            loopType: loopTypeLabel,
+            playOnce: playOnceFlag,
+          },
         };
       }
 
-      let bytes = await encodeGifPass(width, fps, quality, 'Creating palette-optimized GIF…');
-      const firstPassBytes = bytes.byteLength;
-      let beforeBytes = file.size;
-      const hasTarget = targetMB != null && Number.isFinite(targetMB) && targetMB > 0;
-      const targetBytes = hasTarget ? (targetMB as number) * 1024 * 1024 : Infinity;
+      let usedWidth = width;
+      let usedFps = fps;
+      let usedQuality: GifQuality = quality;
+      let bytes = await encodeGifPass(usedWidth, usedFps, usedQuality, 'Creating palette-optimized GIF…');
+      const internalBudget = AUTO_GIF_BUDGET_BYTES;
+      const beforeBytes = file.size;
+
+      // Silent auto-reencode once if output exceeds internal size budget
+      if (bytes.byteLength > internalBudget) {
+        usedFps = 10;
+        usedQuality = 'compact';
+        if (bytes.byteLength > internalBudget * 1.4 && usedWidth > 400) {
+          usedWidth = Math.max(360, Math.round((usedWidth * 0.8) / 2) * 2);
+        }
+        const reencoded = await encodeGifPass(
+          usedWidth,
+          usedFps,
+          usedQuality,
+          'Optimizing GIF size…'
+        );
+        if (reencoded.byteLength < bytes.byteLength) {
+          bytes = reencoded;
+        }
+      }
 
       let note = '';
       let noteTone: 'success' | 'warn' = 'success';
-
-      if (hasTarget && bytes.byteLength > targetBytes) {
-        beforeBytes = firstPassBytes;
-        const ratio = targetBytes / bytes.byteLength;
-        const optWidth = Math.max(
-          240,
-          Math.round((width * Math.max(0.6, Math.sqrt(ratio))) / 10) * 10
-        );
-        const optFps = Math.max(5, ratio < 0.65 ? Math.min(fps, 10) : fps);
-
-        const optimized = await encodeGifPass(
-          optWidth,
-          optFps,
-          'compact',
-          'Optimizing GIF for target size…'
-        );
-        if (optimized.byteLength < bytes.byteLength) {
-          bytes = optimized;
-        }
-
-        const pct = beforeBytes > bytes.byteLength
-          ? Math.round(((beforeBytes - bytes.byteLength) / beforeBytes) * 100)
-          : 0;
-        if (bytes.byteLength <= targetBytes) {
-          note = `Optimized from ${formatBytes(beforeBytes)} to ${formatBytes(bytes.byteLength)}${pct > 0 ? ` (${pct}% saved)` : ''}.`;
-          noteTone = 'success';
-        } else {
-          note = `Final GIF is ${formatBytes(bytes.byteLength)} (from ${formatBytes(beforeBytes)}), still above your ${targetMB} MB target.`;
-          noteTone = 'warn';
-        }
-      } else {
-        const pct = file.size > bytes.byteLength
-          ? Math.round(((file.size - bytes.byteLength) / file.size) * 100)
-          : 0;
-        note = hasTarget
-          ? `Fits within your ${targetMB} MB target (${formatBytes(bytes.byteLength)}).`
-          : pct > 0
-            ? `Compressed to ${formatBytes(bytes.byteLength)} (${pct}% smaller than input video).`
-            : '';
-        noteTone = 'success';
+      if (bytes.byteLength > AUTO_GIF_HARD_LIMIT_BYTES) {
+        note = `Generated GIF is ${formatBytes(bytes.byteLength)}, which exceeds the ${formatBytes(AUTO_GIF_HARD_LIMIT_BYTES)} limit. Try trimming to a shorter clip.`;
+        noteTone = 'warn';
       }
 
       const finalSavedPct =
@@ -1365,6 +1704,14 @@ export class VideoFfmpegService implements OnDestroy {
         afterSizeBytes: blob.size,
         savedPercent: finalSavedPct,
         operationName: 'convert-to-gif',
+        autoSummary: {
+          fps: usedFps,
+          width: usedWidth,
+          quality: usedQuality,
+          frameDrop,
+          loopType: loopTypeLabel,
+          playOnce: playOnceFlag,
+        },
       };
     } finally {
       this.activeProgressCb = null;
@@ -1372,6 +1719,9 @@ export class VideoFfmpegService implements OnDestroy {
         await this.safeDelete(ffmpeg, inName);
         await this.safeDelete(ffmpeg, captionName);
         await this.safeDelete(ffmpeg, outName);
+        for (const fname of writtenOverlayNames) {
+          await this.safeDelete(ffmpeg, fname);
+        }
       }
     }
   }
@@ -1435,6 +1785,870 @@ export class VideoFfmpegService implements OnDestroy {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  /**
+   * Renders every clip in a multi-clip sequence using its own trim, crop, filters, vibes,
+   * start animations, annotations, and overlays, then normalizes heterogeneous dimensions & framerates
+   * into one seamless output file (MP4/WebM for Video Editor, palette-optimized GIF for GIF Maker).
+   */
+  async exportSequence(req: SequenceExportRequest): Promise<VideoProcessResult> {
+    const {
+      variant,
+      clips,
+      transitionsEnabled = false,
+      boundaryTransitions = {},
+      startTransition = null,
+      endTransition = null,
+      videoFormat = 'mp4',
+      loopCount = null,
+      onProgress,
+      signal,
+    } = req;
+    if (clips.length === 0) {
+      throw new Error('Add at least one clip to export the sequence.');
+    }
+
+    const totalClips = clips.length;
+    const intermediates: Array<{ blob: Blob; duration: number; hasAudio: boolean }> = [];
+    const targetFps = variant === 'gif-maker' ? 12 : 24;
+
+    // Render each clip independently so each preserves its own trim, crop, filters, animations, and layers
+    for (let i = 0; i < totalClips; i += 1) {
+      const clip = clips[i];
+      this.throwIfAborted(signal);
+      const basePct = i / (totalClips + 1);
+      const slicePct = 1 / (totalClips + 1);
+      const clipProgress = (p: ProcessProgress) => {
+        onProgress({
+          stage: `Clip ${i + 1}/${totalClips}: ${p.stage}`,
+          ratio: p.ratio != null ? clamp(basePct + p.ratio * slicePct, 0, 0.96) : null,
+        });
+      };
+
+      const start = Math.max(0, clip.trimStart);
+      const end = Math.max(start + 0.1, clip.trimEnd || clip.meta.duration || 3);
+
+      if (variant === 'gif-maker') {
+        const g = clip.gif;
+        const part = await this.convertToGif({
+          file: clip.file,
+          start,
+          end,
+          loopCount: null,
+          targetMB: null,
+          direction: g.direction === 'reverse' ? 'reverse' : 'forward',
+          speed: g.speed || 1,
+          crop: g.crop,
+          cropRect: g.cropRect,
+          customCropWidth: g.customCropWidth,
+          customCropHeight: g.customCropHeight,
+          exportFormat: 'mp4',
+          filter: g.filter,
+          filters: g.filters,
+          filterIntensity: g.filterIntensity,
+          vibe: g.vibe,
+          vibeIntensity: g.vibeIntensity,
+          layers: g.layers,
+          annotations: clip.annotations,
+          startAnimation: g.defaultStartAnimation,
+          sourceKind: clip.sourceKind,
+          sourceWidth: clip.meta.width,
+          sourceHeight: clip.meta.height,
+          autoQuality: true,
+          onProgress: clipProgress,
+          signal,
+        });
+        intermediates.push({ blob: part.blob, duration: part.duration, hasAudio: false });
+      } else {
+        const ed = clip.videoEditor;
+        const isSilent = clip.sourceKind === 'image' || clip.hasAudioTrack === false;
+        const part = await this.trimVideo({
+          file: clip.file,
+          start,
+          end,
+          speed: ed.speed,
+          speedRamp: ed.speedPreset === 'ramp',
+          crop: ed.crop,
+          aspectMode: ed.aspectMode,
+          cropRect: ed.cropRect,
+          scopedCrop: clip.appliedCrop,
+          annotations: clip.annotations,
+          layers: clip.gif.layers,
+          startAnimation: ed.startAnimation,
+          sourceKind: clip.sourceKind,
+          resize: ed.resize,
+          rotate: ed.rotate,
+          flipH: ed.flipH,
+          flipV: ed.flipV,
+          volumePercent: ed.volumePercent,
+          mute: ed.mute || isSilent,
+          customAudio: null,
+          fade: ed.fade,
+          loudness: ed.loudness,
+          format: 'mp4',
+          sourceWidth: clip.meta.width,
+          sourceHeight: clip.meta.height,
+          onProgress: clipProgress,
+          signal,
+        });
+        intermediates.push({
+          blob: part.blob,
+          duration: part.duration,
+          hasAudio: !isSilent && !ed.mute && ed.volumePercent > 0,
+        });
+      }
+    }
+
+    const firstClip = clips[0];
+    const refDims = resolveVideoOutputDimensions(
+      firstClip.meta.width || (variant === 'gif-maker' ? 480 : 1280),
+      firstClip.meta.height || (variant === 'gif-maker' ? 360 : 720),
+      firstClip.videoEditor.rotate,
+      firstClip.videoEditor.flipH,
+      firstClip.videoEditor.flipV,
+      variant === 'gif-maker' ? firstClip.gif.crop : firstClip.videoEditor.crop,
+      variant === 'gif-maker' ? firstClip.gif.cropRect : firstClip.videoEditor.cropRect,
+      variant === 'gif-maker' ? 'original' : firstClip.videoEditor.resize,
+      variant === 'gif-maker' ? 'crop' : firstClip.videoEditor.aspectMode
+    );
+    const maxW =
+      variant === 'gif-maker'
+        ? 640
+        : intermediates.length > 1 && firstClip.videoEditor.resize !== '1080p'
+          ? 1280
+          : 1920;
+    const scaleDown = refDims.width > maxW ? maxW / refDims.width : 1;
+    const targetW = Math.max(16, Math.round((refDims.width * scaleDown) / 2) * 2);
+    const targetH = Math.max(16, Math.round((refDims.height * scaleDown) / 2) * 2);
+
+    const ffmpeg = await this.ensureLoaded(onProgress);
+    this.throwIfAborted(signal);
+    const { fetchFile } = await import('@ffmpeg/util');
+
+    const writtenNames = new Set<string>();
+    const outName =
+      variant === 'gif-maker'
+        ? 'seq_output.gif'
+        : videoFormat === 'webm'
+          ? 'seq_output.webm'
+          : 'seq_output.mp4';
+    const totalDuration = intermediates.reduce((s, x) => s + x.duration, 0);
+
+    try {
+      // Write and normalize each intermediate into MEMFS, probing its real audio stream so
+      // silent screen recordings or null hasAudioTrack metadata never crash [i:a] filter pads.
+      const partInfos: Array<{ name: string; duration: number; hasAudio: boolean }> = [];
+      for (let i = 0; i < intermediates.length; i += 1) {
+        const name = `seq_part_${i}.mp4`;
+        await ffmpeg.writeFile(name, await fetchFile(intermediates[i].blob));
+        writtenNames.add(name);
+        this.throwIfAborted(signal);
+        const actualHasAudio =
+          variant === 'video-editor' && intermediates[i].hasAudio
+            ? await this.probeFileHasAudioStream(ffmpeg, name, signal)
+            : false;
+        partInfos.push({ name, duration: intermediates[i].duration, hasAudio: actualHasAudio });
+      }
+
+      const allHaveAudio = variant === 'video-editor' && partInfos.every((p) => p.hasAudio);
+      const videoNorm = (idx: number, outPad: string) =>
+        `[${idx}:v]scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=0x0B0F19,setsar=1,fps=${targetFps},settb=AVTB,setpts=PTS-STARTPTS,format=yuv420p${outPad}`;
+      const audioNorm = (idx: number, outPad: string) =>
+        `[${idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS${outPad}`;
+
+      const hasAnyBoundarySpec =
+        partInfos.length > 1 &&
+        clips.slice(0, -1).some((c, i) => {
+          const spec = boundaryTransitions[buildBoundaryKey(c.id, clips[i + 1].id)];
+          return Boolean(spec && spec.type !== 'none');
+        });
+      const useXfade = (transitionsEnabled || hasAnyBoundarySpec) && partInfos.length > 1;
+      const hasStartEdge = Boolean(startTransition && startTransition.type !== 'none');
+      const hasEndEdge = Boolean(endTransition && endTransition.type !== 'none');
+      const needsFinalContainerPass =
+        variant === 'gif-maker' || videoFormat === 'webm' || hasStartEdge || hasEndEdge;
+
+      // Pairwise combine keeps at most 2 streams decoded in single-threaded ffmpeg.wasm at once,
+      // preventing "RuntimeError: memory access out of bounds" on 3+ HD/screen-recording clips.
+      let accName = partInfos[0].name;
+      let accDur = partInfos[0].duration;
+      const stageLabel =
+        variant === 'gif-maker' ? 'Building sequence GIF…' : 'Combining sequence clips…';
+
+      if (partInfos.length > 1) {
+        const steps = partInfos.length - 1;
+        for (let i = 1; i < partInfos.length; i += 1) {
+          this.throwIfAborted(signal);
+          const isFinalMerge = i === partInfos.length - 1 && !needsFinalContainerPass;
+          const stepOutName = isFinalMerge ? outName : `seq_acc_${i}.mp4`;
+          const leftClip = clips[i - 1];
+          const rightClip = clips[i];
+          const key = buildBoundaryKey(leftClip.id, rightClip.id);
+          const rawSpec =
+            boundaryTransitions[key] ??
+            (transitionsEnabled
+              ? { type: 'fade' as const, durationSec: 0.35 }
+              : { type: 'none' as const, durationSec: 0 });
+          const resolved =
+            useXfade && rawSpec.type !== 'none'
+              ? resolveBoundaryTransitionDuration(
+                  rawSpec.durationSec,
+                  partInfos[i - 1].duration,
+                  partInfos[i].duration
+                )
+              : { effectiveSec: 0, shortened: false };
+
+          const parts: string[] = [videoNorm(0, '[sv0]'), videoNorm(1, '[sv1]')];
+          if (allHaveAudio) {
+            parts.push(audioNorm(0, '[sa0]'), audioNorm(1, '[sa1]'));
+          }
+
+          const offset = Math.max(0.05, accDur - resolved.effectiveSec);
+          const xfadeClause =
+            useXfade && resolved.effectiveSec > 0.01
+              ? buildXfadeFilterClause('[sv0]', '[sv1]', '[vout]', rawSpec, resolved.effectiveSec, offset)
+              : null;
+
+          if (xfadeClause) {
+            parts.push(xfadeClause);
+            if (allHaveAudio) {
+              parts.push(`[sa0][sa1]acrossfade=d=${resolved.effectiveSec.toFixed(3)}[aout]`);
+            }
+            accDur = Math.max(0.1, accDur + partInfos[i].duration - resolved.effectiveSec);
+          } else {
+            parts.push(`[sv0][sv1]concat=n=2:v=1:a=0[vout]`);
+            if (allHaveAudio) {
+              parts.push(`[sa0][sa1]concat=n=2:v=0:a=1[aout]`);
+            }
+            accDur += partInfos[i].duration;
+          }
+
+          const stepBase = 0.72 + ((i - 1) / Math.max(1, steps)) * 0.22;
+          const stepSlice = 0.22 / Math.max(1, steps);
+          this.lastLogs = [];
+          this.activeProgressCb = (progress, timeUs) => {
+            let ratio = Number.isFinite(progress) && progress >= 0 ? progress : NaN;
+            if (Number.isFinite(timeUs) && timeUs > 0 && accDur > 0) {
+              ratio = timeUs / 1_000_000 / accDur;
+            }
+            onProgress({
+              stage: `${stageLabel} (${i}/${steps})`,
+              ratio: Number.isFinite(ratio) ? clamp(stepBase + ratio * stepSlice, stepBase, 0.98) : stepBase,
+            });
+          };
+          onProgress({ stage: `${stageLabel} (${i}/${steps})`, ratio: stepBase });
+
+          const pairArgs = [
+            '-i',
+            accName,
+            '-i',
+            partInfos[i].name,
+            '-filter_complex',
+            parts.join(';'),
+            '-map',
+            '[vout]',
+          ];
+          if (allHaveAudio) {
+            pairArgs.push('-map', '[aout]', '-c:a', 'aac');
+          } else {
+            pairArgs.push('-an');
+          }
+          pairArgs.push(
+            '-c:v',
+            'libx264',
+            '-preset',
+            isFinalMerge ? 'veryfast' : 'ultrafast',
+            '-crf',
+            isFinalMerge ? '23' : '20',
+            '-pix_fmt',
+            'yuv420p',
+            '-movflags',
+            '+faststart',
+            '-y',
+            stepOutName
+          );
+
+          const stepRet = await ffmpeg.exec(pairArgs, undefined, { signal });
+          this.throwIfAborted(signal);
+          if (stepRet !== 0) {
+            console.error('[VideoFfmpegService] Sequence merge step failed:', {
+              step: i,
+              ret: stepRet,
+              logs: this.lastLogs,
+            });
+            throw new Error('Could not export the clip sequence. Try checking individual clip durations.');
+          }
+          writtenNames.add(stepOutName);
+
+          // Free consumed inputs from WASM MEMFS immediately to stay well under memory limits
+          if (accName !== stepOutName) {
+            await this.safeDelete(ffmpeg, accName);
+            writtenNames.delete(accName);
+          }
+          if (partInfos[i].name !== stepOutName) {
+            await this.safeDelete(ffmpeg, partInfos[i].name);
+            writtenNames.delete(partInfos[i].name);
+          }
+          accName = stepOutName;
+        }
+      }
+
+      // Final pass only when needed (single clip, start/end edge transition, WebM, or GIF palette)
+      if (accName !== outName) {
+        const finalParts: string[] = [videoNorm(0, '[sv0]')];
+        let vCombinedLabel = '[sv0]';
+        let aCombinedLabel = '[sa0]';
+        if (allHaveAudio) {
+          finalParts.push(audioNorm(0, '[sa0]'));
+        }
+
+        if (hasStartEdge && startTransition) {
+          const res = resolveEdgeTransitionDuration(startTransition.durationSec, accDur);
+          if (res.effectiveSec > 0.05) {
+            finalParts.push(
+              `color=c=black:s=${targetW}x${targetH}:d=${res.effectiveSec.toFixed(3)}:r=${targetFps},setsar=1,settb=AVTB,format=yuv420p[tblk_start]`
+            );
+            const xClause = buildXfadeFilterClause(
+              '[tblk_start]',
+              vCombinedLabel,
+              '[vstart]',
+              startTransition,
+              res.effectiveSec,
+              0
+            );
+            if (xClause) {
+              finalParts.push(xClause);
+              vCombinedLabel = '[vstart]';
+            }
+            if (allHaveAudio && startTransition.type === 'fade') {
+              finalParts.push(`${aCombinedLabel}afade=t=in:st=0:d=${res.effectiveSec.toFixed(3)}[astart]`);
+              aCombinedLabel = '[astart]';
+            }
+          }
+        }
+
+        if (hasEndEdge && endTransition) {
+          const res = resolveEdgeTransitionDuration(endTransition.durationSec, accDur);
+          if (res.effectiveSec > 0.05) {
+            const endOffset = Math.max(0, accDur - res.effectiveSec);
+            finalParts.push(
+              `color=c=black:s=${targetW}x${targetH}:d=${res.effectiveSec.toFixed(3)}:r=${targetFps},setsar=1,settb=AVTB,format=yuv420p[tblk_end]`
+            );
+            const xClause = buildXfadeFilterClause(
+              vCombinedLabel,
+              '[tblk_end]',
+              '[vfinal]',
+              endTransition,
+              res.effectiveSec,
+              endOffset
+            );
+            if (xClause) {
+              finalParts.push(xClause);
+              vCombinedLabel = '[vfinal]';
+            }
+            if (allHaveAudio && endTransition.type === 'fade') {
+              finalParts.push(`${aCombinedLabel}afade=t=out:st=${endOffset.toFixed(3)}:d=${res.effectiveSec.toFixed(3)}[afinal]`);
+              aCombinedLabel = '[afinal]';
+            }
+          }
+        }
+
+        if (variant === 'gif-maker') {
+          finalParts.push(
+            `${vCombinedLabel}split[s0][s1];[s0]palettegen=max_colors=256:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3`
+          );
+        }
+
+        this.lastLogs = [];
+        this.activeProgressCb = (progress, timeUs) => {
+          let ratio = Number.isFinite(progress) && progress >= 0 ? progress : NaN;
+          if (Number.isFinite(timeUs) && timeUs > 0 && accDur > 0) {
+            ratio = timeUs / 1_000_000 / accDur;
+          }
+          onProgress({
+            stage: stageLabel,
+            ratio: Number.isFinite(ratio) ? clamp(0.92 + ratio * 0.07, 0.92, 0.99) : 0.94,
+          });
+        };
+        onProgress({ stage: stageLabel, ratio: 0.93 });
+
+        const args = ['-i', accName, '-filter_complex', finalParts.join(';')];
+        if (variant === 'gif-maker') {
+          args.push('-loop', resolveFfmpegLoopFlag(loopCount), '-y', outName);
+        } else {
+          args.push('-map', vCombinedLabel);
+          if (allHaveAudio) {
+            args.push('-map', aCombinedLabel);
+          } else {
+            args.push('-an');
+          }
+          if (videoFormat === 'webm') {
+            args.push('-c:v', 'libvpx', '-crf', '30', '-b:v', '0', '-pix_fmt', 'yuv420p');
+            if (allHaveAudio) args.push('-c:a', 'libvorbis');
+          } else {
+            args.push(
+              '-c:v',
+              'libx264',
+              '-preset',
+              'veryfast',
+              '-crf',
+              '23',
+              '-pix_fmt',
+              'yuv420p',
+              '-movflags',
+              '+faststart'
+            );
+            if (allHaveAudio) args.push('-c:a', 'aac');
+          }
+          args.push('-y', outName);
+        }
+
+        const ret = await ffmpeg.exec(args, undefined, { signal });
+        this.throwIfAborted(signal);
+        if (ret !== 0) {
+          console.error('[VideoFfmpegService] Sequence export failed:', { ret, logs: this.lastLogs });
+          throw new Error('Could not export the clip sequence. Try checking individual clip durations.');
+        }
+        writtenNames.add(outName);
+      }
+
+      const data = await ffmpeg.readFile(outName);
+      if (!(data instanceof Uint8Array) || data.byteLength === 0) {
+        throw new Error('Sequence export produced an empty file.');
+      }
+      const owned = new Uint8Array(data.byteLength);
+      owned.set(data);
+      const isGif = variant === 'gif-maker';
+      const mimeType = isGif
+        ? 'image/gif'
+        : videoFormat === 'webm'
+          ? 'video/webm'
+          : 'video/mp4';
+      const formatLabel: 'GIF' | 'MP4' | 'WebM' = isGif
+        ? 'GIF'
+        : videoFormat === 'webm'
+          ? 'WebM'
+          : 'MP4';
+      const ext = isGif ? 'gif' : videoFormat;
+      const blob = new Blob([owned], { type: mimeType });
+      return {
+        blob,
+        filename: `${toSafeBaseName(firstClip.name)}-sequence.${ext}`,
+        mimeType,
+        formatLabel,
+        duration: Math.max(0.2, Number(accDur.toFixed(2)) || totalDuration),
+        note: `Combined ${partInfos.length} clips (${targetW}×${targetH}).`,
+        noteTone: 'success',
+        operationName: 'export-sequence',
+      };
+    } catch (err) {
+      if (this.isWasmTrapError(err)) {
+        console.error('[VideoFfmpegService] WASM trap during sequence export; resetting engine:', err);
+        this.reset();
+        throw new Error(
+          'The video engine ran out of memory combining these clips. Try shorter trims or fewer clips.'
+        );
+      }
+      throw err;
+    } finally {
+      this.activeProgressCb = null;
+      if (!signal?.aborted && this.ffmpeg === ffmpeg) {
+        for (const n of writtenNames) {
+          await this.safeDelete(ffmpeg, n);
+        }
+      }
+    }
+  }
+
+  private async probeFileHasAudioStream(
+    ffmpeg: FFmpeg,
+    fileName: string,
+    signal?: AbortSignal
+  ): Promise<boolean> {
+    this.lastLogs = [];
+    try {
+      await ffmpeg.exec(['-i', fileName], undefined, { signal });
+    } catch (err) {
+      if (this.isWasmTrapError(err)) throw err;
+      this.throwIfAborted(signal);
+    }
+    return this.lastLogs.some((line) => /Stream\s+#\d+:\d+.*:\s*Audio:/i.test(line));
+  }
+
+  private isWasmTrapError(err: unknown): boolean {
+    const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err ?? '');
+    return /memory access out of bounds|unreachable|table index|runtimeerror.*wasm|aborted\(/i.test(
+      msg
+    );
+  }
+
+  private async writeImageSequenceInput(
+    ffmpeg: FFmpeg,
+    file: File,
+    outW: number,
+    outH: number,
+    durationSec: number,
+    fps: number,
+    startAnimation: StartAnimationConfig | undefined,
+    cleanupNames: string[],
+    signal?: AbortSignal
+  ): Promise<string[]> {
+    const seq = await renderImageClipWithStartAnimation(
+      file,
+      outW,
+      outH,
+      durationSec,
+      fps,
+      startAnimation
+    );
+    this.throwIfAborted(signal);
+    const prefix = `img_src_${Date.now()}`;
+    if (seq.pngFrames.length === 1) {
+      const fname = `${prefix}_0001.png`;
+      await ffmpeg.writeFile(fname, new Uint8Array(seq.pngFrames[0]));
+      cleanupNames.push(fname);
+      return ['-loop', '1', '-t', durationSec.toFixed(3), '-framerate', String(seq.effectiveFps), '-i', fname];
+    }
+    for (let i = 0; i < seq.pngFrames.length; i += 1) {
+      const fname = `${prefix}_${String(i + 1).padStart(4, '0')}.png`;
+      await ffmpeg.writeFile(fname, new Uint8Array(seq.pngFrames[i]));
+      cleanupNames.push(fname);
+    }
+    return ['-framerate', seq.effectiveFps.toFixed(2), '-i', `${prefix}_%04d.png`];
+  }
+
+  private async prepareAnnotationOverlayInputs(
+    ffmpeg: FFmpeg,
+    activeAnnotations: readonly ActiveAnnotationSpec[],
+    overlayW: number,
+    overlayH: number,
+    startIdx: number,
+    extraInputArgs: string[],
+    writtenFiles: string[],
+    inputMap: Map<string, number>,
+    signal?: AbortSignal
+  ): Promise<number> {
+    let nextIdx = startIdx;
+    for (const item of activeAnnotations) {
+      if (
+        item.ann.type === 'rectangle' ||
+        item.ann.type === 'circle' ||
+        item.ann.type === 'arrow' ||
+        item.ann.type === 'freehand'
+      ) {
+        const pngBytes = await renderAnnotationOverlayPng(item.ann, overlayW, overlayH);
+        if (pngBytes) {
+          const fname = `ann_${writtenFiles.length}_${Date.now()}.png`;
+          await ffmpeg.writeFile(fname, pngBytes);
+          this.throwIfAborted(signal);
+          writtenFiles.push(fname);
+          extraInputArgs.push('-i', fname);
+          inputMap.set(item.ann.id, nextIdx++);
+        }
+      }
+    }
+    return nextIdx;
+  }
+
+  private appendAnnotationsToFilterGraph(
+    vCurInitial: string,
+    activeAnnotations: readonly ActiveAnnotationSpec[],
+    annotationOverlayInputMap: Map<string, number>,
+    refW: number,
+    refH: number,
+    graphParts: string[]
+  ): string {
+    let vCur = vCurInitial;
+    activeAnnotations.forEach((item, idx) => {
+      const { ann, relStart, relEnd, wholeTrim } = item;
+      const enablePart = wholeTrim
+        ? ''
+        : `:enable='between(t,${relStart.toFixed(3)},${relEnd.toFixed(3)})'`;
+      const nextV = `[v_ann_${idx}]`;
+
+      if (ann.type === 'blur') {
+        const bw = clamp(ann.w, 0.03, 1).toFixed(4);
+        const bh = clamp(ann.h, 0.03, 1).toFixed(4);
+        const bx = clamp(ann.x, 0, 1 - Number(bw)).toFixed(4);
+        const by = clamp(ann.y, 0, 1 - Number(bh)).toFixed(4);
+        const estW = Math.max(8, Math.round(refW * Number(bw)));
+        const estH = Math.max(8, Math.round(refH * Number(bh)));
+        const lumaR = clamp(Math.floor(Math.min(estW, estH) / 4) - 1, 1, 16);
+        const chromaR = clamp(Math.floor(Math.min(estW, estH) / 8) - 1, 1, 8);
+        graphParts.push(
+          `${vCur}split=2[vb_o_${idx}][vb_s_${idx}]`,
+          `[vb_s_${idx}]crop=w='max(4,trunc(iw*${bw}/2)*2)':h='max(4,trunc(ih*${bh}/2)*2)':x='trunc(iw*${bx}/2)*2':y='trunc(ih*${by}/2)*2',boxblur=luma_radius=${lumaR}:luma_power=2:chroma_radius=${chromaR}:chroma_power=1[vb_b_${idx}]`,
+          `[vb_o_${idx}][vb_b_${idx}]overlay=x='trunc(W*${bx}/2)*2':y='trunc(H*${by}/2)*2'${enablePart}${nextV}`
+        );
+        vCur = nextV;
+      } else if (ann.type === 'pixelate') {
+        const pw = clamp(ann.w, 0.03, 1).toFixed(4);
+        const ph = clamp(ann.h, 0.03, 1).toFixed(4);
+        const px = clamp(ann.x, 0, 1 - Number(pw)).toFixed(4);
+        const py = clamp(ann.y, 0, 1 - Number(ph)).toFixed(4);
+        const blockSize = Math.max(6, Math.round(ann.strokeWidth * 3));
+        const estW = Math.max(8, Math.round(refW * Number(pw)));
+        const estH = Math.max(8, Math.round(refH * Number(ph)));
+        const smallW = Math.max(2, Math.round(estW / blockSize));
+        const smallH = Math.max(2, Math.round(estH / blockSize));
+        const targetW = Math.max(4, Math.floor(estW / 2) * 2);
+        const targetH = Math.max(4, Math.floor(estH / 2) * 2);
+        graphParts.push(
+          `${vCur}split=2[vp_o_${idx}][vp_s_${idx}]`,
+          `[vp_s_${idx}]crop=w='max(4,trunc(iw*${pw}/2)*2)':h='max(4,trunc(ih*${ph}/2)*2)':x='trunc(iw*${px}/2)*2':y='trunc(ih*${py}/2)*2',scale=${smallW}:${smallH}:flags=neighbor,scale=${targetW}:${targetH}:flags=neighbor[vp_b_${idx}]`,
+          `[vp_o_${idx}][vp_b_${idx}]overlay=x='trunc(W*${px}/2)*2':y='trunc(H*${py}/2)*2'${enablePart}${nextV}`
+        );
+        vCur = nextV;
+      } else if (ann.type === 'solid') {
+        const sw = clamp(ann.w, 0.02, 1).toFixed(4);
+        const sh = clamp(ann.h, 0.02, 1).toFixed(4);
+        const sx = clamp(ann.x, 0, 1 - Number(sw)).toFixed(4);
+        const sy = clamp(ann.y, 0, 1 - Number(sh)).toFixed(4);
+        const hex = toFfmpegHexColor(ann.color);
+        graphParts.push(
+          `${vCur}drawbox=x='trunc(iw*${sx})':y='trunc(ih*${sy})':w='max(2,trunc(iw*${sw}))':h='max(2,trunc(ih*${sh}))':color=${hex}@1.0:t=fill${enablePart}${nextV}`
+        );
+        vCur = nextV;
+      } else {
+        const inputIdx = annotationOverlayInputMap.get(ann.id);
+        if (inputIdx !== undefined) {
+          graphParts.push(
+            `${vCur}[${inputIdx}:v]overlay=0:0:eof_action=repeat${enablePart}${nextV}`
+          );
+          vCur = nextV;
+        }
+      }
+    });
+    return vCur;
+  }
+
+  private async prepareLayerOverlayInputs(
+    ffmpeg: FFmpeg,
+    fetchFile: (data: string | Blob | File) => Promise<Uint8Array>,
+    layers: readonly GifLayerItem[],
+    frameW: number,
+    frameH: number,
+    fps: number,
+    clipStart: number,
+    clipEnd: number,
+    startInputIdx: number,
+    writtenOverlayNames: string[],
+    signal?: AbortSignal
+  ): Promise<{ nextInputIdx: number; extraInputArgs: string[]; layerSpecs: PreparedLayerSpec[] }> {
+    let nextInputIdx = startInputIdx;
+    const extraInputArgs: string[] = [];
+    const layerSpecs: PreparedLayerSpec[] = [];
+
+    for (let i = 0; i < layers.length; i += 1) {
+      this.throwIfAborted(signal);
+      const layer = layers[i];
+      const win = resolveRelativeTimeWindow(
+        { scope: 'time-range', startTime: layer.startTime, endTime: layer.endTime },
+        clipStart,
+        clipEnd
+      );
+      if (!win) continue;
+
+      const hasStartAnim = Boolean(layer.startAnimation && layer.startAnimation.kind !== 'none');
+
+      if (layer.kind === 'sticker' && hasStartAnim) {
+        const seq = await renderAnimatedStickerSequence(
+          layer,
+          frameW,
+          frameH,
+          fps,
+          clipStart,
+          clipEnd
+        );
+        if (seq.pngFrames.length === 0) continue;
+        const prefix = `stk_sa_${i}_${Date.now()}`;
+        for (let fIdx = 0; fIdx < seq.pngFrames.length; fIdx += 1) {
+          const fname = `${prefix}_${String(fIdx + 1).padStart(4, '0')}.png`;
+          await ffmpeg.writeFile(fname, seq.pngFrames[fIdx]);
+          writtenOverlayNames.push(fname);
+        }
+        extraInputArgs.push(
+          '-framerate',
+          seq.effectiveFps.toFixed(2),
+          '-itsoffset',
+          win.relStart.toFixed(3),
+          '-i',
+          `${prefix}_%04d.png`
+        );
+        layerSpecs.push({
+          kind: 'sticker',
+          isFullFrameSequence: true,
+          isPreRasterizedSequence: true,
+          inputIdx: nextInputIdx++,
+          relStart: win.relStart,
+          relEnd: win.relEnd,
+          pxW: frameW,
+          pxH: frameH,
+          cx: Math.round(frameW / 2),
+          cy: Math.round(frameH / 2),
+          rotationDeg: 0,
+        });
+      } else if (layer.kind === 'sticker' && layer.externalAnimatedUrl) {
+        const decoded = await decodeAnimatedMediaFromUrl(layer.externalAnimatedUrl);
+        const pxW = Math.max(8, Math.round((layer.w * frameW) / 2) * 2);
+        const pxH = Math.max(8, Math.round((layer.h * frameH) / 2) * 2);
+        const seq = await exportDecodedMediaFramesAsPngSequence(
+          decoded,
+          fps,
+          pxW,
+          pxH,
+          layer.rotationDeg || 0
+        );
+        if (seq.pngFrames.length === 0) continue;
+        const prefix = `stk_seq_${i}_${Date.now()}`;
+        for (let fIdx = 0; fIdx < seq.pngFrames.length; fIdx += 1) {
+          const fname = `${prefix}_${String(fIdx + 1).padStart(4, '0')}.png`;
+          await ffmpeg.writeFile(fname, seq.pngFrames[fIdx]);
+          writtenOverlayNames.push(fname);
+        }
+        extraInputArgs.push(
+          '-stream_loop',
+          '-1',
+          '-framerate',
+          seq.effectiveFps.toFixed(2),
+          '-itsoffset',
+          win.relStart.toFixed(3),
+          '-i',
+          `${prefix}_%04d.png`
+        );
+        layerSpecs.push({
+          kind: 'sticker',
+          isFullFrameSequence: false,
+          isPreRasterizedSequence: true,
+          inputIdx: nextInputIdx++,
+          relStart: win.relStart,
+          relEnd: win.relEnd,
+          pxW: seq.outW,
+          pxH: seq.outH,
+          cx: Math.round((layer.x + layer.w / 2) * frameW),
+          cy: Math.round((layer.y + layer.h / 2) * frameH),
+          rotationDeg: 0,
+        });
+      } else if (layer.kind === 'sticker') {
+        const sticker = getBundledSticker(layer.stickerId);
+        if (!sticker || typeof document === 'undefined') continue;
+        const assetUrl = new URL(getStickerAssetUrl(sticker), document.baseURI).href;
+        const stickerBytes = await fetchFile(assetUrl);
+        const fname = `gif_stk_${i}_${Date.now()}.gif`;
+        await ffmpeg.writeFile(fname, stickerBytes);
+        writtenOverlayNames.push(fname);
+        extraInputArgs.push('-ignore_loop', '0', '-itsoffset', win.relStart.toFixed(3), '-i', fname);
+        layerSpecs.push({
+          kind: 'sticker',
+          isFullFrameSequence: false,
+          isPreRasterizedSequence: false,
+          inputIdx: nextInputIdx++,
+          relStart: win.relStart,
+          relEnd: win.relEnd,
+          pxW: Math.max(8, Math.round((layer.w * frameW) / 2) * 2),
+          pxH: Math.max(8, Math.round((layer.h * frameH) / 2) * 2),
+          cx: Math.round((layer.x + layer.w / 2) * frameW),
+          cy: Math.round((layer.y + layer.h / 2) * frameH),
+          rotationDeg: layer.rotationDeg || 0,
+        });
+      } else {
+        const needsCapSeq = Boolean((layer.animation && layer.animation !== 'none') || hasStartAnim);
+        if (needsCapSeq) {
+          const seq = await renderAnimatedCaptionSequence(
+            layer,
+            frameW,
+            frameH,
+            fps,
+            clipStart,
+            clipEnd
+          );
+          if (seq.pngFrames.length === 0) continue;
+          const prefix = `cap_seq_${i}_${Date.now()}`;
+          for (let fIdx = 0; fIdx < seq.pngFrames.length; fIdx += 1) {
+            const fname = `${prefix}_${String(fIdx + 1).padStart(4, '0')}.png`;
+            await ffmpeg.writeFile(fname, seq.pngFrames[fIdx]);
+            writtenOverlayNames.push(fname);
+          }
+          extraInputArgs.push(
+            '-framerate',
+            seq.effectiveFps.toFixed(2),
+            '-itsoffset',
+            win.relStart.toFixed(3),
+            '-i',
+            `${prefix}_%04d.png`
+          );
+          layerSpecs.push({
+            kind: 'caption',
+            isSequence: true,
+            inputIdx: nextInputIdx++,
+            relStart: win.relStart,
+            relEnd: win.relEnd,
+          });
+        } else {
+          const layerPng = await renderGifLayerOverlayPng(layer, frameW, frameH);
+          if (!layerPng) continue;
+          const fname = `gif_layer_${i}_${Date.now()}.png`;
+          await ffmpeg.writeFile(fname, layerPng);
+          writtenOverlayNames.push(fname);
+          extraInputArgs.push('-i', fname);
+          layerSpecs.push({
+            kind: 'caption',
+            isSequence: false,
+            inputIdx: nextInputIdx++,
+            relStart: win.relStart,
+            relEnd: win.relEnd,
+          });
+        }
+      }
+    }
+
+    return { nextInputIdx, extraInputArgs, layerSpecs };
+  }
+
+  private appendLayersToFilterGraph(
+    vCurInitial: string,
+    layerSpecs: readonly PreparedLayerSpec[],
+    fps: number,
+    graphParts: string[]
+  ): string {
+    let streamLabel = vCurInitial;
+    layerSpecs.forEach((spec, idx) => {
+      const nextLbl = `[lyr_${idx}]`;
+      const enable = `:enable='between(t,${spec.relStart.toFixed(3)},${spec.relEnd.toFixed(3)})'`;
+      if (spec.kind === 'sticker') {
+        if (spec.isFullFrameSequence) {
+          graphParts.push(
+            `${streamLabel}[${spec.inputIdx}:v]overlay=0:0${enable}:shortest=0${nextLbl}`
+          );
+        } else {
+          const stkPad = `[stk_p_${idx}]`;
+          if (spec.isPreRasterizedSequence) {
+            graphParts.push(`[${spec.inputIdx}:v]format=rgba${stkPad}`);
+          } else {
+            const rotRad = ((spec.rotationDeg * Math.PI) / 180).toFixed(4);
+            const rotStep =
+              spec.rotationDeg !== 0
+                ? `,rotate=${rotRad}:c=none:ow='rotw(${rotRad})':oh='roth(${rotRad})'`
+                : '';
+            graphParts.push(
+              `[${spec.inputIdx}:v]fps=${fps},scale=${spec.pxW}:${spec.pxH}:flags=lanczos,format=rgba${rotStep}${stkPad}`
+            );
+          }
+          graphParts.push(
+            `${streamLabel}${stkPad}overlay=x='${spec.cx}-overlay_w/2':y='${spec.cy}-overlay_h/2'${enable}:shortest=1${nextLbl}`
+          );
+        }
+      } else if (spec.isSequence) {
+        graphParts.push(`${streamLabel}[${spec.inputIdx}:v]overlay=0:0${enable}:shortest=0${nextLbl}`);
+      } else {
+        graphParts.push(
+          `${streamLabel}[${spec.inputIdx}:v]overlay=0:0:eof_action=repeat${enable}${nextLbl}`
+        );
+      }
+      streamLabel = nextLbl;
+    });
+    return streamLabel;
   }
 
   private throwIfAborted(signal?: AbortSignal): void {

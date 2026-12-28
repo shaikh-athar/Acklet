@@ -25,8 +25,8 @@ import type {
   ResizePreset,
   RotationAngle,
   ScopedCropConfig,
-  SpeedMode,
   VideoAnnotation,
+  VideoEditorPanelId,
   VideoFormat,
 } from '../lib/presets';
 import type {
@@ -37,12 +37,11 @@ import type {
 } from '../services/video-trimmer-state.service';
 import { VIDEO_TRIMMER_CONTENT } from '../config/video-trimmer.content';
 
-const SPEED_MODE_OPTIONS: readonly { value: SpeedMode; label: string }[] = [
+const SPEED_MODE_OPTIONS: readonly { value: 0.5 | 1 | 1.5 | 2; label: string }[] = [
   { value: 0.5, label: '0.5×' },
   { value: 1, label: '1×' },
   { value: 1.5, label: '1.5×' },
   { value: 2, label: '2×' },
-  { value: 'ramp', label: 'Ramp' },
 ];
 const RESIZE_OPTIONS: readonly { value: ResizePreset; label: string }[] = [
   { value: 'original', label: 'Original' },
@@ -97,906 +96,1051 @@ const ANNOTATION_TOOL_OPTIONS: readonly { value: AnnotationTool; label: string; 
   imports: [TsIconComponent, TsTooltipDirective, HlmButtonImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="vt-editor-settings">
-      <!-- 1. Undo / Redo icon buttons -->
-      <div class="vt-undo-bar">
-        <span class="vt-section-title">{{ copy.undoBtn }} / {{ copy.redoBtn }}</span>
-        <div class="vt-undo-group">
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="icon-sm"
-            [disabled]="disabled() || !canUndo()"
-            [attr.aria-label]="copy.undoBtn"
-            [tsTooltip]="copy.undoBtn + ' (Ctrl/Cmd+Z)'"
-            (click)="undoRequested.emit()"
-          >
-            <ts-icon name="undo" [size]="14" />
-          </button>
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="icon-sm"
-            [disabled]="disabled() || !canRedo()"
-            [attr.aria-label]="copy.redoBtn"
-            [tsTooltip]="copy.redoBtn + ' (Ctrl/Cmd+Shift+Z)'"
-            (click)="redoRequested.emit()"
-          >
-            <ts-icon name="redo" [size]="14" />
-          </button>
-        </div>
-      </div>
-
-      <!-- 2. Annotate frame (collapsible, moved to top + subtle gray highlight) -->
-      <section class="vt-section vt-annotate-section" [attr.aria-label]="copy.annotateLabel">
-        <div class="vt-section-head vt-annotate-head">
-          <button
-            type="button"
-            class="vt-annotate-toggle"
-            [attr.aria-expanded]="annotateExpanded()"
-            (click)="annotateToggleRequested.emit()"
-          >
-            <ts-icon
-              [name]="annotateExpanded() ? 'chevron-up' : 'chevron-down'"
-              [size]="14"
-              class="vt-collapse-chevron"
-            />
-            <span class="vt-section-title">{{ copy.annotateLabel }}</span>
-            @if (badgeCount() > 0) {
+    @if (activePanel(); as panel) {
+      <section class="vt-studio-panel" [attr.aria-label]="panelTitle() + ' controls'">
+        <div class="vt-studio-panel-head">
+          <div class="vt-studio-panel-title-wrap">
+            <h2 class="vt-studio-panel-title">{{ panelTitle() }}</h2>
+            @if (panel === 'annotate' && badgeCount() > 0) {
               <span class="vt-count-badge">{{ badgeCount() }}</span>
             }
-          </button>
-
-          <div #infoWrap class="vt-info-wrap">
-            <button
-              type="button"
-              class="vt-info-btn"
-              [attr.aria-label]="copy.annotateInfoAria"
-              [attr.aria-expanded]="infoDisclosure.open()"
-              (click)="toggleInfoPopover($event)"
-            >
-              <ts-icon name="info" [size]="13" />
-            </button>
-            @if (infoDisclosure.rendered()) {
-              <div
-                class="vt-info-popover"
-                [class.is-closing]="infoDisclosure.closing()"
-                role="dialog"
-                [attr.aria-label]="copy.annotateInfoAria"
-                (click)="$event.stopPropagation()"
-              >
-                <ul class="vt-info-list">
-                  <li>{{ copy.annotateInfoScope }}</li>
-                  <li>{{ copy.annotateInfoRender }}</li>
-                  <li>{{ copy.annotateInfoSession }}</li>
-                </ul>
-              </div>
-            }
           </div>
+          @if (panel === 'annotate') {
+            <div #infoWrap class="vt-info-wrap">
+              <button
+                type="button"
+                class="vt-info-btn"
+                [attr.aria-label]="copy.annotateInfoAria"
+                [attr.aria-expanded]="infoDisclosure.open()"
+                (click)="toggleInfoPopover($event)"
+              >
+                <ts-icon name="info" [size]="13" />
+              </button>
+              @if (infoDisclosure.rendered()) {
+                <div
+                  class="vt-info-popover"
+                  [class.is-closing]="infoDisclosure.closing()"
+                  role="dialog"
+                  [attr.aria-label]="copy.annotateInfoAria"
+                  (click)="$event.stopPropagation()"
+                >
+                  <ul class="vt-info-list">
+                    <li>{{ copy.annotateInfoScope }}</li>
+                    <li>{{ copy.annotateInfoRender }}</li>
+                    <li>{{ copy.annotateInfoSession }}</li>
+                  </ul>
+                </div>
+              }
+            </div>
+          }
         </div>
 
-        @if (annotateExpanded()) {
-          <!-- Scope -->
-          <div class="vt-segmented vt-segmented--3" role="group" [attr.aria-label]="copy.annotateScopeLabel">
-            @for (sc of annotationScopeOptions; track sc.value) {
-              <button
-                type="button"
-                class="vt-segmented-btn"
-                [class.is-active]="annotationState().scope === sc.value"
-                [disabled]="disabled()"
-                [attr.aria-pressed]="annotationState().scope === sc.value"
-                (click)="onScopeChange(sc.value)"
-              >
-                {{ sc.label }}
-              </button>
-            }
-          </div>
+        <div class="vt-panel-body">
+          @switch (panel) {
+            @case ('trim') {
+              <div class="vt-range-inputs">
+                <label class="vt-range-field">
+                  <span>In (s)</span>
+                  <input
+                    type="number"
+                    step="0.05"
+                    min="0"
+                    [max]="trimEnd()"
+                    [disabled]="disabled() || duration() <= 0"
+                    [value]="trimStart().toFixed(2)"
+                    (change)="onTrimStartInput($event)"
+                    class="vt-num-input"
+                  />
+                </label>
+                <label class="vt-range-field">
+                  <span>Out (s)</span>
+                  <input
+                    type="number"
+                    step="0.05"
+                    [min]="trimStart()"
+                    [max]="duration()"
+                    [disabled]="disabled() || duration() <= 0"
+                    [value]="trimEnd().toFixed(2)"
+                    (change)="onTrimEndInput($event)"
+                    class="vt-num-input"
+                  />
+                </label>
+              </div>
 
-          @if (annotationState().scope === 'single-frame') {
-            <p class="vt-hint">{{ copy.annotateFrameTimeLabel }}: {{ formatDur(currentTime()) }}</p>
-          } @else if (annotationState().scope === 'time-range') {
-            <div class="vt-range-inputs">
-              <label class="vt-range-field">
-                <span>{{ copy.annotateRangeStartLabel }} (s)</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  [max]="duration()"
-                  [disabled]="disabled()"
-                  [value]="annotationState().rangeStart.toFixed(1)"
-                  (change)="onRangeStartChange($event)"
-                  class="vt-num-input"
-                />
-              </label>
-              <label class="vt-range-field">
-                <span>{{ copy.annotateRangeEndLabel }} (s)</span>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  [max]="duration()"
-                  [disabled]="disabled()"
-                  [value]="annotationState().rangeEnd.toFixed(1)"
-                  (change)="onRangeEndChange($event)"
-                  class="vt-num-input"
-                />
-              </label>
-            </div>
-          } @else {
-            <p class="vt-hint">{{ copy.scopeWholeClip }} (0:00 – {{ formatDur(duration()) }})</p>
-          }
+              <div class="vt-trim-handles-box">
+                <div class="vt-style-slider">
+                  <div class="vt-style-label-row">
+                    <span class="vt-style-label">Start handle</span>
+                    <span class="vt-val">{{ formatDur(trimStart()) }}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    [max]="duration() || 1"
+                    step="0.02"
+                    [disabled]="disabled() || duration() <= 0"
+                    [value]="trimStart()"
+                    [style.--slider-progress.%]="duration() > 0 ? (trimStart() / duration()) * 100 : 0"
+                    aria-label="Trim start handle"
+                    (input)="onTrimStartInput($event)"
+                    class="vt-slider"
+                  />
+                </div>
+                <div class="vt-style-slider">
+                  <div class="vt-style-label-row">
+                    <span class="vt-style-label">End handle</span>
+                    <span class="vt-val">{{ formatDur(trimEnd()) }}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    [max]="duration() || 1"
+                    step="0.02"
+                    [disabled]="disabled() || duration() <= 0"
+                    [value]="trimEnd()"
+                    [style.--slider-progress.%]="duration() > 0 ? (trimEnd() / duration()) * 100 : 100"
+                    aria-label="Trim end handle"
+                    (input)="onTrimEndInput($event)"
+                    class="vt-slider"
+                  />
+                </div>
+              </div>
 
-          <!-- Tools (including Crop) -->
-          <div class="vt-annotate-tools" role="group" [attr.aria-label]="copy.annotateToolsLabel">
-            @for (t of annotationToolOptions; track t.value) {
-              <button
-                type="button"
-                class="vt-tool-icon-btn"
-                [class.is-active]="annotationState().tool === t.value"
-                [disabled]="disabled()"
-                [tsTooltip]="t.label"
-                [attr.aria-label]="t.label"
-                [attr.aria-pressed]="annotationState().tool === t.value"
-                (click)="toggleAnnotationTool(t.value)"
-              >
-                <ts-icon [name]="t.icon" [size]="14" />
-              </button>
-            }
-          </div>
-
-          @if (annotationState().tool === 'crop' && !pendingCrop()) {
-            <p class="vt-hint">Drag a crop rectangle on the preview, then click Apply.</p>
-          } @else if (activeToolLabel(); as activeLabel) {
-            <p class="vt-hint">
-              {{ annotationState().tool === 'select' ? 'Click any annotation to move or resize; click empty area to deselect' : activeLabel + ' — drag on preview (click icon again to exit)' }}
-            </p>
-          }
-
-          <!-- Manual Crop Preview Confirmation / Applied Crop Bar -->
-          @if (pendingCrop()) {
-            <div class="vt-crop-confirm-bar">
-              <span class="vt-crop-confirm-text">{{ copy.cropPendingHint }}</span>
-              <div class="vt-crop-confirm-btns">
+              <div class="vt-action-grid-3">
                 <button
                   type="button"
                   hlmBtn
-                  variant="default"
-                  size="xs"
-                  [disabled]="disabled()"
-                  (click)="cropApplyRequested.emit()"
+                  variant="outline"
+                  size="sm"
+                  [disabled]="disabled() || duration() <= 0"
+                  (click)="setInToPlayheadRequested.emit()"
                 >
-                  {{ copy.cropApplyBtn }}
+                  Set In (I)
                 </button>
                 <button
                   type="button"
                   hlmBtn
                   variant="outline"
-                  size="xs"
-                  [disabled]="disabled()"
-                  (click)="cropCancelRequested.emit()"
+                  size="sm"
+                  [disabled]="disabled() || duration() <= 0"
+                  (click)="setOutToPlayheadRequested.emit()"
                 >
-                  {{ copy.cropDiscardBtn }}
+                  Set Out (O)
+                </button>
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  [disabled]="disabled() || duration() <= 0"
+                  (click)="fullClipRequested.emit()"
+                >
+                  {{ copy.fullClip }}
                 </button>
               </div>
-            </div>
-          } @else if (appliedCrop(); as ac) {
-            <div class="vt-crop-confirm-bar">
-              <span class="vt-crop-confirm-text">
-                {{ copy.cropAppliedLabel }} ({{ ac.scope === 'whole-clip' ? 'Whole clip' : ac.scope === 'single-frame' ? '@ ' + formatDur(ac.startTime) : formatDur(ac.startTime) + '–' + formatDur(ac.endTime) }})
-              </span>
-              <button
-                type="button"
-                hlmBtn
-                variant="outline"
-                size="xs"
-                [disabled]="disabled()"
-                (click)="cropResetRequested.emit()"
-              >
-                {{ copy.resetCropBtn }}
-              </button>
-            </div>
-          }
-
-          <!-- Style controls: colour, stroke width (1-12 px), opacity -->
-          <div class="vt-style-grid">
-            <label class="vt-style-color">
-              <span class="vt-style-label">{{ copy.annotateColorLabel }}</span>
-              <input
-                type="color"
-                [disabled]="disabled()"
-                [value]="annotationState().color"
-                (input)="onColorInput($event)"
-                class="vt-color-input"
-              />
-            </label>
-            <label class="vt-style-slider">
-              <div class="vt-style-label-row">
-                <span class="vt-style-label">{{ copy.annotateStrokeLabel }}</span>
-                <span class="vt-val">{{ annotationState().strokeWidth }} px</span>
-              </div>
-              <input
-                type="range"
-                min="1"
-                max="12"
-                step="1"
-                [disabled]="disabled()"
-                [value]="annotationState().strokeWidth"
-                [style.--slider-progress.%]="((annotationState().strokeWidth - 1) / 11) * 100"
-                (input)="onStrokeInput($event)"
-                class="vt-slider"
-              />
-            </label>
-            <label class="vt-style-slider">
-              <div class="vt-style-label-row">
-                <span class="vt-style-label">{{ copy.annotateOpacityLabel }}</span>
-                <span class="vt-val">{{ opacityPct() }}%</span>
-              </div>
-              <input
-                type="range"
-                min="0.1"
-                max="1"
-                step="0.05"
-                [disabled]="disabled()"
-                [value]="annotationState().opacity"
-                [style.--slider-progress.%]="opacityPct()"
-                (input)="onOpacityInput($event)"
-                class="vt-slider"
-              />
-            </label>
-          </div>
-
-          <!-- Annotation list -->
-          @if (annotations().length > 0) {
-            <div class="vt-ann-list">
-              @for (ann of annotations(); track ann.id) {
-                <div
-                  class="vt-ann-item"
-                  [class.is-selected]="selectedAnnotationId() === ann.id"
-                  role="button"
-                  tabindex="0"
-                  (click)="annotationSelect.emit(ann.id)"
-                  (keydown.enter)="annotationSelect.emit(ann.id)"
-                >
-                  <span
-                    class="vt-ann-swatch"
-                    [style.background]="ann.color"
-                    aria-hidden="true"
-                  ></span>
-                  <span class="vt-ann-meta">
-                    <strong>{{ toolTitle(ann.type) }}</strong>
-                    <span>{{ scopeShort(ann) }}</span>
-                  </span>
-                  <button
-                    type="button"
-                    class="vt-mini-icon-btn"
-                    [disabled]="disabled()"
-                    [attr.aria-label]="copy.annotateDeleteAria"
-                    (click)="$event.stopPropagation(); annotationRemove.emit(ann.id)"
-                  >
-                    <ts-icon name="trash-2" [size]="12" />
-                  </button>
-                </div>
-              }
-              <button
-                type="button"
-                hlmBtn
-                variant="outline"
-                size="xs"
-                class="vt-full-btn"
-                [disabled]="disabled()"
-                (click)="annotationsClearAll.emit()"
-              >
-                {{ copy.annotateClearAllBtn }}
-              </button>
-            </div>
-          }
-        }
-      </section>
-
-      <!-- 3. Audio (original volume + mute + Attach custom audio with Mix/Replace, Loop/Once & Start offset) -->
-      <section class="vt-section" [attr.aria-label]="copy.volumeLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.volumeLabel }}</h2>
-          <div class="vt-audio-head-right">
-            <span class="vt-val">
-              {{ config().mute || (customAudio()?.mode === 'replace') ? 0 : config().volumePercent }}%
-            </span>
-            <input
-              #customAudioInput
-              type="file"
-              accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/*"
-              hidden
-              (change)="onCustomAudioPicked($event)"
-            />
-            @if (!customAudio()) {
-              <button
-                type="button"
-                hlmBtn
-                variant="outline"
-                size="xs"
-                [disabled]="disabled()"
-                (click)="customAudioInput.click()"
-              >
-                <ts-icon name="music" [size]="12" />
-                <span>{{ copy.customAudioAddBtn }}</span>
-              </button>
             }
-          </div>
-        </div>
 
-        @if (!customAudio() || customAudio()!.mode === 'mix') {
-          <input
-            id="vt-volume-slider"
-            type="range"
-            min="0"
-            max="200"
-            step="5"
-            [disabled]="disabled() || config().mute"
-            [value]="config().volumePercent"
-            [style.--slider-progress.%]="volumePct()"
-            [attr.aria-label]="copy.volumeSliderLabel"
-            (input)="onVolumeInput($event)"
-            class="vt-slider"
-          />
-          <div class="vt-effect-row">
-            <label for="vt-audio-mute-switch" class="vt-effect-title">{{ copy.muteControlLabel }}</label>
-            <button
-              id="vt-audio-mute-switch"
-              type="button"
-              role="switch"
-              class="ts-toggle-switch"
-              [class.is-checked]="config().mute"
-              [disabled]="disabled()"
-              [attr.aria-checked]="config().mute"
-              (click)="configChange.emit({ mute: !config().mute })"
-            >
-              <span class="ts-toggle-thumb"></span>
-            </button>
-          </div>
-        } @else {
-          <p class="vt-hint">{{ copy.customAudioReplace }} is active — original video audio is muted on preview &amp; export.</p>
-        }
-
-        @if (!customAudio()) {
-          <p class="vt-hint">{{ copy.customAudioHint }}</p>
-        } @else {
-          @if (customAudio(); as ca) {
-            <div class="vt-custom-audio-card">
-              <div class="vt-ca-header">
-                <div class="vt-ca-meta">
-                  <ts-icon name="music" [size]="13" />
-                  <span class="vt-ca-name">{{ ca.name }}</span>
-                  <span class="vt-ca-dur">{{ formatDur(ca.duration) }}</span>
-                </div>
-                <button
-                  type="button"
-                  class="vt-mini-icon-btn"
-                  [disabled]="disabled()"
-                  [tsTooltip]="copy.customAudioRemoveAria"
-                  [attr.aria-label]="copy.customAudioRemoveAria"
-                  (click)="customAudioRemove.emit()"
-                >
-                  <ts-icon name="x" [size]="12" />
-                </button>
-              </div>
-
-              <!-- Behavior: Replace original vs Mix with original -->
-              <div class="vt-segmented vt-segmented--2" role="group" aria-label="Custom audio behavior">
-                <button
-                  type="button"
-                  class="vt-segmented-btn"
-                  [class.is-active]="ca.mode === 'replace'"
-                  [disabled]="disabled()"
-                  (click)="customAudioChange.emit({ mode: 'replace' })"
-                >
-                  {{ copy.customAudioReplace }}
-                </button>
-                <button
-                  type="button"
-                  class="vt-segmented-btn"
-                  [class.is-active]="ca.mode === 'mix'"
-                  [disabled]="disabled() || hasAudio() === false"
-                  (click)="customAudioChange.emit({ mode: 'mix' })"
-                >
-                  {{ copy.customAudioMix }}
-                </button>
-              </div>
-
-              <!-- Custom audio volume -->
-              <div class="vt-style-slider">
-                <div class="vt-style-label-row">
-                  <span class="vt-style-label">{{ copy.customAudioVolumeLabel }}</span>
-                  <span class="vt-val">{{ ca.volumePercent }}%</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="200"
-                  step="5"
-                  [disabled]="disabled()"
-                  [value]="ca.volumePercent"
-                  [style.--slider-progress.%]="(ca.volumePercent / 200) * 100"
-                  (input)="onCustomAudioVolumeInput($event)"
-                  class="vt-slider"
-                />
-              </div>
-
-              <!-- Length mismatch behavior: Stop once vs Loop -->
-              <div class="vt-ca-row">
-                <span class="vt-style-label">{{ copy.customAudioShortLabel }}</span>
-                <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.customAudioShortLabel">
+            @case ('speed') {
+              <div class="vt-segmented vt-segmented--4" role="group" [attr.aria-label]="copy.speedLabel">
+                @for (spd of speedOptions; track spd.label) {
                   <button
                     type="button"
                     class="vt-segmented-btn"
-                    [class.is-active]="!ca.loop"
+                    [class.is-active]="config().speedPreset === spd.value"
                     [disabled]="disabled()"
-                    (click)="customAudioChange.emit({ loop: false })"
+                    [attr.aria-pressed]="config().speedPreset === spd.value"
+                    (click)="configChange.emit({ speedPreset: spd.value })"
                   >
-                    {{ copy.customAudioStopOnce }}
+                    {{ spd.label }}
                   </button>
+                }
+              </div>
+
+              <div class="vt-effect-item">
+                <div class="vt-effect-row">
+                  <label for="vt-speed-ramp-switch" class="vt-effect-title">Speed ramp (0.5× → 1× → 1.75×)</label>
                   <button
+                    id="vt-speed-ramp-switch"
                     type="button"
-                    class="vt-segmented-btn"
-                    [class.is-active]="ca.loop"
+                    role="switch"
+                    class="ts-toggle-switch"
+                    [class.is-checked]="config().speedPreset === 'ramp'"
                     [disabled]="disabled()"
-                    (click)="customAudioChange.emit({ loop: true })"
+                    [attr.aria-checked]="config().speedPreset === 'ramp'"
+                    (click)="configChange.emit({ speedPreset: config().speedPreset === 'ramp' ? 1 : 'ramp' })"
                   >
-                    {{ copy.customAudioLoop }}
+                    <span class="ts-toggle-thumb"></span>
                   </button>
                 </div>
               </div>
+            }
 
-              <!-- Start offset + At playhead -->
-              <div class="vt-ca-offset-row">
-                <label class="vt-range-field vt-ca-offset-field">
-                  <span>{{ copy.customAudioOffsetLabel }}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    [max]="selectedDuration()"
-                    step="0.1"
-                    [disabled]="disabled()"
-                    [value]="ca.startOffsetSec.toFixed(1)"
-                    (change)="onCustomAudioOffsetChange($event)"
-                    class="vt-num-input"
-                  />
-                </label>
-                <div class="vt-ca-offset-btns">
+            @case ('crop') {
+              <div class="vt-section-head">
+                <span class="vt-style-label">Aspect preset</span>
+                <button
+                  type="button"
+                  class="vt-inline-reset-btn"
+                  [disabled]="disabled() || (!hasAnyCrop())"
+                  (click)="cropResetRequested.emit()"
+                >
+                  {{ copy.resetCropBtn }}
+                </button>
+              </div>
+
+              <div class="vt-segmented vt-segmented--5" role="group" [attr.aria-label]="copy.cropLabel">
+                @for (opt of cropOptions; track opt.value) {
                   <button
                     type="button"
-                    hlmBtn
-                    variant="outline"
-                    size="xs"
+                    class="vt-segmented-btn"
+                    [class.is-active]="isCropChipActive(opt.value)"
                     [disabled]="disabled()"
-                    (click)="customAudioOffsetToPlayhead.emit()"
+                    [attr.aria-pressed]="isCropChipActive(opt.value)"
+                    (click)="onSelectAspectChip(opt.value)"
                   >
-                    {{ copy.customAudioAtPlayheadBtn }}
+                    {{ opt.label }}
                   </button>
-                  @if (ca.startOffsetSec > 0) {
+                }
+              </div>
+
+              <div class="vt-segmented vt-segmented--2" role="group" aria-label="Aspect framing mode">
+                @for (m of aspectModeOptions; track m.value) {
+                  <button
+                    type="button"
+                    class="vt-segmented-btn"
+                    [class.is-active]="config().aspectMode === m.value"
+                    [disabled]="disabled()"
+                    [attr.aria-pressed]="config().aspectMode === m.value"
+                    (click)="configChange.emit({ aspectMode: m.value })"
+                  >
+                    {{ m.label }}
+                  </button>
+                }
+              </div>
+
+              @if (pendingCrop()) {
+                <div class="vt-crop-confirm-bar">
+                  <span class="vt-crop-confirm-text">{{ copy.cropPendingHint }}</span>
+                  <div class="vt-crop-confirm-btns">
                     <button
                       type="button"
                       hlmBtn
-                      variant="ghost"
+                      variant="default"
                       size="xs"
                       [disabled]="disabled()"
-                      (click)="customAudioChange.emit({ startOffsetSec: 0 })"
+                      (click)="cropApplyRequested.emit()"
                     >
-                      {{ copy.customAudioResetOffsetBtn }}
+                      {{ copy.cropApplyBtn }}
+                    </button>
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="outline"
+                      size="xs"
+                      [disabled]="disabled()"
+                      (click)="cropCancelRequested.emit()"
+                    >
+                      {{ copy.cropDiscardBtn }}
+                    </button>
+                  </div>
+                </div>
+              } @else if (appliedCrop(); as ac) {
+                <div class="vt-crop-confirm-bar">
+                  <span class="vt-crop-confirm-text">
+                    {{ copy.cropAppliedLabel }} ({{ ac.scope === 'whole-clip' ? 'Whole clip' : ac.scope === 'single-frame' ? '@ ' + formatDur(ac.startTime) : formatDur(ac.startTime) + '–' + formatDur(ac.endTime) }})
+                  </span>
+                </div>
+              } @else {
+                <p class="vt-hint">Pick an aspect or drag a crop rectangle on the preview, then click Apply.</p>
+              }
+            }
+
+            @case ('resize') {
+              <div class="vt-segmented vt-segmented--4" role="group" [attr.aria-label]="copy.resizeLabel">
+                @for (r of resizeOptions; track r.value) {
+                  <button
+                    type="button"
+                    class="vt-segmented-btn"
+                    [class.is-active]="config().resize === r.value"
+                    [disabled]="disabled()"
+                    [attr.aria-pressed]="config().resize === r.value"
+                    (click)="configChange.emit({ resize: r.value })"
+                  >
+                    {{ r.label }}
+                  </button>
+                }
+              </div>
+            }
+
+            @case ('rotate') {
+              <div class="vt-section-head">
+                <span class="vt-style-label">Orientation</span>
+                @if (config().rotate !== 0) {
+                  <span class="vt-val">{{ config().rotate }}°</span>
+                }
+              </div>
+              <div class="vt-action-grid-3">
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  class="vt-transform-btn"
+                  [class.is-active]="config().rotate !== 0"
+                  [disabled]="disabled()"
+                  (click)="cycleRotate()"
+                >
+                  <ts-icon name="rotate-cw" [size]="14" />
+                  <span>90°</span>
+                </button>
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  class="vt-transform-btn"
+                  [class.is-active]="config().flipH"
+                  [disabled]="disabled()"
+                  [attr.aria-pressed]="config().flipH"
+                  (click)="configChange.emit({ flipH: !config().flipH })"
+                >
+                  <ts-icon name="flip-horizontal" [size]="14" />
+                  <span>{{ copy.flipHLabel }}</span>
+                </button>
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  class="vt-transform-btn"
+                  [class.is-active]="config().flipV"
+                  [disabled]="disabled()"
+                  [attr.aria-pressed]="config().flipV"
+                  (click)="configChange.emit({ flipV: !config().flipV })"
+                >
+                  <ts-icon name="flip-vertical" [size]="14" />
+                  <span>{{ copy.flipVLabel }}</span>
+                </button>
+              </div>
+            }
+
+            @case ('audio') {
+              <div class="vt-section-head">
+                <span class="vt-style-label">{{ copy.volumeSliderLabel }}</span>
+                <div class="vt-audio-head-right">
+                  <span class="vt-val">
+                    {{ config().mute || (customAudio()?.mode === 'replace') ? 0 : config().volumePercent }}%
+                  </span>
+                  <input
+                    #customAudioInput
+                    type="file"
+                    accept=".mp3,.wav,.m4a,.aac,.ogg,.flac,audio/*"
+                    hidden
+                    (change)="onCustomAudioPicked($event)"
+                  />
+                  @if (!customAudio()) {
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="outline"
+                      size="xs"
+                      [disabled]="disabled()"
+                      (click)="customAudioInput.click()"
+                    >
+                      <ts-icon name="music" [size]="12" />
+                      <span>{{ copy.customAudioAddBtn }}</span>
                     </button>
                   }
                 </div>
               </div>
 
-              <!-- Fade custom audio -->
+              @if (!customAudio() || customAudio()!.mode === 'mix') {
+                <input
+                  id="vt-volume-slider"
+                  type="range"
+                  min="0"
+                  max="200"
+                  step="5"
+                  [disabled]="disabled() || config().mute"
+                  [value]="config().volumePercent"
+                  [style.--slider-progress.%]="volumePct()"
+                  [attr.aria-label]="copy.volumeSliderLabel"
+                  (input)="onVolumeInput($event)"
+                  class="vt-slider"
+                />
+                <div class="vt-effect-row">
+                  <label for="vt-audio-mute-switch" class="vt-effect-title">{{ copy.muteControlLabel }}</label>
+                  <button
+                    id="vt-audio-mute-switch"
+                    type="button"
+                    role="switch"
+                    class="ts-toggle-switch"
+                    [class.is-checked]="config().mute"
+                    [disabled]="disabled()"
+                    [attr.aria-checked]="config().mute"
+                    (click)="configChange.emit({ mute: !config().mute })"
+                  >
+                    <span class="ts-toggle-thumb"></span>
+                  </button>
+                </div>
+              } @else {
+                <p class="vt-hint">{{ copy.customAudioReplace }} is active — original audio is muted.</p>
+              }
+
+              <div class="vt-sub-section">
+                <span class="vt-section-title">{{ copy.extractAudioLabel }}</span>
+                @if (hasAudio() === false) {
+                  <p class="vt-silent-note" role="status">{{ copy.silentAudioNote }}</p>
+                } @else {
+                  <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.extractAudioLabel">
+                    @for (fmt of audioFormatOptions; track fmt.value) {
+                      <button
+                        type="button"
+                        class="vt-segmented-btn"
+                        [class.is-active]="config().format === fmt.value && !config().batchExport"
+                        [disabled]="disabled()"
+                        [attr.aria-pressed]="config().format === fmt.value && !config().batchExport"
+                        (click)="configChange.emit({ format: fmt.value, batchExport: false })"
+                      >
+                        {{ fmt.label }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="vt-sub-section">
+                <div class="vt-effect-row">
+                  <label for="vt-effects-fade-switch" class="vt-effect-title">{{ copy.fadeLabel }}</label>
+                  <button
+                    id="vt-effects-fade-switch"
+                    type="button"
+                    role="switch"
+                    class="ts-toggle-switch"
+                    [class.is-checked]="config().fade"
+                    [disabled]="disabled()"
+                    [attr.aria-checked]="config().fade"
+                    (click)="configChange.emit({ fade: !config().fade })"
+                  >
+                    <span class="ts-toggle-thumb"></span>
+                  </button>
+                </div>
+              </div>
+
+              @if (customAudio(); as ca) {
+                <div class="vt-custom-audio-card">
+                  <div class="vt-ca-header">
+                    <div class="vt-ca-meta">
+                      <ts-icon name="music" [size]="13" />
+                      <span class="vt-ca-name">{{ ca.name }}</span>
+                      <span class="vt-ca-dur">{{ formatDur(ca.duration) }}</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="vt-mini-icon-btn"
+                      [disabled]="disabled()"
+                      [tsTooltip]="copy.customAudioRemoveAria"
+                      [attr.aria-label]="copy.customAudioRemoveAria"
+                      (click)="customAudioRemove.emit()"
+                    >
+                      <ts-icon name="x" [size]="12" />
+                    </button>
+                  </div>
+
+                  <div class="vt-segmented vt-segmented--2" role="group" aria-label="Custom audio behavior">
+                    <button
+                      type="button"
+                      class="vt-segmented-btn"
+                      [class.is-active]="ca.mode === 'replace'"
+                      [disabled]="disabled()"
+                      (click)="customAudioChange.emit({ mode: 'replace' })"
+                    >
+                      {{ copy.customAudioReplace }}
+                    </button>
+                    <button
+                      type="button"
+                      class="vt-segmented-btn"
+                      [class.is-active]="ca.mode === 'mix'"
+                      [disabled]="disabled() || hasAudio() === false"
+                      (click)="customAudioChange.emit({ mode: 'mix' })"
+                    >
+                      {{ copy.customAudioMix }}
+                    </button>
+                  </div>
+
+                  <div class="vt-style-slider">
+                    <div class="vt-style-label-row">
+                      <span class="vt-style-label">{{ copy.customAudioVolumeLabel }}</span>
+                      <span class="vt-val">{{ ca.volumePercent }}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="200"
+                      step="5"
+                      [disabled]="disabled()"
+                      [value]="ca.volumePercent"
+                      [style.--slider-progress.%]="(ca.volumePercent / 200) * 100"
+                      (input)="onCustomAudioVolumeInput($event)"
+                      class="vt-slider"
+                    />
+                  </div>
+
+                  <div class="vt-ca-row">
+                    <span class="vt-style-label">{{ copy.customAudioShortLabel }}</span>
+                    <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.customAudioShortLabel">
+                      <button
+                        type="button"
+                        class="vt-segmented-btn"
+                        [class.is-active]="!ca.loop"
+                        [disabled]="disabled()"
+                        (click)="customAudioChange.emit({ loop: false })"
+                      >
+                        {{ copy.customAudioStopOnce }}
+                      </button>
+                      <button
+                        type="button"
+                        class="vt-segmented-btn"
+                        [class.is-active]="ca.loop"
+                        [disabled]="disabled()"
+                        (click)="customAudioChange.emit({ loop: true })"
+                      >
+                        {{ copy.customAudioLoop }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="vt-ca-offset-row">
+                    <label class="vt-range-field vt-ca-offset-field">
+                      <span>{{ copy.customAudioOffsetLabel }}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [max]="selectedDuration()"
+                        step="0.1"
+                        [disabled]="disabled()"
+                        [value]="ca.startOffsetSec.toFixed(1)"
+                        (change)="onCustomAudioOffsetChange($event)"
+                        class="vt-num-input"
+                      />
+                    </label>
+                    <div class="vt-ca-offset-btns">
+                      <button
+                        type="button"
+                        hlmBtn
+                        variant="outline"
+                        size="xs"
+                        [disabled]="disabled()"
+                        (click)="customAudioOffsetToPlayhead.emit()"
+                      >
+                        {{ copy.customAudioAtPlayheadBtn }}
+                      </button>
+                      @if (ca.startOffsetSec > 0) {
+                        <button
+                          type="button"
+                          hlmBtn
+                          variant="ghost"
+                          size="xs"
+                          [disabled]="disabled()"
+                          (click)="customAudioChange.emit({ startOffsetSec: 0 })"
+                        >
+                          {{ copy.customAudioResetOffsetBtn }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="vt-effect-row">
+                    <label for="vt-ca-fade-switch" class="vt-effect-title">{{ copy.customAudioFadeLabel }}</label>
+                    <button
+                      id="vt-ca-fade-switch"
+                      type="button"
+                      role="switch"
+                      class="ts-toggle-switch"
+                      [class.is-checked]="ca.applyFade"
+                      [disabled]="disabled()"
+                      [attr.aria-checked]="ca.applyFade"
+                      (click)="customAudioChange.emit({ applyFade: !ca.applyFade })"
+                    >
+                      <span class="ts-toggle-thumb"></span>
+                    </button>
+                  </div>
+                </div>
+              }
+            }
+
+            @case ('format') {
+              <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.formatLabel">
+                @for (fmt of videoFormatOptions; track fmt.value) {
+                  <button
+                    type="button"
+                    class="vt-segmented-btn"
+                    [class.is-active]="config().format === fmt.value && !config().batchExport"
+                    [disabled]="disabled()"
+                    [attr.aria-pressed]="config().format === fmt.value && !config().batchExport"
+                    (click)="configChange.emit({ format: fmt.value, batchExport: false })"
+                  >
+                    {{ fmt.label }}
+                  </button>
+                }
+              </div>
               <div class="vt-effect-row">
-                <label for="vt-ca-fade-switch" class="vt-effect-title">{{ copy.customAudioFadeLabel }}</label>
+                <label for="vt-batch-export-switch" class="vt-effect-title">{{ copy.batchExportLabel }}</label>
                 <button
-                  id="vt-ca-fade-switch"
+                  id="vt-batch-export-switch"
                   type="button"
                   role="switch"
                   class="ts-toggle-switch"
-                  [class.is-checked]="ca.applyFade"
+                  [class.is-checked]="config().batchExport"
                   [disabled]="disabled()"
-                  [attr.aria-checked]="ca.applyFade"
-                  (click)="customAudioChange.emit({ applyFade: !ca.applyFade })"
+                  [attr.aria-checked]="config().batchExport"
+                  (click)="configChange.emit({ batchExport: !config().batchExport })"
                 >
                   <span class="ts-toggle-thumb"></span>
                 </button>
               </div>
-              <p class="vt-hint">{{ copy.customAudioLengthNote }}</p>
-            </div>
-          }
-        }
-      </section>
-
-      <!-- 4. Playback speed (including Ramp preset) -->
-      <section class="vt-section" [attr.aria-label]="copy.speedLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.speedLabel }}</h2>
-        </div>
-        <div class="vt-segmented vt-segmented--5" role="group" [attr.aria-label]="copy.speedLabel">
-          @for (spd of speedOptions; track spd.label) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().speedPreset === spd.value"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="config().speedPreset === spd.value"
-              (click)="configChange.emit({ speedPreset: spd.value })"
-            >
-              {{ spd.label }}
-            </button>
-          }
-        </div>
-      </section>
-
-      <!-- 5. Output + Batch export toggle -->
-      <section class="vt-section" [attr.aria-label]="copy.formatLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.formatLabel }}</h2>
-        </div>
-        <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.formatLabel">
-          @for (fmt of videoFormatOptions; track fmt.value) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().format === fmt.value && !config().batchExport"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="config().format === fmt.value && !config().batchExport"
-              (click)="configChange.emit({ format: fmt.value, batchExport: false })"
-            >
-              {{ fmt.label }}
-            </button>
-          }
-        </div>
-        <div class="vt-effect-row">
-          <label for="vt-batch-export-switch" class="vt-effect-title">{{ copy.batchExportLabel }}</label>
-          <button
-            id="vt-batch-export-switch"
-            type="button"
-            role="switch"
-            class="ts-toggle-switch"
-            [class.is-checked]="config().batchExport"
-            [disabled]="disabled()"
-            [attr.aria-checked]="config().batchExport"
-            (click)="configChange.emit({ batchExport: !config().batchExport })"
-          >
-            <span class="ts-toggle-thumb"></span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 6. Extract audio -->
-      <section class="vt-section" [attr.aria-label]="copy.extractAudioLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.extractAudioLabel }}</h2>
-        </div>
-        @if (hasAudio() === false) {
-          <p class="vt-silent-note" role="status">{{ copy.silentAudioNote }}</p>
-        } @else {
-          <div class="vt-segmented vt-segmented--2" role="group" [attr.aria-label]="copy.extractAudioLabel">
-            @for (fmt of audioFormatOptions; track fmt.value) {
-              <button
-                type="button"
-                class="vt-segmented-btn"
-                [class.is-active]="config().format === fmt.value && !config().batchExport"
-                [disabled]="disabled()"
-                [attr.aria-pressed]="config().format === fmt.value && !config().batchExport"
-                (click)="configChange.emit({ format: fmt.value, batchExport: false })"
-              >
-                {{ fmt.label }}
-              </button>
             }
-          </div>
-        }
-      </section>
 
-      <!-- 7. Merge clips -->
-      <section class="vt-section" [attr.aria-label]="copy.mergeSectionLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.mergeSectionLabel }}</h2>
-          <input
-            #mergeInput
-            type="file"
-            multiple
-            accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
-            hidden
-            (change)="onMergeFilesPicked($event)"
-          />
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="xs"
-            [disabled]="disabled() || mergeClips().length >= 5"
-            (click)="mergeInput.click()"
-          >
-            <ts-icon name="plus" [size]="12" />
-            <span>{{ copy.mergeAddBtn }}</span>
-          </button>
-        </div>
+            @case ('annotate') {
+              <div class="vt-section vt-annotate-section" [attr.aria-label]="copy.annotateLabel">
+                @if (showLongClipWarning()) {
+                  <div class="vt-long-clip-warning" role="status">
+                    <ts-icon name="circle-alert" [size]="14" />
+                    <span>Long clips take longer to render with annotations.</span>
+                  </div>
+                }
+                  <div class="vt-segmented vt-segmented--3" role="group" [attr.aria-label]="copy.annotateScopeLabel">
+                    @for (sc of annotationScopeOptions; track sc.value) {
+                      <button
+                        type="button"
+                        class="vt-segmented-btn"
+                        [class.is-active]="annotationState().scope === sc.value"
+                        [disabled]="disabled()"
+                        [attr.aria-pressed]="annotationState().scope === sc.value"
+                        (click)="onScopeChange(sc.value)"
+                      >
+                        {{ sc.label }}
+                      </button>
+                    }
+                  </div>
 
-        @if (mergeClips().length === 0) {
-          <p class="vt-hint">{{ copy.mergeEmptyHint }}</p>
-        } @else {
-          <div class="vt-merge-list">
-            @for (clip of mergeClips(); track clip.id; let idx = $index) {
-              <div
-                class="vt-merge-item"
-                draggable="true"
-                (dragstart)="onDragStart(idx)"
-                (dragover)="$event.preventDefault()"
-                (drop)="onDropItem(idx)"
-              >
-                <span class="vt-merge-idx">{{ idx + 1 }}.</span>
-                <span class="vt-merge-name">{{ clip.name }}</span>
-                <span class="vt-merge-meta">
-                  {{ clip.width > 0 ? clip.width + '×' + clip.height : '' }} · {{ formatDur(clip.duration) }}
-                </span>
-                <div class="vt-merge-btns">
-                  <button
-                    type="button"
-                    class="vt-mini-icon-btn"
-                    [disabled]="idx === 0 || disabled()"
-                    aria-label="Move clip up"
-                    (click)="mergeReorder.emit({ from: idx, to: idx - 1 })"
-                  >
-                    <ts-icon name="chevron-up" [size]="12" />
-                  </button>
-                  <button
-                    type="button"
-                    class="vt-mini-icon-btn"
-                    [disabled]="idx === mergeClips().length - 1 || disabled()"
-                    aria-label="Move clip down"
-                    (click)="mergeReorder.emit({ from: idx, to: idx + 1 })"
-                  >
-                    <ts-icon name="chevron-down" [size]="12" />
-                  </button>
-                  <button
-                    type="button"
-                    class="vt-mini-icon-btn"
-                    [disabled]="disabled()"
-                    aria-label="Remove clip"
-                    (click)="mergeRemove.emit(clip.id)"
-                  >
-                    <ts-icon name="x" [size]="12" />
-                  </button>
-                </div>
+                  @if (annotationState().scope === 'single-frame') {
+                    <p class="vt-hint">{{ copy.annotateFrameTimeLabel }}: {{ formatDur(currentTime()) }}</p>
+                  } @else if (annotationState().scope === 'time-range') {
+                    <div class="vt-range-inputs">
+                      <label class="vt-range-field">
+                        <span>{{ copy.annotateRangeStartLabel }} (s)</span>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          [max]="duration()"
+                          [disabled]="disabled()"
+                          [value]="annotationState().rangeStart.toFixed(1)"
+                          (change)="onRangeStartChange($event)"
+                          class="vt-num-input"
+                        />
+                      </label>
+                      <label class="vt-range-field">
+                        <span>{{ copy.annotateRangeEndLabel }} (s)</span>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          [max]="duration()"
+                          [disabled]="disabled()"
+                          [value]="annotationState().rangeEnd.toFixed(1)"
+                          (change)="onRangeEndChange($event)"
+                          class="vt-num-input"
+                        />
+                      </label>
+                    </div>
+                  } @else {
+                    <p class="vt-hint">{{ copy.scopeWholeClip }} (0:00 – {{ formatDur(duration()) }})</p>
+                  }
+
+                  <div class="vt-annotate-tools" role="group" [attr.aria-label]="copy.annotateToolsLabel">
+                    @for (t of annotationToolOptions; track t.value) {
+                      <button
+                        type="button"
+                        class="vt-tool-icon-btn"
+                        [class.is-active]="annotationState().tool === t.value"
+                        [disabled]="disabled()"
+                        [tsTooltip]="t.label"
+                        [attr.aria-label]="t.label"
+                        [attr.aria-pressed]="annotationState().tool === t.value"
+                        (click)="toggleAnnotationTool(t.value)"
+                      >
+                        <ts-icon [name]="t.icon" [size]="14" />
+                      </button>
+                    }
+                  </div>
+
+                  @if (annotationState().tool === 'crop' && !pendingCrop()) {
+                    <p class="vt-hint">Drag a crop rectangle on the preview, then click Apply.</p>
+                  } @else if (activeToolLabel(); as activeLabel) {
+                    <p class="vt-hint">
+                      {{ annotationState().tool === 'select' ? 'Click any annotation to move or resize; click empty area to deselect' : activeLabel + ' — drag on preview (click icon again to exit)' }}
+                    </p>
+                  }
+
+                  @if (pendingCrop()) {
+                    <div class="vt-crop-confirm-bar">
+                      <span class="vt-crop-confirm-text">{{ copy.cropPendingHint }}</span>
+                      <div class="vt-crop-confirm-btns">
+                        <button
+                          type="button"
+                          hlmBtn
+                          variant="default"
+                          size="xs"
+                          [disabled]="disabled()"
+                          (click)="cropApplyRequested.emit()"
+                        >
+                          {{ copy.cropApplyBtn }}
+                        </button>
+                        <button
+                          type="button"
+                          hlmBtn
+                          variant="outline"
+                          size="xs"
+                          [disabled]="disabled()"
+                          (click)="cropCancelRequested.emit()"
+                        >
+                          {{ copy.cropDiscardBtn }}
+                        </button>
+                      </div>
+                    </div>
+                  } @else if (appliedCrop(); as ac) {
+                    <div class="vt-crop-confirm-bar">
+                      <span class="vt-crop-confirm-text">
+                        {{ copy.cropAppliedLabel }} ({{ ac.scope === 'whole-clip' ? 'Whole clip' : ac.scope === 'single-frame' ? '@ ' + formatDur(ac.startTime) : formatDur(ac.startTime) + '–' + formatDur(ac.endTime) }})
+                      </span>
+                      <button
+                        type="button"
+                        hlmBtn
+                        variant="outline"
+                        size="xs"
+                        [disabled]="disabled()"
+                        (click)="cropResetRequested.emit()"
+                      >
+                        {{ copy.resetCropBtn }}
+                      </button>
+                    </div>
+                  }
+
+                  <div class="vt-style-grid">
+                    <label class="vt-style-color">
+                      <span class="vt-style-label">{{ copy.annotateColorLabel }}</span>
+                      <input
+                        type="color"
+                        [disabled]="disabled()"
+                        [value]="annotationState().color"
+                        (input)="onColorInput($event)"
+                        class="vt-color-input"
+                      />
+                    </label>
+                    <label class="vt-style-slider">
+                      <div class="vt-style-label-row">
+                        <span class="vt-style-label">{{ copy.annotateStrokeLabel }}</span>
+                        <span class="vt-val">{{ annotationState().strokeWidth }} px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="1"
+                        max="12"
+                        step="1"
+                        [disabled]="disabled()"
+                        [value]="annotationState().strokeWidth"
+                        [style.--slider-progress.%]="((annotationState().strokeWidth - 1) / 11) * 100"
+                        (input)="onStrokeInput($event)"
+                        class="vt-slider"
+                      />
+                    </label>
+                    <label class="vt-style-slider">
+                      <div class="vt-style-label-row">
+                        <span class="vt-style-label">{{ copy.annotateOpacityLabel }}</span>
+                        <span class="vt-val">{{ opacityPct() }}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0.1"
+                        max="1"
+                        step="0.05"
+                        [disabled]="disabled()"
+                        [value]="annotationState().opacity"
+                        [style.--slider-progress.%]="opacityPct()"
+                        (input)="onOpacityInput($event)"
+                        class="vt-slider"
+                      />
+                    </label>
+                  </div>
+
+                  @if (annotations().length > 0) {
+                    <div class="vt-ann-list">
+                      @for (ann of annotations(); track ann.id) {
+                        <div
+                          class="vt-ann-item"
+                          [class.is-selected]="selectedAnnotationId() === ann.id"
+                          role="button"
+                          tabindex="0"
+                          (click)="annotationSelect.emit(ann.id)"
+                          (keydown.enter)="annotationSelect.emit(ann.id)"
+                        >
+                          <span
+                            class="vt-ann-swatch"
+                            [style.background]="ann.color"
+                            aria-hidden="true"
+                          ></span>
+                          <span class="vt-ann-meta">
+                            <strong>{{ toolTitle(ann.type) }}</strong>
+                            <span>{{ scopeShort(ann) }}</span>
+                          </span>
+                          <button
+                            type="button"
+                            class="vt-mini-icon-btn"
+                            [disabled]="disabled()"
+                            [attr.aria-label]="copy.annotateDeleteAria"
+                            (click)="$event.stopPropagation(); annotationRemove.emit(ann.id)"
+                          >
+                            <ts-icon name="trash-2" [size]="12" />
+                          </button>
+                        </div>
+                      }
+                      <button
+                        type="button"
+                        hlmBtn
+                        variant="outline"
+                        size="xs"
+                        class="vt-full-btn"
+                        [disabled]="disabled()"
+                        (click)="annotationsClearAll.emit()"
+                      >
+                        {{ copy.annotateClearAllBtn }}
+                      </button>
+                    </div>
+                  }
               </div>
             }
-          </div>
-        }
 
-        <button
-          type="button"
-          hlmBtn
-          variant="secondary"
-          size="sm"
-          class="vt-merge-run-btn"
-          [disabled]="disabled() || mergeClips().length < 2"
-          (click)="mergeRun.emit()"
-        >
-          <ts-icon name="layers" [size]="14" />
-          <span>{{ copy.mergeBtn }} ({{ mergeClips().length }})</span>
-        </button>
-      </section>
+            @case ('merge') {
+              <div class="vt-section-head">
+                <span class="vt-style-label">{{ mergeClips().length }} / 5 clips</span>
+                <input
+                  #mergeInput
+                  type="file"
+                  multiple
+                  accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+                  hidden
+                  (change)="onMergeFilesPicked($event)"
+                />
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="xs"
+                  [disabled]="disabled() || mergeClips().length >= 5"
+                  (click)="mergeInput.click()"
+                >
+                  <ts-icon name="plus" [size]="12" />
+                  <span>{{ copy.mergeAddBtn }}</span>
+                </button>
+              </div>
 
-      <!-- 8. Loudness normalization (loudnorm) -->
-      <section class="vt-section" [attr.aria-label]="copy.loudnessLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.loudnessLabel }}</h2>
-        </div>
-        <div class="vt-segmented vt-segmented--3" role="group" [attr.aria-label]="copy.loudnessLabel">
-          @for (ld of loudnessOptions; track ld.value) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().loudness === ld.value"
-              [disabled]="disabled() || config().mute || hasAudio() === false"
-              [attr.aria-pressed]="config().loudness === ld.value"
-              (click)="configChange.emit({ loudness: ld.value })"
-            >
-              {{ ld.label }}
-            </button>
+              @if (mergeClips().length === 0) {
+                <p class="vt-hint">{{ copy.mergeEmptyHint }}</p>
+              } @else {
+                <div class="vt-merge-list">
+                  @for (clip of mergeClips(); track clip.id; let idx = $index) {
+                    <div
+                      class="vt-merge-item"
+                      draggable="true"
+                      (dragstart)="onDragStart(idx)"
+                      (dragover)="$event.preventDefault()"
+                      (drop)="onDropItem(idx)"
+                    >
+                      <span class="vt-merge-idx">{{ idx + 1 }}.</span>
+                      <span class="vt-merge-name">{{ clip.name }}</span>
+                      <span class="vt-merge-meta">
+                        {{ clip.width > 0 ? clip.width + '×' + clip.height : '' }} · {{ formatDur(clip.duration) }}
+                      </span>
+                      <div class="vt-merge-btns">
+                        <button
+                          type="button"
+                          class="vt-mini-icon-btn"
+                          [disabled]="idx === 0 || disabled()"
+                          aria-label="Move clip up"
+                          (click)="mergeReorder.emit({ from: idx, to: idx - 1 })"
+                        >
+                          <ts-icon name="chevron-up" [size]="12" />
+                        </button>
+                        <button
+                          type="button"
+                          class="vt-mini-icon-btn"
+                          [disabled]="idx === mergeClips().length - 1 || disabled()"
+                          aria-label="Move clip down"
+                          (click)="mergeReorder.emit({ from: idx, to: idx + 1 })"
+                        >
+                          <ts-icon name="chevron-down" [size]="12" />
+                        </button>
+                        <button
+                          type="button"
+                          class="vt-mini-icon-btn"
+                          [disabled]="disabled()"
+                          aria-label="Remove clip"
+                          (click)="mergeRemove.emit(clip.id)"
+                        >
+                          <ts-icon name="x" [size]="12" />
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              <button
+                type="button"
+                hlmBtn
+                variant="secondary"
+                size="sm"
+                class="vt-merge-run-btn"
+                [disabled]="disabled() || mergeClips().length < 2"
+                (click)="mergeRun.emit()"
+              >
+                <ts-icon name="layers" [size]="14" />
+                <span>{{ copy.mergeBtn }} ({{ mergeClips().length }})</span>
+              </button>
+            }
+
+            @case ('loudness') {
+              <div class="vt-segmented vt-segmented--3" role="group" [attr.aria-label]="copy.loudnessLabel">
+                @for (ld of loudnessOptions; track ld.value) {
+                  <button
+                    type="button"
+                    class="vt-segmented-btn"
+                    [class.is-active]="config().loudness === ld.value"
+                    [disabled]="disabled() || config().mute || hasAudio() === false"
+                    [attr.aria-pressed]="config().loudness === ld.value"
+                    (click)="configChange.emit({ loudness: ld.value })"
+                  >
+                    {{ ld.label }}
+                  </button>
+                }
+              </div>
+              @if (hasAudio() === false) {
+                <p class="vt-silent-note" role="status">{{ copy.silentAudioNote }}</p>
+              } @else if (config().mute) {
+                <p class="vt-hint">Unmute audio to enable loudness normalization.</p>
+              }
+            }
           }
         </div>
       </section>
-
-      <!-- 9. Resize -->
-      <section class="vt-section" [attr.aria-label]="copy.resizeLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.resizeLabel }}</h2>
-        </div>
-        <div class="vt-segmented vt-segmented--4" role="group" [attr.aria-label]="copy.resizeLabel">
-          @for (r of resizeOptions; track r.value) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().resize === r.value"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="config().resize === r.value"
-              (click)="configChange.emit({ resize: r.value })"
-            >
-              {{ r.label }}
-            </button>
-          }
-        </div>
-      </section>
-
-      <!-- 10. Rotate & flip -->
-      <section class="vt-section" [attr.aria-label]="copy.rotateFlipLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.rotateFlipLabel }}</h2>
-          @if (config().rotate !== 0) {
-            <span class="vt-val">{{ config().rotate }}°</span>
-          }
-        </div>
-        <div class="vt-action-grid-3">
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="vt-transform-btn"
-            [class.is-active]="config().rotate !== 0"
-            [disabled]="disabled()"
-            (click)="cycleRotate()"
-          >
-            <ts-icon name="rotate-cw" [size]="14" />
-            <span>90°</span>
-          </button>
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="vt-transform-btn"
-            [class.is-active]="config().flipH"
-            [disabled]="disabled()"
-            [attr.aria-pressed]="config().flipH"
-            (click)="configChange.emit({ flipH: !config().flipH })"
-          >
-            <ts-icon name="flip-horizontal" [size]="14" />
-            <span>{{ copy.flipHLabel }}</span>
-          </button>
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="vt-transform-btn"
-            [class.is-active]="config().flipV"
-            [disabled]="disabled()"
-            [attr.aria-pressed]="config().flipV"
-            (click)="configChange.emit({ flipV: !config().flipV })"
-          >
-            <ts-icon name="flip-vertical" [size]="14" />
-            <span>{{ copy.flipVLabel }}</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- 11. Crop & aspect framing -->
-      <section class="vt-section" [attr.aria-label]="copy.cropLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.cropLabel }}</h2>
-          @if (config().crop !== 'original' || config().cropRect) {
-            <button
-              type="button"
-              class="vt-inline-reset-btn"
-              [disabled]="disabled()"
-              (click)="configChange.emit({ crop: 'original', cropRect: null })"
-            >
-              {{ copy.resetCropBtn }}
-            </button>
-          }
-        </div>
-        <div class="vt-segmented vt-segmented--5" role="group" [attr.aria-label]="copy.cropLabel">
-          @for (opt of cropOptions; track opt.value) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().crop === opt.value && !config().cropRect"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="config().crop === opt.value && !config().cropRect"
-              (click)="configChange.emit({ crop: opt.value, cropRect: null })"
-            >
-              {{ opt.label }}
-            </button>
-          }
-        </div>
-        <div class="vt-segmented vt-segmented--2" role="group" aria-label="Aspect framing mode">
-          @for (m of aspectModeOptions; track m.value) {
-            <button
-              type="button"
-              class="vt-segmented-btn"
-              [class.is-active]="config().aspectMode === m.value"
-              [disabled]="disabled()"
-              [attr.aria-pressed]="config().aspectMode === m.value"
-              (click)="configChange.emit({ aspectMode: m.value })"
-            >
-              {{ m.label }}
-            </button>
-          }
-        </div>
-        <p class="vt-hint">Preset aspect ratio or use the Crop tool in Annotate frame.</p>
-      </section>
-
-      <!-- 12. Effects -->
-      <section class="vt-section" [attr.aria-label]="copy.effectsLabel">
-        <div class="vt-section-head">
-          <h2 class="vt-section-title">{{ copy.effectsLabel }}</h2>
-        </div>
-
-        <div class="vt-effect-item">
-          <div class="vt-effect-row">
-            <label for="vt-effects-fade-switch" class="vt-effect-title">{{ copy.fadeLabel }}</label>
-            <button
-              id="vt-effects-fade-switch"
-              type="button"
-              role="switch"
-              class="ts-toggle-switch"
-              [class.is-checked]="config().fade"
-              [disabled]="disabled()"
-              [attr.aria-checked]="config().fade"
-              (click)="configChange.emit({ fade: !config().fade })"
-            >
-              <span class="ts-toggle-thumb"></span>
-            </button>
-          </div>
-          <p class="vt-hint">{{ copy.fadeDesc }}</p>
-        </div>
-      </section>
-    </div>
+    } @else {
+      <div class="vt-panel-empty-hint">
+        <p class="vt-hint">Choose any tool icon on the preview edge to configure settings.</p>
+      </div>
+    }
   `,
   styles: [
     `
-      .vt-editor-settings {
+      :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+      }
+
+      .vt-studio-panel {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         gap: var(--ts-space-12, 12px);
       }
 
-      .vt-undo-bar {
+      .vt-studio-panel-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: var(--ts-space-8, 8px);
       }
 
-      .vt-undo-group {
-        display: inline-flex;
+      .vt-studio-panel-title-wrap {
+        display: flex;
         align-items: center;
-        gap: var(--ts-space-4, 4px);
+        gap: var(--ts-space-8, 8px);
+        min-width: 0;
+      }
+
+      .vt-studio-panel-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .vt-studio-close-btn {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text-2);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .vt-studio-close-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .vt-panel-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ts-space-12, 12px);
+      }
+
+      .vt-panel-empty-hint {
+        display: grid;
+        place-items: center;
+        min-height: 120px;
+        text-align: center;
+        padding: var(--ts-space-16, 16px);
+      }
+
+      .vt-trim-handles-box {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ts-space-8, 8px);
+        padding: var(--ts-space-8, 8px) var(--ts-space-12, 12px);
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface-subtle);
+      }
+
+      .vt-sub-section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ts-space-8, 8px);
+        padding-top: var(--ts-space-8, 8px);
+        border-top: 1px solid var(--border-subtle);
       }
 
       .vt-section {
         display: flex;
         flex-direction: column;
         gap: var(--ts-space-8, 8px);
-        padding-top: var(--ts-space-12, 12px);
-        border-top: 1px solid var(--border-subtle);
       }
 
       .vt-annotate-section {
-        padding: var(--ts-space-12, 12px);
-        border-radius: 12px;
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-surface-subtle, rgba(15, 23, 42, 0.03));
-      }
-
-      :host-context([data-theme='dark']) .vt-annotate-section,
-      [data-theme='dark'] .vt-annotate-section {
-        background: rgba(255, 255, 255, 0.045);
-      }
-
-      .vt-annotate-section .vt-tool-icon-btn,
-      .vt-annotate-section .vt-ann-item,
-      .vt-annotate-section .vt-num-input {
-        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: var(--ts-space-8, 8px);
       }
 
       .vt-section-head {
@@ -1677,15 +1821,34 @@ const ANNOTATION_TOOL_OPTIONS: readonly { value: AnnotationTool; label: string; 
         gap: 4px;
         flex-shrink: 0;
       }
+
+      .vt-trim-anim-section {
+        padding-top: 8px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .vt-long-clip-warning {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border-strong));
+        background: color-mix(in srgb, #f59e0b 12%, transparent);
+        color: var(--text);
+        font-size: 11.5px;
+        font-weight: 600;
+      }
     `,
   ],
 })
 export class VideoEditorSettingsComponent implements OnDestroy {
+  readonly activePanel = input<VideoEditorPanelId | null>('trim');
   readonly config = input.required<VideoEditorConfig>();
   readonly disabled = input<boolean>(false);
   readonly hasAudio = input<boolean | null>(null);
-  readonly canUndo = input<boolean>(false);
-  readonly canRedo = input<boolean>(false);
+  readonly trimStart = input<number>(0);
+  readonly trimEnd = input<number>(0);
   readonly mergeClips = input<readonly MergeClipEntry[]>([]);
   readonly customAudio = input<CustomAudioConfig | null>(null);
   readonly selectedDuration = input<number>(0);
@@ -1696,11 +1859,17 @@ export class VideoEditorSettingsComponent implements OnDestroy {
   readonly annotationState = input.required<AnnotationToolState>();
   readonly annotateExpanded = input<boolean>(true);
   readonly pendingCrop = input<NormalizedCropRect | null>(null);
+  readonly pendingCropAspect = input<CropAspect | null>(null);
   readonly appliedCrop = input<ScopedCropConfig | null>(null);
+  readonly showLongClipWarning = input<boolean>(false);
 
+  readonly closePanel = output<void>();
   readonly configChange = output<Partial<VideoEditorConfig>>();
-  readonly undoRequested = output<void>();
-  readonly redoRequested = output<void>();
+  readonly trimStartChange = output<number>();
+  readonly trimEndChange = output<number>();
+  readonly fullClipRequested = output<void>();
+  readonly setInToPlayheadRequested = output<void>();
+  readonly setOutToPlayheadRequested = output<void>();
   readonly mergeFilesAdded = output<File[]>();
   readonly mergeRemove = output<string>();
   readonly mergeReorder = output<{ from: number; to: number }>();
@@ -1717,6 +1886,7 @@ export class VideoEditorSettingsComponent implements OnDestroy {
   readonly annotationRemove = output<string>();
   readonly annotationsClearAll = output<void>();
   readonly annotateToggleRequested = output<void>();
+  readonly cropAspectPreviewRequested = output<CropAspect>();
   readonly cropApplyRequested = output<void>();
   readonly cropCancelRequested = output<void>();
   readonly cropResetRequested = output<void>();
@@ -1762,6 +1932,70 @@ export class VideoEditorSettingsComponent implements OnDestroy {
   readonly annotationToolOptions = ANNOTATION_TOOL_OPTIONS;
 
   private draggedIdx: number | null = null;
+
+  panelTitle(): string {
+    switch (this.activePanel()) {
+      case 'trim':
+        return 'Trim';
+      case 'speed':
+        return 'Speed';
+      case 'crop':
+        return 'Crop and aspect';
+      case 'resize':
+        return 'Resize';
+      case 'rotate':
+        return 'Rotate and flip';
+      case 'audio':
+        return 'Audio';
+      case 'format':
+        return 'Output format';
+      case 'annotate':
+        return 'Annotate frame';
+      case 'merge':
+        return 'Merge clips';
+      case 'loudness':
+        return 'Loudness';
+      default:
+        return '';
+    }
+  }
+
+  onTrimStartInput(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(val)) {
+      this.trimStartChange.emit(val);
+    }
+  }
+
+  onTrimEndInput(event: Event): void {
+    const val = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(val)) {
+      this.trimEndChange.emit(val);
+    }
+  }
+
+  hasAnyCrop(): boolean {
+    return Boolean(
+      this.pendingCrop() ||
+        this.appliedCrop() ||
+        this.config().cropRect ||
+        this.config().crop !== 'original'
+    );
+  }
+
+  isCropChipActive(aspect: CropAspect): boolean {
+    const pending = this.pendingCropAspect();
+    if (pending) return pending === aspect;
+    return this.config().crop === aspect && !this.config().cropRect && !this.appliedCrop();
+  }
+
+  onSelectAspectChip(aspect: CropAspect): void {
+    if (aspect === 'original') {
+      this.cropResetRequested.emit();
+      return;
+    }
+    this.cropAspectPreviewRequested.emit(aspect);
+  }
 
   volumePct(): number {
     return (this.config().volumePercent / 200) * 100;
