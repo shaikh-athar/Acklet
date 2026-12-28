@@ -185,9 +185,10 @@ export async function generateResumeDocx(
   const contentWidthTwips = resolvedPageSize === 'a4' ? 11906 - 1440 : 12240 - 1440;
   const paragraphs: string[] = [];
   const headerAlign = template.headerAlign === 'center' ? 'center' : 'left';
-  const embeddedPhoto = shouldRenderPhoto(rule, options?.photoDataUrl)
-    ? decodeDocxImage(options!.photoDataUrl!)
-    : null;
+  const embeddedPhoto =
+    template.header.photoSlot !== 'none' && shouldRenderPhoto(rule, options?.photoDataUrl)
+      ? decodeDocxImage(options!.photoDataUrl!)
+      : null;
 
   // Header block (inline body, not OOXML header frame, for reliable ATS parsing)
   const headerParagraphs: string[] = [];

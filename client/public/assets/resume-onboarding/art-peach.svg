@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none">
+  <defs>
+    <linearGradient id="gPeach" x1="0" y1="0" x2="360" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7F0"/>
+      <stop offset="100%" stop-color="#FDE2CE"/>
+    </linearGradient>
+    <radialGradient id="orbPeach" cx="0.8" cy="0.2" r="0.65">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="440" fill="url(#gPeach)"/>
+  <circle cx="290" cy="84" r="145" fill="url(#orbPeach)"/>
+  <circle cx="64" cy="378" r="120" fill="#FDBA74" fill-opacity="0.24"/>
+  <path d="M-20 280C70 230 165 340 275 290C330 265 365 220 390 190" stroke="#FB923C" stroke-opacity="0.2" stroke-width="2"/>
+  <path d="M-10 315C90 265 185 370 295 320" stroke="#F97316" stroke-opacity="0.14" stroke-width="1.5"/>
+</svg>

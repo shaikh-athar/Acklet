@@ -420,12 +420,19 @@ export function parseResumeTextToStructuredData(
     const dates = extractDatePair(line);
     const lastEdu = data.education[data.education.length - 1];
     if (lastEdu && (/gpa|cgpa|coursework/i.test(line) || /^[•\-*]/.test(line))) {
-      const gpaMatch = /(?:gpa|cgpa)\s*:\s*([0-9.]+)(?:\s*\/\s*([0-9.]+))?/i.exec(line);
+      const gpaMatch = /(?:c?gpa)\s*[:\-]?\s*([0-9.]+)(?:\s*\/\s*([0-9.]+))?/i.exec(line);
       if (gpaMatch) {
         lastEdu.gpa = gpaMatch[1];
         if (gpaMatch[2]) lastEdu.gpaOutOf = gpaMatch[2];
       }
-      lastEdu.details = lastEdu.details ? `${lastEdu.details} ${line}` : line;
+      const cleanedDetail = line
+        .replace(/\b(?:c?gpa)\s*[:\-]?\s*[0-9.]+(?:\s*\/\s*[0-9.]+)?/gi, '')
+        .replace(/^[·|,;\-\s•*]+|[·|,;\-\s]+$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (cleanedDetail) {
+        lastEdu.details = lastEdu.details ? `${lastEdu.details} · ${cleanedDetail}` : cleanedDetail;
+      }
       continue;
     }
     if (

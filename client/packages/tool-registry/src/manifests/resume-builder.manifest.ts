@@ -15,7 +15,7 @@ export const RESUME_BUILDER_MANIFEST: ToolRegistryItem = {
     'Resume Builder turns your work history, education, skills, projects, and certifications into a clean, single-column PDF with real selectable text that Applicant Tracking Systems can parse reliably.\n\nEverything stays in your browser with automatic localStorage drafts, multiple role versions, job-description keyword matching, bullet improvement suggestions, and a plain .txt fallback export.',
   description:
     'Create ATS-safe resumes in minutes using four single-column templates, consistent date formatting, live validation, section-level ATS scoring, and selectable-text PDF export.',
-  icon: 'file-text',
+  icon: 'file-user',
   version: '1.0.0',
   status: 'live',
   badge: 'new',

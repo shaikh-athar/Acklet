@@ -12,8 +12,9 @@ import {
   TsProgressBarComponent,
 } from '@acklet/tool-shell';
 import { ResumePreviewComponent } from '../components/resume-preview.component';
+import { ResumeTemplateGalleryComponent } from '../components/resume-template-gallery.component';
 import { RESUME_SHARED_STYLES } from '../config/resume-shared.styles';
-import { RESUME_ACCENTS, RESUME_TEMPLATES } from '../config/templates.config';
+import { RESUME_ACCENTS } from '../config/templates.config';
 import type {
   AtsCheckItem,
   AtsParseViewReport,
@@ -21,6 +22,7 @@ import type {
   ResumeAccentId,
   ResumePageSize,
   ResumeTemplateId,
+  TailoringChangeItem,
   WizardStepId,
 } from '../models/resume.models';
 import { ResumeStateService } from '../services/resume-state.service';
@@ -33,6 +35,7 @@ import { generateResumeDocx } from '../utils/docx-exporter.util';
 import { generateResumePdf } from '../utils/pdf-exporter.util';
 import { printResumeDocument } from '../utils/print-document.util';
 import { buildResumeLayout } from '../utils/resume-layout.util';
+import { buildTruthLockedTailoring } from '../utils/tailor.util';
 import {
   buildHtmlResume,
   buildPlainTextResume,
@@ -53,6 +56,7 @@ import {
     TsIconComponent,
     TsProgressBarComponent,
     ResumePreviewComponent,
+    ResumeTemplateGalleryComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -203,22 +207,9 @@ import {
         </div>
       </header>
 
-      <!-- INLINE TEMPLATE & ACCENT SWITCHER -->
+      <!-- INLINE TEMPLATE & ACCENT SWITCHER (CUSTOMIZE) -->
       @if (templateDrawerOpen()) {
         <section class="rb-card rb-switcher rb-no-print" aria-label="Switch template or accent">
-          <div class="rb-switcher-grid">
-            @for (tpl of templates; track tpl.id) {
-              <button
-                type="button"
-                class="rb-tpl-pill rb-interactive"
-                [class.is-active]="state.templateId() === tpl.id"
-                (click)="setTemplate(tpl.id)"
-              >
-                <strong>{{ tpl.name }}</strong>
-                <span>{{ tpl.tagline }}</span>
-              </button>
-            }
-          </div>
           <div class="rb-switcher-meta">
             <div class="rb-inline-group">
               <span class="rb-label-sm">Accent:</span>
@@ -264,6 +255,12 @@ import {
               </label>
             </div>
           </div>
+
+          <app-resume-template-gallery
+            [compact]="true"
+            [hideHeader]="true"
+            (templateApplied)="onCustomizeTemplateApplied($event)"
+          />
         </section>
       }
 
@@ -282,22 +279,6 @@ import {
               Keep my edits
             </button>
           </div>
-        </div>
-      }
-
-      <!-- SAMPLE WARNING -->
-      @if (state.isSampleDataActive()) {
-        <div hlmAlert variant="destructive" class="rb-no-print">
-          <ts-icon name="alert-triangle" [size]="16" />
-          <div class="rb-alert-body">
-            <div hlmAlertTitle>Sample resume active</div>
-            <div hlmAlertDescription>
-              Replace the sample details with your own original information before downloading your PDF or TXT.
-            </div>
-          </div>
-          <button type="button" hlmBtn variant="outline" size="sm" (click)="clearAndEnterOwn()">
-            Enter my details
-          </button>
         </div>
       }
 
@@ -637,6 +618,119 @@ import {
               </div>
             </section>
 
+            <section class="rb-card rb-collapsible-card" aria-label="Tailor resume for job description">
+              <button
+                type="button"
+                class="rb-collapse-header"
+                [attr.aria-expanded]="tailorExpanded()"
+                (click)="toggleTailor()"
+              >
+                <span class="rb-collapse-left">
+                  <span class="rb-panel-title">Tailor for a job</span>
+                  @if (state.tailoringResult(); as tailor) {
+                    <span
+                      class="rb-sec-pill"
+                      [class.is-pass]="tailor.changeLog.length === 0"
+                      [class.is-warn]="tailor.changeLog.length > 0"
+                    >
+                      {{ tailor.changeLog.length === 0 ? 'Synced' : tailor.changeLog.length + ' suggested' }}
+                    </span>
+                  } @else {
+                    <span class="rb-sec-pill is-pass">Truth-locked</span>
+                  }
+                </span>
+                <ts-icon
+                  name="chevron-down"
+                  [size]="16"
+                  class="rb-chevron"
+                  [class.is-open]="tailorExpanded()"
+                />
+              </button>
+
+              @if (tailorExpanded()) {
+                <p class="rb-meta-stats">
+                  Reorders existing skills and bullets to match the job description. Never invents experience; nothing applies unless you click Accept.
+                </p>
+
+                <div class="rb-tailor-box">
+                  <label for="rb-tailor-jd" class="rb-field-label">Target job description</label>
+                  <textarea
+                    id="rb-tailor-jd"
+                    rows="3"
+                    class="rb-textarea rb-tailor-jd"
+                    placeholder="Paste a job description to compare requirements and reorder matching bullets…"
+                    [value]="tailorDraftJd()"
+                    (input)="updateTailorJd($any($event.target).value)"
+                  ></textarea>
+                  <div class="rb-sug-actions">
+                    <button
+                      type="button"
+                      hlmBtn
+                      size="sm"
+                      [disabled]="!tailorDraftJd().trim()"
+                      (click)="runTailoring()"
+                    >
+                      Tailor resume
+                    </button>
+                    @if (state.tailoringResult()) {
+                      <button type="button" hlmBtn variant="ghost" size="sm" (click)="clearTailoring()">
+                        Clear
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                @if (state.tailoringResult(); as tailor) {
+                  <div class="rb-tailor-gaps" aria-label="Job requirement coverage">
+                    <div class="rb-tailor-gap-row">
+                      <span class="rb-sec-pill is-pass">Have it ({{ tailor.gapReport.haveIt.length }})</span>
+                      <span class="rb-sec-pill is-warn">Partly ({{ tailor.gapReport.partlyHaveIt.length }})</span>
+                      <span class="rb-sec-pill is-fail">Missing ({{ tailor.gapReport.missing.length }})</span>
+                    </div>
+                    @if (tailor.gapReport.missing.length > 0) {
+                      <p class="rb-meta-stats">
+                        Missing keywords (shown as gaps only, never added):
+                        {{ missingRequirementLabels(tailor.gapReport.missing).join(', ') }}
+                      </p>
+                    }
+                  </div>
+
+                  @if (tailor.changeLog.length === 0) {
+                    <p class="rb-all-clear">
+                      No pending bullet or skill reorders remaining.
+                    </p>
+                  } @else {
+                    <div class="rb-suggestion-list">
+                      @for (chg of tailor.changeLog; track chg.id) {
+                        <article class="rb-suggestion-card" [attr.data-tailor-change-id]="chg.id">
+                          <div class="rb-sug-meta">
+                            <strong>{{ chg.section }} · {{ chg.entryTitle }}</strong>
+                            <span>{{ chg.reason }}</span>
+                          </div>
+                          <p class="rb-sug-orig">{{ chg.beforeText }}</p>
+                          <p class="rb-sug-new">→ {{ chg.afterText }}</p>
+                          <div class="rb-sug-actions">
+                            <button type="button" hlmBtn size="xs" (click)="acceptTailorChange(chg)">
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              hlmBtn
+                              variant="ghost"
+                              size="xs"
+                              (click)="rejectTailorChange(chg.id)"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        </article>
+                      }
+                    </div>
+                  }
+                }
+              }
+            </section>
+
             <section class="rb-card rb-collapsible-card" aria-label="ATS scoring rubric">
               <button
                 type="button"
@@ -783,39 +877,6 @@ import {
       gap: var(--ts-space-12, 12px);
     }
 
-    .rb-switcher-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: var(--ts-space-8, 8px);
-    }
-
-    .rb-tpl-pill {
-      text-align: left;
-      padding: 10px 12px;
-      border-radius: var(--ts-radius-control, 12px);
-      border: 1px solid var(--border);
-      background: var(--ts-surface-inset, var(--surface-2));
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      cursor: pointer;
-    }
-
-    .rb-tpl-pill strong {
-      font-size: 13px;
-    }
-
-    .rb-tpl-pill span {
-      font-size: 12px;
-      color: var(--text-2);
-    }
-
-    .rb-tpl-pill.is-active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
     .rb-switcher-meta {
       display: flex;
       flex-wrap: wrap;
@@ -935,7 +996,15 @@ import {
 
     .rb-preview-body {
       width: 100%;
-      overflow-x: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .rb-preview-body::-webkit-scrollbar {
+      display: none;
     }
 
     .rb-score-col {
@@ -946,6 +1015,12 @@ import {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .rb-score-panel::-webkit-scrollbar {
+      display: none;
     }
 
     .rb-score-panel .rb-card {
@@ -960,9 +1035,19 @@ import {
         align-items: stretch;
       }
 
+      .rb-preview-pane,
+      .rb-score-col {
+        height: min(820px, calc(100dvh - 150px));
+        min-height: 0;
+      }
+
+      .rb-preview-body {
+        flex: 1;
+        min-height: 0;
+      }
+
       .rb-score-col {
         position: relative;
-        min-height: 0;
       }
 
       .rb-score-panel {
@@ -1544,6 +1629,38 @@ import {
       color: var(--text);
     }
 
+    .rb-tailor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rb-tailor-jd {
+      width: 100%;
+      min-height: 76px;
+      padding: 8px 10px;
+      border-radius: var(--ts-radius-control, 12px);
+      border: 1px solid var(--border);
+      background: var(--shell-card, var(--surface));
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .rb-tailor-gaps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rb-tailor-gap-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     @media print {
       .rb-output-page {
         padding: 0;
@@ -1560,7 +1677,6 @@ export class ResumeOutputComponent {
   private readonly toast = inject(ToastService, { optional: true });
   readonly state = inject(ResumeStateService);
 
-  readonly templates = RESUME_TEMPLATES;
   readonly accents = RESUME_ACCENTS;
   readonly rubric = ATS_RUBRIC;
   readonly report = this.state.atsReport;
@@ -1573,6 +1689,8 @@ export class ResumeOutputComponent {
   readonly zoomMode = signal<'fit' | 1 | 0.75>('fit');
   readonly expandedWhyIds = signal<Set<string>>(new Set());
   readonly deductionsExpanded = signal(true);
+  readonly tailorExpanded = signal(Boolean(this.state.tailoringResult()));
+  readonly tailorDraftJd = signal<string>(this.state.jobDescription());
   readonly rubricExpanded = signal(false);
   readonly parsingPdf = signal(false);
   private readonly pdfParseView = signal<AtsParseViewReport | null>(null);
@@ -1685,6 +1803,48 @@ export class ResumeOutputComponent {
     this.deductionsExpanded.update((v) => !v);
   }
 
+  toggleTailor(): void {
+    this.tailorExpanded.update((v) => !v);
+  }
+
+  updateTailorJd(value: string): void {
+    this.tailorDraftJd.set(value);
+    this.state.setJobDescription(value);
+  }
+
+  runTailoring(): void {
+    const jd = this.tailorDraftJd().trim();
+    if (!jd) return;
+    const result = buildTruthLockedTailoring(this.state.resumeData(), jd);
+    this.state.setTailoringResult(result);
+    this.tailorExpanded.set(true);
+    this.toast?.success(
+      result.changeLog.length > 0
+        ? `Prepared ${result.changeLog.length} truth-locked suggestion(s). Accept or reject each below.`
+        : 'Checked job match. No bullet or skill reorders needed.'
+    );
+  }
+
+  clearTailoring(): void {
+    this.state.setTailoringResult(null);
+  }
+
+  acceptTailorChange(change: TailoringChangeItem): void {
+    if (this.state.acceptTailoringChange(change)) {
+      this.toast?.success('Applied tailored change.');
+    } else {
+      this.toast?.warning('Skipped change because validation flagged an unverified edit.');
+    }
+  }
+
+  rejectTailorChange(changeId: string): void {
+    this.state.rejectTailoringChange(changeId);
+  }
+
+  missingRequirementLabels(items: Array<{ requirement: string }>): string[] {
+    return items.slice(0, 8).map((item) => item.requirement);
+  }
+
   toggleRubric(): void {
     this.rubricExpanded.update((v) => !v);
   }
@@ -1719,8 +1879,8 @@ export class ResumeOutputComponent {
     this.templateDrawerOpen.update((v) => !v);
   }
 
-  setTemplate(id: ResumeTemplateId): void {
-    this.state.setTemplate(id);
+  onCustomizeTemplateApplied(_id: ResumeTemplateId): void {
+    this.toast?.success(`Applied ${this.state.templateSpec().name} template.`);
   }
 
   setAccent(id: ResumeAccentId): void {
@@ -1750,17 +1910,7 @@ export class ResumeOutputComponent {
     void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
   }
 
-  clearAndEnterOwn(): void {
-    this.state.resetActiveDraft();
-    this.state.setCurrentStep('about');
-    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
-  }
-
   async exportPdf(): Promise<void> {
-    if (this.state.isSampleDataActive()) {
-      this.toast?.warning('Please replace the sample details with your own original information first.');
-      return;
-    }
     if (this.downloadingPdf()) return;
     this.downloadingPdf.set(true);
     try {
@@ -1796,10 +1946,6 @@ export class ResumeOutputComponent {
   }
 
   async exportDocx(): Promise<void> {
-    if (this.state.isSampleDataActive()) {
-      this.toast?.warning('Please replace the sample details with your own original information first.');
-      return;
-    }
     if (this.downloadingDocx()) return;
     this.downloadingDocx.set(true);
     try {
@@ -1831,10 +1977,6 @@ export class ResumeOutputComponent {
   }
 
   exportTxt(): void {
-    if (this.state.isSampleDataActive()) {
-      this.toast?.warning('Please replace the sample details with your own original information first.');
-      return;
-    }
     const text = buildPlainTextResume(
       this.state.resumeData(),
       this.state.templateSpec(),
@@ -1847,10 +1989,6 @@ export class ResumeOutputComponent {
   }
 
   exportHtml(): void {
-    if (this.state.isSampleDataActive()) {
-      this.toast?.warning('Please replace the sample details with your own original information first.');
-      return;
-    }
     const html = buildHtmlResume(
       this.state.resumeData(),
       this.state.templateSpec(),
@@ -1878,10 +2016,6 @@ export class ResumeOutputComponent {
 
   printResume(): void {
     this.exportMenuOpen.set(false);
-    if (this.state.isSampleDataActive()) {
-      this.toast?.warning('Please replace the sample details with your own original information first.');
-      return;
-    }
     printResumeDocument(
       this.state.resumeData(),
       this.state.templateSpec(),

@@ -13447,7 +13447,9 @@
       "retryButton": "Retry check",
       "backToUpload": "Choose another file",
       "viewPartialReport": "View details",
-      "noFileMessage": "No resume file is loaded yet. Upload a PDF or DOCX first."
+      "noFileMessage": "No resume file is loaded yet. Upload a PDF or DOCX first.",
+      "yourScore": "Your Score",
+      "preparingButton": "Preparing report..."
     },
     "report": {
       "overallTitle": "Overall ATS Score",
@@ -13492,7 +13494,54 @@
       "ocrFallbackScore": "N/A",
       "pointsUnit": "pts",
       "noReportTitle": "No analysis report ready",
-      "noReportSubtitle": "Upload a PDF or DOCX resume to run an ATS check."
+      "noReportSubtitle": "Upload a PDF or DOCX resume to run an ATS check.",
+      "yourScore": "Your Score",
+      "tabs": {
+        "overview": "Overview",
+        "fixes": "Top fixes",
+        "checks": "Detailed checks",
+        "preview": "Parsed text",
+        "countryJd": "Country & JD"
+      },
+      "overviewTitle": "Score breakdown",
+      "overviewSubtitle": "Select any category below to inspect individual checks and exact fixes.",
+      "inspectCategory": "Inspect checks",
+      "viewTopFixes": "Review top fixes",
+      "passedCount": "passed",
+      "issuesCount": "to improve",
+      "allChecksFilter": "All"
+    },
+    "flow": {
+      "backAria": "Go to previous step",
+      "stepWord": "Step",
+      "progressAria": "Resume checker progress",
+      "scoreSubline": "Scored using the deterministic ATS rubric across Acklet.",
+      "scoreDenominator": "/100",
+      "yourScorePrefix": "Your score:",
+      "continue": "Continue",
+      "positionHeadline": "Which position is this resume for?",
+      "positionSubline": "Select the role detected from your resume or add a new position.",
+      "positionAria": "Target resume position",
+      "newPosition": "New position",
+      "customPositionLabel": "Enter target position title",
+      "customPositionPlaceholder": "e.g. Senior Frontend Engineer",
+      "addPosition": "Add",
+      "templateHeadline": "For {{country}}, these templates get the most interviews!",
+      "templateSubline": "Preview your resume across layouts and choose the best fit.",
+      "templateAria": "Resume templates",
+      "prevTemplateAria": "Previous template",
+      "nextTemplateAria": "Next template",
+      "useTemplate": "Use template",
+      "readyHeadline": "Wow! Your resume looks great now",
+      "readySubline": "Your ATS fixes and chosen layout are applied. Download your updated resume or customize further in Resume Builder.",
+      "paletteAria": "Accent colour palette",
+      "pagerAria": "Resume page navigation",
+      "prevPageAria": "Previous page",
+      "nextPageAria": "Next page",
+      "previewAria": "Formatted resume preview",
+      "downloadFixedPdf": "Download fixed resume (PDF)",
+      "openInBuilder": "Open in Resume Builder",
+      "layoutApplied": "लागू लेआउट: {{name}}"
     }
   }
 }

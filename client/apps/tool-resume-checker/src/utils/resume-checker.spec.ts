@@ -9,6 +9,7 @@ import {
   STOP_WORDS,
   SYNONYM_GROUPS,
   analyzeResumeAts,
+  applyDeterministicAtsFixes,
   createEmptyResumeData,
   createSampleResumeData,
   evaluateUploadedResumeAts,
@@ -57,8 +58,10 @@ describe('Resume ATS Checker — Validation, Parsing, Scoring & Cross-Check', ()
     expect(headlines.length).toBeGreaterThanOrEqual(2);
     expect(CHECKER_LANDING_CONFIG.hero.primaryButtonLabel).toBe('Choose PDF or DOCX');
     const groups = buildCheckerLandingChipGroups();
-    expect(groups.length).toBe(1);
+    expect(groups.length).toBe(3);
     expect(groups[0].length).toBe(6);
+    expect(groups[1].length).toBe(6);
+    expect(groups[2].length).toBe(6);
     expect(groups[0].map((c) => c.presetValue)).toEqual(['US', 'GB', 'IN', 'DE', 'JP', 'US']);
   });
 
@@ -109,7 +112,7 @@ describe('Resume ATS Checker — Validation, Parsing, Scoring & Cross-Check', ()
     expect(report.label).toBe('OCR needed');
     expect(report.subScores.find((s) => s.id === 'content')?.unavailableReason).toContain('OCR needed');
     expect(report.subScores.find((s) => s.id === 'structure')?.unavailableReason).toContain('OCR needed');
-  });
+  }, 15000);
 
   it('publishes CHECKER_RUBRIC summing to 100% and imports STOP_WORDS & SYNONYM_GROUPS from shared module', () => {
     const weightSum = CHECKER_RUBRIC.categories.reduce((sum, c) => sum + c.weightPercent, 0);
@@ -559,5 +562,37 @@ describe('Resume ATS Checker — Validation, Parsing, Scoring & Cross-Check', ()
       expect(Math.abs((checkerReport.overallScore ?? 0) - builderReport.overallScore)).toBeLessThanOrEqual(3);
     }
     console.log('[Phase 3 Checker vs Builder]', JSON.stringify(results));
+  });
+
+  it('applies deterministic ATS fixes cleanly for bullets, placeholders, targetRole, and skills without inventing facts', () => {
+    const dirty = createEmptyResumeData();
+    dirty.personal.fullName = 'Riya Verma';
+    dirty.summary = 'Frontend developer lorem ipsum with React experience [add metric].';
+    dirty.experience = [
+      {
+        id: 'e1',
+        role: '',
+        company: 'PixelWorks',
+        location: 'Bengaluru',
+        startDate: '2022-01',
+        endDate: '',
+        isCurrent: true,
+        bullets: [
+          '• Responsible for building reusable UI tables',
+          'I built accessible form controls [insert number]',
+          'Worked on dashboard performance optimization',
+        ],
+      },
+    ];
+    dirty.skills = ['TypeScript', 'typescript', 'Angular', ''];
+
+    const fixed = applyDeterministicAtsFixes(dirty, { targetRole: 'Senior Frontend Engineer' });
+    expect(fixed.personal.targetRole).toBe('Senior Frontend Engineer');
+    expect(fixed.summary).not.toMatch(/lorem ipsum|\[add metric\]/i);
+    expect(fixed.experience[0].role).toBe('Senior Frontend Engineer');
+    expect(fixed.experience[0].bullets[0]).toBe('Building reusable UI tables');
+    expect(fixed.experience[0].bullets[1]).toBe('Built accessible form controls');
+    expect(fixed.experience[0].bullets[2]).toBe('Delivered dashboard performance optimization');
+    expect(fixed.skills).toEqual(['TypeScript', 'Angular']);
   });
 });

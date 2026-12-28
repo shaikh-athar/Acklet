@@ -10,12 +10,17 @@ import {
   resolveTemplateIdForOption,
 } from '../config/landing-config.util';
 import {
+  RESUME_TEMPLATES,
   SAMPLE_JOB_DESCRIPTION,
+  buildOnboardingSubBars,
   createEmptyResumeData,
   createSampleResumeData,
   formatEducationSummary,
   getAccentSpec,
+  getOnboardingVerdictHeadline,
+  getTemplatePalette,
   getTemplateSpec,
+  getTemplatesForCountry,
 } from '../config/templates.config';
 import {
   COUNTRY_RULES,
@@ -187,7 +192,7 @@ describe('Exporters (TXT & selectable-text PDF)', () => {
     const sample = createSampleResumeData();
     const txt = buildPlainTextResume(sample, getTemplateSpec('classic'));
 
-    expect(txt).toContain('MAYA PATEL');
+    expect(txt).toContain('ALEX SAMPLE');
     expect(txt).toContain('SUMMARY');
     expect(txt).toContain('EXPERIENCE');
     expect(txt).toContain('EDUCATION');
@@ -219,7 +224,7 @@ describe('Exporters (TXT & selectable-text PDF)', () => {
 
       const reloaded = await PDFDocument.load(bytes);
       expect(reloaded.getPageCount()).toBe(layout.totalPages);
-      expect(reloaded.getTitle()).toContain('Maya Patel');
+      expect(reloaded.getTitle()).toContain('Alex Sample');
       const annots = reloaded.getPage(0).node.Annots();
       expect(annots?.size()).toBeGreaterThan(0);
     }
@@ -241,7 +246,7 @@ describe('Exporters (TXT & selectable-text PDF)', () => {
     expect(htmlDefault).not.toContain('href="tel:');
     expect(htmlDefault).toContain('>LinkedIn</a>');
     expect(htmlDefault).toContain('>Portfolio</a>');
-    expect(htmlDefault).toContain('>Project: PulseMetrics Open Source Dashboard</a>');
+    expect(htmlDefault).toContain('>GitHub</a>');
     expect(htmlDefault).toContain('>Link</a>');
 
     const htmlFull = buildHtmlResume(
@@ -252,7 +257,7 @@ describe('Exporters (TXT & selectable-text PDF)', () => {
       'US',
       true
     );
-    expect(htmlFull).toContain('>github.com/mayapatel/pulsemetrics</a>');
+    expect(htmlFull).toContain('>github.com/alex-sample/pulsemetrics</a>');
     expect(formatShortLinkLabel('https://github.com/rohan', 'portfolio', undefined, false)).toBe('GitHub');
   });
 
@@ -600,7 +605,7 @@ describe('Phase 1-3 Audit Fixes: Single Rules Source, Rubric=100, Real PDF Parse
     expect(parseRes.verification?.contactDetected.links).toBe(true);
     expect(parseRes.verification?.parsedDatesCount).toBeGreaterThan(0);
     expect(parseRes.verification?.detectedHeadings).toContain('EXPERIENCE');
-    expect(parseRes.extractedText).toContain('Maya Patel');
+    expect(parseRes.extractedText).toContain('Alex Sample');
     expect(parseRes.extractedText).toContain('Feb 2023');
 
     const withEmoji = createSampleResumeData();
@@ -1074,5 +1079,50 @@ describe('Output redesign acceptance checks (Phase 1-5)', () => {
     expect(clHtml).toContain('class="cl-sheet"');
     expect(clHtml).toContain('Vercel');
     expect(clHtml).not.toContain('Section breakdown');
+  });
+
+  it('supports onboarding 7 templates, Japan-only Rirekisho filtering, 5 ATS-safe palettes, verdicts, and 6 sub-bars', () => {
+    expect(RESUME_TEMPLATES.length).toBe(7);
+
+    const inTemplates = getTemplatesForCountry('IN');
+    expect(inTemplates.length).toBe(6);
+    expect(inTemplates.some((t) => t.id === 'rirekisho')).toBe(false);
+
+    const usTemplates = getTemplatesForCountry('US');
+    expect(usTemplates.some((t) => t.id === 'rirekisho')).toBe(false);
+
+    const jpTemplates = getTemplatesForCountry('JP');
+    expect(jpTemplates.length).toBe(7);
+    expect(jpTemplates.some((t) => t.id === 'rirekisho')).toBe(true);
+
+    for (const tpl of RESUME_TEMPLATES) {
+      const palette = getTemplatePalette(tpl.id);
+      expect(palette.length).toBe(5);
+      expect([
+        'ATS-safe',
+        'Creative, may not parse well',
+        'Formal form, not ATS-safe',
+      ]).toContain(tpl.atsBadge);
+      expect(tpl.cardArtUrl).toMatch(/^\/assets\/resume-onboarding\/art-/);
+      expect(tpl.page.marginXPt).toBeGreaterThanOrEqual(40);
+      expect(tpl.bullets.alignment).toBe('left');
+      expect(tpl.entries.dateAlignment).toBe('right');
+    }
+
+    expect(getOnboardingVerdictHeadline(85)).toBe('Looks strong!');
+    expect(getOnboardingVerdictHeadline(84)).toBe("Pretty good! But there's still potential!");
+    expect(getOnboardingVerdictHeadline(70)).toBe("Pretty good! But there's still potential!");
+    expect(getOnboardingVerdictHeadline(69)).toBe("Good start. Let's make it stronger.");
+
+    const sample = createSampleResumeData();
+    const bars = buildOnboardingSubBars(null, null, sample);
+    expect(bars.map((b) => b.label)).toEqual([
+      'Structure',
+      'Content',
+      'Formatting',
+      'Keywords',
+      'Education',
+      'Skills',
+    ]);
   });
 });

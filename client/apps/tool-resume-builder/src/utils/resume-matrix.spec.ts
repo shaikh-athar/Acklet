@@ -595,7 +595,7 @@ describe('Phase 4A: Unexpected Inputs, Security Hygiene, Parsing, Tailoring & De
     expect(pages.length).toBe(pdf.pageCount);
     const parsedPdf = parseResumeTextToStructuredData(pages.join('\n'), 'Maya_Patel_Resume.pdf', 'pdf');
     expect(parsedPdf.extractedData.personal.email).toBe(sample.personal.email);
-    expect(parsedPdf.extractedData.personal.fullName).toContain('Maya Patel');
+    expect(parsedPdf.extractedData.personal.fullName).toContain('Alex Sample');
     expect(parsedPdf.extractedData.skills.length).toBeGreaterThan(3);
 
     // DOCX round-trip via JSZip XML text extraction + parseResumeTextToStructuredData

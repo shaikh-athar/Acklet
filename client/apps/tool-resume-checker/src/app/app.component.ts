@@ -87,8 +87,10 @@ export class AppComponent implements OnInit {
     if (!ok) {
       const err = this.state.inputError();
       if (err) this.toast?.error(err);
+      await this.router.navigateByUrl(this.state.buildScreenUrl(this.router, ''));
+    } else {
+      await this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'analyze'));
     }
-    await this.router.navigateByUrl(this.state.buildScreenUrl(this.router, ''));
     if (typeof document !== 'undefined') {
       setTimeout(() => {
         const container = document.querySelector('.ts-main-scroll-container');

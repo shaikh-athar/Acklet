@@ -44,6 +44,9 @@ import {
   LucideFileText,
   LucideFilePlus,
   LucideFileCode,
+  LucideFileCheck,
+  LucideFileUser,
+  LucideFileSearch,
   LucideImage,
   LucideImagePlus,
   LucideFolder,
@@ -307,6 +310,9 @@ export const LUCIDE_MOTION_MAP: Record<string, string> = {
   zip: 'motion-scale-up',
   file: 'motion-scale-up',
   'file-text': 'motion-scale-up',
+  'file-check': 'motion-scale-up',
+  'file-user': 'motion-scale-up',
+  'file-search': 'motion-scale-up',
   'file-code': 'motion-scale-up',
   'file-spreadsheet': 'motion-scale-up',
   'file-braces': 'motion-scale-up',
@@ -544,6 +550,16 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   'file-text': {
     lucide: LucideFileText
+  },
+  'file-check': {
+    animated: FileCheckIcon,
+    lucide: LucideFileCheck
+  },
+  'file-user': {
+    lucide: LucideFileUser
+  },
+  'file-search': {
+    lucide: LucideFileSearch
   },
   'file-code': {
     lucide: LucideFileCode

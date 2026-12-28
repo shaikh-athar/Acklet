@@ -227,8 +227,11 @@ export function formatShortLinkLabel(
   if (kind === 'linkedin') return 'LinkedIn';
   if (kind === 'certification') return 'Link';
   if (kind === 'project') {
-    const cleanName = (projectName ?? '').trim();
-    return cleanName ? `Project: ${cleanName}` : 'Project';
+    const host = parseHostname(trimmed) ?? '';
+    if (host === 'github.com' || host.endsWith('.github.com')) {
+      return 'GitHub';
+    }
+    return 'Project link';
   }
   const host = parseHostname(trimmed) ?? '';
   if (host === 'github.com' || host.endsWith('.github.com')) {

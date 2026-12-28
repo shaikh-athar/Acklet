@@ -26,16 +26,16 @@ import type {
 } from '../models/resume.models';
 import {
   COUNTRY_RULES,
+  RESUME_BUILDER_HANDOFF_KEY,
+  type ResumeBuilderHandoffPayload,
   getCountryRule,
   getLengthGuidanceMessage,
   getRecommendedMaxPages,
 } from '../config/country-rules.config';
 import {
   createEmptyResumeData,
-  createSampleResumeData,
   getAccentSpec,
   getTemplateSpec,
-  SAMPLE_JOB_DESCRIPTION,
 } from '../config/templates.config';
 import {
   getCareerStageSectionOrder,
@@ -162,12 +162,15 @@ function createVersion(
     experienceTenure: 'under-10',
     photoDataUrl: '',
     includeProjects: isProjectsDefaultShown(careerStage),
+    showFullUrls: false,
     skippedSteps: [],
     currentStepId: 'about',
     templateId,
     accentId,
     pageSize: rule.defaultPageSize,
     jobDescription,
+    tailoring: null,
+    coverLetter: null,
     data: structuredClone(data),
   };
 }
@@ -236,15 +239,6 @@ export class ResumeStateService {
     getEstimatedMinutesLeft(this.flowSteps(), this.currentStepId())
   );
 
-  readonly isSampleDataActive = computed<boolean>(() => {
-    const d = this.resumeData();
-    const sample = createSampleResumeData();
-    return (
-      d.personal.fullName.trim() === sample.personal.fullName &&
-      d.personal.email.trim() === sample.personal.email
-    );
-  });
-
   readonly templateId = computed<ResumeTemplateId>(() => this.activeVersion().templateId);
   readonly pendingImportFile = signal<File | null>(null);
   readonly importPanelRequested = signal<boolean>(false);
@@ -308,7 +302,7 @@ export class ResumeStateService {
     this.loadFromStorage();
     if (this.lastSyncedSnapshots.size === 0) {
       for (const v of this.versions()) {
-        this.lastSyncedSnapshots.set(v.id, JSON.stringify(v));
+        this.lastSyncedSnapshots.set(v.id, this.snapshotVersion(v));
       }
     }
     this.initialized = true;
@@ -335,7 +329,20 @@ export class ResumeStateService {
 
   buildScreenUrl(
     router: Router,
-    screen: '' | 'input' | 'output' | 'cover-letter' | 'cover-letter/new' | 'cover-letter/result'
+    screen:
+      | ''
+      | 'templates'
+      | 'input'
+      | 'output'
+      | 'cover-letter'
+      | 'cover-letter/new'
+      | 'cover-letter/result'
+      | 'start'
+      | 'start/score'
+      | 'start/position'
+      | 'start/template'
+      | 'start/celebrate'
+      | 'start/editor'
   ): string {
     const current = router.url.split('?')[0].split('#')[0];
     if (current.startsWith('/tools/resume-builder')) {
@@ -390,7 +397,6 @@ export class ResumeStateService {
       ...v,
       country,
       pageSize: rule.defaultPageSize,
-      photoDataUrl: rule.photo.visibility === 'hidden' ? '' : v.photoDataUrl,
     }));
   }
 
@@ -520,19 +526,6 @@ export class ResumeStateService {
     if (this.activeVersionId() === id) {
       this.activeVersionId.set(remaining[0].id);
     }
-  }
-
-  loadSampleResume(): void {
-    this.patchActiveVersion((v) => ({
-      ...v,
-      careerStage: 'experienced',
-      country: v.country || 'US',
-      includeProjects: true,
-      skippedSteps: [],
-      data: createSampleResumeData(),
-      jobDescription: v.jobDescription.trim() ? v.jobDescription : SAMPLE_JOB_DESCRIPTION,
-    }));
-    this.dismissedSuggestionIds.set(new Set());
   }
 
   resetActiveDraft(): void {
@@ -1061,15 +1054,16 @@ export class ResumeStateService {
   keepLocalEditsAndOverwriteStorage(): void {
     this.storageConflictNotice.set(null);
     if (typeof window === 'undefined' || !window.localStorage) return;
-    const payload: PersistedWorkspace = {
+    const rawPayload: PersistedWorkspace = {
       activeVersionId: this.activeVersionId(),
       versions: this.versions(),
     };
+    const payload = this.sanitizeWorkspace(rawPayload) ?? rawPayload;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       this.lastSyncedSnapshots.clear();
       for (const v of payload.versions) {
-        this.lastSyncedSnapshots.set(v.id, JSON.stringify(v));
+        this.lastSyncedSnapshots.set(v.id, this.snapshotVersion(v));
       }
       this.dirtyVersionIds.clear();
       this.lastSavedAt.set(new Date().toISOString());
@@ -1079,8 +1073,16 @@ export class ResumeStateService {
   }
 
   // ── Internal helpers
+  private snapshotVersion(v: ResumeVersion): string {
+    const canonical = this.sanitizeWorkspace({ activeVersionId: v.id, versions: [v] })?.versions[0] ?? v;
+    return JSON.stringify(canonical);
+  }
+
   private updateData(updater: (current: ResumeData) => ResumeData): void {
-    this.patchActiveVersion((v) => ({ ...v, data: updater(v.data) }));
+    this.patchActiveVersion((v) => ({
+      ...v,
+      data: updater(v.data),
+    }));
   }
 
   private patchActiveVersion(updater: (current: ResumeVersion) => ResumeVersion): void {
@@ -1201,7 +1203,7 @@ export class ResumeStateService {
       this.versions.set(nextVersions);
       for (const v of result.merged.versions) {
         if (!(result.sameVersionConflict && v.id === activeId)) {
-          this.lastSyncedSnapshots.set(v.id, JSON.stringify(v));
+          this.lastSyncedSnapshots.set(v.id, this.snapshotVersion(v));
         }
       }
       if (!result.sameVersionConflict) {
@@ -1213,14 +1215,47 @@ export class ResumeStateService {
 
   private loadFromStorage(): void {
     const workspace = this.readExternalStorage();
-    if (!workspace) return;
-    this.versions.set(workspace.versions);
-    this.activeVersionId.set(workspace.activeVersionId);
-    this.lastSyncedSnapshots.clear();
-    for (const v of workspace.versions) {
-      this.lastSyncedSnapshots.set(v.id, JSON.stringify(v));
+    if (workspace) {
+      this.versions.set(workspace.versions);
+      this.activeVersionId.set(workspace.activeVersionId);
+      this.lastSyncedSnapshots.clear();
+      for (const v of workspace.versions) {
+        this.lastSyncedSnapshots.set(v.id, this.snapshotVersion(v));
+      }
+      this.lastSavedAt.set(new Date().toISOString());
     }
-    this.lastSavedAt.set(new Date().toISOString());
+    this.consumeCheckerHandoff();
+  }
+
+  private consumeCheckerHandoff(): void {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      const raw = window.localStorage.getItem(RESUME_BUILDER_HANDOFF_KEY);
+      if (!raw) return;
+      window.localStorage.removeItem(RESUME_BUILDER_HANDOFF_KEY);
+      const payload = JSON.parse(raw) as Partial<ResumeBuilderHandoffPayload>;
+      if (!payload?.data) return;
+
+      const labelName =
+        (payload.data.personal?.targetRole || payload.data.personal?.fullName || 'ATS Fixed Resume').trim();
+      const handoffVersion: ResumeVersion = {
+        ...createVersion(
+          `${labelName} (ATS Fixed)`,
+          payload.data,
+          payload.templateId ?? 'modern',
+          payload.accentId ?? 'charcoal',
+          '',
+          'experienced',
+          payload.country ?? 'IN'
+        ),
+        currentStepId: 'personal',
+      };
+      this.versions.update((list) => [handoffVersion, ...list]);
+      this.activeVersionId.set(handoffVersion.id);
+      this.dirtyVersionIds.add(handoffVersion.id);
+    } catch {
+      // Ignore malformed handoff payload
+    }
   }
 
   private saveToStorage(payload: PersistedWorkspace): void {
@@ -1230,8 +1265,9 @@ export class ResumeStateService {
     }
     if (typeof window === 'undefined' || !window.localStorage) return;
     try {
+      const canonicalPayload = this.sanitizeWorkspace(payload) ?? payload;
       const external = this.readExternalStorage();
-      const result = mergePersistedWorkspaces(payload, external, {
+      const result = mergePersistedWorkspaces(canonicalPayload, external, {
         activeVersionId: this.activeVersionId(),
         dirtyVersionIds: this.dirtyVersionIds,
         deletedVersionIds: this.deletedVersionIds,
@@ -1251,7 +1287,7 @@ export class ResumeStateService {
 
       for (const v of result.merged.versions) {
         if (!(result.sameVersionConflict && v.id === activeId)) {
-          this.lastSyncedSnapshots.set(v.id, JSON.stringify(v));
+          this.lastSyncedSnapshots.set(v.id, this.snapshotVersion(v));
           this.dirtyVersionIds.delete(v.id);
         }
       }
@@ -1260,7 +1296,7 @@ export class ResumeStateService {
         this.suppressNextSave = true;
         const nextInMemory = result.sameVersionConflict
           ? result.merged.versions.map((v) =>
-              v.id === activeId ? (payload.versions.find((lv) => lv.id === activeId) ?? v) : v
+              v.id === activeId ? (canonicalPayload.versions.find((lv) => lv.id === activeId) ?? v) : v
             )
           : result.merged.versions;
         this.versions.set(nextInMemory);

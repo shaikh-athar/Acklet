@@ -68,6 +68,10 @@ export function buildPrintableResumeHtml(
       const elementsHtml = page.elements
         .map((el) => {
           switch (el.kind) {
+            case 'header-band':
+              return `<div class="el" style="top:${el.topPt}pt;left:${el.leftPt}pt;width:${el.widthPt}pt;height:${el.heightPt}pt;background:${escHtml(el.bgHex)};border-radius:4pt"></div>`;
+            case 'grid-box':
+              return `<div class="el" style="top:${el.topPt}pt;left:${el.leftPt}pt;width:${el.widthPt}pt;height:${el.heightPt}pt;border:0.75pt solid ${escHtml(el.borderHex)};background:${escHtml(el.fillHex || 'transparent')}"></div>`;
             case 'header-name':
               return `<h1 class="el name ${el.align === 'center' ? 'center' : ''}" style="top:${el.topPt}pt;left:${el.leftPt}pt;width:${el.widthPt}pt;font-size:${el.fontSizePt}pt;color:${escHtml(el.colorHex)}">${escHtml(el.text)}</h1>`;
             case 'header-role':
@@ -118,6 +122,7 @@ export function buildPrintableResumeHtml(
   .heading { font-size: 10.5pt; font-weight: 700; letter-spacing: 0.05em; line-height: 1.1; padding-bottom: 3pt; border-bottom: 0.8pt solid var(--rb-accent, #111827); }
   .heading.accent-left { border-bottom: 0.5pt solid var(--rb-rule, #cbd5e1); border-left: 3pt solid var(--rb-accent, #111827); padding-left: 6pt; }
   .heading.uppercase-bar { background: #f2f5fa; border-bottom: 0; padding: 2pt 4pt; }
+  .heading.boxed-header { background: #f8fafc; border: 0.75pt solid #475569; padding: 2pt 5pt; }
   .heading.subtle-caps { border-bottom: 0.6pt solid var(--rb-rule, #cbd5e1); }
   .text { line-height: 1.25; white-space: nowrap; }
   .bold { font-weight: 700; }

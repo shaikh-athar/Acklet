@@ -124,7 +124,19 @@ describe('operations.config (Single Source of Truth & SEO)', () => {
     const qrSub = resolveOperationRouteFromPath('/qr-generator/view/abc123');
     expect(qrSub).toEqual({ kind: 'tool', toolSlug: 'qr-generator' });
 
+    expect(resolveOperationRouteFromPath('/resume-builder/templates')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
     expect(resolveOperationRouteFromPath('/resume-builder/input')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-builder/start')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-builder',
+    });
+    expect(resolveOperationRouteFromPath('/resume-builder/start/template')).toEqual({
       kind: 'tool',
       toolSlug: 'resume-builder',
     });
@@ -145,6 +157,18 @@ describe('operations.config (Single Source of Truth & SEO)', () => {
       toolSlug: 'resume-checker',
     });
     expect(resolveOperationRouteFromPath('/resume-checker/report')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-checker',
+    });
+    expect(resolveOperationRouteFromPath('/resume-checker/position')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-checker',
+    });
+    expect(resolveOperationRouteFromPath('/resume-checker/template')).toEqual({
+      kind: 'tool',
+      toolSlug: 'resume-checker',
+    });
+    expect(resolveOperationRouteFromPath('/resume-checker/ready')).toEqual({
       kind: 'tool',
       toolSlug: 'resume-checker',
     });

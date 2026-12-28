@@ -630,7 +630,7 @@ export const TOOL_ICON_ENTRIES: readonly ToolIconEntry[] = [
     category: 'Utilities',
     baseIcon: 'FileCheck',
     compositionType: 'single',
-    accentColor: 'teal',
+    accentColor: 'blue',
     source: 'composed-svg',
     composedComponent: ResumeCheckerIconComponent,
     aliases: ['ats-checker', 'resume-ats-checker'],

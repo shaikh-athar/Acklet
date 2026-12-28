@@ -1,6 +1,13 @@
 // packages/shared/src/resume/resume.models.ts
 
-export type ResumeTemplateId = 'classic' | 'modern' | 'tech' | 'fresher';
+export type ResumeTemplateId =
+  | 'classic'
+  | 'modern'
+  | 'tech'
+  | 'fresher'
+  | 'executive'
+  | 'academic'
+  | 'rirekisho';
 
 export type ResumeAccentId = 'charcoal' | 'navy' | 'slate' | 'forest' | 'burgundy';
 
@@ -178,6 +185,7 @@ export interface ResumeData {
   education: EducationEntry[];
   skills: string[];
   projects: ProjectEntry[];
+  publications?: ProjectEntry[];
   certifications: CertificationEntry[];
   rirekisho?: RirekishoFields;
 }
@@ -367,10 +375,72 @@ export interface ResumeVersion {
   data: ResumeData;
 }
 
+export type TemplatePhotoSlot = 'none' | 'top-right-circle' | 'in-band';
+export type TemplateHeaderStyle = 'plain' | 'name-rule' | 'dark-band' | 'boxed-grid';
+export type TemplateHeadingStyle =
+  | 'rule-below'
+  | 'accent-left'
+  | 'uppercase-bar'
+  | 'subtle-caps'
+  | 'boxed-header';
+
 export interface ResumeTemplateSpec {
   id: ResumeTemplateId;
   name: string;
   tagline: string;
+  countries: 'ALL' | readonly CountryCode[];
+  countryOnly?: CountryCode;
+  atsSafe: boolean;
+  atsBadge: 'ATS-safe' | 'Creative, may not parse well' | 'Formal form, not ATS-safe';
+  layoutKind?: 'single-column' | 'two-column';
+  columns?: 1 | 2;
+  page: {
+    marginXPt: number;
+    marginTopPt: number;
+    marginBottomPt: number;
+  };
+  header: {
+    alignment: 'center' | 'left';
+    style: TemplateHeaderStyle;
+    photoSlot: TemplatePhotoSlot;
+    photoShape: 'circle' | 'rect';
+    photoDefaultEnabled: boolean;
+    nameSizePt: number;
+    nameRuleOnly?: boolean;
+    fixedRuleHex?: string;
+    titleStyle: 'regular' | 'muted' | 'uppercase-subtle';
+    dividerStyle: 'thin' | 'accent' | 'none';
+    bandBgHex?: string;
+    bandTextHex?: string;
+    bandMutedHex?: string;
+  };
+  sections: {
+    headingStyle: TemplateHeadingStyle;
+    order: ResumeSectionKey[];
+    skillsStyle: 'plain-comma';
+    gapPt: number;
+    publicationsAfterEducation?: boolean;
+  };
+  entries: {
+    roleTitleWeight: 'bold' | 'semibold';
+    dateAlignment: 'right';
+    companyLineStyle: 'italic-muted' | 'regular-muted';
+  };
+  bullets: {
+    alignment: 'left';
+    indentPt: number;
+    hangingIndentPt: number;
+    marker: string;
+  };
+  typography: {
+    fontFamilyCss: string;
+    fontFamilyLabel: string;
+    pdfFontStyle: 'serif' | 'sans';
+    bodySizePt: number;
+    lineHeightMultiplier: number;
+    maxRecommendedPages: number;
+  };
+  // Flat convenience aliases preserved for existing exporters/specs
   fontFamilyCss: string;
   fontFamilyLabel: string;
   pdfFontStyle: 'serif' | 'sans';
@@ -378,13 +448,18 @@ export interface ResumeTemplateSpec {
   maxRecommendedPages: number;
   headerAlign: 'center' | 'left';
   sectionOrder: ResumeSectionKey[];
-  headingStyle: 'rule-below' | 'accent-left' | 'uppercase-bar' | 'subtle-caps';
+  headingStyle: TemplateHeadingStyle;
+  paletteIds: readonly ResumeAccentId[];
+  cardArtUrl: string;
 }
 
 export interface ResumeAccentSpec {
   id: ResumeAccentId;
   label: string;
   hex: string; // Guaranteed dark, ATS-safe, high contrast on #FFFFFF
+  textHex: string;
+  mutedHex: string;
+  ruleHex: string;
 }
 
 export type AtsSeverity = 'pass' | 'warn' | 'fail';
@@ -578,7 +653,6 @@ export interface LandingConfig {
     privacyNote?: string;
     primaryButtonLabel: string;
     blankOptionLabel: string;
-    sampleOptionLabel: string;
     previewOptionLabel: string;
   };
   popularSection: {

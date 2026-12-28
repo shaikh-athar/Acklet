@@ -6,15 +6,37 @@ import {
   CHECKER_COUNTRY_OPTIONS,
   MAX_RESUME_FILE_BYTES,
   ResumeParseError,
+  applyDeterministicAtsFixes,
+  buildOnboardingSubBars,
   computeKeywordMatch,
   evaluateUploadedResumeAts,
+  getCountryRule,
+  getOnboardingVerdictHeadline,
+  getOnboardingVerdictStatus,
+  getTemplatePalette,
+  getTemplateSpec,
+  getTemplatesForCountry,
   parseUploadedResumeWithDiagnostics,
   renderPdfPagePreviewDataUrls,
   validateResumeFile,
   type CountryCode,
+  type OnboardingSubBar,
   type ParsedUploadResult,
+  type ResumeAccentId,
   type ResumeCheckerReport,
+  type ResumeData,
+  type ResumeTemplateId,
 } from '@acklet/shared/resume';
+
+export type CheckerFlowScreen = '' | 'analyze' | 'report' | 'position' | 'template' | 'ready';
+
+export interface CheckerPositionOption {
+  id: string;
+  title: string;
+  skills: string[];
+  metaTags: string[];
+  isCustom?: boolean;
+}
 
 export type AnalysisStepId = 'read' | 'structure' | 'essentials' | 'content' | 'jd' | 'prepare';
 export type AnalysisStepStatus = 'pending' | 'running' | 'done' | 'failed';
@@ -43,6 +65,24 @@ function nextPaint(): Promise<void> {
   });
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+async function waitVisualBeat(startedAtMs: number, minDurationMs: number): Promise<void> {
+  await nextPaint();
+  if (prefersReducedMotion()) return;
+  const elapsed = Date.now() - startedAtMs;
+  const remaining = minDurationMs - elapsed;
+  if (remaining > 0) {
+    await new Promise((resolve) => setTimeout(resolve, remaining));
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ResumeCheckerStateService {
   private readonly i18n = inject(ToolI18nService);
@@ -51,8 +91,9 @@ export class ResumeCheckerStateService {
 
   readonly selectedFile = signal<File | null>(null);
   readonly selectedFileType = signal<'pdf' | 'docx' | null>(null);
-  readonly selectedCountry = signal<CountryCode>('US');
+  readonly selectedCountry = signal<CountryCode>('IN');
   readonly jobDescription = signal<string>('');
+  readonly focusJdTabAfterAnalyze = signal<boolean>(false);
   readonly inputError = signal<string | null>(null);
 
   readonly parsedResult = signal<ParsedUploadResult | null>(null);
@@ -60,21 +101,109 @@ export class ResumeCheckerStateService {
   readonly pdfPreviewUrls = signal<string[]>([]);
   readonly previewLoading = signal<boolean>(false);
 
+  readonly detectedPositions = signal<CheckerPositionOption[]>([]);
+  readonly selectedPositionId = signal<string | null>(null);
+  readonly selectedTemplateId = signal<ResumeTemplateId>('modern');
+  readonly selectedAccentId = signal<ResumeAccentId>('charcoal');
+  readonly fixedResumeData = signal<ResumeData | null>(null);
+
   readonly analysisSteps = signal<AnalysisStepItem[]>([]);
   readonly analysisRunning = signal<boolean>(false);
   readonly analysisFailure = signal<AnalysisFailureState | null>(null);
 
   private runToken = 0;
 
-  buildScreenUrl(router: Router, screen: '' | 'analyze' | 'report'): string {
-    const current = router.url.split('?')[0].split('#')[0];
-    if (current.startsWith('/tools/resume-checker')) {
-      return screen ? `/tools/resume-checker/${screen}` : '/tools/resume-checker';
+  buildLandingUrlFromPath(path: string): string {
+    const clean = path.split('?')[0].split('#')[0];
+    if (clean.startsWith('/tools/resume-checker')) return '/tools/resume-checker';
+    if (clean.startsWith('/resume-checker')) return '/resume-checker';
+    return '/';
+  }
+
+  buildScreenUrl(router: Router, screen: CheckerFlowScreen): string {
+    const base = this.buildLandingUrlFromPath(router.url);
+    if (base === '/') return screen ? `/${screen}` : '/';
+    return screen ? `${base}/${screen}` : base;
+  }
+
+  getOverallScoreNumber(): number {
+    return Math.max(0, Math.min(100, this.report()?.overallScore ?? 0));
+  }
+
+  getVerdictHeadline(): string {
+    return getOnboardingVerdictHeadline(this.getOverallScoreNumber());
+  }
+
+  getVerdictStatus(): string {
+    return getOnboardingVerdictStatus(this.getOverallScoreNumber());
+  }
+
+  getSubBars(): OnboardingSubBar[] {
+    const rep = this.report();
+    const data = this.parsedResult()?.extractedData;
+    if (!rep || !data) return [];
+    return buildOnboardingSubBars(rep, null, data);
+  }
+
+  getSelectedPositionTitle(): string {
+    const id = this.selectedPositionId();
+    return this.detectedPositions().find((p) => p.id === id)?.title ?? '';
+  }
+
+  selectPosition(id: string): void {
+    this.selectedPositionId.set(id);
+  }
+
+  addCustomPosition(rawTitle: string): boolean {
+    const title = rawTitle.trim();
+    if (!title) return false;
+    const id = `custom-${Date.now().toString(36)}`;
+    const skills = this.parsedResult()?.extractedData.skills.slice(0, 6) ?? [];
+    const rule = getCountryRule(this.selectedCountry());
+    this.detectedPositions.update((list) => [
+      ...list,
+      { id, title, skills, metaTags: [rule.name], isCustom: true },
+    ]);
+    this.selectedPositionId.set(id);
+    return true;
+  }
+
+  selectTemplate(id: ResumeTemplateId): void {
+    this.selectedTemplateId.set(id);
+    const palette = getTemplatePalette(id);
+    if (!palette.some((p) => p.id === this.selectedAccentId())) {
+      this.selectedAccentId.set(palette[0].id);
     }
-    if (current.startsWith('/resume-checker')) {
-      return screen ? `/resume-checker/${screen}` : '/resume-checker';
+  }
+
+  selectAccent(id: ResumeAccentId): void {
+    this.selectedAccentId.set(id);
+  }
+
+  getCountryTemplates() {
+    return getTemplatesForCountry(this.selectedCountry());
+  }
+
+  getActiveTemplateSpec() {
+    return getTemplateSpec(this.selectedTemplateId());
+  }
+
+  getActivePalette() {
+    return getTemplatePalette(this.selectedTemplateId());
+  }
+
+  applyAutoFixesAndPrepare(): void {
+    const parsed = this.parsedResult();
+    if (!parsed) return;
+    const fixed = applyDeterministicAtsFixes(parsed.extractedData, {
+      targetRole: this.getSelectedPositionTitle(),
+    });
+    this.fixedResumeData.set(fixed);
+    // Ensure template is valid for current country
+    const valid = getTemplatesForCountry(this.selectedCountry());
+    if (!valid.some((t) => t.id === this.selectedTemplateId())) {
+      this.selectTemplate(valid[0].id);
     }
-    return screen ? `/${screen}` : '/';
   }
 
   async selectFile(file: File): Promise<boolean> {
@@ -139,10 +268,14 @@ export class ResumeCheckerStateService {
   clearFile(): void {
     this.selectedFile.set(null);
     this.selectedFileType.set(null);
+    this.focusJdTabAfterAnalyze.set(false);
     this.inputError.set(null);
     this.parsedResult.set(null);
     this.report.set(null);
     this.pdfPreviewUrls.set([]);
+    this.detectedPositions.set([]);
+    this.selectedPositionId.set(null);
+    this.fixedResumeData.set(null);
     this.analysisSteps.set([]);
     this.analysisFailure.set(null);
   }
@@ -228,12 +361,14 @@ export class ResumeCheckerStateService {
     let parsed: ParsedUploadResult;
 
     // 1. Reading your resume
+    let t0 = Date.now();
     this.updateStep('read', { status: 'running', detail: 'Extracting text layer and links...' });
     await nextPaint();
     try {
       parsed = await parseUploadedResumeWithDiagnostics(file, {
         maxBytes: MAX_RESUME_FILE_BYTES,
       });
+      await waitVisualBeat(t0, 550);
       if (myToken !== this.runToken) return false;
       this.parsedResult.set(parsed);
 
@@ -265,8 +400,9 @@ export class ResumeCheckerStateService {
     const diag = parsed.diagnostics!;
 
     // 2. Checking structure
+    t0 = Date.now();
     this.updateStep('structure', { status: 'running', detail: 'Inspecting headings, columns, and tables...' });
-    await nextPaint();
+    await waitVisualBeat(t0, 620);
     if (myToken !== this.runToken) return false;
 
     if (diag.isScannedPdf) {
@@ -300,8 +436,9 @@ export class ResumeCheckerStateService {
     });
 
     // 3. Checking ATS essentials
+    t0 = Date.now();
     this.updateStep('essentials', { status: 'running', detail: 'Checking contact fields, links, and dates...' });
-    await nextPaint();
+    await waitVisualBeat(t0, 600);
     if (myToken !== this.runToken) return false;
 
     const contactFound = [
@@ -315,8 +452,9 @@ export class ResumeCheckerStateService {
     });
 
     // 4. Checking content
+    t0 = Date.now();
     this.updateStep('content', { status: 'running', detail: 'Reviewing bullets, metrics, and skills...' });
-    await nextPaint();
+    await waitVisualBeat(t0, 620);
     if (myToken !== this.runToken) return false;
 
     const bulletTotal = parsed.extractedData.experience.reduce((s, e) => s + e.bullets.length, 0);
@@ -327,8 +465,9 @@ export class ResumeCheckerStateService {
 
     // 5. Matching job description (only if JD given)
     if (hasJd) {
+      t0 = Date.now();
       this.updateStep('jd', { status: 'running', detail: 'Comparing against shared synonyms and stop-list...' });
-      await nextPaint();
+      await waitVisualBeat(t0, 520);
       if (myToken !== this.runToken) return false;
 
       const kw = computeKeywordMatch(parsed.extractedData, jd);
@@ -341,8 +480,9 @@ export class ResumeCheckerStateService {
     }
 
     // 6. Preparing report
+    t0 = Date.now();
     this.updateStep('prepare', { status: 'running', detail: 'Building score breakdown and top 5 fixes...' });
-    await nextPaint();
+    await waitVisualBeat(t0, 580);
     if (myToken !== this.runToken) return false;
 
     const finalReport = evaluateUploadedResumeAts(parsed, {
@@ -351,10 +491,41 @@ export class ResumeCheckerStateService {
       fileSizeBytes: file.size,
     });
     this.report.set(finalReport);
+
+    // Populate detected target position & skills for Step 2
+    const detectedRole =
+      parsed.extractedData.personal.targetRole.trim() ||
+      parsed.extractedData.experience[0]?.role?.trim() ||
+      '';
+    const topSkills = parsed.extractedData.skills.slice(0, 6);
+    const city = parsed.extractedData.personal.city.trim();
+    const countryName = getCountryRule(country).name;
+    if (detectedRole) {
+      this.detectedPositions.set([
+        {
+          id: 'detected-primary',
+          title: detectedRole,
+          skills: topSkills,
+          metaTags: [city, countryName].filter(Boolean),
+        },
+      ]);
+      this.selectedPositionId.set('detected-primary');
+    } else {
+      this.detectedPositions.set([]);
+      this.selectedPositionId.set(null);
+    }
+
+    // Ensure selected template is valid for country (Rirekisho only for JP)
+    const validTemplates = getTemplatesForCountry(country);
+    if (!validTemplates.some((t) => t.id === this.selectedTemplateId())) {
+      this.selectTemplate(validTemplates[0].id);
+    }
+
     this.updateStep('prepare', {
       status: 'done',
-      detail: `Score ${finalReport.overallScore}/100 (${finalReport.label}) · ${finalReport.topImprovements.length} top fix(es) ready.`,
+      detail: `Score ${finalReport.overallScore}/100 (${finalReport.label}) ready.`,
     });
+    await waitVisualBeat(Date.now(), 480);
 
     this.analysisRunning.set(false);
     void this.loadOriginalPreviewsIfPdf(file);

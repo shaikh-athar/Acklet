@@ -13,7 +13,7 @@ export const RESUME_CHECKER_MANIFEST: ToolRegistryItem = {
   shortDescription: 'tools.resume-checker.shortDescription',
   about: 'tools.resume-checker.about',
   description: 'tools.resume-checker.description',
-  icon: 'shield-check',
+  icon: 'file-check',
   version: '1.0.0',
   status: 'live',
   badge: 'new',
@@ -26,7 +26,7 @@ export const RESUME_CHECKER_MANIFEST: ToolRegistryItem = {
   updatedAt: '2026-12-26',
   accent: 'blue',
   accentHue: 217,
-  supports: ['shield-check', 'zap', 'file-text'],
+  supports: ['file-check', 'file-user', 'zap'],
   capabilities: {
     accepts: ['pdf', 'file-any'],
     produces: ['pdf', 'text'],

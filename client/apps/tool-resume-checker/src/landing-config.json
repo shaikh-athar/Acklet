@@ -19,8 +19,7 @@
       }
     ],
     "headlineIntervalMs": 3600,
-    "subtext": "Upload a PDF or DOCX (max 5 MB) for a deterministic score, missing items, and top 5 fixes.",
-    "privacyNote": "Your file is processed in your browser. It is not stored on our servers.",
+    "subtext": "Upload a PDF or DOCX for a deterministic score, missing items, and top fixes.",
     "primaryButtonLabel": "Choose PDF or DOCX"
   },
   "popularSection": {
@@ -74,9 +73,105 @@
         "country": "US",
         "focusJd": true,
         "name": "Match a Job Description",
-        "description": "Upload your resume, then paste a target JD for keyword matching.",
+        "description": "Analyze your resume first, then compare against a target JD.",
         "visible": true,
         "order": 6
+      },
+      {
+        "id": "swe-check",
+        "country": "US",
+        "name": "Software Engineer ATS",
+        "description": "Checks stack skills, GitHub links, projects, and impact numbers.",
+        "visible": true,
+        "order": 7
+      },
+      {
+        "id": "frontend-check",
+        "country": "US",
+        "name": "Frontend & UI Check",
+        "description": "Verifies clean reading order, single column layout, and metrics.",
+        "visible": true,
+        "order": 8
+      },
+      {
+        "id": "data-check",
+        "country": "US",
+        "name": "Data & AI Analyst",
+        "description": "Checks quantified outcomes, technical skills, and no-table layout.",
+        "visible": true,
+        "order": 9
+      },
+      {
+        "id": "pm-check",
+        "country": "US",
+        "name": "Product Manager CV",
+        "description": "Checks action verbs, crisp bullets under 3 lines, and leadership metrics.",
+        "visible": true,
+        "order": 10
+      },
+      {
+        "id": "fresher-check",
+        "country": "IN",
+        "name": "Fresher & Graduate",
+        "description": "Checks Education order, Projects, Skills coverage, and 1-page fit.",
+        "visible": true,
+        "order": 11
+      },
+      {
+        "id": "intern-check",
+        "country": "US",
+        "name": "Student Internship",
+        "description": "Ideal for university applicants checking clean ATS text extraction.",
+        "visible": true,
+        "order": 12
+      },
+      {
+        "id": "finance-check",
+        "country": "GB",
+        "name": "Finance & Banking",
+        "description": "Checks formal single-column headings, consistent dates, and length.",
+        "visible": true,
+        "order": 13
+      },
+      {
+        "id": "marketing-check",
+        "country": "US",
+        "name": "Marketing & Growth",
+        "description": "Flags bullets missing measurable ROI, CTR, or revenue metrics.",
+        "visible": true,
+        "order": 14
+      },
+      {
+        "id": "healthcare-check",
+        "country": "US",
+        "name": "Healthcare & Clinical",
+        "description": "Checks Certifications & Licenses section completeness and dates.",
+        "visible": true,
+        "order": 15
+      },
+      {
+        "id": "sales-check",
+        "country": "US",
+        "name": "Sales & GTM",
+        "description": "Checks quota/pipeline metrics and eliminates repeated weak verbs.",
+        "visible": true,
+        "order": 16
+      },
+      {
+        "id": "scanned-ocr-check",
+        "country": "US",
+        "name": "Scanned PDF Check",
+        "description": "Tests whether your PDF has selectable text or needs OCR cleanup.",
+        "visible": true,
+        "order": 17
+      },
+      {
+        "id": "workday-ats-check",
+        "country": "US",
+        "name": "Workday / Greenhouse",
+        "description": "Strict parser audit for tables, text boxes, icons, and reading order.",
+        "visible": true,
+        "order": 18
       }
     ]
   }

@@ -76,8 +76,8 @@ const KNOWN_TOOL_SUBPATHS: Readonly<Record<string, ReadonlySet<string>>> = {
   'file-converter': new Set(['convert']),
   'background-remover': new Set(['upload', 'result']),
   'watermark-remover': new Set(['upload', 'result']),
-  'resume-builder': new Set(['input', 'output', 'cover-letter']),
-  'resume-checker': new Set(['analyze', 'report']),
+  'resume-builder': new Set(['templates', 'input', 'output', 'cover-letter', 'start']),
+  'resume-checker': new Set(['analyze', 'report', 'position', 'template', 'ready']),
 };
 
 /**

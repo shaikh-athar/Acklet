@@ -96,12 +96,12 @@ import { ResumeStateService } from '../services/resume-state.service';
                 role="menuitem"
                 class="menu-item-btn"
                 style="--item-index: 1"
-                (click)="trySample()"
+                (click)="startGuidedOnboarding()"
               >
                 <span class="item-icon-circle">
-                  <ts-icon name="file-text" [size]="16" tone="inherit" />
+                  <ts-icon name="sparkles" [size]="16" tone="inherit" />
                 </span>
-                <span class="item-label">{{ config.hero.sampleOptionLabel }}</span>
+                <span class="item-label">Guided setup (upload PDF / DOCX)</span>
               </button>
 
               <button
@@ -419,25 +419,24 @@ export class ResumeLandingComponent {
 
   startBuilding(): void {
     this.actionMenu.close();
-    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
+    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'templates'));
   }
 
   startBlank(): void {
     this.actionMenu.close();
     this.state.resetActiveDraft();
-    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
-  }
-
-  trySample(): void {
-    this.actionMenu.close();
-    this.state.loadSampleResume();
-    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
+    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'templates'));
   }
 
   importExisting(): void {
     this.actionMenu.close();
     this.state.importPanelRequested.set(true);
     void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'input'));
+  }
+
+  startGuidedOnboarding(): void {
+    this.actionMenu.close();
+    void this.router.navigateByUrl(this.state.buildScreenUrl(this.router, 'start'));
   }
 
   openPreview(): void {
