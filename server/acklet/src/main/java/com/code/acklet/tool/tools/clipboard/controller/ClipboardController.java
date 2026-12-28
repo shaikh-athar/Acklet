@@ -4,17 +4,22 @@ import com.code.acklet.shared.dto.ApiResponse;
 import com.code.acklet.tool.tools.clipboard.dto.*;
 import com.code.acklet.tool.tools.clipboard.entity.ClipboardItemEntity;
 import com.code.acklet.tool.tools.clipboard.service.ClipboardService;
+import com.code.acklet.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -33,9 +38,72 @@ public class ClipboardController {
     }
 
     @PostMapping("/shares")
-    public ResponseEntity<ApiResponse<ClipboardShareDto>> createShare(@RequestBody(required = false) CreateShareRequest request) {
-        ClipboardShareDto share = clipboardService.createShare(request);
+    public ResponseEntity<ApiResponse<ClipboardShareDto>> createShare(
+            @RequestBody(required = false) CreateShareRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        ClipboardShareDto share = clipboardService.createShare(request, currentUser);
         return ResponseEntity.ok(ApiResponse.success(share, "Clipboard share created"));
+    }
+
+    @GetMapping("/shares/search")
+    public ResponseEntity<ApiResponse<List<ClipboardSearchMetadataDto>>> searchShares(
+            @RequestParam("query") String query,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        List<ClipboardSearchMetadataDto> results = clipboardService.searchClipboards(query, currentUser, ownerToken);
+        return ResponseEntity.ok(ApiResponse.success(results, "Clipboard metadata retrieved"));
+    }
+
+    @GetMapping("/shares/{code}/metadata")
+    public ResponseEntity<ApiResponse<ClipboardSearchMetadataDto>> getShareMetadata(
+            @PathVariable String code,
+            @RequestParam(required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        ClipboardSearchMetadataDto metadata = clipboardService.getShareMetadata(code, pin, currentUser, ownerToken);
+        return ResponseEntity.ok(ApiResponse.success(metadata, "Clipboard metadata retrieved"));
+    }
+
+    @PatchMapping("/shares/{code}/settings")
+    public ResponseEntity<ApiResponse<ClipboardShareDto>> updateShareSettings(
+            @PathVariable String code,
+            @RequestBody(required = false) ClipboardTransferDtos.UpdateShareSettingsRequest request,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        ClipboardShareDto updated = clipboardService.updateShareSettings(code, request, currentUser, ownerToken);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Clipboard settings updated"));
+    }
+
+    @PostMapping("/shares/{targetCode}/import")
+    public ResponseEntity<ApiResponse<ClipboardTransferDtos.ClipboardTransferResponse>> importFromClipboard(
+            @PathVariable String targetCode,
+            @RequestBody ClipboardTransferDtos.ClipboardTransferRequest request,
+            @RequestHeader(value = "X-Source-Owner-Token", required = false) String sourceOwnerToken,
+            @RequestHeader(value = "X-Owner-Token", required = false) String targetOwnerToken,
+            @AuthenticationPrincipal User currentUser) {
+        if (request == null) {
+            request = new ClipboardTransferDtos.ClipboardTransferRequest();
+        }
+        request.setTargetCode(targetCode);
+        ClipboardTransferDtos.ClipboardTransferResponse result =
+                clipboardService.transferItems(request, currentUser, sourceOwnerToken, targetOwnerToken);
+        return ResponseEntity.ok(ApiResponse.success(result, "Clipboard import completed"));
+    }
+
+    @PostMapping("/shares/{sourceCode}/export")
+    public ResponseEntity<ApiResponse<ClipboardTransferDtos.ClipboardTransferResponse>> exportToClipboard(
+            @PathVariable String sourceCode,
+            @RequestBody ClipboardTransferDtos.ClipboardTransferRequest request,
+            @RequestHeader(value = "X-Owner-Token", required = false) String sourceOwnerToken,
+            @RequestHeader(value = "X-Target-Owner-Token", required = false) String targetOwnerToken,
+            @AuthenticationPrincipal User currentUser) {
+        if (request == null) {
+            request = new ClipboardTransferDtos.ClipboardTransferRequest();
+        }
+        request.setSourceCode(sourceCode);
+        ClipboardTransferDtos.ClipboardTransferResponse result =
+                clipboardService.transferItems(request, currentUser, sourceOwnerToken, targetOwnerToken);
+        return ResponseEntity.ok(ApiResponse.success(result, "Clipboard export completed"));
     }
 
     @PostMapping("/shares/{code}/rename")
@@ -56,8 +124,11 @@ public class ClipboardController {
     @GetMapping("/shares/{code}")
     public ResponseEntity<ApiResponse<ClipboardShareDto>> getShare(
             @PathVariable String code,
-            @RequestParam(required = false) String pin) {
-        return clipboardService.getShare(code, pin)
+            @RequestParam(required = false) String pin,
+            @RequestParam(value = "createIfMissing", defaultValue = "false") boolean createIfMissing,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        return clipboardService.getShare(code, pin, createIfMissing, currentUser, ownerToken)
                 .map(share -> ResponseEntity.ok(ApiResponse.success(share, "Clipboard share retrieved")))
                 .orElseGet(() -> ResponseEntity.status(404).body(ApiResponse.<ClipboardShareDto>builder()
                         .success(false)
@@ -70,10 +141,12 @@ public class ClipboardController {
             @PathVariable String code,
             @RequestBody AddTextRequest request,
             @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
-            @RequestParam(value = "isEncrypted", defaultValue = "false") boolean isEncrypted) {
+            @RequestParam(value = "pin", required = false) String pin,
+            @RequestParam(value = "isEncrypted", defaultValue = "false") boolean isEncrypted,
+            @AuthenticationPrincipal User currentUser) {
         String text = (request != null) ? request.getText() : "";
         Long expectedVersion = (request != null) ? request.getExpectedVersion() : null;
-        ClipboardItemDto item = clipboardService.addTextItem(code, text, expectedVersion, ownerToken, isEncrypted);
+        ClipboardItemDto item = clipboardService.addTextItem(code, text, expectedVersion, ownerToken, isEncrypted, currentUser, pin);
         return ResponseEntity.ok(ApiResponse.success(item, "Text saved successfully"));
     }
 
@@ -101,8 +174,10 @@ public class ClipboardController {
     public ResponseEntity<ApiResponse<Void>> deleteItem(
             @PathVariable String code,
             @PathVariable String itemId,
-            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken) {
-        boolean deleted = clipboardService.deleteItem(code, itemId, ownerToken);
+            @RequestParam(value = "pin", required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        boolean deleted = clipboardService.deleteItem(code, itemId, ownerToken, currentUser, pin);
         if (deleted) {
             return ResponseEntity.ok(ApiResponse.success(null, "Item deleted"));
         } else {
@@ -120,12 +195,14 @@ public class ClipboardController {
             @RequestParam(value = "isImage", defaultValue = "false") boolean isImage,
             @RequestParam(value = "isEncrypted", defaultValue = "false") boolean isEncrypted,
             @RequestParam(value = "contentHash", required = false) String contentHash,
-            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken) {
+            @RequestParam(value = "pin", required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
         try {
             byte[] bytes = file.getBytes();
             String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
             String contentType = file.getContentType();
-            ClipboardItemDto item = clipboardService.addFileItem(code, originalName, bytes, contentType, isImage, isEncrypted, contentHash);
+            ClipboardItemDto item = clipboardService.addFileItem(code, originalName, bytes, contentType, isImage, isEncrypted, contentHash, currentUser, ownerToken, pin);
             return ResponseEntity.ok(ApiResponse.success(item, "File uploaded successfully"));
         } catch (Exception e) {
             log.warn("[ClipboardController] Direct file upload failed for room {}: {}", code, e.getMessage());
@@ -192,24 +269,70 @@ public class ClipboardController {
 
     // --- Reliable Downloads with Range (Resume) Support ---
 
+    @GetMapping("/shares/{code}/zip")
+    public ResponseEntity<StreamingResponseBody> downloadZip(
+            @PathVariable String code,
+            @RequestParam(value = "itemIds", required = false) String itemIdsParam,
+            @RequestParam(value = "includeText", defaultValue = "false") boolean includeText,
+            @RequestParam(required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @AuthenticationPrincipal User currentUser) {
+        List<String> itemIds = (itemIdsParam != null && !itemIdsParam.isBlank())
+                ? Arrays.stream(itemIdsParam.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList()
+                : null;
+        // Pre-validate read access and existence before starting stream
+        clipboardService.getShare(code, pin, false, currentUser, ownerToken)
+                .orElseThrow(() -> new com.code.acklet.shared.exception.ResourceNotFoundException("Clipboard not found or expired"));
+
+        String cleanCode = code.trim().toLowerCase().replaceAll("[^a-z0-9_-]", "");
+        if (cleanCode.isEmpty()) cleanCode = "clipboard";
+        String zipFilename = "acklet-" + cleanCode + ".zip";
+
+        StreamingResponseBody body = outputStream -> clipboardService.writeZipArchive(
+                code, itemIds, pin, includeText, currentUser, ownerToken, outputStream
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "application/zip")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + zipFilename + "\"")
+                .body(body);
+    }
+
     @GetMapping("/shares/{code}/items/{itemId}/download")
     public ResponseEntity<?> downloadFile(
             @PathVariable String code,
             @PathVariable String itemId,
-            @RequestHeader(value = "Range", required = false) String rangeHeader) {
-        return serveFile(code, itemId, rangeHeader, false);
+            @RequestParam(required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @RequestHeader(value = "Range", required = false) String rangeHeader,
+            @AuthenticationPrincipal User currentUser) {
+        return serveFile(code, itemId, rangeHeader, false, currentUser, ownerToken, pin);
+    }
+
+    public ResponseEntity<?> previewFile(String code, String itemId, String rangeHeader) {
+        return serveFile(code, itemId, rangeHeader, true, null, null, null);
     }
 
     @GetMapping("/shares/{code}/items/{itemId}/preview")
     public ResponseEntity<?> previewFile(
             @PathVariable String code,
             @PathVariable String itemId,
-            @RequestHeader(value = "Range", required = false) String rangeHeader) {
-        return serveFile(code, itemId, rangeHeader, true);
+            @RequestParam(required = false) String pin,
+            @RequestHeader(value = "X-Owner-Token", required = false) String ownerToken,
+            @RequestHeader(value = "Range", required = false) String rangeHeader,
+            @AuthenticationPrincipal User currentUser) {
+        return serveFile(code, itemId, rangeHeader, true, currentUser, ownerToken, pin);
     }
 
-    private ResponseEntity<?> serveFile(String code, String itemId, String rangeHeader, boolean inline) {
-        Optional<ClipboardItemEntity> itemOpt = clipboardService.getItem(code, itemId);
+    private ResponseEntity<?> serveFile(
+            String code,
+            String itemId,
+            String rangeHeader,
+            boolean inline,
+            User currentUser,
+            String ownerToken,
+            String pin) {
+        Optional<ClipboardItemEntity> itemOpt = clipboardService.getItem(code, itemId, currentUser, ownerToken, pin);
         if (itemOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

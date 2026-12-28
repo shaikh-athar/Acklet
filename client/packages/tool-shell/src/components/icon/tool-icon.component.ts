@@ -15,7 +15,10 @@ import { TsIconComponent } from './ts-icon.component';
       [name]="name()" 
       [size]="computedSize()" 
       [tone]="'inherit'" 
-      [animateOn]="'hover'" 
+      [animateOn]="'hover'"
+      [attr.role]="ariaLabel() ? 'img' : null"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-hidden]="ariaLabel() ? null : 'true'"
     />
   `,
   styles: [
@@ -33,6 +36,7 @@ export class ToolIconComponent {
   readonly name = input.required<string>();
   readonly class = input<string>('size-5');
   readonly strokeWidth = input<number>(2);
+  readonly ariaLabel = input<string | null>(null);
 
   readonly computedSize = computed<number>(() => {
     const cls = this.class() || '';

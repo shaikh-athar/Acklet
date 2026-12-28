@@ -1,0 +1,45 @@
+Welcome to the subtitle compatibility suite.
+
+Line one of multi-line dialogue.
+Line two continues smoothly.
+
+Italic lead meets bold punchline.
+
+Underlined and colored caption.
+
+Top-aligned subtitle notice!
+
+Top-left styled notice
+
+Profit & Loss: 5 < 10 and 20 > 15 -> check!
+
+नमस्ते दुनिया 🙏 यह एक परीक्षण उपशीर्षक है।
+
+નમસ્તે ગુજરાત 🎉 બધા પાત્રો સચવાવા જોઈએ.
+
+வணக்கம் தமிழ்நாடு ✨ அனைத்தும் சரியாக உள்ளது.
+
+مرحبا بالعالم 🌙 هذه ترجمة عربية دقيقة.
+
+你好世界 🚀 多语言字幕测试正常。
+
+Ten-hour timestamp boundary check.
+
+Near midnight boundary 23:59:58.999.
+
+Zero-duration cue stays preserved.
+
+Overlapping base speaker A.
+
+Overlapping speaker B at 00:00:48.
+
+Out-of-order index 99 appears first.
+
+Out-of-order earlier timestamp at 00:00:59.
+
+Duplicate index number 19 cue.
+
+This is a very long single-line subtitle cue designed to verify that neither the streaming SRT parser nor the WebVTT/TXT writers truncate, wrap unexpectedly, or corrupt long dialogue blocks containing punctuation, numbers 1234567890, mixed symbols (#1 & #2), and continuous narrative text across well over four hundred characters without breaking cue boundaries or UTF-8 multi-byte character offsets.
+
+42
+Final cue with closing check & emoji ✅.

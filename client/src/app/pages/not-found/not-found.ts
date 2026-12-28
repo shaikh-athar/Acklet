@@ -3,10 +3,11 @@ import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="nf-page">
       <div class="nf-bg">
@@ -24,29 +25,29 @@ import { IconComponent } from '../../shared/components/icon/icon';
         </div>
 
         <div class="nf-badge">
-          <span class="badge badge-brand">Page Not Found</span>
+          <span class="badge badge-brand">{{ 'portal.notFound.pageNotFound' | transloco }}</span>
         </div>
 
-        <h1 class="nf-title">Looks like you wandered<br>off the map</h1>
-        <p class="nf-desc">The page you're looking for doesn't exist, was moved, or you typed the URL wrong. Let's get you back on track.</p>
+        <h1 class="nf-title">{{ 'portal.notFound.looksLikeYouWandered' | transloco }}<br>{{ 'portal.notFound.offTheMap' | transloco }}</h1>
+        <p class="nf-desc">{{ 'portal.notFound.thePageYouReLookingFor' | transloco }}</p>
 
         <div class="nf-actions">
           <a routerLink="/" class="btn btn-primary btn-lg">
             <app-icon name="arrow-left" class="size-4 mr-1.5" />
-            Go Home
+            {{ 'portal.notFound.goHome' | transloco }}
           </a>
-          <a routerLink="/tools" class="btn btn-secondary btn-lg">Browse Tools</a>
+          <a routerLink="/tools" class="btn btn-secondary btn-lg">{{ 'portal.notFound.browseTools' | transloco }}</a>
         </div>
 
         <!-- Suggestions -->
         <div class="nf-suggestions">
-          <p class="nf-suggestion-label">You might be looking for:</p>
+          <p class="nf-suggestion-label">{{ 'portal.notFound.youMightBeLookingFor' | transloco }}</p>
           <div class="nf-pills">
-            <a routerLink="/tools" class="nf-pill">All Tools</a>
-            <a routerLink="/categories" class="nf-pill">Categories</a>
-            <a routerLink="/tools/jwt-inspector" class="nf-pill">JWT Inspector</a>
-            <a routerLink="/tools/json-formatter" class="nf-pill">JSON Formatter</a>
-            <a routerLink="/about" class="nf-pill">About</a>
+            <a routerLink="/tools" class="nf-pill">{{ 'portal.notFound.allTools' | transloco }}</a>
+            <a routerLink="/categories" class="nf-pill">{{ 'portal.categories.categories' | transloco }}</a>
+            <a routerLink="/tools/jwt-inspector" class="nf-pill">{{ 'portal.notFound.jwtInspector' | transloco }}</a>
+            <a routerLink="/tools/json-formatter" class="nf-pill">{{ 'portal.notFound.jsonFormatter' | transloco }}</a>
+            <a routerLink="/about" class="nf-pill">{{ 'portal.notFound.about' | transloco }}</a>
           </div>
         </div>
       </div>

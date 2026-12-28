@@ -1,9 +1,12 @@
-import { Component, input, output, signal, computed, inject, OnInit, AfterViewInit, OnDestroy, NgZone, ElementRef, viewChild, isDevMode, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, computed, effect, inject, HostListener, OnInit, AfterViewInit, OnDestroy, NgZone, ElementRef, viewChild, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
+import { resolveActiveOperationFromLocation, applyOperationSeoTags } from '@acklet/shared';
 import { ToolShellConfig, ToolTab } from '../../models/tool-shell.models';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
+import { SidebarStateService, FIRST_HINT_KEY, readCookie, writeCookie, resolveCookieDomain } from '../../services/sidebar-state.service';
 import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolThemeProviderService } from '../../services/tool-theme-provider.service';
 import { ToolCapsuleService } from '../../services/tool-capsule.service';
 import { TsTopbarComponent } from '../topbar/ts-topbar.component';
 import { TsSidebarComponent } from '../sidebar/ts-sidebar.component';
@@ -12,13 +15,20 @@ import { TsAboutCardComponent } from '../primitive/ts-about-card.component';
 import { TsAboutPanelComponent } from '../about-modal/ts-about-panel.component';
 import { TsBackdropComponent } from '../primitive/ts-backdrop.component';
 import { TsToolContentComponent } from '../primitive/ts-tool-content.component';
-import { TsToolHeaderComponent } from '../header/ts-tool-header.component';
-import { TsToolDetailsComponent } from '../rail/ts-tool-details.component';
-import { TsToolRelatedComponent } from '../rail/ts-tool-related.component';
 import { TsIconComponent } from '../icon/ts-icon.component';
-import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
-import { RevealDirective, TsRevealDirective } from '../../directives/reveal.directive';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { PerfFlagsService } from '../../services/perf-flags.service';
+import { TsSettingsModalComponent } from '../settings/ts-settings-modal.component';
+import { TsDropboxModalComponent } from '../cloud/ts-dropbox-modal.component';
+import { TsSecondaryDrawerComponent } from '../topbar/ts-secondary-drawer.component';
+import { TsFeedbackDialogComponent } from '../feedback/ts-feedback-dialog.component';
+import { TsPostActionFeedbackToastComponent } from '../feedback/ts-post-action-feedback-toast.component';
+import { ToastContainerComponent } from '../primitive/ts-toast.component';
+import { ToolAuthService } from '../../services/tool-auth.service';
+import { FeedbackContextService } from '../../services/feedback-context.service';
+import { DrawerGestureService } from '../../services/drawer-gesture.service';
+import { FileTransferService } from '../../services/file-transfer.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-shell, lib-tool-layout',
@@ -34,22 +44,60 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
     TsBackdropComponent,
     TsToolContentComponent,
     TsIconComponent,
-    TsTooltipDirective,
-    RevealDirective
+    RevealDirective,
+    TsSettingsModalComponent,
+    TsDropboxModalComponent,
+    TsSecondaryDrawerComponent,
+    TsFeedbackDialogComponent,
+    TsPostActionFeedbackToastComponent,
+    ToastContainerComponent
   ],
   template: `
     <div 
       class="ts-root" 
+      [class.no-topbar]="!showTopbar()"
+      [class.no-sidebar]="!showSidebar()"
+      [class.is-full-bleed]="isFullBleed()"
+      [attr.data-tool]="tool()?.slug || 'default'"
       [attr.data-theme]="themeService.effectiveTheme()"
-      [attr.data-accent]="tool()?.accent || 'neutral'"
+      [attr.data-accent]="themeService.currentAccent()"
+      [attr.data-background]="themeService.currentBackground()"
       [attr.data-surface]="effectiveSurface()"
+      [attr.style]="computedThemeStyleString()"
     >
       
       <!-- Skip to main content accessibility link -->
-      <a href="#main-content" class="ts-skip-to-content">Skip to content</a>
+      <a href="#main-content" class="ts-skip-to-content">{{ i18n.t('shell.a11y.skipToContent') }}</a>
 
       <!-- Background Ambient Glow (Contained within viewport, non-scrolling) -->
-      <ts-backdrop [accentHue]="tool()?.accentHue ?? null" />
+      <ts-backdrop
+        [accentHue]="tool()?.accentHue ?? null"
+        [variant]="!showTopbar() && !showSidebar() ? 'hub' : null"
+      />
+
+      <!-- Far-left Hot Zone for Peek Reveal (Hidden when pinned or on touch) -->
+      @if (showSidebar() && !sidebarState.isPinned() && sidebarState.canHover() && sidebarState.isHoverEnabled()) {
+        <div 
+          class="ts-sidebar-hotzone"
+          [class.is-glowing]="isHotzoneHovered()"
+          (mouseenter)="onHotzoneEnter()"
+          (mouseleave)="onHotzoneLeave()"
+          aria-hidden="true"
+        >
+          <div class="ts-sidebar-hotzone-indicator"></div>
+        </div>
+      }
+
+      <!-- First-Visit Left Edge Hint (pulses once, auto-dismisses, cookie-backed) -->
+      @if (showFirstHint() && showSidebar()) {
+        <div class="ts-sidebar-edge-hint" role="status" aria-live="polite">
+          <span class="ts-hint-dot" aria-hidden="true"></span>
+          <span class="ts-hint-text">{{ i18n.t('shell.a11y.edgeHintPrefix') }} <kbd class="ts-hint-kbd">⌘B</kbd> {{ i18n.t('shell.a11y.edgeHintSuffix') }}</span>
+          <button type="button" class="ts-hint-close-btn" (click)="dismissFirstHint()" [attr.aria-label]="i18n.t('shell.a11y.dismissHint')">
+            <ts-icon name="x" [size]="12" />
+          </button>
+        </div>
+      }
 
       <!-- Three-Card CSS Grid Shell (Fills 100dvh exactly) -->
       <div class="ts-shell-grid" [class.no-sidebar]="!showSidebar()" [class.no-topbar]="!showTopbar()">
@@ -59,6 +107,8 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
           <div class="ts-navbar-card-slot">
             <ts-topbar 
               [tool]="tool()"
+              [subTool]="subTool()"
+              [parentToolUrl]="parentToolUrl()"
               [currentCategory]="tool()?.category || 'Utilities'"
               [activeTabId]="activeTabId()"
               [showSidebar]="showSidebar()"
@@ -71,11 +121,13 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
           </div>
         }
 
-        <!-- Bottom Row: SIDEBAR Card (272px / 72px) + MAIN CONTENT Card (1fr) -->
+        <!-- Bottom Row: SIDEBAR Card (272px) + MAIN CONTENT Card (1fr) -->
         <div 
           class="ts-bottom-row-grid" 
-          [class.no-sidebar]="!showSidebar()"
-          [style.--sidebar-current-width.px]="sidebarService.isCollapsed() ? 72 : sidebarService.width()"
+          [class.no-sidebar]="!showSidebar() || !sidebarState.isPinned()"
+          [class.is-pinned]="sidebarState.isPinned()"
+          [class.is-peek]="sidebarState.isPeek()"
+          [style.--sidebar-current-width.px]="sidebarWidth()"
         >
           <!-- 2. Left Card: SIDEBAR (Scrolls internally) -->
           @if (showSidebar()) {
@@ -83,6 +135,8 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
               [tools]="allTools()" 
               [tool]="tool()"
               [currentSlug]="tool()?.slug || ''"
+              (mouseenter)="onSidebarPointerEnter()"
+              (mouseleave)="onSidebarPointerLeave()"
             />
           }
 
@@ -96,10 +150,10 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
           >
             <!-- Visually hidden heading for screen readers and document outline -->
             @if (tool(); as currentTool) {
-              <h1 class="sr-only">{{ currentTool.name }}</h1>
+              <h1 class="sr-only">{{ i18n.resolveToolName(currentTool) }}</h1>
             }
 
-            <div class="ts-main-scroll-container" #scrollContainer [class.full-bleed]="isFullBleed()">
+            <div class="ts-main-scroll-container" #scrollContainer [class.full-bleed]="isFullBleed()" [class.is-tab-switching]="isTabSwitching()">
               <!-- WORKSPACE SECTION (Desktop One-Screen Workspace) -->
               <div id="tool" class="ts-workspace-section" [class.full-bleed]="isFullBleed()">
                 <div class="ts-workspace-grid" [class.full-bleed]="isFullBleed()">
@@ -108,11 +162,6 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
                     <ng-content />
                   </div>
                 </div>
-              </div>
-
-              <!-- 4. BELOW the grid, full width: About, How to use, FAQ, Related -->
-              <div class="ts-content-below-grid ts-entry-content">
-                <ts-tool-content [tool]="tool()" />
               </div>
 
               <!-- 4. BELOW the grid, full width: About, How to use, FAQ, Related -->
@@ -127,7 +176,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
                 <section 
                   appReveal [revealDelay]="70"
                   class="ts-tool-description-section" 
-                  aria-label="About this tool"
+                  [attr.aria-label]="i18n.t('shell.toolHeader.aboutAria')"
                 >
                   <ts-about-card 
                     [tool]="tool()!" 
@@ -144,9 +193,8 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
               class="ts-goto-tool-btn" 
               [class.is-visible]="showBackToTool()" 
               (click)="scrollToTool()" 
-              [attr.aria-label]="'Go to ' + (tool()?.name || 'Tool')"
+              [attr.aria-label]="i18n.t('shell.a11y.goToTool', { name: i18n.resolveToolName(tool()) || i18n.t('shell.nav.tool') })"
               [attr.tabindex]="showBackToTool() ? 0 : -1"
-              [tsTooltip]="'Go to ' + (tool()?.name || 'Tool')"
               tooltipPosition="left"
             >
               <ts-icon name="chevron-up" [size]="20" class="ts-goto-icon" />
@@ -160,7 +208,8 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       <ts-about-panel 
         [isOpen]="showAboutPanel()" 
         [tool]="tool()" 
-        (close)="showAboutPanel.set(false)"
+        [activeSection]="activeTabId()"
+        (close)="onAboutPanelClose()"
       />
 
       <ts-command-palette 
@@ -168,6 +217,51 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
         [tools]="allTools()" 
         (close)="showCommandPalette.set(false)"
       />
+
+      <!-- Global Shell Settings Modal -->
+      <ts-settings-modal />
+
+      <!-- Global Cloud Storage Modal (Dropbox Import / Export) -->
+      <ts-dropbox-modal />
+
+      <!-- Global Secondary Drawer, Profile Info Modal, and Auth Notice Overlay -->
+      <ts-secondary-drawer [currentToolSlug]="tool()?.slug" />
+
+      <!-- Global Two-Scope Feedback Dialog & Post-Action Toast -->
+      <ts-feedback-dialog />
+      <ts-post-action-feedback-toast />
+
+      <!-- Global Shared Toast Overlay Container -->
+      <ts-toast-container />
+
+      <!-- Universal Full-Screen Drag-and-Drop Overlay (ChatGPT exact match) -->
+      @if (isUniversalDragActive()) {
+        <div 
+          class="ts-universal-drag-overlay"
+          (dragover)="onDragOverUniversal($event)"
+          (dragleave)="onDragLeaveUniversal($event)"
+          (drop)="onDropUniversal($event)"
+          role="region"
+          [attr.aria-label]="i18n.t('shell.dropzone.dropFilesAria')"
+        >
+          <div class="ts-drag-blur-backdrop" aria-hidden="true"></div>
+          <div class="ts-drag-content-container">
+            <div class="chatgpt-icon-stack" aria-hidden="true">
+              <div class="stack-card card-left">
+                <ts-icon name="code" [size]="22" />
+              </div>
+              <div class="stack-card card-right">
+                <ts-icon name="file-text" [size]="22" />
+              </div>
+              <div class="stack-card card-center">
+                <ts-icon name="image" [size]="26" />
+              </div>
+            </div>
+            <h2 class="ts-drag-title">{{ i18n.t('shell.dropzone.landHere') }}</h2>
+            <p class="ts-drag-subtitle">{{ universalDragSubtitle() }}</p>
+          </div>
+        </div>
+      }
 
     </div>
   `,
@@ -226,8 +320,8 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       --ts-radius-control: 12px;
       --ts-radius-tile: 16px;
       --ts-radius-full: 9999px;
-      --font-body: "Nunito", system-ui, -apple-system, sans-serif;
-      --font-heading: "Nunito", system-ui, -apple-system, sans-serif;
+      --font-body: "Scoutie Sans", sans-serif;
+      --font-heading: "Scoutie Sans", sans-serif;
     }
 
     .ts-root[data-theme="light"] {
@@ -272,20 +366,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       --fx-glow-2: color-mix(in srgb, var(--accent-light) 22%, transparent);
       --fx-highlight: rgba(255, 255, 255, 0.80);
     }
-
-    .ts-root[data-accent="teal"] {
-      --accent: #2DD4BF;
-      --accent-ink: #042F2B;
-      --accent-soft: #10302D;
-      --accent-border: #1F4A45;
-    }
-
-    .ts-root[data-theme="light"][data-accent="teal"] {
-      --accent: #0F766E;
-      --accent-ink: #FFFFFF;
-      --accent-soft: #cbf1ecff;
-      --accent-border: #9dfef1ff;
-    }
+    /* Dynamic per-tool theme tokens (--accent, --tool-accent, --font-*) are injected at host via ToolThemeProviderService */
 
     .ts-root {
       width: 100vw;
@@ -296,7 +377,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       /* transparent — page color comes from ts-backdrop (position:fixed) */
       background-color: transparent;
       color: var(--text);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
       padding: max(var(--shell-padding, 12px), env(safe-area-inset-top, 0px))
                max(var(--shell-padding, 12px), env(safe-area-inset-right, 0px))
                max(var(--shell-padding, 12px), env(safe-area-inset-bottom, 0px))
@@ -308,7 +389,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
     .ts-skip-to-content {
       position: absolute;
       top: -60px;
-      left: 16px;
+      inset-inline-start: 16px;
       background: var(--text);
       color: var(--bg);
       padding: 8px 16px;
@@ -346,23 +427,174 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       width: 100%;
       min-width: 0;
       height: var(--header-height, 64px);
+      box-sizing: border-box;
     }
 
-    /* Bottom Row Grid: Sidebar (272px / 72px) + Main Content Card (minmax(0, 1fr)) */
+    /* Bottom Row Grid: Sidebar (272px) + Main Content Card (minmax(0, 1fr)) */
     .ts-bottom-row-grid {
       display: grid;
-      grid-template-columns: var(--sidebar-current-width, 72px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--shell-gap, 12px);
       width: 100%;
       height: 100%;
       min-height: 0;
       min-width: 0;
+      position: relative;
       overflow: hidden;
-      transition: grid-template-columns 220ms ease-out;
+      transition: grid-template-columns 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .ts-bottom-row-grid.is-pinned {
+      grid-template-columns: var(--sidebar-current-width, 272px) minmax(0, 1fr);
     }
 
     .ts-bottom-row-grid.no-sidebar {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Far-left Hot Zone for Peek Hover Reveal */
+    .ts-sidebar-hotzone {
+      position: fixed;
+      inset-inline-start: 0;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      z-index: 9999 !important;
+      pointer-events: auto;
+      cursor: e-resize;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .ts-sidebar-hotzone-indicator {
+      position: absolute;
+      inset-inline-start: 2px;
+      top: 50%;
+      transform: translateY(-50%) scaleY(0.7);
+      width: 3px;
+      height: 48px;
+      border-radius: 9999px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 150ms ease, transform 150ms ease;
+      pointer-events: none;
+    }
+
+    .ts-sidebar-hotzone:hover .ts-sidebar-hotzone-indicator,
+    .ts-sidebar-hotzone.is-glowing .ts-sidebar-hotzone-indicator {
+      opacity: 0.8;
+      transform: translateY(-50%) scaleY(1);
+    }
+
+    @media (max-width: 1023px) {
+      .ts-sidebar-hotzone {
+        display: none !important;
+      }
+    }
+
+    /* First-Visit Left Edge Hint */
+    .ts-sidebar-edge-hint {
+      position: fixed;
+      inset-inline-start: 16px;
+      bottom: 20px;
+      top: auto;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--surface, #141416);
+      color: var(--text, #FCFCFC);
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), var(--ts-edge);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: tsHintSlideIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      user-select: none;
+    }
+
+    .ts-hint-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: tsDotPulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .ts-hint-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .ts-hint-kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--ts-surface-inset, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+      color: var(--text);
+    }
+
+    .ts-hint-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin-left: 2px;
+      border: none;
+      background: transparent;
+      color: var(--text-3, #8E8E93);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: color 150ms ease;
+    }
+
+    .ts-hint-close-btn:hover {
+      color: var(--text);
+    }
+
+    @keyframes tsHintSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes tsDotPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .ts-sidebar-edge-hint {
+        display: none !important;
+      }
     }
 
     /* Accessibility visually-hidden utility */
@@ -409,12 +641,37 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
                   box-shadow var(--ts-dur-base, 200ms) var(--ts-ease);
     }
 
+    /* Full-page coverage when running without chrome (e.g. tools-hub) */
+    .ts-root.no-topbar.no-sidebar {
+      padding: 0 !important;
+    }
+
+    .ts-root.no-topbar.no-sidebar .ts-main-content-card {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    :host-context([data-theme="dark"]) .ts-root.no-topbar.no-sidebar .ts-main-content-card,
+    .ts-root[data-theme="dark"].no-topbar.no-sidebar .ts-main-content-card {
+      background: transparent !important;
+    }
+
+    .ts-root.no-topbar.no-sidebar .ts-main-scroll-container.full-bleed {
+      overflow-y: hidden !important;
+      scrollbar-gutter: auto;
+    }
+
     .ts-main-scroll-container {
       position: relative;
       z-index: 1;
       height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
+      scrollbar-gutter: stable;
       scrollbar-width: thin;
       scrollbar-color: var(--ts-scrollbar-thumb) transparent;
       width: 100%;
@@ -439,6 +696,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       gap: 0 !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
+      scrollbar-gutter: stable;
       scroll-behavior: smooth !important;
       display: flex;
       flex-direction: column;
@@ -533,7 +791,7 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
     .ts-goto-tool-btn {
       position: absolute;
       bottom: 28px;
-      right: 32px;
+      inset-inline-end: 32px;
       z-index: 90;
       width: 44px;
       height: 44px;
@@ -549,7 +807,6 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       -webkit-backdrop-filter: var(--ts-blur, blur(5px) saturate(160%));
       backdrop-filter: var(--ts-blur, blur(5px) saturate(160%));
       box-shadow: var(--ts-edge), var(--ts-shadow), 0 4px 14px rgba(0, 0, 0, 0.12);
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
       color: var(--text, #18181B);
       cursor: pointer;
       opacity: 0;
@@ -581,7 +838,6 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
     .ts-goto-tool-btn:hover {
       transform: translateY(-3px) scale(1.1);
       color: var(--accent-strong, var(--accent));
-      border-color: var(--accent);
       box-shadow: var(--ts-edge), var(--ts-shadow), 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
@@ -602,6 +858,12 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       }
     }
 
+    @media (max-width: 1023px) {
+      .ts-goto-tool-btn {
+        display: none !important;
+      }
+    }
+
     .ts-tool-card-surface.full-bleed {
       height: 100%;
       max-height: 100%;
@@ -614,6 +876,20 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       border-radius: 0 !important;
       padding: 0 !important;
       box-shadow: none !important;
+    }
+
+    .ts-tool-card-surface.full-bleed > *,
+    ::ng-deep .ts-tool-card-surface.full-bleed > *,
+    ::ng-deep .ts-tool-card-surface.full-bleed app-json-lens,
+    ::ng-deep .ts-tool-card-surface.full-bleed app-clipboard-tool,
+    ::ng-deep .ts-tool-card-surface.full-bleed app-barcode-generator,
+    ::ng-deep .ts-tool-card-surface.full-bleed app-temp-email-tool {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      flex: 1 1 0% !important;
+      display: flex !important;
+      flex-direction: column !important;
     }
 
     /* Cleanly hide duplicate header & trust chips if present in tool child template */
@@ -648,7 +924,11 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
 
     @media (max-width: 767px) {
       .ts-main-scroll-container.full-bleed .ts-content-below-grid {
-        padding: 24px 16px 80px;
+        padding: 24px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+      }
+      .ts-goto-tool-btn {
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        inset-inline-end: 16px;
       }
     }
 
@@ -691,11 +971,39 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       animation: none !important;
     }
 
+    @keyframes tsTabSwitchSlideIn {
+      from {
+        opacity: 0;
+        transform: translateX(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes tsTabSwitchReducedOpacity {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ts-main-scroll-container.is-tab-switching {
+      animation: tsTabSwitchSlideIn var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .ts-main-scroll-container.is-tab-switching {
+        animation: tsTabSwitchReducedOpacity var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .ts-bottom-row-grid,
+      .ts-main-content-card,
+      .ts-sidebar-hotzone-indicator,
       .ts-entry-panel,
       .ts-entry-rail,
       .ts-entry-content {
         animation: none !important;
+        transition: none !important;
         opacity: 1 !important;
         transform: none !important;
       }
@@ -713,13 +1021,20 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
         display: contents !important;
       }
       .ts-bottom-row-grid,
+      .ts-bottom-row-grid.is-pinned,
       .ts-bottom-row-grid.no-sidebar {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
+      }
+      .ts-sidebar-hotzone,
+      .ts-sidebar-hotzone-indicator,
+      .ts-sidebar-edge-hint {
+        display: none !important;
       }
     }
 
     @media (max-width: 767px) {
       .ts-root {
+        --header-height: 56px;
         padding: max(8px, env(safe-area-inset-top, 0px))
                  max(8px, env(safe-area-inset-right, 0px))
                  max(8px, env(safe-area-inset-bottom, 0px))
@@ -740,6 +1055,18 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
       }
       .ts-main-content-card {
         border-radius: 16px;
+        transform: none !important;
+        contain: none !important;
+        container-type: normal !important;
+      }
+      .ts-main-scroll-container {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      .ts-main-scroll-container::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
       }
       .ts-main-scroll-container:not(.full-bleed) {
         padding: 16px;
@@ -750,13 +1077,215 @@ import { PerfFlagsService } from '../../services/perf-flags.service';
         border-radius: 16px;
       }
     }
+
+    @media (max-width: 399px) {
+      .ts-root {
+        --header-height: 52px;
+        padding: max(4px, env(safe-area-inset-top, 0px))
+                 max(4px, env(safe-area-inset-right, 0px))
+                 max(4px, env(safe-area-inset-bottom, 0px))
+                 max(4px, env(safe-area-inset-left, 0px));
+      }
+      .ts-shell-grid {
+        grid-template-rows: 52px 1fr;
+        gap: 4px;
+      }
+      .ts-navbar-card-slot {
+        height: 52px;
+      }
+      .ts-main-content-card {
+        border-radius: 12px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        transform: none !important;
+        contain: none !important;
+        container-type: normal !important;
+      }
+      .ts-main-scroll-container:not(.full-bleed) {
+        padding: 0;
+        gap: 8px;
+      }
+      .ts-tool-card-surface:not(.full-bleed) {
+        padding: 0;
+        border-radius: 12px;
+        background: transparent;
+        border: none;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════ */
+    /* UNIVERSAL FULL-SCREEN DRAG OVERLAY (ChatGPT Reference)     */
+    /* Covers entire tab screen including navbar, sidebar, content*/
+    /* ═══════════════════════════════════════════════════════════ */
+    .ts-universal-drag-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 999999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      pointer-events: auto;
+      animation: tsDragFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes tsDragFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .ts-drag-blur-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+      pointer-events: none;
+    }
+
+    :host-context([data-theme="dark"]) .ts-drag-blur-backdrop,
+    .ts-root[data-theme="dark"] .ts-drag-blur-backdrop {
+      background: rgba(15, 17, 23, 0.85);
+      backdrop-filter: blur(36px) saturate(180%);
+      -webkit-backdrop-filter: blur(36px) saturate(180%);
+    }
+
+    .ts-drag-content-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      transform: translateZ(0);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .chatgpt-icon-stack {
+      position: relative;
+      width: 140px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      animation: stackFloat 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes stackFloat {
+      0% {
+        transform: translateY(0);
+      }
+      100% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .stack-card {
+      position: absolute;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      user-select: none;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card-left {
+      width: 52px;
+      height: 52px;
+      background: #7C3AED;
+      transform: translate(-42px, -16px) rotate(-16deg);
+      z-index: 1;
+      box-shadow: 0 10px 24px -2px rgba(124, 58, 237, 0.45);
+    }
+
+    .card-right {
+      width: 52px;
+      height: 52px;
+      background: #3B82F6;
+      transform: translate(42px, -16px) rotate(16deg);
+      z-index: 1;
+      box-shadow: 0 10px 24px -2px rgba(59, 130, 246, 0.45);
+    }
+
+    .card-center {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: var(--tool-accent, var(--accent, #1D4ED8));
+      transform: translate(0px, 14px) rotate(-2deg);
+      z-index: 2;
+      box-shadow: 0 14px 30px -3px color-mix(in srgb, var(--tool-accent, var(--accent, #1D4ED8)) 60%, transparent),
+                  0 4px 12px rgba(0, 0, 0, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .ts-drag-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+
+    :host-context([data-theme="dark"]) .ts-drag-title,
+    .ts-root[data-theme="dark"] .ts-drag-title {
+      color: #F8FAFC;
+    }
+
+    .ts-drag-subtitle {
+      margin: 8px 0 0 0;
+      font-size: 15px;
+      font-weight: 450;
+      color: #475569;
+      letter-spacing: -0.01em;
+      max-width: 460px;
+      line-height: 1.4;
+    }
+
+    :host-context([data-theme="dark"]) .ts-drag-subtitle,
+    .ts-root[data-theme="dark"] .ts-drag-subtitle {
+      color: #94A3B8;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ts-universal-drag-overlay,
+      .chatgpt-icon-stack,
+      .stack-card {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   `]
 })
 export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly tool = input<ToolRegistryItem | null>(null);
+  readonly subTool = input<string | null>(null);
+  readonly parentToolUrl = input<string | null>(null);
   readonly config = input<ToolShellConfig | null>(null);
   readonly surface = input<'clear' | 'frost' | 'tinted' | 'solid'>('clear');
+  readonly activeTab = input<string | undefined>(undefined);
   readonly tabChange = output<string>();
+  readonly filesDropped = output<File[]>();
 
   readonly mainCard = viewChild<ElementRef<HTMLElement>>('mainCard');
   readonly scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
@@ -766,11 +1295,362 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly showAboutPanel = signal<boolean>(false);
   readonly showBackToTool = signal<boolean>(false);
   readonly sidebarService = inject(ToolSidebarService);
+  readonly sidebarState = inject(SidebarStateService);
+  readonly sidebarWidth = computed(() => this.sidebarService.width());
   readonly themeService = inject(ToolThemeService);
+  private readonly themeProvider = inject(ToolThemeProviderService);
   private readonly capsuleService = inject(ToolCapsuleService);
   private readonly perfFlags = inject(PerfFlagsService);
   private readonly ngZone = inject(NgZone);
   private scrollListener: (() => void) | null = null;
+
+  readonly computedThemeStyles = computed(() => {
+    return this.themeProvider.resolveThemeTokens(this.tool(), this.themeService.effectiveTheme(), this.themeService.currentAccent());
+  });
+
+  readonly computedThemeStyleString = computed(() => {
+    return this.themeProvider.toStyleString(this.computedThemeStyles());
+  });
+
+  readonly isHotzoneHovered = signal<boolean>(false);
+  readonly isTabSwitching = signal<boolean>(false);
+  private hotzoneIntentTimer: ReturnType<typeof setTimeout> | null = null;
+  private peekGraceTimer: ReturnType<typeof setTimeout> | null = null;
+  private tabSwitchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly fileTransfer = inject(FileTransferService);
+
+  readonly isUniversalDragActive = signal<boolean>(false);
+  private universalDragCounter = 0;
+
+  readonly universalDragSubtitle = computed(() => {
+    this.i18n.locale();
+    const name = this.tool()?.name;
+    if (name) {
+      if (name.toLowerCase().includes('clipboard')) {
+        return this.i18n.t('shell.emptyDropState.dropClipboard');
+      }
+      return this.i18n.t('shell.emptyDropState.dropIntoTool', { name });
+    }
+    return this.i18n.t('shell.emptyDropState.defaultSubtext');
+  });
+
+  private hasFilesBeingDragged(event: DragEvent): boolean {
+    const types = event.dataTransfer?.types;
+    if (!types) return false;
+    return Array.from(types).includes('Files');
+  }
+
+  @HostListener('window:dragenter', ['$event'])
+  onWindowDragEnter(event: DragEvent): void {
+    if (this.hasFilesBeingDragged(event)) {
+      event.preventDefault();
+      this.universalDragCounter++;
+      this.isUniversalDragActive.set(true);
+      this.fileTransfer.isGlobalDragging.set(true);
+    }
+  }
+
+  @HostListener('window:dragover', ['$event'])
+  onWindowDragOver(event: DragEvent): void {
+    if (this.hasFilesBeingDragged(event)) {
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'copy';
+      }
+      if (!this.isUniversalDragActive()) {
+        this.isUniversalDragActive.set(true);
+        this.fileTransfer.isGlobalDragging.set(true);
+      }
+    }
+  }
+
+  @HostListener('window:dragleave', ['$event'])
+  onWindowDragLeave(event: DragEvent): void {
+    if (this.hasFilesBeingDragged(event)) {
+      event.preventDefault();
+      this.universalDragCounter = Math.max(0, this.universalDragCounter - 1);
+      if (this.universalDragCounter === 0) {
+        this.isUniversalDragActive.set(false);
+        this.fileTransfer.clearDragging();
+      }
+    }
+  }
+
+  @HostListener('window:dragend')
+  @HostListener('window:blur')
+  @HostListener('window:keydown.escape')
+  onWindowDragCancel(): void {
+    this.universalDragCounter = 0;
+    this.isUniversalDragActive.set(false);
+    this.fileTransfer.clearDragging();
+  }
+
+  onDragOverUniversal(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  }
+
+  onDragLeaveUniversal(event: DragEvent): void {
+    event.preventDefault();
+    const related = event.relatedTarget as Node | null;
+    const currentTarget = event.currentTarget as HTMLElement | null;
+    if (!related || (currentTarget && !currentTarget.contains(related))) {
+      this.universalDragCounter = 0;
+      this.isUniversalDragActive.set(false);
+      this.fileTransfer.clearDragging();
+    }
+  }
+
+  async onDropUniversal(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    this.universalDragCounter = 0;
+    this.isUniversalDragActive.set(false);
+    this.fileTransfer.clearDragging();
+
+    const dt = event.dataTransfer;
+    if (!dt) return;
+
+    const files = await this.extractFilesFromDataTransfer(dt);
+    if (files.length > 0) {
+      this.onFilesDropped(files);
+    }
+  }
+
+  private async extractFilesFromDataTransfer(dt: DataTransfer): Promise<File[]> {
+    const files: File[] = [];
+    if (dt.items && dt.items.length > 0) {
+      const entries: any[] = [];
+      for (let i = 0; i < dt.items.length; i++) {
+        const item = dt.items[i];
+        if (item.kind === 'file') {
+          const entry = (item as any).webkitGetAsEntry ? (item as any).webkitGetAsEntry() : null;
+          if (entry) {
+            entries.push(entry);
+          } else {
+            const file = item.getAsFile();
+            if (file) files.push(file);
+          }
+        }
+      }
+
+      if (entries.length > 0) {
+        for (const entry of entries) {
+          await this.traverseEntry(entry, files);
+        }
+        return files;
+      }
+    }
+
+    if (files.length === 0 && dt.files && dt.files.length > 0) {
+      files.push(...Array.from(dt.files));
+    }
+    return files;
+  }
+
+  private async traverseEntry(entry: any, outFiles: File[]): Promise<void> {
+    if (entry.isFile) {
+      return new Promise<void>((resolve) => {
+        entry.file((f: File) => {
+          outFiles.push(f);
+          resolve();
+        }, () => resolve());
+      });
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const readEntries = (): Promise<any[]> => {
+        return new Promise((resolve) => {
+          reader.readEntries((results: any[]) => resolve(results || []), () => resolve([]));
+        });
+      };
+      let batch = await readEntries();
+      while (batch.length > 0) {
+        for (const child of batch) {
+          await this.traverseEntry(child, outFiles);
+        }
+        batch = await readEntries();
+      }
+    }
+  }
+
+  onFilesDropped(files: File[]): void {
+    this.filesDropped.emit(files);
+    this.fileTransfer.setPendingFiles(files);
+  }
+
+  readonly showFirstHint = signal<boolean>(false);
+  private hintDismissTimer: ReturnType<typeof setTimeout> | null = null;
+
+  dismissFirstHint(): void {
+    if (!this.showFirstHint()) return;
+    this.showFirstHint.set(false);
+    if (this.hintDismissTimer) {
+      clearTimeout(this.hintDismissTimer);
+      this.hintDismissTimer = null;
+    }
+    const domain = resolveCookieDomain(typeof window !== 'undefined' ? window.location.hostname : '');
+    writeCookie(FIRST_HINT_KEY, 'true', domain);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(FIRST_HINT_KEY, 'true');
+      }
+    } catch {}
+  }
+
+  onHotzoneEnter(): void {
+    if (this.sidebarState.isPinned() || !this.sidebarState.canHover() || !this.sidebarState.isHoverEnabled()) {
+      return;
+    }
+    this.dismissFirstHint();
+    this.isHotzoneHovered.set(true);
+    this.clearPeekGraceTimer();
+
+    this.hotzoneIntentTimer = setTimeout(() => {
+      this.sidebarState.peekOpen();
+    }, 50);
+  }
+
+  onHotzoneLeave(): void {
+    this.isHotzoneHovered.set(false);
+    if (this.hotzoneIntentTimer) {
+      clearTimeout(this.hotzoneIntentTimer);
+      this.hotzoneIntentTimer = null;
+    }
+    if (this.sidebarState.isPeek()) {
+      this.startPeekGraceTimer();
+    }
+  }
+
+  onSidebarPointerEnter(): void {
+    this.clearPeekGraceTimer();
+  }
+
+  onSidebarPointerLeave(): void {
+    if (this.sidebarState.isPeek()) {
+      this.startPeekGraceTimer();
+    }
+  }
+
+  private startPeekGraceTimer(): void {
+    this.clearPeekGraceTimer();
+    this.peekGraceTimer = setTimeout(() => {
+      this.sidebarState.peekClose();
+    }, 250);
+  }
+
+  private clearPeekGraceTimer(): void {
+    if (this.peekGraceTimer) {
+      clearTimeout(this.peekGraceTimer);
+      this.peekGraceTimer = null;
+    }
+    if (this.tabSwitchTimer) {
+      clearTimeout(this.tabSwitchTimer);
+      this.tabSwitchTimer = null;
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.sidebarState.isPeek()) {
+      const target = event.target as HTMLElement | null;
+      if (target && !target.closest('ts-sidebar') && !target.closest('.ts-sidebar-hotzone')) {
+        this.clearPeekGraceTimer();
+        this.sidebarState.peekClose();
+      }
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.sidebarState.isPeek()) {
+      this.clearPeekGraceTimer();
+      this.sidebarState.peekClose();
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onGlobalKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'b') {
+      const activeEl = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+      const isInput = activeEl && (
+        activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.isContentEditable
+      );
+      if (!isInput && this.showSidebar()) {
+        event.preventDefault();
+        this.dismissFirstHint();
+        this.sidebarState.toggle();
+      }
+    }
+  }
+
+  private readonly drawerGesture = inject(DrawerGestureService);
+  private readonly toolAuth = inject(ToolAuthService);
+  private readonly feedbackContext = inject(FeedbackContextService);
+  readonly i18n = inject(ToolI18nService);
+
+  // Pointer & Touch Swipe Gesture for Mobile / Tablet to reveal sidebar on touch devices
+  @HostListener('pointerdown', ['$event'])
+  onShellPointerDown(e: PointerEvent): void {
+    if (!this.showSidebar() || e.pointerType !== 'touch' || this.sidebarService.isMobileDrawerOpen()) {
+      return;
+    }
+    const started = this.drawerGesture.startSwipeRight(e.clientX, e.clientY, e.target as HTMLElement);
+    if (started) {
+      this.sidebarService.isMobileDrawerOpen.set(true);
+    }
+  }
+
+  @HostListener('pointermove', ['$event'])
+  onShellPointerMove(e: PointerEvent): void {
+    if (e.pointerType === 'touch' && this.drawerGesture.isDragging()) {
+      this.drawerGesture.moveSwipe(e.clientX, e.clientY, false);
+    }
+  }
+
+  @HostListener('pointerup', ['$event'])
+  @HostListener('pointercancel', ['$event'])
+  onShellPointerUp(e: PointerEvent): void {
+    if (e.pointerType === 'touch' && this.drawerGesture.isDragging()) {
+      const action = this.drawerGesture.endSwipe(false);
+      if (action !== 'open') {
+        this.sidebarService.closeMobileDrawer();
+      }
+    }
+  }
+
+  @HostListener('touchstart', ['$event'])
+  onShellTouchStart(e: TouchEvent): void {
+    if (!this.showSidebar() || e.touches.length !== 1 || this.sidebarService.isMobileDrawerOpen()) {
+      return;
+    }
+    const touch = e.touches[0];
+    const started = this.drawerGesture.startSwipeRight(touch.clientX, touch.clientY, e.target as HTMLElement);
+    if (started) {
+      this.sidebarService.isMobileDrawerOpen.set(true);
+    }
+  }
+
+  @HostListener('touchmove', ['$event'])
+  onShellTouchMove(e: TouchEvent): void {
+    if (e.touches.length !== 1 || !this.drawerGesture.isDragging()) return;
+    const touch = e.touches[0];
+    this.drawerGesture.moveSwipe(touch.clientX, touch.clientY, false);
+  }
+
+  @HostListener('touchend', ['$event'])
+  @HostListener('touchcancel', ['$event'])
+  onShellTouchEnd(e: TouchEvent): void {
+    if (this.drawerGesture.isDragging()) {
+      const action = this.drawerGesture.endSwipe(false);
+      if (action !== 'open') {
+        this.sidebarService.closeMobileDrawer();
+      }
+    }
+  }
 
   readonly internalActiveTab = signal<string>('');
   private readonly devSurfaceOverride = signal<'clear' | 'frost' | 'tinted' | 'solid' | null>(null);
@@ -779,7 +1659,57 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.devSurfaceOverride() ?? this.surface() ?? 'clear';
   });
 
+  constructor() {
+    effect(() => {
+      const currentTool = this.tool();
+      this.feedbackContext.syncFromRoute(currentTool);
+      if (currentTool) {
+        this.themeService.initForTool(
+          currentTool.slug || currentTool.id,
+          this.config()?.layout || currentTool.layout
+        );
+      }
+    });
+
+    effect(() => {
+      this.i18n.locale();
+      const currentTool = this.tool();
+      if (currentTool && currentTool.slug !== 'temp-email' && typeof document !== 'undefined') {
+        const activeOp = resolveActiveOperationFromLocation();
+        if (activeOp) {
+          applyOperationSeoTags(this.i18n.resolveOperationSeo(activeOp), document);
+        } else {
+          const titleKey = `${currentTool.slug}.meta.title`;
+          const descKey = `tools.${currentTool.slug}.shortDescription`;
+          const resolvedToolName = this.i18n.resolveToolName(currentTool);
+          if (this.i18n.hasKey(titleKey)) {
+            this.i18n.applyDocumentMeta(titleKey, descKey, { tool: resolvedToolName });
+          } else if (currentTool.seo?.title && this.i18n.hasKey(currentTool.seo.title)) {
+            document.title = this.i18n.t(currentTool.seo.title);
+          } else {
+            document.title = `${resolvedToolName} — Acklet`;
+          }
+        }
+      }
+    });
+  }
+
   ngOnInit(): void {
+    this.toolAuth.init();
+    this.feedbackContext.syncFromRoute(this.tool());
+    const activeOperation = resolveActiveOperationFromLocation();
+    if (activeOperation && typeof document !== 'undefined') {
+      applyOperationSeoTags(this.i18n.resolveOperationSeo(activeOperation), document);
+    }
+
+    const currentTool = this.tool();
+    if (currentTool) {
+      this.themeService.initForTool(
+        currentTool.slug || currentTool.id,
+        this.config()?.layout || currentTool.layout
+      );
+    }
+
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('panel') === 'about') {
@@ -791,6 +1721,22 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         if (surfParam === 'clear' || surfParam === 'frost' || surfParam === 'solid' || surfParam === 'tinted') {
           this.devSurfaceOverride.set(surfParam as 'clear' | 'frost' | 'solid' | 'tinted');
         }
+      }
+
+      // Check first-visit left edge hint
+      let hintSeen: string | null = readCookie(FIRST_HINT_KEY);
+      if (!hintSeen) {
+        try {
+          hintSeen = window.localStorage ? window.localStorage.getItem(FIRST_HINT_KEY) : null;
+        } catch {
+          hintSeen = null;
+        }
+      }
+      if (!hintSeen && !this.sidebarState.isPinned() && this.sidebarState.canHover()) {
+        this.showFirstHint.set(true);
+        this.hintDismissTimer = setTimeout(() => {
+          this.dismissFirstHint();
+        }, 5000);
       }
 
       // Safety failsafe: After 1s, force all entrance elements visible
@@ -837,6 +1783,22 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.hintDismissTimer) {
+      clearTimeout(this.hintDismissTimer);
+      this.hintDismissTimer = null;
+    }
+    if (this.hotzoneIntentTimer) {
+      clearTimeout(this.hotzoneIntentTimer);
+      this.hotzoneIntentTimer = null;
+    }
+    if (this.peekGraceTimer) {
+      clearTimeout(this.peekGraceTimer);
+      this.peekGraceTimer = null;
+    }
+    if (this.tabSwitchTimer) {
+      clearTimeout(this.tabSwitchTimer);
+      this.tabSwitchTimer = null;
+    }
     const sc = this.scrollContainer()?.nativeElement;
     if (sc && this.scrollListener) {
       sc.removeEventListener('scroll', this.scrollListener);
@@ -895,14 +1857,18 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
         tabs.push({ id: tab.id, label: tab.label, icon: tab.icon, badge: tab.badge });
       });
     } else {
-      tabs.push({ id: 'tool', label: t.name, icon: t.icon });
+      tabs.push({ id: 'tool', label: this.i18n.resolveToolName(t), icon: t.icon });
     }
 
-    tabs.push({ id: 'about', label: 'About', icon: 'info' });
+    tabs.push({ id: 'about', label: this.i18n.t('shell.nav.about'), icon: 'info' });
     return tabs;
   });
 
   readonly activeTabId = computed<string>(() => {
+    const ext = this.activeTab();
+    if (ext) {
+      return ext;
+    }
     if (this.internalActiveTab()) {
       return this.internalActiveTab();
     }
@@ -911,13 +1877,52 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   });
 
   onTabChange(tabId: string): void {
+    const prevTab = this.activeTabId();
     this.internalActiveTab.set(tabId);
     this.tabChange.emit(tabId);
 
-    if (tabId === 'about') {
+    if (prevTab !== tabId) {
+      this.isTabSwitching.set(false);
+      if (this.tabSwitchTimer) {
+        clearTimeout(this.tabSwitchTimer);
+        this.tabSwitchTimer = null;
+      }
+      const isReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const triggerSlide = () => {
+        this.isTabSwitching.set(true);
+        this.tabSwitchTimer = setTimeout(() => {
+          this.isTabSwitching.set(false);
+          this.tabSwitchTimer = null;
+        }, isReduced ? 80 : 320);
+      };
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(triggerSlide);
+      } else {
+        triggerSlide();
+      }
+    }
+
+    if (
+      tabId === 'about' ||
+      (this.isFullBleed() && (tabId === 'how-to-use' || tabId === 'faq' || tabId === 'related'))
+    ) {
       this.showAboutPanel.set(true);
     } else {
       this.showAboutPanel.set(false);
+    }
+  }
+
+  onAboutPanelClose(): void {
+    this.showAboutPanel.set(false);
+    const currentTab = this.activeTabId();
+    if (
+      currentTab === 'about' ||
+      currentTab === 'how-to-use' ||
+      currentTab === 'faq' ||
+      currentTab === 'related'
+    ) {
+      this.internalActiveTab.set('tool');
+      this.tabChange.emit('tool');
     }
   }
 }

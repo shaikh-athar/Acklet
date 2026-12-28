@@ -5,27 +5,28 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { FeatureService } from '../../../core/services/feature.service';
 import { SessionManagerComponent } from './session-manager';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-settings',
   standalone: true,
-  imports: [CommonModule, IconComponent, SessionManagerComponent],
+  imports: [CommonModule, IconComponent, SessionManagerComponent, TranslocoPipe],
   template: `
     <div class="st-root">
       <!-- Page Header -->
       <div class="st-page-header">
         <div>
-          <h1 class="st-page-title">Workspace Settings</h1>
-          <p class="st-page-subtitle">Configure your default settings, keyboard bindings, and security settings.</p>
+          <h1 class="st-page-title">{{ 'portal.settings.workspaceSettings' | transloco }}</h1>
+          <p class="st-page-subtitle">{{ 'portal.settings.configureYourDefaultSettingsKeyboardBind' | transloco }}</p>
         </div>
       </div>
 
       <!-- Appearance Card -->
       <div class="st-card">
         <div class="st-card-head">
-          <h2 class="st-card-title">Appearance</h2>
+          <h2 class="st-card-title">{{ 'portal.profile.appearance' | transloco }}</h2>
         </div>
         <div class="st-field">
-          <div class="st-field-label">THEME</div>
+          <div class="st-field-label">{{ 'portal.profile.theme' | transloco }}</div>
           <div class="st-theme-row">
             <button
               type="button"
@@ -35,7 +36,7 @@ import { SessionManagerComponent } from './session-manager';
               id="theme-light-btn"
             >
               <app-icon name="sun" class="st-theme-icon" />
-              <span>Light</span>
+              <span>{{ 'portal.onboarding.light' | transloco }}</span>
             </button>
             <button
               type="button"
@@ -45,7 +46,7 @@ import { SessionManagerComponent } from './session-manager';
               id="theme-dark-btn"
             >
               <app-icon name="moon" class="st-theme-icon" />
-              <span>Dark</span>
+              <span>{{ 'portal.onboarding.dark' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -54,13 +55,13 @@ import { SessionManagerComponent } from './session-manager';
       <!-- Preferences Card -->
       <div class="st-card">
         <div class="st-card-head">
-          <h2 class="st-card-title">Preferences</h2>
+          <h2 class="st-card-title">{{ 'portal.settings.preferences' | transloco }}</h2>
         </div>
         <div class="st-pref-list">
           <label class="st-pref-row">
             <div class="st-pref-left">
-              <div class="st-pref-name">Automatic history saving</div>
-              <div class="st-pref-desc">Save your tool usage history automatically for future reference.</div>
+              <div class="st-pref-name">{{ 'portal.settings.automaticHistorySaving' | transloco }}</div>
+              <div class="st-pref-desc">{{ 'portal.settings.saveYourToolUsageHistoryAutomatically' | transloco }}</div>
             </div>
             <div class="st-toggle" [class.st-toggle-on]="autoSave()" (click)="autoSave.set(!autoSave())">
               <div class="st-toggle-knob"></div>
@@ -68,8 +69,8 @@ import { SessionManagerComponent } from './session-manager';
           </label>
           <label class="st-pref-row">
             <div class="st-pref-left">
-              <div class="st-pref-name">System update notifications</div>
-              <div class="st-pref-desc">Receive notifications when new platform updates are available.</div>
+              <div class="st-pref-name">{{ 'portal.settings.systemUpdateNotifications' | transloco }}</div>
+              <div class="st-pref-desc">{{ 'portal.settings.receiveNotificationsWhenNewPlatformUpdat' | transloco }}</div>
             </div>
             <div class="st-toggle" [class.st-toggle-on]="notifications()" (click)="notifications.set(!notifications())">
               <div class="st-toggle-knob"></div>
@@ -77,7 +78,7 @@ import { SessionManagerComponent } from './session-manager';
           </label>
         </div>
         <div class="st-card-footer">
-          <button class="st-save-btn" (click)="onSave()">Save Settings</button>
+          <button class="st-save-btn" (click)="onSave()">{{ 'portal.settings.saveSettings' | transloco }}</button>
         </div>
       </div>
 
@@ -89,14 +90,14 @@ import { SessionManagerComponent } from './session-manager';
       <!-- Danger Zone -->
       <div class="st-card st-danger-card">
         <div class="st-card-head">
-          <h2 class="st-card-title st-danger-title">Danger Zone</h2>
+          <h2 class="st-card-title st-danger-title">{{ 'portal.settings.dangerZone' | transloco }}</h2>
         </div>
         <div class="st-danger-row">
           <div class="st-pref-left">
-            <div class="st-pref-name">Delete workspace</div>
-            <div class="st-pref-desc">Permanently delete this workspace and all its data. This action cannot be undone.</div>
+            <div class="st-pref-name">{{ 'portal.settings.deleteWorkspace' | transloco }}</div>
+            <div class="st-pref-desc">{{ 'portal.settings.permanentlyDeleteThisWorkspaceAndAll' | transloco }}</div>
           </div>
-          <button class="st-danger-btn" disabled>Delete Workspace</button>
+          <button class="st-danger-btn" disabled>{{ 'portal.settings.deleteWorkspace2' | transloco }}</button>
         </div>
       </div>
     </div>

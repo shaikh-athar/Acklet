@@ -16,6 +16,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { IconComponent } from '../icon/icon';
 import { AckletMessage, AckletMessageType } from '../../../core/services/tool-sdk';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface ToolSandboxEvent<T = any> {
   type: AckletMessageType;
   toolId: string;
@@ -25,7 +26,7 @@ export interface ToolSandboxEvent<T = any> {
 @Component({
   selector: 'app-tool-sandbox-host',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="sandbox-container" [class.has-error]="isFrozen() || hasCrashed()">
       
@@ -36,13 +37,13 @@ export interface ToolSandboxEvent<T = any> {
             <app-icon name="alert-octagon" class="size-4 text-red-500" />
             <div class="banner-text">
               <span class="banner-title">{{ toolTitle() || toolId() }} is unresponsive</span>
-              <span class="banner-sub">Heartbeat missed {{ missedPongs() }} consecutive pings. The host shell remains fully responsive.</span>
+              <span class="banner-sub">{{ 'portal.toolSandboxHost.heartbeatMissedConsecutivePingsTheHost' | transloco : { v0: (missedPongs()) } }}</span>
             </div>
           </div>
           <div class="banner-actions">
             <button class="btn-reload-tool" (click)="reloadIframe()">
               <app-icon name="rotate-cw" class="size-3.5" />
-              <span>Reload tool</span>
+              <span>{{ 'portal.toolSandboxHost.reloadTool' | transloco }}</span>
             </button>
           </div>
         </div>
@@ -54,14 +55,14 @@ export interface ToolSandboxEvent<T = any> {
           <div class="banner-content">
             <app-icon name="alert-triangle" class="size-4 text-amber-500" />
             <div class="banner-text">
-              <span class="banner-title">Tool encountered a runtime error</span>
+              <span class="banner-title">{{ 'portal.toolSandboxHost.toolEncounteredARuntimeError' | transloco }}</span>
               <span class="banner-sub">{{ crashMessage() || 'An internal error occurred inside the sandbox.' }}</span>
             </div>
           </div>
           <div class="banner-actions">
             <button class="btn-reload-tool" (click)="reloadIframe()">
               <app-icon name="rotate-cw" class="size-3.5" />
-              <span>Reload tool</span>
+              <span>{{ 'portal.toolSandboxHost.reloadTool' | transloco }}</span>
             </button>
           </div>
         </div>

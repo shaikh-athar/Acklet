@@ -1,0 +1,9 @@
+1
+00:00:01,000 --> 00:00:03,000
+First cue no blank line after.
+2
+00:00:04,000 --> 00:00:06,000
+42
+Second cue starts with numeric text.
+00:00:07,000 --> 00:00:09,000
+Third cue has neither index nor blank line.

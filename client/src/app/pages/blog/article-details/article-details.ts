@@ -6,36 +6,37 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 import { MOCK_BLOG_ARTICLES, BlogArticle } from '../../../core/mock-data/blog.data';
 
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 @Component({
   selector: 'app-blog-article-details',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent],
+  imports: [RouterLink, CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="article-root page-enter">
       <div class="container-main pb-16 pt-24">
         <!-- Back Link -->
         <a routerLink="/blog" class="back-link mb-6">
           <app-icon name="arrow-left" class="size-3.5" />
-          Back to Blog
+          {{ 'portal.articleDetails.backToBlog' | transloco }}
         </a>
 
         @if (article()) {
           <article class="article-body">
             <!-- Header -->
             <header class="article-header mb-8">
-              <span class="badge badge-brand text-xxs mb-3">{{ article()!.category | uppercase }}</span>
-              <h1 class="article-title">{{ article()!.title }}</h1>
-              <p class="article-subtitle">{{ article()!.summary }}</p>
+              <span class="badge badge-brand text-xxs mb-3">{{ ('portal.blog.categories.' + (article()!.category || 'engineering')) | transloco | uppercase }}</span>
+              <h1 class="article-title">{{ resolveField('title') }}</h1>
+              <p class="article-subtitle">{{ resolveField('summary') }}</p>
 
               <div class="author-block mt-6">
-                <div class="author-avatar">{{ article()!.author[0] }}</div>
+                <div class="author-avatar">{{ resolveField('author')[0] }}</div>
                 <div>
-                  <div class="author-name">{{ article()!.author }}</div>
-                  <div class="author-title">{{ article()!.authorTitle }}</div>
+                  <div class="author-name">{{ resolveField('author') }}</div>
+                  <div class="author-title">{{ resolveField('authorTitle') }}</div>
                 </div>
                 <div class="meta-details ml-auto text-right">
-                  <div class="pub-date">{{ article()!.publishedDate }}</div>
-                  <div class="read-time">{{ article()!.readTime }}</div>
+                  <div class="pub-date">{{ resolveField('publishedDate') }}</div>
+                  <div class="read-time">{{ resolveField('readTime') }}</div>
                 </div>
               </div>
             </header>
@@ -80,12 +81,20 @@ import { MOCK_BLOG_ARTICLES, BlogArticle } from '../../../core/mock-data/blog.da
 })
 export class BlogArticleDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly transloco = inject(TranslocoService);
   readonly article = signal<BlogArticle | null>(null);
 
-  paragraphs() {
+  resolveField(field: 'title' | 'summary' | 'author' | 'authorTitle' | 'publishedDate' | 'readTime' | 'content'): string {
     const art = this.article();
-    if (!art) return [];
-    return art.content.split('\n\n');
+    if (!art) return '';
+    if (art.keyPrefix) return this.transloco.translate(`${art.keyPrefix}.${field}`);
+    return art[field] || '';
+  }
+
+  paragraphs() {
+    const content = this.resolveField('content');
+    if (!content) return [];
+    return content.split('\n\n');
   }
 
   ngOnInit(): void {

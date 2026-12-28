@@ -37,8 +37,7 @@ export type ToolShellTier = 'tool' | 'info' | 'reference' | 'footer';
            ═══════════════════════════════════════════════════════════ -->
       <div 
         class="acklet-tier-tool"
-        #toolTier
-        [class.is-locked]="isToolActive()"
+        #toolTier [class.is-locked]="isToolActive()"
         [class.is-transitioning]="isTransitioning()">
         <div class="tool-content-host" #toolContentHost>
           <ng-content select="[tool-screen]" />
@@ -51,8 +50,7 @@ export type ToolShellTier = 'tool' | 'info' | 'reference' | 'footer';
            ═══════════════════════════════════════════════════════════ -->
       <div 
         class="acklet-tier-scrollable"
-        #scrollableTier
-        [class.is-hidden]="isToolActive() && !isTransitioning()">
+        #scrollableTier [class.is-hidden]="isToolActive() && !isTransitioning()">
         
         <!-- TIER 2: INFORMATIONAL SCREEN (Architecture, Guarantees, Ads allowed) -->
         <section class="acklet-tier-info" #infoTier id="acklet-info-tier">

@@ -22,6 +22,7 @@ import { JsonLensDiffComponent } from './components/data-lens-diff.component';
 
 import { FeedbackModalComponent } from '../../app/shared/components/feedback-modal/feedback-modal.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-json-lens',
   standalone: true,
@@ -41,7 +42,7 @@ import { FeedbackModalComponent } from '../../app/shared/components/feedback-mod
     JsonLensShareModalComponent,
     JsonLensSettingsDrawerComponent,
     JsonLensSeoFooterComponent,
-    FeedbackModalComponent
+    FeedbackModalComponent, TranslocoPipe
   ],
   templateUrl: './data-lens.component.html',
   styleUrls: ['./data-lens.component.css'],

@@ -1,0 +1,341 @@
+/* Shared per-script typography stacks & RTL base rules for all Acklet apps (Portal, Tools Hub, Tool Apps).
+   Applies globally via <html lang="xx"> / <html data-script="..."> without per-tool overrides. */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Scoutie+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+:root {
+  --ts-font-latin: 'Scoutie Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ts-font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', 'Nirmala UI', 'Scoutie Sans', system-ui, sans-serif;
+  --ts-font-arabic: 'Noto Sans Arabic', 'Geeza Pro', 'Noto Naskh Arabic', 'SF Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --ts-font-cyrillic: 'Noto Sans', 'Scoutie Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ts-font-greek: 'Noto Sans', 'Scoutie Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ts-font-japanese: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  --ts-font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, sans-serif;
+  --ts-font-cjk-sc: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --ts-font-cjk-tc: 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', system-ui, sans-serif;
+  --ts-font-thai: 'Thonburi', 'Sukhumvit Set', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-latin);
+}
+
+html:root[dir="rtl"] {
+  direction: rtl;
+}
+
+html:root[data-script="devanagari"],
+html:root[lang="hi"],
+html[data-script="devanagari"] body,
+html[lang="hi"] body,
+html[data-script="devanagari"] .ts-root,
+html[lang="hi"] .ts-root,
+html[data-script="devanagari"] .hub-page-root,
+html[lang="hi"] .hub-page-root,
+html[data-script="devanagari"] [data-tool],
+html[lang="hi"] [data-tool],
+html[data-script="devanagari"] [data-slot="tool-shell"],
+html[lang="hi"] [data-slot="tool-shell"] {
+  --ts-font-devanagari: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Devanagari Sangam MN', 'Nirmala UI', 'Scoutie Sans', system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-devanagari);
+  --ts-font-sans: var(--ts-font-devanagari);
+  --ts-font-heading: var(--ts-font-devanagari);
+  --tool-font-family: var(--ts-font-devanagari);
+  --font-heading: var(--ts-font-devanagari);
+  --font-body: var(--ts-font-devanagari);
+  --font-sans: var(--ts-font-devanagari);
+  --font-display: var(--ts-font-devanagari);
+  --font-serif: var(--ts-font-devanagari);
+  --font-decorative: var(--ts-font-devanagari);
+  --font-hero: var(--ts-font-devanagari);
+  --font-display-primary: var(--ts-font-devanagari);
+  --jl-font-ui: var(--ts-font-devanagari);
+  --jl-font-sans: var(--ts-font-devanagari);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-devanagari);
+  line-height: 1.55;
+}
+
+html:root[data-script="arabic"],
+html:root[lang="ar"],
+html[data-script="arabic"] body,
+html[lang="ar"] body,
+html[data-script="arabic"] .ts-root,
+html[lang="ar"] .ts-root,
+html[data-script="arabic"] .hub-page-root,
+html[lang="ar"] .hub-page-root,
+html[data-script="arabic"] [data-tool],
+html[lang="ar"] [data-tool],
+html[data-script="arabic"] [data-slot="tool-shell"],
+html[lang="ar"] [data-slot="tool-shell"] {
+  --ts-font-arabic: 'Noto Sans Arabic', 'Geeza Pro', 'Noto Naskh Arabic', 'SF Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-arabic);
+  --ts-font-sans: var(--ts-font-arabic);
+  --ts-font-heading: var(--ts-font-arabic);
+  --tool-font-family: var(--ts-font-arabic);
+  --font-heading: var(--ts-font-arabic);
+  --font-body: var(--ts-font-arabic);
+  --font-sans: var(--ts-font-arabic);
+  --font-display: var(--ts-font-arabic);
+  --font-serif: var(--ts-font-arabic);
+  --font-decorative: var(--ts-font-arabic);
+  --font-hero: var(--ts-font-arabic);
+  --font-display-primary: var(--ts-font-arabic);
+  --jl-font-ui: var(--ts-font-arabic);
+  --jl-font-sans: var(--ts-font-arabic);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-arabic);
+  line-height: 1.6;
+}
+
+html:root[data-script="cyrillic"],
+html:root[lang="ru"],
+html:root[lang="uk"],
+html:root[lang="bg"],
+html[data-script="cyrillic"] body,
+html[lang="ru"] body,
+html[lang="uk"] body,
+html[lang="bg"] body,
+html[data-script="cyrillic"] .ts-root,
+html[lang="ru"] .ts-root,
+html[lang="uk"] .ts-root,
+html[lang="bg"] .ts-root,
+html[data-script="cyrillic"] .hub-page-root,
+html[lang="ru"] .hub-page-root,
+html[lang="uk"] .hub-page-root,
+html[lang="bg"] .hub-page-root,
+html[data-script="cyrillic"] [data-tool],
+html[lang="ru"] [data-tool],
+html[lang="uk"] [data-tool],
+html[lang="bg"] [data-tool],
+html[data-script="cyrillic"] [data-slot="tool-shell"],
+html[lang="ru"] [data-slot="tool-shell"],
+html[lang="uk"] [data-slot="tool-shell"],
+html[lang="bg"] [data-slot="tool-shell"] {
+  --ts-font-cyrillic: 'Noto Sans', 'Scoutie Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-cyrillic);
+  --ts-font-sans: var(--ts-font-cyrillic);
+  --ts-font-heading: var(--ts-font-cyrillic);
+  --tool-font-family: var(--ts-font-cyrillic);
+  --font-heading: var(--ts-font-cyrillic);
+  --font-body: var(--ts-font-cyrillic);
+  --font-sans: var(--ts-font-cyrillic);
+  --font-display: var(--ts-font-cyrillic);
+  --font-serif: var(--ts-font-cyrillic);
+  --font-decorative: var(--ts-font-cyrillic);
+  --font-hero: var(--ts-font-cyrillic);
+  --font-display-primary: var(--ts-font-cyrillic);
+  --jl-font-ui: var(--ts-font-cyrillic);
+  --jl-font-sans: var(--ts-font-cyrillic);
+  font-family: var(--ts-font-cyrillic);
+  line-height: 1.5;
+}
+
+html:root[data-script="greek"],
+html:root[lang="el"],
+html[data-script="greek"] body,
+html[lang="el"] body,
+html[data-script="greek"] .ts-root,
+html[lang="el"] .ts-root,
+html[data-script="greek"] .hub-page-root,
+html[lang="el"] .hub-page-root,
+html[data-script="greek"] [data-tool],
+html[lang="el"] [data-tool],
+html[data-script="greek"] [data-slot="tool-shell"],
+html[lang="el"] [data-slot="tool-shell"] {
+  --ts-font-greek: 'Noto Sans', 'Scoutie Sans', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-greek);
+  --ts-font-sans: var(--ts-font-greek);
+  --ts-font-heading: var(--ts-font-greek);
+  --tool-font-family: var(--ts-font-greek);
+  --font-heading: var(--ts-font-greek);
+  --font-body: var(--ts-font-greek);
+  --font-sans: var(--ts-font-greek);
+  --font-display: var(--ts-font-greek);
+  --font-serif: var(--ts-font-greek);
+  --font-decorative: var(--ts-font-greek);
+  --font-hero: var(--ts-font-greek);
+  --font-display-primary: var(--ts-font-greek);
+  --jl-font-ui: var(--ts-font-greek);
+  --jl-font-sans: var(--ts-font-greek);
+  font-family: var(--ts-font-greek);
+  line-height: 1.5;
+}
+
+html:root[data-script="cjk-jp"],
+html:root[lang="ja"],
+html[data-script="cjk-jp"] body,
+html[lang="ja"] body,
+html[data-script="cjk-jp"] .ts-root,
+html[lang="ja"] .ts-root,
+html[data-script="cjk-jp"] .hub-page-root,
+html[lang="ja"] .hub-page-root,
+html[data-script="cjk-jp"] [data-tool],
+html[lang="ja"] [data-tool],
+html[data-script="cjk-jp"] [data-slot="tool-shell"],
+html[lang="ja"] [data-slot="tool-shell"] {
+  --ts-font-japanese: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-japanese);
+  --ts-font-sans: var(--ts-font-japanese);
+  --ts-font-heading: var(--ts-font-japanese);
+  --tool-font-family: var(--ts-font-japanese);
+  --font-heading: var(--ts-font-japanese);
+  --font-body: var(--ts-font-japanese);
+  --font-sans: var(--ts-font-japanese);
+  --font-display: var(--ts-font-japanese);
+  --font-serif: var(--ts-font-japanese);
+  --font-decorative: var(--ts-font-japanese);
+  --font-hero: var(--ts-font-japanese);
+  --font-display-primary: var(--ts-font-japanese);
+  --jl-font-ui: var(--ts-font-japanese);
+  --jl-font-sans: var(--ts-font-japanese);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-japanese);
+  line-height: 1.55;
+}
+
+html:root[data-script="cjk-kr"],
+html:root[lang="ko"],
+html[data-script="cjk-kr"] body,
+html[lang="ko"] body,
+html[data-script="cjk-kr"] .ts-root,
+html[lang="ko"] .ts-root,
+html[data-script="cjk-kr"] .hub-page-root,
+html[lang="ko"] .hub-page-root,
+html[data-script="cjk-kr"] [data-tool],
+html[lang="ko"] [data-tool],
+html[data-script="cjk-kr"] [data-slot="tool-shell"],
+html[lang="ko"] [data-slot="tool-shell"] {
+  --ts-font-korean: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-korean);
+  --ts-font-sans: var(--ts-font-korean);
+  --ts-font-heading: var(--ts-font-korean);
+  --tool-font-family: var(--ts-font-korean);
+  --font-heading: var(--ts-font-korean);
+  --font-body: var(--ts-font-korean);
+  --font-sans: var(--ts-font-korean);
+  --font-display: var(--ts-font-korean);
+  --font-serif: var(--ts-font-korean);
+  --font-decorative: var(--ts-font-korean);
+  --font-hero: var(--ts-font-korean);
+  --font-display-primary: var(--ts-font-korean);
+  --jl-font-ui: var(--ts-font-korean);
+  --jl-font-sans: var(--ts-font-korean);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-korean);
+  line-height: 1.55;
+}
+
+html:root[data-script="cjk-sc"],
+html:root[lang="zh-CN"],
+html[data-script="cjk-sc"] body,
+html[lang="zh-CN"] body,
+html[data-script="cjk-sc"] .ts-root,
+html[lang="zh-CN"] .ts-root,
+html[data-script="cjk-sc"] .hub-page-root,
+html[lang="zh-CN"] .hub-page-root,
+html[data-script="cjk-sc"] [data-tool],
+html[lang="zh-CN"] [data-tool],
+html[data-script="cjk-sc"] [data-slot="tool-shell"],
+html[lang="zh-CN"] [data-slot="tool-shell"] {
+  --ts-font-cjk-sc: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-cjk-sc);
+  --ts-font-sans: var(--ts-font-cjk-sc);
+  --ts-font-heading: var(--ts-font-cjk-sc);
+  --tool-font-family: var(--ts-font-cjk-sc);
+  --font-heading: var(--ts-font-cjk-sc);
+  --font-body: var(--ts-font-cjk-sc);
+  --font-sans: var(--ts-font-cjk-sc);
+  --font-display: var(--ts-font-cjk-sc);
+  --font-serif: var(--ts-font-cjk-sc);
+  --font-decorative: var(--ts-font-cjk-sc);
+  --font-hero: var(--ts-font-cjk-sc);
+  --font-display-primary: var(--ts-font-cjk-sc);
+  --jl-font-ui: var(--ts-font-cjk-sc);
+  --jl-font-sans: var(--ts-font-cjk-sc);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-cjk-sc);
+  line-height: 1.55;
+}
+
+html:root[data-script="cjk-tc"],
+html:root[lang="zh-TW"],
+html[data-script="cjk-tc"] body,
+html[lang="zh-TW"] body,
+html[data-script="cjk-tc"] .ts-root,
+html[lang="zh-TW"] .ts-root,
+html[data-script="cjk-tc"] .hub-page-root,
+html[lang="zh-TW"] .hub-page-root,
+html[data-script="cjk-tc"] [data-tool],
+html[lang="zh-TW"] [data-tool],
+html[data-script="cjk-tc"] [data-slot="tool-shell"],
+html[lang="zh-TW"] [data-slot="tool-shell"] {
+  --ts-font-cjk-tc: 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-cjk-tc);
+  --ts-font-sans: var(--ts-font-cjk-tc);
+  --ts-font-heading: var(--ts-font-cjk-tc);
+  --tool-font-family: var(--ts-font-cjk-tc);
+  --font-heading: var(--ts-font-cjk-tc);
+  --font-body: var(--ts-font-cjk-tc);
+  --font-sans: var(--ts-font-cjk-tc);
+  --font-display: var(--ts-font-cjk-tc);
+  --font-serif: var(--ts-font-cjk-tc);
+  --font-decorative: var(--ts-font-cjk-tc);
+  --font-hero: var(--ts-font-cjk-tc);
+  --font-display-primary: var(--ts-font-cjk-tc);
+  --jl-font-ui: var(--ts-font-cjk-tc);
+  --jl-font-sans: var(--ts-font-cjk-tc);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-cjk-tc);
+  line-height: 1.55;
+}
+
+html:root[data-script="thai"],
+html:root[lang="th"],
+html[data-script="thai"] body,
+html[lang="th"] body,
+html[data-script="thai"] .ts-root,
+html[lang="th"] .ts-root,
+html[data-script="thai"] .hub-page-root,
+html[lang="th"] .hub-page-root,
+html[data-script="thai"] [data-tool],
+html[lang="th"] [data-tool],
+html[data-script="thai"] [data-slot="tool-shell"],
+html[lang="th"] [data-slot="tool-shell"] {
+  --ts-font-thai: 'Thonburi', 'Sukhumvit Set', 'Leelawadee UI', Tahoma, system-ui, sans-serif;
+  --ts-font-active: var(--ts-font-thai);
+  --ts-font-sans: var(--ts-font-thai);
+  --ts-font-heading: var(--ts-font-thai);
+  --tool-font-family: var(--ts-font-thai);
+  --font-heading: var(--ts-font-thai);
+  --font-body: var(--ts-font-thai);
+  --font-sans: var(--ts-font-thai);
+  --font-display: var(--ts-font-thai);
+  --font-serif: var(--ts-font-thai);
+  --font-decorative: var(--ts-font-thai);
+  --font-hero: var(--ts-font-thai);
+  --font-display-primary: var(--ts-font-thai);
+  --jl-font-ui: var(--ts-font-thai);
+  --jl-font-sans: var(--ts-font-thai);
+  --ts-type-body-lh: 1.6;
+  --ts-type-description-lh: 1.6;
+  --ts-type-label-lh: 1.5;
+  --ts-type-caption-lh: 1.5;
+  font-family: var(--ts-font-thai);
+  line-height: 1.6;
+}

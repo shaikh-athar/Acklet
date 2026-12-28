@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { GitHubService } from '../../../core/services/github.service';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 /**
  * Handles the GitHub OAuth callback redirect.
  * URL: /auth/github/callback?code=XXX&state=YYY
@@ -17,7 +18,7 @@ import { IconComponent } from '../../../shared/components/icon/icon';
 @Component({
   selector: 'app-github-callback',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="cb-root">
       <div class="cb-card">
@@ -25,15 +26,15 @@ import { IconComponent } from '../../../shared/components/icon/icon';
           <div class="cb-spinner-wrap">
             <div class="cb-spinner"></div>
           </div>
-          <h2 class="cb-title">Connecting GitHub</h2>
+          <h2 class="cb-title">{{ 'portal.githubCallback.connectingGithub' | transloco }}</h2>
           <p class="cb-subtitle">{{ statusText() }}</p>
         } @else {
           <div class="cb-error-icon">
             <app-icon name="alert-circle" class="cb-icon-err" />
           </div>
-          <h2 class="cb-title">Connection Failed</h2>
+          <h2 class="cb-title">{{ 'portal.githubCallback.connectionFailed' | transloco }}</h2>
           <p class="cb-subtitle">{{ error() }}</p>
-          <button class="cb-retry-btn" (click)="retry()">Try Again</button>
+          <button class="cb-retry-btn" (click)="retry()">{{ 'portal.githubCallback.tryAgain' | transloco }}</button>
         }
       </div>
     </div>

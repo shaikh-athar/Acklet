@@ -1,0 +1,98 @@
+// packages/tool-registry/src/manifests/audio-trimmer.manifest.ts
+import type { ToolRegistryItem } from '../models';
+import { BLUE_ACCENT } from '../accent-presets';
+
+export const AUDIO_TRIMMER_MANIFEST: ToolRegistryItem = {
+  id: 'audio-trimmer',
+  name: 'tools.audio-trimmer.name',
+  sidebarLabel: 'tools.audio-trimmer.sidebarLabel',
+  breadcrumbLabel: 'tools.audio-trimmer.breadcrumbLabel',
+  slug: 'audio-trimmer',
+  category: 'Media',
+  categorySlug: 'media',
+  shortDescription: 'tools.audio-trimmer.shortDescription',
+  about: 'tools.audio-trimmer.about',
+  description: 'tools.audio-trimmer.description',
+  icon: 'scissors',
+  version: '1.0.0',
+  status: 'live',
+  requiresBackend: false,
+  badge: 'new',
+  featured: true,
+  order: 12,
+  executionMode: 'browser',
+  layout: 'fullBleed',
+  capabilities: {
+    accepts: ['audio'],
+    produces: ['audio'],
+    operations: ['trim', 'cut', 'fade', 'normalize'],
+    workflowRole: ['transform'],
+    sourceHints: ['Edit or trim the exact audio segment with fade-in/out'],
+    tags: ['audio', 'trim', 'cut', 'clip', 'waveform'],
+    intent: 'edit',
+  },
+  addedAt: '2026-12-08',
+  updatedAt: '2026-12-08',
+  accent: 'blue',
+  accentHue: 221,
+  supports: ['shield-check', 'zap', 'lock'],
+  theme: {
+    accent: BLUE_ACCENT,
+    font: {
+      family: 'Scoutie Sans',
+      fontFamily: "'Scoutie Sans', sans-serif",
+      weights: [300, 400, 500, 600, 700],
+      fallback: 'sans-serif',
+      source: 'google',
+    },
+    radius: '16px',
+    density: 'default',
+    surfaceStyle: 'solid',
+  },
+  facts: [
+    { label: 'tools.audio-trimmer.facts.0.label', value: 'tools.audio-trimmer.facts.0.value' },
+    { label: 'tools.audio-trimmer.facts.1.label', value: 'tools.audio-trimmer.facts.1.value' },
+    { label: 'tools.audio-trimmer.facts.2.label', value: 'tools.audio-trimmer.facts.2.value' },
+    { label: 'tools.audio-trimmer.facts.3.label', value: 'tools.audio-trimmer.facts.3.value' },
+  ],
+  highlights: [
+    { label: 'tools.audio-trimmer.highlights.0.label', value: 'tools.audio-trimmer.highlights.0.value', tooltip: 'tools.audio-trimmer.highlights.0.tooltip' },
+    { label: 'tools.audio-trimmer.highlights.1.label', value: 'tools.audio-trimmer.highlights.1.value', tooltip: 'tools.audio-trimmer.highlights.1.tooltip' },
+    { label: 'tools.audio-trimmer.highlights.2.label', value: 'tools.audio-trimmer.highlights.2.value', tooltip: 'tools.audio-trimmer.highlights.2.tooltip' },
+  ],
+  tabs: [
+    { id: 'trimmer', label: 'tools.audio-trimmer.tabs.trimmer.label', icon: 'scissors' },
+  ],
+  features: [
+    'tools.audio-trimmer.features.0',
+    'tools.audio-trimmer.features.1',
+    'tools.audio-trimmer.features.2',
+    'tools.audio-trimmer.features.3',
+    'tools.audio-trimmer.features.4',
+  ],
+  howTo: [
+    'tools.audio-trimmer.howTo.0',
+    'tools.audio-trimmer.howTo.1',
+    'tools.audio-trimmer.howTo.2',
+    'tools.audio-trimmer.howTo.3',
+  ],
+  faqs: [
+    {
+      id: 'privacy',
+      question: 'tools.audio-trimmer.faqs.0.question',
+      answer: 'tools.audio-trimmer.faqs.0.answer',
+    },
+    {
+      id: 'formats',
+      question: 'tools.audio-trimmer.faqs.1.question',
+      answer: 'tools.audio-trimmer.faqs.1.answer',
+    },
+  ],
+  related: ['audio-converter', 'file-converter', 'image-compressor'],
+  suggestedTools: ['audio-converter', 'file-converter', 'image-compressor'],
+  seo: {
+    title: 'tools.audio-trimmer.seo.title',
+    description: 'tools.audio-trimmer.seo.description',
+    keywords: ['audio trimmer', 'mp3 cutter', 'trim audio online', 'cut audio'],
+  },
+};

@@ -3,14 +3,20 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastService } from '../../../core/services/toast.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-toast',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="toast-container">
       @for (toast of toastSvc.toasts(); track toast.id) {
-        <div class="toast-item" [class]="'toast-' + toast.type">
+        <div
+          class="toast-item"
+          [class]="'toast-' + toast.type"
+          (mouseenter)="toastSvc.pause(toast.id)"
+          (mouseleave)="toastSvc.resume(toast.id)"
+        >
           <div class="toast-status-bar"></div>
           <div class="toast-icon-wrap">
             <span class="toast-icon">{{ getIcon(toast.type) }}</span>
@@ -19,7 +25,7 @@ import { ToastService } from '../../../core/services/toast.service';
             <div class="toast-title">{{ toast.title }}</div>
             @if (toast.message) { <div class="toast-msg">{{ toast.message }}</div> }
           </div>
-          <button class="toast-close" (click)="toastSvc.remove(toast.id)" aria-label="Close notification">✕</button>
+          <button class="toast-close" (click)="toastSvc.remove(toast.id)" [attr.aria-label]="'portal.toast.closeNotificationAria' | transloco">✕</button>
         </div>
       }
     </div>

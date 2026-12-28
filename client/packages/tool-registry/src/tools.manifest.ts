@@ -1,262 +1,247 @@
 // packages/tool-registry/src/tools.manifest.ts
 import type { ToolRegistryItem } from './models';
+import { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
+import { QR_MANIFEST } from './manifests/qr.manifest';
+import { DATALENS_MANIFEST } from './manifests/datalens.manifest';
+import { BARCODE_MANIFEST } from './manifests/barcode.manifest';
+import { TEMP_EMAIL_MANIFEST } from './manifests/temp-email.manifest';
+import { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/file-converter.manifest';
+import { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
+import { CONVERTER_MANIFEST } from './manifests/converter.manifest';
+import { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
+import { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
+import { AMBER_ACCENT, BLUE_ACCENT, ROSE_ACCENT, VIOLET_ACCENT, EMERALD_ACCENT, INDIGO_ACCENT, ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
+import { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+import { BACKGROUND_REMOVER_MANIFEST } from './manifests/background-remover.manifest';
+import { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+import {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST,
+  PDF_ORGANIZE_MANIFEST,
+  PDF_CROP_MANIFEST
+} from './manifests/pdf.manifest';
+import { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
+import { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
+import { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
+import { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+import { VIDEO_TRIMMER_MANIFEST } from './manifests/video-trimmer.manifest';
+import { GIF_MAKER_MANIFEST } from './manifests/gif-maker.manifest';
 
-/**
- * Single Source of Truth for all tools in Acklet.
- */
-export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
-  'clipboard': {
-    id: 'clipboard',
-    name: 'Online Clipboard',
-    slug: 'clipboard',
-    category: 'Utilities',
-    categorySlug: 'utilities',
-    shortDescription: 'Share text, links, images and files between any two devices with a 5-digit code.',
-    about: 'Online Clipboard is a private, lightweight workspace to move text snippets, links, images, and files between any two devices in seconds. There is no account to create, no app to install, and zero tracking or advertising.\n\nEntering a quick 5-digit code pairs your devices across networks. Content stays in memory and temporary storage strictly until delivered or expired, keeping your data confidential.',
-    description: 'Online Clipboard is a free tool for moving content from one device to another without email, cables or messaging apps. Paste some text or a link, or add images and files, and you get a 5-digit code. Enter that code on another phone, tablet or computer and everything you shared appears right away.\n\nIt works in any modern browser and needs no account. Shared items are kept on our servers only so the receiving device can fetch them, and they are automatically deleted after 7 days. You can also delete items yourself at any time.\n\nUse it to send a link from your laptop to your phone, move photos to a computer without a cable, or hand a document to a colleague on a different network. Each file can be up to 200 MB.',
-    icon: 'clipboard',
-    version: '1.0.0',
-    status: 'live',
-    badge: 'updated',
-    featured: true,
-    order: 1,
-    subdomain: 'clipboard',
-    executionMode: 'browser',
-    layout: 'fullBleed',
-    addedAt: '2026-01-15',
-    updatedAt: '2026-10-07',
-    accent: 'teal',
-    accentHue: 195,
-    supports: ['shield-check', 'zap', 'lock'],
-    facts: [
-      { label: 'Max file size', value: '200 MB' },
-      { label: 'Auto delete', value: '7 days' },
-      { label: 'Encryption', value: 'AES-GCM' }
-    ],
-    highlights: [
-      { label: 'Max File Size', value: '200 MB', tooltip: 'Resumable chunked upload support up to 200MB per file' },
-      { label: 'Auto Delete', value: '7 Days', tooltip: 'Configurable from 1 hour to 7 days retention' },
-      { label: 'Sign-up', value: 'Not required', tooltip: 'Completely anonymous, no login or email needed' },
-      { label: 'Encryption', value: 'AES-GCM', tooltip: 'Optional client-side zero-knowledge encryption' }
-    ],
-    tabs: [
-      { id: 'text', label: 'Text & Links', icon: 'file-text' },
-      { id: 'files', label: 'Files & Images', icon: 'folder' }
-    ],
-    features: [
-      'Runs in your browser',
-      'No sign-up or registration',
-      'No tracking & no ads',
-      'Instant 5-digit sync code',
-      'Up to 200 MB per file',
-      'Automatic auto-deletion'
-    ],
-    howTo: [
-      'Paste your text snippet, link, or drop files into the Send tab.',
-      'A secure 5-digit pairing code is instantly generated.',
-      'Open Online Clipboard on your receiving device and select Receive.',
-      'Enter the 5-digit code to preview and download your items immediately.'
-    ],
-    howItWorks: [
-      'Open Online Clipboard on your sending device.',
-      'Add text snippets, links, images or documents using the tabs.',
-      'A 5-digit code is generated instantly.',
-      'On the receiving device, select Receive and enter the 5-digit code.',
-      'Download files individually or bundled as a ZIP archive.'
-    ],
-    faqs: [
-      {
-        id: 'faq-free',
-        question: 'Is Online Clipboard completely free to use?',
-        answer: 'Yes. Online Clipboard is completely free with no hidden paywalls, subscription tiers, or usage limits.'
-      },
-      {
-        id: 'faq-privacy',
-        question: 'Do you collect personal data or show advertisements?',
-        answer: 'No. Acklet upholds a strict privacy promise: no advertisements, no tracking scripts, and no personal data collection. You never need to provide an email address or sign up.'
-      },
-      {
-        id: 'faq-max-size',
-        question: 'What is the maximum file size supported?',
-        answer: 'You can transfer files up to 200 MB each. Uploads use resumable chunking so transfers remain dependable even on unstable connections.'
-      },
-      {
-        id: 'faq-retention',
-        question: 'How long does shared content stay available?',
-        answer: 'Content is temporarily stored for transfer and automatically purged after 7 days (or sooner if manually deleted by the sender).'
-      },
-      {
-        id: 'faq-devices',
-        question: 'Which devices and browsers are supported?',
-        answer: 'Online Clipboard runs directly in any modern web browser across macOS, Windows, Linux, iOS, and Android without needing any app installation.'
-      }
-    ],
-    related: ['json-formatter', 'jwt-inspector', 'uuid-generator', 'base64-encoder'],
-    suggestedTools: ['json-formatter', 'jwt-inspector', 'uuid-generator', 'base64-encoder'],
-    seo: {
-      title: 'Online Clipboard: Share Text, Images and Files Between Devices | Acklet',
-      description: 'Copy text, links, images and files on one device and paste them on another with a simple 5-digit code. Free, no signup, up to 200 MB per file.',
-      keywords: ['online clipboard', 'share files', 'cross-device clipboard', 'send files', 'temporary file share', 'text sharing']
-    }
+export { CLIPBOARD_MANIFEST } from './manifests/clipboard.manifest';
+export { QR_MANIFEST } from './manifests/qr.manifest';
+export { DATALENS_MANIFEST } from './manifests/datalens.manifest';
+export { BARCODE_MANIFEST } from './manifests/barcode.manifest';
+export { TEMP_EMAIL_MANIFEST } from './manifests/temp-email.manifest';
+export { IMAGE_CONVERTER_MANIFEST, FILE_CONVERTER_MANIFEST } from './manifests/file-converter.manifest';
+export { IMAGE_COMPRESSOR_MANIFEST } from './manifests/image-compressor.manifest';
+export { CONVERTER_MANIFEST } from './manifests/converter.manifest';
+export { COLOR_STUDIO_MANIFEST } from './manifests/color-studio.manifest';
+export { TIMEZONE_CONVERTER_MANIFEST } from './manifests/timezone-converter.manifest';
+export { ORANGE_ACCENT, STEEL_BLUE_ACCENT, OLIVE_ACCENT } from './accent-presets';
+export { DEVICE_STUDIO_MANIFEST } from './manifests/device-studio.manifest';
+export { BACKGROUND_REMOVER_MANIFEST } from './manifests/background-remover.manifest';
+export { WATERMARK_REMOVER_MANIFEST } from './manifests/watermark-remover.manifest';
+export {
+  PDF_MERGE_MANIFEST,
+  PDF_SPLIT_MANIFEST,
+  PDF_COMPRESS_MANIFEST,
+  PDF_ORGANIZE_MANIFEST,
+  PDF_CROP_MANIFEST
+} from './manifests/pdf.manifest';
+export { PASSPORT_PHOTO_MANIFEST } from './manifests/passport-photo.manifest';
+export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
+export { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
+export { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
+export { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+export { VIDEO_TRIMMER_MANIFEST } from './manifests/video-trimmer.manifest';
+export { GIF_MAKER_MANIFEST } from './manifests/gif-maker.manifest';
+
+export const URL_SHORTENER_MANIFEST: ToolRegistryItem = {
+  id: 'urlshortener',
+  name: 'tools.url-shortener.name',
+  slug: 'url-shortener',
+  category: 'Links/Web',
+  categorySlug: 'links-web',
+  shortDescription: 'tools.url-shortener.shortDescription',
+  about: 'tools.url-shortener.about',
+  description: 'tools.url-shortener.description',
+  icon: 'link',
+  version: '1.0.0',
+  status: 'live',
+  badge: 'new',
+  featured: true,
+  order: 7,
+  subItems: [
+    { id: 'links', label: 'tools.url-shortener.subItems.links.label', path: '/links', icon: 'history' }
+  ],
+  executionMode: 'browser',
+  layout: 'fullBleed',
+  capabilities: {
+    accepts: ['url'],
+    produces: ['url', 'text', 'code'],
+    operations: ['shorten', 'copy', 'share'],
+    workflowRole: ['transform', 'sink'],
+    sourceHints: ['Share compact tracked short links with custom aliases'],
+    tags: ['url', 'link', 'shorten', 'share', 'alias'],
+    intent: 'share',
   },
-  'json-formatter': {
-    id: 'json-formatter',
-    name: 'JSON Formatter',
-    slug: 'json-formatter',
-    category: 'Formatters',
-    categorySlug: 'formatters',
-    shortDescription: 'Beautify, minify, and validate JSON with real-time error detection.',
-    about: 'JSON Formatter is a fast, keyboard-friendly editor to format, validate, and minify JSON payloads in your browser.',
-    description: 'Clean up messy JSON, minify for production payloads, and detect syntax errors with line-level indicators.',
-    icon: 'braces',
-    version: '1.0.0',
-    status: 'live',
-    badge: 'updated',
-    featured: true,
-    order: 2,
-    subdomain: 'json-formatter',
-    executionMode: 'browser',
-    accentHue: 28,
-    features: ['Runs offline in browser', 'Syntax error locator', 'Minify & beautify', 'No data stored'],
-    howTo: [
-      'Paste your raw JSON into the editor.',
-      'Click Format to beautify or Minify to compress.',
-      'Copy the formatted output with one click.'
-    ],
-    faqs: [
-      {
-        id: 'json-privacy',
-        question: 'Is my JSON uploaded anywhere?',
-        answer: 'No. All formatting and validation executes entirely in your browser memory.'
-      }
-    ],
-    related: ['jwt-inspector', 'clipboard', 'base64-encoder'],
-    seo: {
-      title: 'JSON Formatter & Validator | Acklet',
-      description: 'Format, validate and minify JSON in your browser with zero latency.',
-      keywords: ['json formatter', 'json validator', 'beautify json']
+  addedAt: '2026-10-28',
+  updatedAt: '2026-10-28',
+  accent: 'blue',
+  accentHue: 221,
+  supports: ['shield-check', 'zap', 'lock'],
+  facts: [
+    { label: 'tools.url-shortener.facts.0.label', value: 'tools.url-shortener.facts.0.value' },
+    { label: 'tools.url-shortener.facts.1.label', value: 'tools.url-shortener.facts.1.value' },
+    { label: 'tools.url-shortener.facts.2.label', value: 'tools.url-shortener.facts.2.value' }
+  ],
+  highlights: [
+    { label: 'tools.url-shortener.highlights.0.label', value: 'tools.url-shortener.highlights.0.value', tooltip: 'tools.url-shortener.highlights.0.tooltip' },
+    { label: 'tools.url-shortener.highlights.1.label', value: 'tools.url-shortener.highlights.1.value', tooltip: 'tools.url-shortener.highlights.1.tooltip' },
+    { label: 'tools.url-shortener.highlights.2.label', value: 'tools.url-shortener.highlights.2.value', tooltip: 'tools.url-shortener.highlights.2.tooltip' },
+    { label: 'tools.url-shortener.highlights.3.label', value: 'tools.url-shortener.highlights.3.value', tooltip: 'tools.url-shortener.highlights.3.tooltip' }
+  ],
+  features: [
+    'tools.url-shortener.features.0',
+    'tools.url-shortener.features.1',
+    'tools.url-shortener.features.2',
+    'tools.url-shortener.features.3',
+    'tools.url-shortener.features.4',
+    'tools.url-shortener.features.5',
+    'tools.url-shortener.features.6',
+    'tools.url-shortener.features.7'
+  ],
+  howTo: [
+    'tools.url-shortener.howTo.0',
+    'tools.url-shortener.howTo.1',
+    'tools.url-shortener.howTo.2',
+    'tools.url-shortener.howTo.3'
+  ],
+  howItWorks: [
+    'tools.url-shortener.howItWorks.0',
+    'tools.url-shortener.howItWorks.1',
+    'tools.url-shortener.howItWorks.2',
+    'tools.url-shortener.howItWorks.3'
+  ],
+  faqs: [
+    {
+      id: 'faq-tracking',
+      question: 'tools.url-shortener.faqs.0.question',
+      answer: 'tools.url-shortener.faqs.0.answer'
+    },
+    {
+      id: 'faq-alias',
+      question: 'tools.url-shortener.faqs.1.question',
+      answer: 'tools.url-shortener.faqs.1.answer'
+    },
+    {
+      id: 'faq-expiry',
+      question: 'tools.url-shortener.faqs.2.question',
+      answer: 'tools.url-shortener.faqs.2.answer'
+    },
+    {
+      id: 'faq-preview',
+      question: 'tools.url-shortener.faqs.3.question',
+      answer: 'tools.url-shortener.faqs.3.answer'
+    },
+    {
+      id: 'faq-qr',
+      question: 'tools.url-shortener.faqs.4.question',
+      answer: 'tools.url-shortener.faqs.4.answer'
     }
-  },
-  'jwt-inspector': {
-    id: 'jwt-inspector',
-    name: 'JWT Inspector',
-    slug: 'jwt-inspector',
-    category: 'Developer',
-    categorySlug: 'developer',
-    shortDescription: 'Decode, verify, and inspect JSON Web Tokens in real-time.',
-    about: 'Decode JWT tokens, inspect claims, and check expiration time without sending secrets to any server.',
-    description: 'JWT Inspector lets you inspect token headers, payloads, and signatures with client-side verification.',
-    icon: 'key-round',
-    version: '1.0.0',
-    status: 'live',
-    badge: 'updated',
-    featured: true,
-    order: 3,
-    subdomain: 'jwt',
-    executionMode: 'browser',
-    accentHue: 245,
-    features: ['Client-side decoding', 'Expiration warning', 'Header & payload breakdown'],
-    howTo: [
-      'Paste your encoded JSON Web Token.',
-      'Review decoded header and payload claims instantly.',
-      'Check expiration timestamp and signature validity.'
-    ],
-    faqs: [
-      {
-        id: 'jwt-security',
-        question: 'Is it safe to paste sensitive tokens?',
-        answer: 'Yes. Token decoding happens 100% on your device inside browser memory without network transmission.'
-      }
-    ],
-    related: ['clipboard', 'json-formatter', 'base64-encoder'],
-    seo: {
-      title: 'JWT Inspector & Token Decoder | Acklet',
-      description: 'Decode and inspect JSON Web Tokens safely in your browser.',
-      keywords: ['jwt decoder', 'jwt inspector', 'decode token']
-    }
-  },
-  'uuid-generator': {
-    id: 'uuid-generator',
-    name: 'UUID Generator',
-    slug: 'uuid-generator',
-    category: 'Utilities',
-    categorySlug: 'utilities',
-    shortDescription: 'Generate cryptographically secure UUID v4 and v7 identifiers in bulk.',
-    about: 'Generate cryptographically random UUIDs v4 and sortable UUIDs v7 instantly for databases and APIs.',
-    description: 'Bulk UUID generator with custom formatting options (uppercase, hyphens) and one-click copy.',
-    icon: 'fingerprint',
-    version: '1.0.0',
-    status: 'live',
-    order: 4,
-    subdomain: 'uuid',
-    executionMode: 'browser',
-    accentHue: 330,
-    features: ['UUID v4 & v7', 'Bulk generation', 'Cryptographically secure'],
-    howTo: [
-      'Choose UUID version and quantity.',
-      'Select formatting options.',
-      'Copy generated UUIDs to clipboard.'
-    ],
-    faqs: [
-      {
-        id: 'uuid-randomness',
-        question: 'Are the UUIDs cryptographically random?',
-        answer: 'Yes, generated using the native browser crypto.getRandomValues API.'
-      }
-    ],
-    related: ['clipboard', 'base64-encoder', 'json-formatter'],
-    seo: {
-      title: 'UUID Generator (v4 & v7) | Acklet',
-      description: 'Generate bulk UUID v4 and v7 identifiers instantly.',
-      keywords: ['uuid generator', 'guid generator', 'uuid v4', 'uuid v7']
-    }
-  },
-  'base64-encoder': {
-    id: 'base64-encoder',
-    name: 'Base64 Encoder / Decoder',
-    slug: 'base64-encoder',
-    category: 'Utilities',
-    categorySlug: 'utilities',
-    shortDescription: 'Convert text, strings, and files to and from Base64 encoding.',
-    about: 'Encode and decode Base64 strings, UTF-8 text, and binary files with URL-safe option.',
-    description: 'Fast, secure Base64 converter running locally in your browser with zero server roundtrips.',
-    icon: 'binary',
-    version: '1.0.0',
-    status: 'live',
-    order: 5,
-    subdomain: 'base64',
-    executionMode: 'browser',
-    accentHue: 215,
-    features: ['Standard & URL-safe', 'Instant conversion', 'Zero server uploads'],
-    howTo: [
-      'Enter text or upload a file.',
-      'Choose Encode or Decode.',
-      'Copy the output string.'
-    ],
-    faqs: [
-      {
-        id: 'b64-urlsafe',
-        question: 'Does this support URL-safe Base64?',
-        answer: 'Yes, both RFC standard (+/) and URL-safe (-_) variants are supported.'
-      }
-    ],
-    related: ['clipboard', 'jwt-inspector', 'json-formatter'],
-    seo: {
-      title: 'Base64 Encoder & Decoder | Acklet',
-      description: 'Encode and decode text and files in Base64 format.',
-      keywords: ['base64 encoder', 'base64 decoder', 'url safe base64']
-    }
+  ],
+  related: ['qr-generator', 'clipboard', 'image-converter', 'datalens'],
+  suggestedTools: ['qr-generator', 'clipboard', 'image-converter', 'datalens'],
+  seo: {
+    title: 'tools.url-shortener.seo.title',
+    description: 'tools.url-shortener.seo.description',
+    keywords: ['url shortener', 'link shortener', 'custom alias', 'safe preview', 'qr link']
   }
 };
 
+export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
+  'video-trimmer': VIDEO_TRIMMER_MANIFEST,
+  'video-editor': VIDEO_TRIMMER_MANIFEST,
+  'trim-video': VIDEO_TRIMMER_MANIFEST,
+  'gif-maker': GIF_MAKER_MANIFEST,
+  'video-to-gif': GIF_MAKER_MANIFEST,
+  'mp4-to-gif': GIF_MAKER_MANIFEST,
+  'video-trimmer-gif-maker': GIF_MAKER_MANIFEST,
+  'translate-files': TRANSLATE_FILES_MANIFEST,
+  'file-translator': TRANSLATE_FILES_MANIFEST,
+  'audio-trimmer': AUDIO_TRIMMER_MANIFEST,
+  'audio-converter': AUDIO_CONVERTER_MANIFEST,
+  'trim-audio': AUDIO_TRIMMER_MANIFEST,
+  'timezone-converter': TIMEZONE_CONVERTER_MANIFEST,
+  'timezone': TIMEZONE_CONVERTER_MANIFEST,
+  'photo-metadata': PHOTO_METADATA_MANIFEST,
+  'photo-metadata-viewer': PHOTO_METADATA_MANIFEST,
+  'metadata-remover': PHOTO_METADATA_MANIFEST,
+  'exif-remover': PHOTO_METADATA_MANIFEST,
+  'passport-photo': PASSPORT_PHOTO_MANIFEST,
+  'passport': PASSPORT_PHOTO_MANIFEST,
+  'passport-resizer': PASSPORT_PHOTO_MANIFEST,
+  'devicestudio': DEVICE_STUDIO_MANIFEST,
+  'device-studio': DEVICE_STUDIO_MANIFEST,
+  'background-remover': BACKGROUND_REMOVER_MANIFEST,
+  'remove-bg': BACKGROUND_REMOVER_MANIFEST,
+  'watermark-remover': WATERMARK_REMOVER_MANIFEST,
+  'watermark': WATERMARK_REMOVER_MANIFEST,
+  'pdf-merge': PDF_MERGE_MANIFEST,
+  'pdf-split': PDF_SPLIT_MANIFEST,
+  'pdf-compress': PDF_COMPRESS_MANIFEST,
+  'pdf-organize': PDF_ORGANIZE_MANIFEST,
+  'organize-pdf': PDF_ORGANIZE_MANIFEST,
+  'pdf-crop': PDF_CROP_MANIFEST,
+  'crop-pdf': PDF_CROP_MANIFEST,
+  'colorstudio': COLOR_STUDIO_MANIFEST,
+  'color-studio': COLOR_STUDIO_MANIFEST,
+  'file-converter': CONVERTER_MANIFEST,
+  'converter': CONVERTER_MANIFEST,
+  'document-converter': CONVERTER_MANIFEST,
+  'image-converter': IMAGE_CONVERTER_MANIFEST,
+  'img-converter': IMAGE_CONVERTER_MANIFEST,
+  'clipboard': CLIPBOARD_MANIFEST,
+  'qr': QR_MANIFEST,
+  'qr-generator': QR_MANIFEST,
+  'barcode': BARCODE_MANIFEST,
+  'barcode-generator': BARCODE_MANIFEST,
+  'datalens': DATALENS_MANIFEST,
+  'json-formatter': DATALENS_MANIFEST,
+  'temp-email': TEMP_EMAIL_MANIFEST,
+  'temp-mail': TEMP_EMAIL_MANIFEST,
+  'image-compressor': IMAGE_COMPRESSOR_MANIFEST,
+  'imagecompressor': IMAGE_COMPRESSOR_MANIFEST,
+  'img-compressor': IMAGE_COMPRESSOR_MANIFEST,
+  'url-shortener': URL_SHORTENER_MANIFEST,
+  'urlshortener': URL_SHORTENER_MANIFEST,
+  'short': URL_SHORTENER_MANIFEST
+};
+
 export function getAllTools(): ToolRegistryItem[] {
-  return Object.values(TOOL_REGISTRY).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  const seen = new Set<string>();
+  const list: ToolRegistryItem[] = [];
+  for (const tool of Object.values(TOOL_REGISTRY)) {
+    if (!seen.has(tool.id)) {
+      seen.add(tool.id);
+      list.push(tool);
+    }
+  }
+  return list.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 }
 
 export function getToolsByCategory(category: string, excludeSlug?: string): ToolRegistryItem[] {
-  return Object.values(TOOL_REGISTRY).filter(
-    tool => tool.category.toLowerCase() === category.toLowerCase() && tool.slug !== excludeSlug
-  );
+  const seen = new Set<string>();
+  const list: ToolRegistryItem[] = [];
+  for (const tool of Object.values(TOOL_REGISTRY)) {
+    if (!seen.has(tool.id) && tool.category.toLowerCase() === category.toLowerCase() && tool.slug !== excludeSlug) {
+      seen.add(tool.id);
+      list.push(tool);
+    }
+  }
+  return list;
 }
 
 export function getToolBySlug(slug: string): ToolRegistryItem | undefined {

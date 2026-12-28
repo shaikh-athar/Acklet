@@ -6,10 +6,11 @@ import { IconComponent } from '../../../../shared/components/icon/icon';
 import { GitHubService, GitHubAccount, GitHubRepo } from '../../../../core/services/github.service';
 import { WorkspaceStateService } from '../../../../core/services/workspace-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-project-import',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, IconComponent],
+  imports: [CommonModule, RouterLink, FormsModule, IconComponent, TranslocoPipe],
   template: `
     <div class="ip-container">
       <div class="ip-backdrop" (click)="closeCard()"></div>
@@ -23,8 +24,8 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
         @if (step() === 1) {
           <div class="ip-step-pane">
             <div class="ip-card-header">
-              <h1 class="ip-card-title">Import Git Repository</h1>
-              <p class="ip-card-subtitle">Select a Git provider to import an existing project from a Git Repository.</p>
+              <h1 class="ip-card-title">{{ 'portal.import.importGitRepository' | transloco }}</h1>
+              <p class="ip-card-subtitle">{{ 'portal.import.selectAGitProviderToImport' | transloco }}</p>
             </div>
 
             <div class="ip-provider-list">
@@ -34,19 +35,19 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
                 } @else {
                   <app-icon name="github" class="ip-provider-icon" />
                 }
-                <span>Continue with GitHub</span>
+                <span>{{ 'portal.import.continueWithGithub' | transloco }}</span>
               </button>
 
               <button class="ip-provider-btn gitlab ip-btn-soon" disabled>
                 <app-icon name="gitlab" class="ip-provider-icon" />
-                <span>Continue with GitLab</span>
-                <span class="ip-soon-badge">Soon</span>
+                <span>{{ 'portal.import.continueWithGitlab' | transloco }}</span>
+                <span class="ip-soon-badge">{{ 'portal.shell.soon' | transloco }}</span>
               </button>
 
               <button class="ip-provider-btn bitbucket ip-btn-soon" disabled>
                 <app-icon name="bitbucket" class="ip-provider-icon" />
-                <span>Continue with Bitbucket</span>
-                <span class="ip-soon-badge">Soon</span>
+                <span>{{ 'portal.import.continueWithBitbucket' | transloco }}</span>
+                <span class="ip-soon-badge">{{ 'portal.shell.soon' | transloco }}</span>
               </button>
             </div>
 
@@ -58,7 +59,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
             }
 
             <div class="ip-card-footer">
-              <a routerLink="/workspace/settings" class="ip-footer-link">Manage Git Connections ↗</a>
+              <a routerLink="/workspace/settings" class="ip-footer-link">{{ 'portal.import.manageGitConnections' | transloco }}</a>
             </div>
           </div>
         }
@@ -69,15 +70,15 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
             <div class="ip-card-header">
               <div class="ip-back-nav" (click)="step.set(1)">
                 <app-icon name="arrow-left" class="ip-back-icon" />
-                <span>Back to providers</span>
+                <span>{{ 'portal.import.backToProviders' | transloco }}</span>
               </div>
-              <h1 class="ip-card-title">Import Repository</h1>
+              <h1 class="ip-card-title">{{ 'portal.dashboard.importRepository' | transloco }}</h1>
             </div>
 
             <!-- Account selector -->
             @if (accounts().length > 1) {
               <div class="ip-account-row">
-                <div class="ip-account-label">Account</div>
+                <div class="ip-account-label">{{ 'portal.import.account' | transloco }}</div>
                 <select class="ip-select" [(ngModel)]="selectedAccountId" (change)="loadRepos()">
                   @for (acc of accounts(); track acc.id) {
                     <option [value]="acc.id">{{ acc.githubLogin }}</option>
@@ -100,7 +101,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
               <input
                 type="text"
                 class="ip-search-input"
-                placeholder="Search repositories…"
+                [placeholder]="'portal.import.searchRepositoriesPlaceholder' | transloco"
                 [(ngModel)]="searchQuery"
                 (input)="onSearch()"
               />
@@ -118,7 +119,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
               } @else if (filteredRepos().length === 0) {
                 <div class="ip-empty">
                   <app-icon name="folder-x" class="ip-empty-icon" />
-                  <p>No repositories found.</p>
+                  <p>{{ 'portal.import.noRepositoriesFound' | transloco }}</p>
                 </div>
               } @else {
                 @for (repo of filteredRepos(); track repo.id) {
@@ -152,7 +153,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
                       @if (importingRepo() === (repo.full_name || repo.fullName)) {
                         <div class="ip-mini-spinner sm"></div>
                       } @else {
-                        Import
+                        {{ 'portal.shell.import' | transloco }}
                       }
                     </button>
                   </div>
@@ -168,7 +169,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
             <div class="ip-card-header">
               <h1 class="ip-card-title status-analyzing">
                 <app-icon name="sparkles" class="ip-sparkles-icon animate-pulse" />
-                <span>Importing Repository</span>
+                <span>{{ 'portal.import.importingRepository' | transloco }}</span>
               </h1>
               <p class="ip-card-subtitle">{{ importingRepo() }}</p>
             </div>
@@ -201,7 +202,7 @@ import { WorkspaceStateService } from '../../../../core/services/workspace-state
                 <span>{{ importError() }}</span>
               </div>
               <div class="ip-card-actions">
-                <button (click)="step.set(2)" class="ip-btn ip-btn-secondary">Back to repos</button>
+                <button (click)="step.set(2)" class="ip-btn ip-btn-secondary">{{ 'portal.import.backToRepos' | transloco }}</button>
               </div>
             }
           </div>

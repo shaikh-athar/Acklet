@@ -1,13 +1,15 @@
-import { Component, input, output, computed, signal, HostListener, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, inject, input, output, computed, signal, HostListener, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ToolRegistryItem, getAllTools } from '@acklet/tool-registry';
 import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
+import { TsToolTileComponent } from '../primitive/ts-tool-tile.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'lib-explore-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TsToolTileComponent],
   template: `
     @if (isOpen()) {
       <div 
@@ -15,21 +17,21 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
         (click)="onBackdropClick()"
         aria-modal="true" 
         role="dialog" 
-        aria-label="Explore All Tools"
+        [attr.aria-label]="i18n.t('shell.exploreDrawer.title')"
       >
         <div class="explore-drawer-panel" (click)="$event.stopPropagation()">
           
           <!-- Header -->
           <div class="explore-drawer-header">
             <div class="header-left">
-              <h2 class="drawer-title">Explore All Tools</h2>
-              <span class="tool-count-badge">{{ allToolsList().length }}</span>
+              <h2 class="drawer-title">{{ i18n.t('shell.exploreDrawer.title') }}</h2>
+              <span class="tool-count-badge">{{ i18n.formatNumber(allToolsList().length) }}</span>
             </div>
             <button 
               type="button" 
               class="btn-close-drawer" 
               (click)="close.emit()" 
-              aria-label="Close explore drawer"
+              [attr.aria-label]="i18n.t('shell.exploreDrawer.closeAria')"
             >
               ✕
             </button>
@@ -41,9 +43,9 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
               #searchInput
               type="text"
               class="explore-search-input"
-              placeholder="Search tools by name, category, feature..."
+              [placeholder]="i18n.t('shell.exploreDrawer.searchPlaceholder')"
               [(ngModel)]="searchQuery"
-              aria-label="Search tools"
+              [attr.aria-label]="i18n.t('shell.sidebar.searchTools')"
             />
           </div>
 
@@ -51,12 +53,12 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
           <div class="explore-drawer-body">
             @if (filteredGroupedCategories().length === 0) {
               <div class="no-results-state">
-                <p>No matching tools found for "{{ searchQuery }}"</p>
+                <p>{{ i18n.t('shell.exploreDrawer.emptyResults', { query: searchQuery }) }}</p>
               </div>
             } @else {
               @for (group of filteredGroupedCategories(); track group.category) {
                 <div class="category-group-section">
-                  <h3 class="category-group-title">{{ group.category }}</h3>
+                  <h3 class="category-group-title">{{ i18n.resolveCategory(group.category) }}</h3>
                   <div class="category-tools-grid">
                     @for (tool of group.tools; track tool.slug) {
                       <a 
@@ -64,14 +66,29 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
                         class="explore-tool-card" 
                         [class.current]="tool.slug === currentSlug()"
                         (click)="close.emit()"
+                        (pointerenter)="hoveredSlug.set(tool.slug)"
+                        (pointerleave)="clearHovered(tool.slug)"
+                        (focusin)="focusedSlug.set(tool.slug)"
+                        (focusout)="clearFocused(tool.slug)"
                       >
                         <div class="explore-card-top">
-                          <span class="tool-name">{{ tool.name }}</span>
+                          <div class="explore-card-title-group">
+                            <ts-tool-tile
+                              [toolId]="tool.slug"
+                              [icon]="tool.icon"
+                              [name]="i18n.resolveToolName(tool)"
+                              [category]="tool.category"
+                              [size]="28"
+                              variant="neutral"
+                              [active]="hoveredSlug() === tool.slug || focusedSlug() === tool.slug"
+                            />
+                            <span class="tool-name">{{ i18n.resolveToolName(tool) }}</span>
+                          </div>
                           @if (tool.slug === currentSlug()) {
-                            <span class="current-badge">Current</span>
+                            <span class="current-badge">{{ i18n.t('shell.exploreDrawer.currentBadge') }}</span>
                           }
                         </div>
-                        <p class="tool-desc">{{ tool.shortDescription }}</p>
+                        <p class="tool-desc">{{ i18n.resolveToolText(tool.slug, 'shortDescription', tool.shortDescription) }}</p>
                       </a>
                     }
                   </div>
@@ -83,7 +100,7 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
           <!-- Drawer Footer with link to Hub -->
           <div class="explore-drawer-footer">
             <a [href]="toolsHubUrl" class="btn-all-tools-hub">
-              <span>View all tools on Hub →</span>
+              <span>{{ i18n.t('shell.exploreDrawer.viewAllOnHub') }}</span>
             </a>
           </div>
 
@@ -231,7 +248,15 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 0.25rem;
+      gap: 0.625rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .explore-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
     }
 
     .tool-name {
@@ -306,24 +331,43 @@ import { getToolUrl, getToolsHubUrl } from '@acklet/shared';
   `]
 })
 export class ExploreDrawerComponent implements AfterViewInit {
+  readonly i18n = inject(ToolI18nService);
   readonly isOpen = input.required<boolean>();
   readonly currentSlug = input.required<string>();
   readonly close = output<void>();
   readonly toolsHubUrl = getToolsHubUrl();
 
   searchQuery = '';
+  readonly hoveredSlug = signal<string | null>(null);
+  readonly focusedSlug = signal<string | null>(null);
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
+
+  clearFocused(slug: string): void {
+    if (this.focusedSlug() === slug) this.focusedSlug.set(null);
+  }
 
   readonly allToolsList = computed(() => getAllTools());
 
   readonly filteredGroupedCategories = computed(() => {
     const q = this.searchQuery.toLowerCase().trim();
-    const tools = this.allToolsList().filter(t =>
-      !q ||
-      t.name.toLowerCase().includes(q) ||
-      t.category.toLowerCase().includes(q) ||
-      t.shortDescription.toLowerCase().includes(q)
-    );
+    const tools = this.allToolsList().filter(t => {
+      if (!q) return true;
+      const localName = this.i18n.resolveToolName(t).toLowerCase();
+      const localCat = this.i18n.resolveCategory(t.category).toLowerCase();
+      const localDesc = this.i18n.resolveToolText(t.slug, 'shortDescription', t.shortDescription).toLowerCase();
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        t.shortDescription.toLowerCase().includes(q) ||
+        localName.includes(q) ||
+        localCat.includes(q) ||
+        localDesc.includes(q)
+      );
+    });
 
     const map = new Map<string, ToolRegistryItem[]>();
     for (const tool of tools) {
@@ -356,6 +400,6 @@ export class ExploreDrawerComponent implements AfterViewInit {
   }
 
   getToolUrl(tool: ToolRegistryItem): string {
-    return getToolUrl(tool.subdomain || tool.slug);
+    return getToolUrl(tool.slug);
   }
 }

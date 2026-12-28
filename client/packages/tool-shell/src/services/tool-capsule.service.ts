@@ -13,6 +13,22 @@ export interface CapsuleRect {
   providedIn: 'root'
 })
 export class ToolCapsuleService {
+  private readonly prefetchedUrls = new Set<string>();
+
+  /** Warms browser cache on card hover/focus so target tools launch right as the expansion completes. */
+  prefetchUrl(url: string): void {
+    if (typeof document === 'undefined' || !url || this.prefetchedUrls.has(url)) return;
+    this.prefetchedUrls.add(url);
+    try {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = url;
+      document.head.appendChild(link);
+    } catch {
+      // Ignore prefetch errors in restricted environments
+    }
+  }
 
   /**
    * Encodes a DOM element bounding rect into a hash parameter string.
@@ -68,7 +84,8 @@ export class ToolCapsuleService {
   }
 
   /**
-   * Plays the Hub-side expanding capsule animation to the full viewport using Web Animations API.
+   * Plays a smooth GPU clip-path expansion from the clicked tile directly into a clean
+   * tool canvas (without showing/stretching the card logo, title, or description).
    */
   playHubExpand(
     rowEl: HTMLElement, 
@@ -84,58 +101,50 @@ export class ToolCapsuleService {
     const hashParam = this.encodeRect(rowEl);
 
     if (prefersReduced || !('animate' in HTMLElement.prototype)) {
-      setTimeout(() => onNavigate(hashParam), 150);
+      onNavigate(hashParam);
       return;
     }
 
     const rect = rowEl.getBoundingClientRect();
     const computed = window.getComputedStyle(rowEl);
-    const radius = parseFloat(computed.borderRadius) || 14;
+    const radius = Math.round(parseFloat(computed.borderRadius) || 16);
+    const vw = window.innerWidth || 1920;
+    const vh = window.innerHeight || 1080;
 
-    // Create fixed overlay capsule
+    const top = Math.max(0, Math.round(rect.top));
+    const right = Math.max(0, Math.round(vw - rect.right));
+    const bottom = Math.max(0, Math.round(vh - rect.bottom));
+    const left = Math.max(0, Math.round(rect.left));
+
+    // Fade card contents quickly out of sight so only the clean surface expands into the tool canvas
+    const prevOpacity = rowEl.style.opacity;
+    const prevTransition = rowEl.style.transition;
+    rowEl.style.transition = 'opacity 85ms ease-out';
+    rowEl.style.opacity = '0';
+
     const overlay = document.createElement('div');
     overlay.className = 'ts-capsule-overlay-active';
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.style.position = 'fixed';
-    overlay.style.left = `${rect.left}px`;
-    overlay.style.top = `${rect.top}px`;
-    overlay.style.width = `${rect.width}px`;
-    overlay.style.height = `${rect.height}px`;
-    overlay.style.borderRadius = `${radius}px`;
-    overlay.style.backgroundColor = isDark ? '#141414' : '#FFFFFF';
-    overlay.style.boxShadow = isDark ? '0 10px 30px rgba(0,0,0,0.7)' : '0 10px 30px rgba(0,0,0,0.1)';
+    overlay.style.inset = '0';
+    overlay.style.backgroundColor = isDark ? '#111318' : '#FFFFFF';
     overlay.style.zIndex = '999999';
     overlay.style.pointerEvents = 'none';
-    overlay.style.overflow = 'hidden';
-
-    // Clone row contents visually into overlay
-    const clone = rowEl.cloneNode(true) as HTMLElement;
-    clone.style.width = '100%';
-    clone.style.height = '100%';
-    clone.style.pointerEvents = 'none';
-    clone.style.border = 'none';
-    clone.style.boxShadow = 'none';
-    clone.style.background = 'transparent';
-    overlay.appendChild(clone);
+    overlay.style.willChange = 'clip-path, opacity';
 
     document.body.appendChild(overlay);
 
     const animation = overlay.animate([
       {
-        left: `${rect.left}px`,
-        top: `${rect.top}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-        borderRadius: `${radius}px`
+        clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px)`,
+        opacity: 0.94
       },
       {
-        left: '0px',
-        top: '0px',
-        width: '100vw',
-        height: '100dvh',
-        borderRadius: '0px'
+        clipPath: 'inset(0px 0px 0px 0px round 0px)',
+        opacity: 1
       }
     ], {
-      duration: 380,
+      duration: 230,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'forwards'
     });
@@ -148,20 +157,24 @@ export class ToolCapsuleService {
       }
     };
 
-    // Trigger navigation at ~300ms
-    setTimeout(triggerNav, 300);
+    animation.onfinish = () => triggerNav();
 
-    // Hard fallback safety: never wait more than 400ms
-    setTimeout(triggerNav, 400);
+    // Launch navigation right as the tile fills the screen (no idle pause before navigation)
+    const navTimer = setTimeout(triggerNav, 230);
 
-    // Failsafe cleanup in case of cancelled navigation
-    setTimeout(() => {
+    const cleanup = () => {
+      clearTimeout(navTimer);
       overlay.remove();
-    }, 1200);
+      rowEl.style.opacity = prevOpacity;
+      rowEl.style.transition = prevTransition;
+    };
+
+    window.addEventListener('pagehide', cleanup, { once: true });
+    setTimeout(cleanup, 1200);
   }
 
   /**
-   * Plays the Tool-side reveal animation if #acklet-cap= was present in URL hash or saved in window.__acklet_capsule.
+   * Plays a quick, seamless tool-side entrance reveal without holding a shrunken curtain over the UI.
    */
   playToolReveal(
     mainCardEl: HTMLElement, 
@@ -197,43 +210,34 @@ export class ToolCapsuleService {
 
     const overlay = document.createElement('div');
     overlay.className = 'ts-tool-reveal-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.style.position = 'fixed';
     overlay.style.inset = '0';
-    overlay.style.backgroundColor = isDark ? '#141414' : '#FFFFFF';
+    overlay.style.backgroundColor = isDark ? '#111318' : '#FFFFFF';
     overlay.style.zIndex = '999998';
     overlay.style.pointerEvents = 'none';
     document.body.appendChild(overlay);
 
-    // Pointer-events none after 300ms
-    setTimeout(() => {
-      overlay.style.pointerEvents = 'none';
-    }, 300);
+    const veilAnim = overlay.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 180, easing: 'ease-out', fill: 'forwards' }
+    );
 
-    // Animate full screen cover shrinking back to main card or fading smoothly
-    const mainRect = mainCardEl.getBoundingClientRect();
-    const anim = overlay.animate([
-      {
-        opacity: 1,
-        clipPath: 'inset(0% 0% 0% 0% round 0px)'
-      },
-      {
-        opacity: 0,
-        clipPath: `inset(${Math.max(0, mainRect.top)}px ${Math.max(0, window.innerWidth - mainRect.right)}px ${Math.max(0, window.innerHeight - mainRect.bottom)}px ${Math.max(0, mainRect.left)}px round 20px)`
-      }
-    ], {
-      duration: 420,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      fill: 'forwards'
-    });
+    mainCardEl.animate(
+      [
+        { opacity: 0, transform: 'translateY(6px) scale(0.992)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
 
-    anim.onfinish = () => {
+    veilAnim.onfinish = () => {
       overlay.remove();
       mainCardEl.focus();
     };
 
-    // 1200ms absolute failsafe
     setTimeout(() => {
       overlay.remove();
-    }, 1200);
+    }, 600);
   }
 }

@@ -25,6 +25,21 @@ spring:
     out-of-order: true
     ignore-migration-patterns: "*:ignored"
 
+  # RabbitMQ Message Broker Configuration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+
   # Multipart upload limits
   servlet:
     multipart:
@@ -49,3 +64,54 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: alpha
+
+app:
+  converter:
+    enabled: true
+    dev-fallback: false
+    max-file-size: 50MB
+    max-file-count: 20
+    temp-dir: ""
+    timeout-seconds: 120
+    pool-size: 4
+    libreoffice-path: ""
+    async-threshold-bytes: 5242880 # 5MB
+    job-ttl-minutes: 60
+    cleanup-cron: "0 */15 * * * *"
+    beta-similarity-threshold: 0.85
+  translate:
+    enabled: true
+    translation-engine: nllb_ct2
+    dev-fallback: false
+    max-file-size-bytes: 26214400
+    max-file-count: 10
+    max-pages: ${MAX_PDF_PAGES:50}
+    max-chars-per-job: ${MAX_CHARS_PER_JOB:10000000}
+    max-concurrent-jobs: 4
+    max-concurrent-target-languages: 8
+    timeout-seconds: ${TRANSLATE_TIMEOUT_SECONDS:1800}
+    job-ttl-minutes: 30
+    cleanup-cron: "0 */5 * * * *"
+    estimated-cost-per-1k-chars-usd: 0.0
+    nllb:
+      model-path: models/nllb-600m-ct2
+      threads: 0
+      max-segment-tokens: 256
+      batch-size: 24
+      commercial-mode: false
+      license-cleared: false
+  vision:
+    max-file-size-bytes: 26214400 # 25 MB
+    max-dimension-px: 8000
+    max-pixels: 64000000
+    max-batch-files: 20
+    retention-minutes: 5
+    worker-threads: 2
+    max-concurrent-jobs: 4
+    models-dir: models
+    temp-dir: ""
+
+giphy:
+  api-key: ${GIPHY_API_KEY}
+  base-url: https://api.giphy.com/v1
+  rating: g

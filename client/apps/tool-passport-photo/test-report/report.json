@@ -1,0 +1,771 @@
+{
+  "generatedAt": "2026-12-06T12:36:25.081Z",
+  "startedAt": "2026-12-06T12:34:39.067Z",
+  "overallPassed": false,
+  "totals": {
+    "total": 104,
+    "passed": 97,
+    "failed": 7,
+    "skipped": 0,
+    "durationMs": 92783
+  },
+  "layers": [
+    {
+      "layer": "Existing App Unit Specs (src/)",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 10
+    },
+    {
+      "layer": "Layer A: Unit (Oracle)",
+      "total": 37,
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 23
+    },
+    {
+      "layer": "Layer B: Integration (Real Pipeline + Pillow)",
+      "total": 15,
+      "passed": 14,
+      "failed": 1,
+      "skipped": 0,
+      "durationMs": 6843
+    },
+    {
+      "layer": "Layer C: E2E User Flows",
+      "total": 27,
+      "passed": 24,
+      "failed": 3,
+      "skipped": 0,
+      "durationMs": 58421
+    },
+    {
+      "layer": "Layer D: Accessibility (axe-core)",
+      "total": 3,
+      "passed": 0,
+      "failed": 3,
+      "skipped": 0,
+      "durationMs": 10468
+    },
+    {
+      "layer": "Layer E: Performance & Memory",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 17018
+    }
+  ],
+  "browserMatrix": {
+    "probedAt": "2026-12-06T12:34:48.708Z",
+    "engines": {
+      "chromium": {
+        "engine": "chromium",
+        "available": true,
+        "version": "159.0.8154.6",
+        "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+        "launchDurationMs": 416,
+        "error": null
+      },
+      "firefox": {
+        "engine": "firefox",
+        "available": true,
+        "version": "159.0",
+        "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/firefox-1572/firefox/Nightly.app/Contents/MacOS/firefox",
+        "launchDurationMs": 1610,
+        "error": null
+      },
+      "webkit": {
+        "engine": "webkit",
+        "available": true,
+        "version": "27.2",
+        "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/webkit-2388/pw_run.sh",
+        "launchDurationMs": 504,
+        "error": null
+      }
+    }
+  },
+  "performanceSummary": [
+    {
+      "project": "chromium",
+      "processing12MpMs": 404,
+      "thresholdMs": 3000,
+      "passed12MpThreshold": true,
+      "sequentialUploadsCount": 20,
+      "blobTrackerBeforeStartOver": {
+        "createdCount": 21,
+        "revokedCount": 20,
+        "activeCount": 1,
+        "activeUrls": [
+          "blob:http://127.0.0.1:4299/cbfb34b8-ec0c-4d8f-af96-f66a8e546d42"
+        ]
+      },
+      "blobTrackerAfterStartOver": {
+        "createdCount": 22,
+        "revokedCount": 22,
+        "activeCount": 0,
+        "activeUrls": []
+      }
+    },
+    {
+      "project": "firefox",
+      "processing12MpMs": 275,
+      "thresholdMs": 3000,
+      "passed12MpThreshold": true,
+      "sequentialUploadsCount": 20,
+      "blobTrackerBeforeStartOver": {
+        "createdCount": 21,
+        "revokedCount": 20,
+        "activeCount": 1,
+        "activeUrls": [
+          "blob:http://127.0.0.1:4299/834df8fc-9d46-4dfd-b924-ed51f64bf09b"
+        ]
+      },
+      "blobTrackerAfterStartOver": {
+        "createdCount": 22,
+        "revokedCount": 22,
+        "activeCount": 0,
+        "activeUrls": []
+      }
+    },
+    {
+      "project": "webkit",
+      "processing12MpMs": 284,
+      "thresholdMs": 3000,
+      "passed12MpThreshold": true,
+      "sequentialUploadsCount": 20,
+      "blobTrackerBeforeStartOver": {
+        "createdCount": 21,
+        "revokedCount": 20,
+        "activeCount": 1,
+        "activeUrls": [
+          "blob:http://127.0.0.1:4299/80822bcd-9d10-4a04-9408-aaf85e2f9f27"
+        ]
+      },
+      "blobTrackerAfterStartOver": {
+        "createdCount": 22,
+        "revokedCount": 22,
+        "activeCount": 0,
+        "activeUrls": []
+      }
+    }
+  ],
+  "oracleDownloads": [
+    {
+      "project": "chromium",
+      "preset": "india-passport",
+      "savedFile": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/chromium-size-800x600-india-passport-413x413.jpg",
+      "exitCode": 0,
+      "result": {
+        "passed": true,
+        "file": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/chromium-size-800x600-india-passport-413x413.jpg",
+        "preset": "india-passport",
+        "preset_label": "India Passport",
+        "expected_dpi": 300,
+        "max_kb": 200,
+        "checks": [
+          {
+            "name": "format",
+            "passed": true,
+            "expected": "JPEG",
+            "actual": "JPEG"
+          },
+          {
+            "name": "dimensions",
+            "passed": true,
+            "expected": "413x413",
+            "actual": "413x413"
+          },
+          {
+            "name": "dpi",
+            "passed": true,
+            "expected": "300x300",
+            "actual": "300.0x300.0"
+          },
+          {
+            "name": "file_size",
+            "passed": true,
+            "expected": "<= 200 KB (204800 B)",
+            "actual": "8.18 KB (8377 B)"
+          },
+          {
+            "name": "corner_background",
+            "passed": true,
+            "expected": "#FFFFFF (255, 255, 255) (+-3/ch)",
+            "actual": "top_left=(255, 255, 255), top_right=(255, 255, 255), bottom_left=(255, 255, 255), bottom_right=(255, 255, 255)",
+            "max_channel_diff": 0,
+            "corners": {
+              "top_left": [
+                255,
+                255,
+                255
+              ],
+              "top_right": [
+                255,
+                255,
+                255
+              ],
+              "bottom_left": [
+                255,
+                255,
+                255
+              ],
+              "bottom_right": [
+                255,
+                255,
+                255
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "project": "firefox",
+      "preset": "india-passport",
+      "savedFile": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/firefox-size-800x600-india-passport-413x413.jpg",
+      "exitCode": 0,
+      "result": {
+        "passed": true,
+        "file": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/firefox-size-800x600-india-passport-413x413.jpg",
+        "preset": "india-passport",
+        "preset_label": "India Passport",
+        "expected_dpi": 300,
+        "max_kb": 200,
+        "checks": [
+          {
+            "name": "format",
+            "passed": true,
+            "expected": "JPEG",
+            "actual": "JPEG"
+          },
+          {
+            "name": "dimensions",
+            "passed": true,
+            "expected": "413x413",
+            "actual": "413x413"
+          },
+          {
+            "name": "dpi",
+            "passed": true,
+            "expected": "300x300",
+            "actual": "300.0x300.0"
+          },
+          {
+            "name": "file_size",
+            "passed": true,
+            "expected": "<= 200 KB (204800 B)",
+            "actual": "12.36 KB (12659 B)"
+          },
+          {
+            "name": "corner_background",
+            "passed": true,
+            "expected": "#FFFFFF (255, 255, 255) (+-3/ch)",
+            "actual": "top_left=(255, 255, 255), top_right=(255, 255, 255), bottom_left=(255, 255, 255), bottom_right=(255, 255, 255)",
+            "max_channel_diff": 0,
+            "corners": {
+              "top_left": [
+                255,
+                255,
+                255
+              ],
+              "top_right": [
+                255,
+                255,
+                255
+              ],
+              "bottom_left": [
+                255,
+                255,
+                255
+              ],
+              "bottom_right": [
+                255,
+                255,
+                255
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "project": "webkit",
+      "preset": "india-passport",
+      "savedFile": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/webkit-size-800x600-india-passport-413x413.jpg",
+      "exitCode": 0,
+      "result": {
+        "passed": true,
+        "file": "/Users/ayaz/Acklet/client/apps/tool-passport-photo/tests/e2e/.results/downloads/webkit-size-800x600-india-passport-413x413.jpg",
+        "preset": "india-passport",
+        "preset_label": "India Passport",
+        "expected_dpi": 300,
+        "max_kb": 200,
+        "checks": [
+          {
+            "name": "format",
+            "passed": true,
+            "expected": "JPEG",
+            "actual": "JPEG"
+          },
+          {
+            "name": "dimensions",
+            "passed": true,
+            "expected": "413x413",
+            "actual": "413x413"
+          },
+          {
+            "name": "dpi",
+            "passed": true,
+            "expected": "300x300",
+            "actual": "300.0x300.0"
+          },
+          {
+            "name": "file_size",
+            "passed": true,
+            "expected": "<= 200 KB (204800 B)",
+            "actual": "11.39 KB (11665 B)"
+          },
+          {
+            "name": "corner_background",
+            "passed": true,
+            "expected": "#FFFFFF (255, 255, 255) (+-3/ch)",
+            "actual": "top_left=(255, 255, 255), top_right=(255, 255, 255), bottom_left=(255, 255, 255), bottom_right=(255, 255, 255)",
+            "max_channel_diff": 0,
+            "corners": {
+              "top_left": [
+                255,
+                255,
+                255
+              ],
+              "top_right": [
+                255,
+                255,
+                255
+              ],
+              "bottom_left": [
+                255,
+                255,
+                255
+              ],
+              "bottom_right": [
+                255,
+                255,
+                255
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "failures": [
+    {
+      "layer": "Layer B: Integration (Real Pipeline + Pillow)",
+      "project": "vitest-jsdom",
+      "testName": "Layer B: Real Image Pipeline Integration (Node + @jsquash/jpeg + pngjs + verify_output.py) loads and exports CMYK JPG cleanly into RGB passport output (expected to fail if Node/jsdom loader rejects CMYK)",
+      "expected": "Clean decode/export without errors",
+      "actual": "Error: Could not decode image. The file may be corrupted.",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/color-cmyk.jpg",
+      "screenshotPath": null,
+      "logPath": "client/apps/tool-passport-photo/tests/layer-b-integration.spec.ts"
+    },
+    {
+      "layer": "Layer C: E2E User Flows",
+      "project": "chromium",
+      "testName": "(9) Mobile layout (375x667) -> preview sits above controls, zero horizontal overflow, 44x44px touch target audit",
+      "expected": "All visible interactive controls >= 44x44px (0px horizontal overflow, preview above controls)",
+      "actual": "34/65 controls < 44x44px (overflow=0, panel order OK). Examples: landing:Skip to content (125.9x35.5px); landing:Switch to light theme (40x40px); landing:More photo upload sources (42x48px); landing:India Passport (149.5x36px); landing:US Passport / Visa (149.5x36px)",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-C-3a00c--44x44px-touch-target-audit-chromium/attachments/failure-screenshot-f15876b9cfa096feb5cee8c878488c856460e9c5.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/chromium-9-mobile-layout-375x667-preview-sits-above-controls-zero-horizontal-overflow-44x.console.json"
+    },
+    {
+      "layer": "Layer D: Accessibility (axe-core)",
+      "project": "chromium",
+      "testName": "WCAG AA axe-core scan & accessible name check across landing, task, and output states",
+      "expected": "0 WCAG 2.0/2.1 AA axe-core violations and 0 missing accessible names",
+      "actual": "landing=2, task=1, output=1 violations (missingNames=0): color-contrast (serious): Fix any of the following: Element has insufficient color contrast of 3.67 (foreground color: #ffffff, background color: #3b82f6, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1 | label-content-name-mismatch (serious): Fix any of the following: Text inside the element is not included in the accessible name",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-D-3c2f8-ding-task-and-output-states-chromium/attachments/failure-screenshot-24fbd30af46a04ee629b6b3a87af13b736a680de.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/chromium-wcag-aa-axe-core-scan-accessible-name-check-across-landing-task-and-output-state.console.json"
+    },
+    {
+      "layer": "Layer C: E2E User Flows",
+      "project": "firefox",
+      "testName": "(9) Mobile layout (375x667) -> preview sits above controls, zero horizontal overflow, 44x44px touch target audit",
+      "expected": "All visible interactive controls >= 44x44px (0px horizontal overflow, preview above controls)",
+      "actual": "34/65 controls < 44x44px (overflow=0, panel order OK). Examples: landing:Skip to content (125.9x35.5px); landing:Switch to light theme (40x40px); landing:More photo upload sources (42x48px); landing:India Passport (149.5x36px); landing:US Passport / Visa (149.5x36px)",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-C-3a00c--44x44px-touch-target-audit-firefox/attachments/failure-screenshot-7562741d38fd1753d43f617ca47b61dc5614ed91.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/firefox-9-mobile-layout-375x667-preview-sits-above-controls-zero-horizontal-overflow-44x.console.json"
+    },
+    {
+      "layer": "Layer D: Accessibility (axe-core)",
+      "project": "firefox",
+      "testName": "WCAG AA axe-core scan & accessible name check across landing, task, and output states",
+      "expected": "0 WCAG 2.0/2.1 AA axe-core violations and 0 missing accessible names",
+      "actual": "landing=2, task=1, output=1 violations (missingNames=0): color-contrast (serious): Fix any of the following: Element has insufficient color contrast of 3.67 (foreground color: #ffffff, background color: #3b82f6, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1 | label-content-name-mismatch (serious): Fix any of the following: Text inside the element is not included in the accessible name",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-D-3c2f8-ding-task-and-output-states-firefox/attachments/failure-screenshot-aa80310a2a74b6c8e0f6bd7e170e0019c01368ac.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/firefox-wcag-aa-axe-core-scan-accessible-name-check-across-landing-task-and-output-state.console.json"
+    },
+    {
+      "layer": "Layer C: E2E User Flows",
+      "project": "webkit",
+      "testName": "(9) Mobile layout (375x667) -> preview sits above controls, zero horizontal overflow, 44x44px touch target audit",
+      "expected": "All visible interactive controls >= 44x44px (0px horizontal overflow, preview above controls)",
+      "actual": "34/65 controls < 44x44px (overflow=0, panel order OK). Examples: landing:Skip to content (125.9x35.5px); landing:Switch to light theme (40x40px); landing:More photo upload sources (42x48px); landing:India Passport (149.5x36px); landing:US Passport / Visa (149.5x36px)",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-C-3a00c--44x44px-touch-target-audit-webkit/attachments/failure-screenshot-9982557931450505e2acd552d7aee3f6790544d2.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/webkit-9-mobile-layout-375x667-preview-sits-above-controls-zero-horizontal-overflow-44x.console.json"
+    },
+    {
+      "layer": "Layer D: Accessibility (axe-core)",
+      "project": "webkit",
+      "testName": "WCAG AA axe-core scan & accessible name check across landing, task, and output states",
+      "expected": "0 WCAG 2.0/2.1 AA axe-core violations and 0 missing accessible names",
+      "actual": "landing=2, task=1, output=1 violations (missingNames=0): color-contrast (serious): Fix any of the following: Element has insufficient color contrast of 3.67 (foreground color: #ffffff, background color: #3b82f6, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1 | label-content-name-mismatch (serious): Fix any of the following: Text inside the element is not included in the accessible name",
+      "inputFile": "client/apps/tool-passport-photo/tests/fixtures/size-800x600.jpg (landing + task + output states)",
+      "screenshotPath": "client/apps/tool-passport-photo/tests/e2e/.results/playwright-artifacts/passport-photo.e2e-Layer-D-3c2f8-ding-task-and-output-states-webkit/attachments/failure-screenshot-d4575ab08e983d39e882d5acd3af9e9bee25f74d.png",
+      "logPath": "client/apps/tool-passport-photo/tests/e2e/.results/logs/webkit-wcag-aa-axe-core-scan-accessible-name-check-across-landing-task-and-output-state.console.json"
+    }
+  ],
+  "knownGaps": [
+    {
+      "area": "CMYK JPEG decoding in browser E2E",
+      "status": "Failed in Node / Not tested in E2E",
+      "reason": "Layer B showed @jsquash/jpeg MozJPEG WASM rejects CMYK JPEGs (\"Unsupported color conversion request\"). Browser-native createImageBitmap() handling of color-cmyk.jpg across Chromium/Firefox/WebKit was not included in the E2E suite."
+    },
+    {
+      "area": "HEIC real-file decoding",
+      "status": "Untested with real image fixture",
+      "reason": "HEIC decoding depends on host OS/browser codecs (supported natively in Safari/macOS, typically unsupported in headless Chromium/Firefox); only magic-byte detection and error messaging are covered by unit tests."
+    },
+    {
+      "area": "WebP real-image pipeline",
+      "status": "Untested in Layer B / E2E",
+      "reason": "WebP signature detection is unit-tested, while real decode/export fixtures in tests/fixtures/ cover JPG and PNG only."
+    },
+    {
+      "area": "Dark theme & mobile viewport axe-core audit",
+      "status": "Untested",
+      "reason": "Layer D axe-core WCAG 2.0/2.1 AA scan ran in the default theme at 1366x768 desktop viewport; Dark theme contrast and mobile 375x667 axe scans were not separately executed."
+    },
+    {
+      "area": "Physical mobile device & physical print verification",
+      "status": "Simulated only",
+      "reason": "Mobile layout was tested via 375x667 Playwright viewport emulation (no physical touchscreen pinch/drag), and DPI outputs were verified digitally via Pillow metadata rather than physical 300 DPI printing."
+    },
+    {
+      "area": "Official government portal rules verification",
+      "status": "Requires manual review",
+      "reason": "Preset dimensions, DPI, max KB, and background colors are verified against passport-presets.config.ts and independent mm/in->px math, not live external government portal specifications."
+    }
+  ],
+  "presetsToVerifyManually": [
+    {
+      "id": "india-passport",
+      "label": "India Passport",
+      "subtitle": "Passport Seva · White background",
+      "countryOrRegion": "India",
+      "width": 35,
+      "height": 35,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 413 px",
+      "defaultMaxSizeKb": 200,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "india-oci-visa",
+      "label": "India OCI / e-Visa",
+      "subtitle": "OCI & Visa · White background",
+      "countryOrRegion": "India",
+      "width": 2,
+      "height": 2,
+      "unit": "in",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "600 × 600 px",
+      "defaultMaxSizeKb": 300,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "india-pan-form",
+      "label": "India PAN / Exam Form",
+      "subtitle": "PAN, SSC & UPSC · White background",
+      "countryOrRegion": "India",
+      "width": 25,
+      "height": 35,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "295 × 413 px",
+      "defaultMaxSizeKb": 50,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "us-passport",
+      "label": "US Passport / Visa",
+      "subtitle": "Passport & DS-160 · White background",
+      "countryOrRegion": "United States",
+      "width": 2,
+      "height": 2,
+      "unit": "in",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "600 × 600 px",
+      "defaultMaxSizeKb": 240,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "uk-passport",
+      "label": "UK Passport",
+      "subtitle": "HM Passport · Light background",
+      "countryOrRegion": "United Kingdom",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "schengen-visa",
+      "label": "Schengen Visa",
+      "subtitle": "EU Schengen · Light background",
+      "countryOrRegion": "Europe (Schengen)",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "canada-passport",
+      "label": "Canada Passport",
+      "subtitle": "IRCC Passport · White background",
+      "countryOrRegion": "Canada",
+      "width": 50,
+      "height": 70,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "591 × 827 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "australia-passport",
+      "label": "Australia Passport",
+      "subtitle": "Passport & Visa · Light background",
+      "countryOrRegion": "Australia",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "uae-visa",
+      "label": "UAE / Dubai Visa",
+      "subtitle": "Emirates Visa · White background",
+      "countryOrRegion": "United Arab Emirates",
+      "width": 43,
+      "height": 55,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "508 × 650 px",
+      "defaultMaxSizeKb": 300,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "singapore-passport",
+      "label": "Singapore Passport / ICA",
+      "subtitle": "ICA Photo · White background",
+      "countryOrRegion": "Singapore",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 300,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "malaysia-passport",
+      "label": "Malaysia Passport",
+      "subtitle": "Immigration · White background",
+      "countryOrRegion": "Malaysia",
+      "width": 35,
+      "height": 50,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 591 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "china-visa",
+      "label": "China Passport / Visa",
+      "subtitle": "Consulate · White background",
+      "countryOrRegion": "China",
+      "width": 33,
+      "height": 48,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "390 × 567 px",
+      "defaultMaxSizeKb": 240,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "japan-passport",
+      "label": "Japan Passport / Visa",
+      "subtitle": "Standard ID · Light background",
+      "countryOrRegion": "Japan",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "germany-passport",
+      "label": "Germany Passport / ID",
+      "subtitle": "Biometric · Light background",
+      "countryOrRegion": "Germany",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "france-passport",
+      "label": "France Passport / ID",
+      "subtitle": "Biometric · Light background",
+      "countryOrRegion": "France",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "south-korea-passport",
+      "label": "South Korea Passport",
+      "subtitle": "Biometric · White background",
+      "countryOrRegion": "South Korea",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "saudi-visa",
+      "label": "Saudi Arabia Visa",
+      "subtitle": "Visa & Umrah · White background",
+      "countryOrRegion": "Saudi Arabia",
+      "width": 2,
+      "height": 2,
+      "unit": "in",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "600 × 600 px",
+      "defaultMaxSizeKb": 300,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "new-zealand-passport",
+      "label": "New Zealand Passport",
+      "subtitle": "Passport · Light background",
+      "countryOrRegion": "New Zealand",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    },
+    {
+      "id": "brazil-visa",
+      "label": "Brazil Visa / Passport",
+      "subtitle": "Consulate · White background",
+      "countryOrRegion": "Brazil",
+      "width": 50,
+      "height": 70,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "591 × 827 px",
+      "defaultMaxSizeKb": 500,
+      "backgroundHint": "white",
+      "backgroundLabel": "White background",
+      "backgroundColorHex": "#FFFFFF"
+    },
+    {
+      "id": "standard-id",
+      "label": "Driving License / National ID",
+      "subtitle": "General ID card · Light background",
+      "countryOrRegion": "Global",
+      "width": 35,
+      "height": 45,
+      "unit": "mm",
+      "defaultDpi": 300,
+      "pixelsAtDefaultDpi": "413 × 531 px",
+      "defaultMaxSizeKb": 300,
+      "backgroundHint": "light",
+      "backgroundLabel": "Plain light background",
+      "backgroundColorHex": "#F3F4F6"
+    }
+  ]
+}

@@ -5,10 +5,11 @@ import { CommonModule } from '@angular/common';
 import { ToolsService } from '../../core/services/tools.service';
 import { IconComponent } from '../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent],
+  imports: [RouterLink, CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="categories-root page-enter">
 
@@ -19,19 +20,19 @@ import { IconComponent } from '../../shared/components/icon/icon';
         <div class="container-main cats-hero-inner">
           <span class="badge badge-brand cats-badge">
             <app-icon name="layout-grid" class="size-3.5 text-brand-300 mr-1.5" />
-            All Categories
+            {{ 'portal.categories.allCategories' | transloco }}
           </span>
           <h1 class="cats-hero-title">
-            Find solutions by <span class="gradient-text-brand">category</span>
+            {{ 'portal.categories.findSolutionsBy' | transloco }} <span class="gradient-text-brand">{{ 'portal.categories.category' | transloco }}</span>
           </h1>
           <p class="cats-hero-sub">
-            Each category groups solutions around a real problem domain. Browse what you need to accomplish, and Acklet will help you get it done.
+            {{ 'portal.categories.eachCategoryGroupsSolutionsAroundA' | transloco }}
           </p>
 
           <!-- Search -->
           <div class="cats-search">
             <app-icon name="search" class="size-4 text-neutral-400" />
-            <input type="text" placeholder="Filter categories..." class="cats-search-input"
+            <input type="text" [placeholder]="'portal.categories.filterCategoriesPlaceholder' | transloco" class="cats-search-input"
                    (input)="onSearch($event)" />
             @if (searchQuery()) {
               <button class="cats-clear-btn" (click)="clearSearch()">
@@ -47,22 +48,22 @@ import { IconComponent } from '../../shared/components/icon/icon';
         <div class="container-main cats-stats-inner">
           <div class="cats-stat">
             <span class="cats-stat-val">{{ toolsSvc.categories().length }}</span>
-            <span class="cats-stat-label">Categories</span>
+            <span class="cats-stat-label">{{ 'portal.categories.categories' | transloco }}</span>
           </div>
           <div class="cats-divider"></div>
           <div class="cats-stat">
             <span class="cats-stat-val">{{ toolsSvc.tools().length }}</span>
-            <span class="cats-stat-label">Total Solutions</span>
+            <span class="cats-stat-label">{{ 'portal.categories.totalSolutions' | transloco }}</span>
           </div>
           <div class="cats-divider"></div>
           <div class="cats-stat">
             <span class="cats-stat-val">100%</span>
-            <span class="cats-stat-label">Browser-Based</span>
+            <span class="cats-stat-label">{{ 'portal.categories.browserBased' | transloco }}</span>
           </div>
           <div class="cats-divider"></div>
           <div class="cats-stat">
-            <span class="cats-stat-val">Free</span>
-            <span class="cats-stat-label">Always</span>
+            <span class="cats-stat-val">{{ 'portal.categories.free' | transloco }}</span>
+            <span class="cats-stat-label">{{ 'portal.categories.always' | transloco }}</span>
           </div>
         </div>
       </div>
@@ -73,9 +74,9 @@ import { IconComponent } from '../../shared/components/icon/icon';
           @if (filteredCategories().length > 0) {
             <div class="cats-section-header">
               <p class="cats-showing-label">
-                Showing <strong>{{ filteredCategories().length }}</strong>
+                {{ 'portal.categories.showing' | transloco }} <strong>{{ filteredCategories().length }}</strong>
                 {{ filteredCategories().length === 1 ? 'category' : 'categories' }}
-                @if (searchQuery()) { matching "<em>{{ searchQuery() }}</em>" }
+                @if (searchQuery()) { {{ 'portal.categories.matching' | transloco }}<em>{{ searchQuery() }}</em>" }
               </p>
             </div>
             <div class="cats-grid">
@@ -101,7 +102,7 @@ import { IconComponent } from '../../shared/components/icon/icon';
                             </span>
                           }
                           @if (catTools.length > 3) {
-                            <span class="cat-tool-more">+{{ catTools.length - 3 }} more</span>
+                            <span class="cat-tool-more">{{ 'portal.categories.more' | transloco : { v0: (catTools.length - 3) } }}</span>
                           }
                         </div>
                       </div>
@@ -112,7 +113,7 @@ import { IconComponent } from '../../shared/components/icon/icon';
                         {{ catTools.length || cat.toolCount }} solutions
                       </span>
                       <span class="cat-full-explore">
-                        Explore
+                        {{ 'portal.categories.explore' | transloco }}
                         <app-icon name="arrow-right" class="size-3.5 ml-1" />
                       </span>
                     </div>
@@ -123,8 +124,8 @@ import { IconComponent } from '../../shared/components/icon/icon';
           } @else {
             <div class="cats-empty">
               <app-icon name="search-x" class="size-12 text-neutral-600 mb-4" />
-              <p class="cats-empty-title">No categories found</p>
-              <p class="cats-empty-sub">Try a different search term or <button class="cats-empty-clear" (click)="clearSearch()">clear the filter</button>.</p>
+              <p class="cats-empty-title">{{ 'portal.categories.noCategoriesFound' | transloco }}</p>
+              <p class="cats-empty-sub">{{ 'portal.categories.tryADifferentSearchTermOr' | transloco }} <button class="cats-empty-clear" (click)="clearSearch()">{{ 'portal.categories.clearTheFilter' | transloco }}</button>.</p>
             </div>
           }
         </div>
@@ -133,11 +134,11 @@ import { IconComponent } from '../../shared/components/icon/icon';
       <!-- ══ CTA ════════════════════════════════════════════════ -->
       <section class="cats-cta">
         <div class="container-main cats-cta-inner">
-          <h2 class="cats-cta-title">Not sure where to start?</h2>
-          <p class="cats-cta-sub">Use the search above to find solutions by name or intent — or browse everything we offer.</p>
+          <h2 class="cats-cta-title">{{ 'portal.categories.notSureWhereToStart' | transloco }}</h2>
+          <p class="cats-cta-sub">{{ 'portal.categories.useTheSearchAboveToFind' | transloco }}</p>
           <div class="cats-cta-btns">
-            <a routerLink="/tools/explore" class="btn btn-primary">Browse all solutions</a>
-            <a routerLink="/" class="btn btn-secondary">Back to home</a>
+            <a routerLink="/tools/explore" class="btn btn-primary">{{ 'portal.categories.browseAllSolutions' | transloco }}</a>
+            <a routerLink="/" class="btn btn-secondary">{{ 'portal.categories.backToHome' | transloco }}</a>
           </div>
         </div>
       </section>

@@ -3,10 +3,11 @@ import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TsIconComponent } from '../icon/ts-icon.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-section',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <section class="ts-section-root">
       <header class="ts-section-header">
@@ -24,7 +25,7 @@ import { TsIconComponent } from '../icon/ts-icon.component';
 
         @if (seeAllAction()) {
           <button type="button" class="ts-section-see-all" (click)="seeAll.emit()">
-            See all
+            {{ 'shell.tsSection.seeAll' | transloco }}
           </button>
         }
       </header>

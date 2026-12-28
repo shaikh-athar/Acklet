@@ -1,23 +1,39 @@
 // packages/tool-shell/src/components/primitive/ts-related-tools.component.ts
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsToolTileComponent } from './ts-tool-tile.component';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-related-tools',
   standalone: true,
-  imports: [CommonModule, TsIconComponent, TsToolTileComponent],
+  imports: [CommonModule, TsIconComponent, TsToolTileComponent, TranslocoPipe],
   template: `
     @if (tools() && tools()!.length > 0) {
       <div class="ts-related-card-root">
-        <h4 class="ts-related-heading">Related tools</h4>
+        <h4 class="ts-related-heading">{{ 'shell.tsRelatedTools.relatedTools' | transloco }}</h4>
         <div class="ts-related-list">
           @for (tool of tools()!.slice(0, 3); track tool.slug) {
-            <a [href]="getToolUrl(tool.slug)" class="ts-related-item">
-              <ts-tool-tile [icon]="tool.icon" [name]="tool.name" [size]="28" />
+            <a
+              [href]="getToolUrl(tool.slug)"
+              class="ts-related-item"
+              (pointerenter)="hoveredSlug.set(tool.slug)"
+              (pointerleave)="clearHovered(tool.slug)"
+              (focusin)="focusedSlug.set(tool.slug)"
+              (focusout)="clearFocused(tool.slug)"
+            >
+              <ts-tool-tile
+                [toolId]="tool.slug"
+                [icon]="tool.icon"
+                [name]="tool.name"
+                [category]="tool.category"
+                [size]="28"
+                variant="neutral"
+                [active]="hoveredSlug() === tool.slug || focusedSlug() === tool.slug"
+              />
               <div class="ts-related-info">
                 <span class="ts-related-name">{{ tool.name }}</span>
                 <span class="ts-related-desc">{{ tool.shortDescription }}</span>
@@ -112,4 +128,14 @@ import { TsToolTileComponent } from './ts-tool-tile.component';
 export class TsRelatedToolsComponent {
   readonly tools = input<ToolRegistryItem[] | undefined>([]);
   readonly getToolUrl = getToolUrl;
+  readonly hoveredSlug = signal<string | null>(null);
+  readonly focusedSlug = signal<string | null>(null);
+
+  clearHovered(slug: string): void {
+    if (this.hoveredSlug() === slug) this.hoveredSlug.set(null);
+  }
+
+  clearFocused(slug: string): void {
+    if (this.focusedSlug() === slug) this.focusedSlug.set(null);
+  }
 }

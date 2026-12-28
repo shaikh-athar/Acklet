@@ -123,6 +123,10 @@ public class AppProperties {
 
         @Valid
         @NestedConfigurationProperty
+        private GeminiProperties gemini = new GeminiProperties();
+
+        @Valid
+        @NestedConfigurationProperty
         private ExecutorProperties executor = new ExecutorProperties();
     }
 
@@ -131,6 +135,13 @@ public class AppProperties {
     public static class MistralProperties {
         private String apiKey;
         private String model = "mistral-small-latest";
+    }
+
+    @Getter
+    @Setter
+    public static class GeminiProperties {
+        private String apiKey;
+        private String model = "gemini-2.5-flash";
     }
 
     @Getter

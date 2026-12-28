@@ -3,57 +3,58 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-terms',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="legal-page page-enter">
       <div class="legal-hero gradient-mesh">
         <div class="container-main legal-hero-inner">
           <span class="badge badge-brand">
             <app-icon name="file-text" class="size-3.5 mr-1.5" />
-            Terms & Agreement
+            {{ 'portal.terms.termsAgreement' | transloco }}
           </span>
-          <h1 class="legal-title">Terms of Service</h1>
-          <p class="legal-subtitle">Last updated: October 2026</p>
+          <h1 class="legal-title">{{ 'portal.login.termsOfService' | transloco }}</h1>
+          <p class="legal-subtitle">{{ 'portal.privacy.lastUpdatedOctober2026' | transloco }}</p>
         </div>
       </div>
 
       <div class="container-main legal-body">
         <div class="legal-card glass-strong">
           <section class="legal-section">
-            <h2>1. Acceptance of Terms</h2>
+            <h2>{{ 'portal.terms.k1AcceptanceOfTerms' | transloco }}</h2>
             <p>
-              By accessing or using Acklet and any tool available on the platform, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use the platform.
+              {{ 'portal.terms.byAccessingOrUsingAckletAnd' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>2. Permitted Use & Security</h2>
+            <h2>{{ 'portal.terms.k2PermittedUseSecurity' | transloco }}</h2>
             <p>
-              Acklet provides developer and productivity solutions intended for lawful utility, formatting, testing, and inspection purposes. You agree not to use the platform for malicious activities, including attempts to disrupt infrastructure, bypass security filters, or submit unlawful materials.
+              {{ 'portal.terms.ackletProvidesDeveloperAndProductivitySo' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>3. Disclaimers & Warranties</h2>
+            <h2>{{ 'portal.terms.k3DisclaimersWarranties' | transloco }}</h2>
             <p>
-              The tools and platform are provided on an "as is" and "as available" basis without warranties of any kind, whether express or implied. While we strive for 100% accuracy and high availability, Acklet is not liable for any data loss, transformation inaccuracies, or service disruptions.
+              {{ 'portal.terms.theToolsAndPlatformAreProvided' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>4. Modifications</h2>
+            <h2>{{ 'portal.terms.k4Modifications' | transloco }}</h2>
             <p>
-              We reserve the right to modify or discontinue tools or features at any time without notice. Continued use of Acklet constitutes acceptance of updated terms.
+              {{ 'portal.terms.weReserveTheRightToModify' | transloco }}
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>5. Questions</h2>
+            <h2>{{ 'portal.terms.k5Questions' | transloco }}</h2>
             <p>
-              For inquiries regarding these terms, visit our <a routerLink="/contact">Contact Page</a>.
+              {{ 'portal.terms.forInquiriesRegardingTheseTermsVisit' | transloco }} <a routerLink="/contact">{{ 'portal.privacy.contactPage' | transloco }}</a>.
             </p>
           </section>
         </div>

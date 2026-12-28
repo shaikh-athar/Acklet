@@ -9,23 +9,24 @@ import { LoadingSkeletonComponent } from '../../shared/components/loading-skelet
 import { IconComponent } from '../../shared/components/icon/icon';
 import { Tool } from '../../core/models/tool.model';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [CommonModule, FormsModule, ToolCardComponent, SectionHeaderComponent, LoadingSkeletonComponent, IconComponent],
+  imports: [CommonModule, FormsModule, ToolCardComponent, SectionHeaderComponent, LoadingSkeletonComponent, IconComponent, TranslocoPipe],
   template: `
     <div class="tools-page page-enter">
       <!-- Page header -->
       <div class="tools-hero gradient-mesh">
         <div class="orb orb-brand" style="width:400px;height:400px;top:-200px;left:-100px"></div>
         <div class="container-main tools-hero-inner">
-          <app-section-header eyebrow="Catalog" title="All Solutions" subtitle="The complete catalog of Acklet solutions — fast, client-side, and private." />
+          <app-section-header [eyebrow]="'portal.tools.eyebrowCatalog' | transloco" [title]="'portal.tools.allSolutionsTitle' | transloco" [subtitle]="'portal.tools.subtitleCatalog' | transloco" />
           
           <!-- Search Row -->
           <div class="tools-search-row">
             <div class="tools-search-wrap">
               <app-icon name="search" class="size-4.5 text-neutral-400" />
-              <input class="tools-search" type="text" placeholder="Search tools by name, description, or category..." [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" />
+              <input class="tools-search" type="text" [placeholder]="'portal.tools.searchToolsByNameDescriptionOr' | transloco" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" />
               @if (searchQuery) { 
                 <button class="clear-btn" (click)="clearSearch()">
                   <app-icon name="x" class="size-3.5" />
@@ -46,8 +47,8 @@ import { Tool } from '../../core/models/tool.model';
               <div class="empty-icon-wrap">
                 <app-icon name="sparkles" class="size-8 text-brand-400" />
               </div>
-              <h2 class="empty-title">Tools coming soon</h2>
-              <p class="empty-desc">We're crafting fast, privacy-first developer and productivity tools. Check back shortly!</p>
+              <h2 class="empty-title">{{ 'portal.tools.toolsComingSoon' | transloco }}</h2>
+              <p class="empty-desc">{{ 'portal.tools.weReCraftingFastPrivacyFirst' | transloco }}</p>
             </div>
           } @else if (filteredTools().length === 0) {
             <!-- Filtered empty state -->
@@ -55,9 +56,9 @@ import { Tool } from '../../core/models/tool.model';
               <div class="empty-icon-wrap">
                 <app-icon name="search" class="size-8 text-neutral-400" />
               </div>
-              <h2 class="empty-title">No matching tools found</h2>
-              <p class="empty-desc">We couldn't find any tools matching "{{ searchQuery }}".</p>
-              <button class="btn btn-secondary mt-3" (click)="clearSearch()">Clear Search</button>
+              <h2 class="empty-title">{{ 'portal.tools.noMatchingToolsFound' | transloco }}</h2>
+              <p class="empty-desc">{{ 'portal.tools.weCouldnTFindAnyTools' | transloco : { v0: (searchQuery) } }}</p>
+              <button class="btn btn-secondary mt-3" (click)="clearSearch()">{{ 'portal.tools.clearSearch' | transloco }}</button>
             </div>
           } @else {
             <div class="tools-grid-main">

@@ -1,0 +1,395 @@
+<!-- apps/tool-file-converter/src/image-converter-v2.component.html -->
+<div class="converter-v2-container">
+  <!-- Hidden File Input -->
+  <input
+    #fileInput
+    type="file"
+    multiple accept="image/*,.png,.jpg,.jpeg,.webp,.avif,.svg,.gif,.bmp,.ico,.heic"
+    class="hidden-file-input"
+    (change)="onFilesSelected($event)"
+    aria-hidden="true"
+    tabindex="-1"
+  />
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 1: HOME SCREEN (Hero, Chips, Source Selector, Privacy Badge)      -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'home') {
+    <div class="landing-stage animate-fade-in">
+      <div class="landing-hero-area">
+        <!-- 1. Single Rotating Hero Headline -->
+        <div class="rotating-headline-container">
+          @if (activeOperation) {
+            <h1 class="hero-main-title">{{ activeOperationTitle() }}</h1>
+          } @else {
+            <h1 class="hero-main-title">
+              {{ t('image-converter.v2.heroPrefix') }} <span class="rotating-word-accent font-bold">{{ heroRotatingWords()[currentRotatingIndex()] }}</span>
+            </h1>
+          }
+          <p class="hero-subtitle">
+            {{ t('image-converter.v2.heroSubtitle') }}
+          </p>
+        </div>
+
+        <!-- 2. Interactive Select Files Area with Source Dropdown -->
+        <div
+          class="interactive-upload-box"
+          (mouseenter)="onSelectBtnMouseEnter()"
+          (mouseleave)="onSelectBtnMouseLeave()"
+        >
+          <div class="select-btn-group">
+            <button
+              type="button"
+              class="main-select-files-btn"
+              (click)="openFilePicker()"
+              [attr.aria-label]="t('image-converter.v2.selectFilesAria')"
+            >
+              <ts-icon name="upload" [size]="18" />
+              <span>{{ t('image-converter.hero.selectFiles') }}</span>
+            </button>
+            <button
+              type="button"
+              class="chevron-source-btn"
+              (click)="toggleSourceMenu()"
+              [attr.aria-expanded]="isSourceMenuOpen()"
+              aria-haspopup="menu"
+              [attr.aria-label]="t('image-converter.v2.moreSourcesAria')"
+            >
+              <ts-icon [name]="isSourceMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="15" />
+            </button>
+          </div>
+
+          <!-- Source Dropdown Menu (This device, Google Drive, Dropbox, Clipboard) -->
+          @if (sourceMenu.rendered()) {
+            <div class="source-dropdown-menu" [class.is-closing]="sourceMenu.closing()" role="menu">
+              <!-- 1. This device -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                (click)="onSelectSource('device')"
+              >
+                <ts-icon name="hard-drive" [size]="16" class="item-icon" />
+                <span class="item-label">{{ t('common.sources.thisDevice') }}</span>
+              </button>
+
+              <!-- 2. Google Drive -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                [class.is-disabled]="!isGoogleDriveImportConfigured"
+                [disabled]="!isGoogleDriveImportConfigured"
+                [title]="!isGoogleDriveImportConfigured ? t('common.status.notSetUpYet') : t('common.sources.googleDrive')"
+                [attr.aria-disabled]="!isGoogleDriveImportConfigured"
+                (click)="onSelectSource('drive')"
+              >
+                <span class="item-icon-circle">
+                  <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                </span>
+                <span class="item-label">{{ t('common.sources.googleDrive') }}</span>
+                @if (!isGoogleDriveImportConfigured) {
+                  <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
+                }
+              </button>
+
+              <!-- 3. Dropbox -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                [class.is-disabled]="!isDropboxConfigured"
+                [disabled]="!isDropboxConfigured"
+                [title]="!isDropboxConfigured ? t('common.status.notSetUpYet') : t('common.sources.dropbox')"
+                [attr.aria-disabled]="!isDropboxConfigured"
+                (click)="onSelectSource('dropbox')"
+              >
+                <span class="item-icon-circle">
+                  <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                </span>
+                <span class="item-label">{{ t('common.sources.dropbox') }}</span>
+                @if (!isDropboxConfigured) {
+                  <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
+                }
+              </button>
+
+              <!-- 4. Clipboard -->
+              <button
+                type="button"
+                role="menuitem"
+                class="source-menu-item"
+                (pointerenter)="clipboardSourceHovered.set(true)"
+                (pointerleave)="clipboardSourceHovered.set(false)"
+                (focusin)="clipboardSourceHovered.set(true)"
+                (focusout)="clipboardSourceHovered.set(false)"
+                (click)="onSelectSource('clipboard')"
+              >
+                <app-tool-mapped-icon toolId="clipboard" [size]="16" [active]="clipboardSourceHovered()" class="item-icon" />
+                <span class="item-label">{{ t('image-converter.v2.pasteFromClipboard') }}</span>
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- 3. 6 Popular Preset Chips -->
+        <div class="popular-chips-wrapper">
+          <span class="popular-chips-label">{{ t('image-converter.v2.popularLabel') }}</span>
+          <div class="popular-chips-row">
+            @for (chip of popularChips; track chip.id) {
+              <button
+                type="button"
+                class="popular-chip-pill"
+                (click)="onSelectPopularChip(chip)"
+                [title]="t('image-converter.v2.popularConvertTitle', { label: chipLabel(chip) })"
+              >
+                {{ chipLabel(chip) }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 4. Privacy Badge -->
+        <div class="privacy-badge-container">
+          <div class="privacy-badge">
+            <ts-icon name="shield-check" [size]="16" class="privacy-icon" />
+            <span class="privacy-text font-medium">{{ t('image-converter.v2.privacyBadge') }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 2: WORKING SCREEN (Workspace, Cards Gallery, Settings Sidebar)     -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'working') {
+    <div class="working-layout animate-fade-slide-up">
+      <!-- Left Column: Gallery of Cards -->
+      <main class="working-gallery-stage" [attr.aria-label]="t('image-converter.v2.workingGalleryAria')">
+        <!-- Top Toolbar -->
+        <header class="workspace-top-bar">
+          <div class="bar-left">
+            <button
+              type="button"
+              class="toolbar-btn btn-back"
+              (click)="state.startOver()"
+              [title]="t('image-converter.v2.startOver')"
+            >
+              <ts-icon name="arrow-left" [size]="15" />
+              <span>{{ t('image-converter.v2.startOver') }}</span>
+            </button>
+            <span class="queue-counter font-medium">
+              {{ tPlural(state.jobs().length, 'image-converter.v2.queueCount') }}
+            </span>
+          </div>
+
+          <div class="bar-right">
+            <button
+              type="button"
+              class="toolbar-btn btn-add-files"
+              (click)="openFilePicker()"
+              [title]="t('image-converter.workspace.addMoreFilesTitle')"
+            >
+              <ts-icon name="plus" [size]="15" />
+              <span>{{ t('image-converter.v2.addFiles') }}</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+          @for (job of state.jobs(); track job.id) {
+            <app-converter-card-v2
+              [job]="job"
+              [isOutputScreen]="false"
+              (customizeRequested)="openCustomize($event)"
+              (removeRequested)="state.removeJob($event)"
+            />
+          }
+        </div>
+      </main>
+
+      <!-- Right Column: Settings Sidebar -->
+      <div class="working-sidebar">
+        <app-converter-panel-v2
+          (convertRequested)="state.convertAll()"
+        />
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- SCREEN 3: OUTPUT SCREEN (Results, Download Pill with Save-To, Plain Save)   -->
+  <!-- ========================================================================= -->
+  @if (state.currentScreen() === 'output') {
+    <div class="output-layout animate-fade-slide-up">
+      <!-- Output Header Bar -->
+      <header class="output-header-bar">
+        <div class="output-title-group">
+          <h1 class="output-headline">{{ outputHeadline() }}</h1>
+          <p class="output-subtitle">{{ outputSummary() }}</p>
+        </div>
+
+        <div class="output-actions-group">
+          <button
+            type="button"
+            class="toolbar-btn btn-start-over"
+            (click)="state.startOver()"
+            [title]="t('image-converter.v2.startOver')"
+          >
+            <ts-icon name="rotate-ccw" [size]="15" />
+            <span>{{ t('image-converter.v2.startOver') }}</span>
+          </button>
+
+          <!-- Combined Download Pill with Save to Menu -->
+          <div class="output-download-anchor">
+            <div class="download-pill-group" [class.is-disabled]="state.isPackagingZip()">
+              <button
+                type="button"
+                class="download-pill-main-btn"
+                (click)="state.downloadAll()"
+                [disabled]="state.isPackagingZip()"
+                [attr.aria-label]="t('image-converter.v2.downloadConvertedAria')"
+                [title]="t('common.sources.downloadToDevice')"
+              >
+                <ts-icon name="download" [size]="16" />
+                <span>{{ state.isPackagingZip() ? t('common.actions.packagingZip') : (state.completedCount() === 1 ? t('common.actions.download') : t('common.actions.downloadAll')) }}</span>
+              </button>
+              <button
+                type="button"
+                class="download-pill-chevron-btn"
+                (click)="toggleSaveToMenu()"
+                [disabled]="state.isPackagingZip()"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="isSaveToMenuOpen()"
+                [attr.aria-label]="t('common.sources.moreSaveOptions')"
+                [title]="t('common.sources.moreSaveOptions')"
+              >
+                <ts-icon [name]="isSaveToMenuOpen() ? 'chevron-up' : 'chevron-down'" [size]="14" />
+              </button>
+            </div>
+
+            <!-- Save To Menu (4 items in exact order) -->
+            @if (saveToMenu.rendered()) {
+              <div class="save-to-menu-dropdown" [class.is-closing]="saveToMenu.closing()" role="menu">
+                <!-- 1. Download to device -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item"
+                  (click)="onSaveToDestination('device')"
+                >
+                  <ts-icon name="download" [size]="16" class="item-icon" />
+                  <span class="item-label">{{ t('common.sources.downloadToDevice') }}</span>
+                </button>
+
+                <!-- 2. Google Drive -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isGoogleDriveConfigured"
+                  [disabled]="!isGoogleDriveConfigured"
+                  [title]="!isGoogleDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.googleDrive')"
+                  [attr.aria-disabled]="!isGoogleDriveConfigured"
+                  (click)="onSaveToDestination('drive')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.googleDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">{{ t('common.sources.googleDrive') }}</span>
+                  @if (!isGoogleDriveConfigured) {
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
+                  }
+                </button>
+
+                <!-- 3. Dropbox -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isDropboxConfigured"
+                  [disabled]="!isDropboxConfigured"
+                  [title]="!isDropboxConfigured ? t('common.status.notSetUpYet') : t('common.sources.dropbox')"
+                  [attr.aria-disabled]="!isDropboxConfigured"
+                  (click)="onSaveToDestination('dropbox')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.dropbox" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">{{ t('common.sources.dropbox') }}</span>
+                  @if (!isDropboxConfigured) {
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
+                  }
+                </button>
+
+                <!-- 4. OneDrive -->
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="save-to-menu-item"
+                  [class.is-disabled]="!isOneDriveConfigured"
+                  [disabled]="!isOneDriveConfigured"
+                  [title]="!isOneDriveConfigured ? t('common.status.notSetUpYet') : t('common.sources.oneDrive')"
+                  [attr.aria-disabled]="!isOneDriveConfigured"
+                  (click)="onSaveToDestination('onedrive')"
+                >
+                  <span class="item-icon-circle">
+                    <img [src]="sourceIcons.oneDrive" alt="" aria-hidden="true" class="item-brand-logo" />
+                  </span>
+                  <span class="item-label">{{ t('common.sources.oneDrive') }}</span>
+                  @if (!isOneDriveConfigured) {
+                    <span class="not-set-up-badge">{{ t('common.status.notSetUpYet') }}</span>
+                  }
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- Results Cards Grid -->
+      <main class="output-gallery-stage" [attr.aria-label]="t('image-converter.v2.convertedGalleryAria')">
+        <div class="cards-grid">
+          @for (job of state.completedJobs(); track job.id) {
+            <app-converter-card-v2
+              [job]="job"
+              [isOutputScreen]="true"
+              (previewRequested)="openPreview($event)"
+              (downloadRequested)="state.downloadJob($event)"
+            />
+          }
+        </div>
+      </main>
+
+      <ts-next-step-suggestions
+        [resultReady]="state.currentScreen() === 'output' && state.completedCount() > 0"
+        [context]="suggestionContext()"
+        [completionKey]="state.completedCount()"
+        [outputFile]="state.completedJobs()[0]?.resultBlob ?? null"
+        [outputFilename]="state.completedJobs()[0]?.resultFileName || ''"
+      />
+    </div>
+  }
+
+  <!-- ========================================================================= -->
+  <!-- MODALS (Preview & Customize)                                              -->
+  <!-- ========================================================================= -->
+  @if (activePreviewItem(); as previewItem) {
+    <app-preview-modal
+      [item]="previewItem"
+      (close)="closePreview()"
+      (downloadRequested)="state.downloadJob($event)"
+    />
+  }
+
+  @if (customizingJob(); as cJob) {
+    <app-converter-customize-modal-v2
+      [job]="cJob"
+      [initialFormat]="state.targetFormat()"
+      [initialQuality]="state.quality()"
+      (close)="closeCustomize()"
+      (applied)="onCustomSettingsApplied($event)"
+    />
+  }
+</div>

@@ -1,0 +1,13 @@
+{
+  "name": "tool-passport-photo-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "probe": "node probe-browsers.mjs",
+    "test:e2e": "node probe-browsers.mjs && playwright test --config=playwright.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.52.0"
+  }
+}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Acklet GeoTest 1.0"
+     xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+  <metadata>
+    <name>Acklet All-Scenarios GPS Trace</name>
+    <desc>Mixed waypoints, routes, tracks, empty segments, extreme bounds, and UTF-8 text.</desc>
+    <author><name>Priya Nair</name></author>
+    <time>2026-05-15T06:00:00Z</time>
+    <bounds minlat="-12.345" minlon="-180" maxlat="90" maxlon="180"/>
+  </metadata>
+  <wpt lat="23.0225" lon="72.5714">
+    <ele>53.2</ele>
+    <time>2026-05-15T06:05:00Z</time>
+    <name>पटेल Trailhead गुजरात 🏔️</name>
+    <desc>हिंदी العربية 中文 start point</desc>
+    <sym>Flag, Blue</sym>
+  </wpt>
+  <wpt lat="90" lon="0">
+    <name>North Pole Check</name>
+  </wpt>
+  <wpt lat="-12.345" lon="180">
+    <ele>0</ele>
+    <name>Antimeridian Boundary</name>
+  </wpt>
+  <wpt lat="0" lon="0">
+    <name>Null Island Origin</name>
+  </wpt>
+  <rte>
+    <name>Sabarmati River Route</name>
+    <desc>Scenic riverside path</desc>
+    <rtept lat="23.025" lon="72.575"><ele>55</ele><name>Bridge North</name></rtept>
+    <rtept lat="23.030" lon="72.580"><ele>58</ele><name>Riverfront Gate</name></rtept>
+  </rte>
+  <trk>
+    <name>Morning Hill Run</name>
+    <type>running</type>
+    <trkseg>
+      <trkpt lat="23.040" lon="72.590">
+        <ele>60.5</ele>
+        <time>2026-05-15T07:00:00Z</time>
+        <extensions>
+          <gpxtpx:TrackPointExtension>
+            <gpxtpx:hr>142</gpxtpx:hr>
+            <gpxtpx:cad>88</gpxtpx:cad>
+          </gpxtpx:TrackPointExtension>
+        </extensions>
+      </trkpt>
+      <trkpt lat="23.045" lon="72.595">
+        <ele>64.0</ele>
+        <time>2026-05-15T07:02:00Z</time>
+        <extensions>
+          <gpxtpx:TrackPointExtension>
+            <gpxtpx:hr>151</gpxtpx:hr>
+            <gpxtpx:cad>92</gpxtpx:cad>
+          </gpxtpx:TrackPointExtension>
+        </extensions>
+      </trkpt>
+    </trkseg>
+    <trkseg/>
+    <trkseg>
+      <trkpt lat="23.050" lon="72.600">
+        <ele>70.0</ele>
+        <time>2026-05-15T07:05:00Z</time>
+      </trkpt>
+      <trkpt lat="23.055" lon="72.605">
+        <ele>72.5</ele>
+        <time>2026-05-15T07:07:00Z</time>
+      </trkpt>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="23.060" lon="72.610">
+        <ele>75.0</ele>
+        <time>2026-05-15T07:10:00Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Empty Trace Only</name>
+    <trkseg/>
+  </trk>
+</gpx>

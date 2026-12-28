@@ -1,0 +1,141 @@
+/* apps/tool-photo-metadata/src/styles.css */
+@import "tailwindcss";
+@import "../../../packages/tool-shell/src/styles/tokens.css";
+@import "../../../packages/tool-shell/src/styles/base.css";
+@source "../../../packages/tool-shell/src";
+
+:root:not([data-theme="dark"]),
+[data-theme="light"],
+html[data-theme="light"],
+html[data-theme="light"] .ts-root,
+.ts-root[data-theme="light"],
+:root[data-theme="light"] {
+  --bg: #F7F8F8;
+  --page-bg: #F7F8F8;
+  --ts-page-bg: #F7F8F8;
+  --ts-main-bg: #F7F8F8;
+  --ts-surface-card: #FFFFFF;
+  --ts-surface-subtle: #F8FAFC;
+  --ts-surface-base: #F1F5F9;
+  --ts-surface-inset: #F8FAFC;
+  --text-primary: #09090B;
+  --text-secondary: #475569;
+  --text-muted: #52525B;
+  --pm-btn-blue: #2563EB;
+  --pm-btn-blue-hover: #1D4ED8;
+  --pm-accent-text: #1D4ED8;
+  --bg-subtle: rgba(15, 23, 42, 0.04);
+  --bg-hover: rgba(15, 23, 42, 0.06);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-default: rgba(15, 23, 42, 0.18);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --input-bg: #FFFFFF;
+  --input-text: #09090B;
+  --input-border: rgba(15, 23, 42, 0.18);
+  --chip-bg: #F1F5F9;
+  --chip-border: rgba(15, 23, 42, 0.1);
+  --chip-text: #475569;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --warn-text: #7C2D12;
+  --danger-bg: #FEF2F2;
+  --danger-border: #FECACA;
+  --danger-text: #991B1B;
+  --success-bg: #ECFDF5;
+  --success-border: #A7F3D0;
+  --success-text: #065F46;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] .ts-root,
+.ts-root[data-theme="dark"],
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --page-bg: #111318;
+  --ts-page-bg: #111318;
+  --ts-main-bg: #111318;
+  --ts-surface-card: #18181B;
+  --ts-surface-subtle: #141416;
+  --ts-surface-base: #111318;
+  --ts-surface-inset: #202530;
+  --text-primary: #F3F4F6;
+  --text-secondary: #CBD5E1;
+  --text-muted: #A1A8B5;
+  --pm-btn-blue: #2563EB;
+  --pm-btn-blue-hover: #1D4ED8;
+  --pm-accent-text: #60A5FA;
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.18);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --input-bg: #18181B;
+  --input-text: #F3F4F6;
+  --input-border: rgba(255, 255, 255, 0.16);
+  --chip-bg: rgba(255, 255, 255, 0.06);
+  --chip-border: rgba(255, 255, 255, 0.12);
+  --chip-text: #E2E8F0;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.35);
+  --warn-text: #FCD34D;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.35);
+  --danger-text: #FCA5A5;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --success-border: rgba(16, 185, 129, 0.35);
+  --success-text: #6EE7B7;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--ts-font-sans);
+  overflow: hidden;
+  transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
+              color var(--ts-dur-base, 200ms) var(--ts-ease);
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+ts-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+}
+
+.ts-main-content-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.ts-main-scroll-container,
+.ts-main-scroll-container.full-bleed {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+* {
+  box-sizing: border-box;
+}

@@ -14,16 +14,25 @@ import {
   AfterViewInit,
   NgZone,
   ChangeDetectionStrategy,
-  effect
+  effect,
+  HostListener
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolSidebarService } from '../../services/tool-sidebar.service';
-import { getToolsHubUrl, getPortalUrl } from '@acklet/shared';
+import { SidebarStateService } from '../../services/sidebar-state.service';
+import { ToolThemeService } from '../../services/tool-theme.service';
+import { ToolI18nService } from '../../services/tool-i18n.service';
+import { EN_TRANSLATIONS } from '../../i18n/en';
+import { getToolsHubUrl, getPortalUrl, hasI18nKey } from '@acklet/shared';
 import { ToolRegistryItem } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
-import { TsThemeToggleComponent } from '../theme/ts-theme-toggle.component';
-import { TsTooltipDirective } from '../primitive/ts-tooltip.directive';
+import { TsAckletLogoComponent } from '../icon/ts-acklet-logo.component';
+import { TS_ICON_MAP } from '../icon/ts-icon-map';
+import { TsNavbarOpenInService } from '../../services/navbar-open-in.service';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
+import { TsHeaderUtilityBarComponent } from './ts-header-utility-bar.component';
 import { HlmKbdImports } from '../../helm/kbd';
+import { FAVORITES_KEY } from '../sidebar/ts-tool-list.component';
 
 export interface SectionNavLink {
   id: string;
@@ -37,47 +46,76 @@ export interface SectionNavLink {
   imports: [
     CommonModule,
     TsIconComponent,
-    TsThemeToggleComponent,
-    TsTooltipDirective,
+    TsAckletLogoComponent,
+    TsHeaderUtilityBarComponent,
     HlmKbdImports
   ],
   template: `
-    <header class="ts-topbar-card" role="banner">
+    <header class="ts-topbar-card" [class.has-openin]="!!openInCtx()" role="banner">
       <!-- ══════════════════════════════════════════════════════ -->
       <!-- Left Zone: Logo / Name + Current Tool Chip Breadcrumb   -->
       <!-- ══════════════════════════════════════════════════════ -->
       <div class="ts-zone-left">
-        @if (showSidebar()) {
-          <button 
-            type="button" 
-            class="ts-mobile-menu-btn" 
-            (click)="sidebarService.toggleMobileDrawer()"
-            aria-label="Toggle navigation menu"
-            tsTooltip="Toggle menu"
-          >
-            <ts-icon name="menu" [size]="18" />
-          </button>
-        }
-
-        <!-- Acklet Tools Brand Link to Tools Hub -->
-        <a [href]="hubUrl" class="ts-brand-link" title="Acklet Tools Hub">
-          <ts-icon name="zap" [size]="24" class="ts-brand-mark" />
-          <span class="ts-brand-wordmark">Acklet</span>
+        <!-- Acklet Brand Mark Link to Tools Hub (Logo only, blue gradient on hover) -->
+        <a
+          [href]="hubUrl"
+          class="ts-brand-link"
+          [title]="i18n.t('shell.topbar.hubLabel')"
+          [attr.aria-label]="i18n.t('shell.topbar.hubLabel')"
+          (pointerenter)="brandHovered.set(true)"
+          (pointerleave)="brandHovered.set(false)"
+          (focusin)="brandHovered.set(true)"
+          (focusout)="brandHovered.set(false)"
+        >
+          <ts-acklet-logo [size]="34" [active]="brandHovered()" class="ts-brand-mark" />
         </a>
 
-        <!-- Current Tool Chip / Breadcrumb -->
+        <!-- Current Tool Heading Title (typography matched to tool header, hairline divider) -->
         @if (tool(); as currentTool) {
-          <div class="ts-breadcrumb-separator" aria-hidden="true">/</div>
-          <div class="ts-tool-chip" [attr.aria-label]="'Current tool: ' + currentTool.name">
-            <span class="ts-tool-chip-name">{{ currentTool.name }}</span>
-          </div>
+          <span class="ts-breadcrumb-divider" aria-hidden="true"></span>
+          @if (subTool()) {
+            <a
+              [href]="parentToolUrl() || (portalUrl + '/' + currentTool.slug)"
+              class="ts-tool-chip ts-tool-chip-link"
+              [attr.aria-label]="i18n.t('shell.topbar.parentToolAria', { name: i18n.resolveToolName(currentTool, true) })"
+            >
+              <span class="ts-tool-chip-name">{{ i18n.resolveToolName(currentTool, true) }}</span>
+            </a>
+            <ts-icon name="chevron-right" [size]="15" class="ts-subtool-chevron" />
+            <div
+              class="ts-tool-chip ts-subtool-chip"
+              [attr.aria-label]="i18n.t('shell.topbar.subToolAria', { name: displaySubToolName() })"
+            >
+              <span class="ts-tool-chip-name">{{ displaySubToolName() }}</span>
+            </div>
+          } @else {
+            <div
+              class="ts-tool-chip"
+              [attr.aria-label]="displayToolName()"
+            >
+              <span class="ts-tool-chip-name">{{ displayToolName() }}</span>
+            </div>
+          }
+
+          @if (ecoNav?.latestOrigin(); as ecoOrigin) {
+            <button
+              type="button"
+              class="ts-eco-back-btn"
+              (click)="onReturnToOrigin()"
+              [attr.aria-label]="'Back to ' + ecoOrigin.sourceToolName + ' output'"
+              [title]="'Back to ' + ecoOrigin.sourceToolName"
+            >
+              <ts-icon name="arrow-left" [size]="13" />
+              <span class="ts-eco-back-label">{{ ecoOrigin.sourceToolName }}</span>
+            </button>
+          }
         }
       </div>
 
       <!-- ══════════════════════════════════════════════════════ -->
       <!-- Center Zone: Tool Section Anchor Links + Scroll Spy   -->
       <!-- ══════════════════════════════════════════════════════ -->
-      <nav class="ts-zone-center" aria-label="Tool sections">
+      <nav class="ts-zone-center" [attr.aria-label]="i18n.t('shell.topbar.sectionsAria')">
         @if (sectionLinks().length > 0) {
           <div class="ts-nav-links-track" #navTrack>
             <!-- Sliding Active Pill Indicator -->
@@ -105,65 +143,19 @@ export interface SectionNavLink {
       </nav>
 
       <!-- ══════════════════════════════════════════════════════ -->
-      <!-- Right Zone: Share, Save, Theme Toggle (Order: Share, Save, Theme) -->
+      <!-- Right Zone: Theme Toggle, Sign In / Avatar, Menu       -->
       <!-- ══════════════════════════════════════════════════════ -->
       <div class="ts-zone-right">
-        <!-- Share / Copy Link Button -->
-        <button 
-          type="button" 
-          class="ts-nav-action-btn hide-xs"
-          (click)="copyShareLink()"
-          [attr.aria-label]="copiedLink() ? 'Link copied to clipboard' : 'Copy link to tool'"
-          [tsTooltip]="copiedLink() ? 'Copied!' : 'Copy link'"
-        >
-          <ts-icon [name]="copiedLink() ? 'check' : 'link'" [size]="20" />
-          <span class="ts-action-label hide-below-1100">{{ copiedLink() ? 'Copied' : 'Share' }}</span>
-        </button>
-
-        <!-- Save / Favorite Button with Jewel Accent Gradient & Celebration Sparkles -->
-        <button 
-          type="button" 
-          class="ts-nav-action-btn ts-save-btn hide-xs"
-          [class.is-favorited]="isFavorited()"
-          [class.is-celebrating]="isCelebrating()"
-          (click)="toggleFavorite()"
-          [attr.aria-label]="isFavorited() ? 'Remove from favorites' : 'Add to favorites'"
-          [tsTooltip]="isFavorited() ? 'Saved' : 'Save tool'"
-        >
-          <div class="ts-star-stage" aria-hidden="true">
-            <svg class="ts-nav-star-svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <defs>
-                <linearGradient id="tsStarGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#F59E0B" />
-                  <stop offset="50%" stop-color="#10B981" />
-                  <stop offset="100%" stop-color="#06B6D4" />
-                </linearGradient>
-              </defs>
-              <polygon 
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-                [attr.fill]="isFavorited() ? 'url(#tsStarGradient)' : 'transparent'"
-                [attr.stroke]="isFavorited() ? 'url(#tsStarGradient)' : 'currentColor'"
-              />
-            </svg>
-            <svg class="ts-star-sparkle sp-1" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="#F59E0B"/></svg>
-            <svg class="ts-star-sparkle sp-2" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="#10B981"/></svg>
-            <svg class="ts-star-sparkle sp-3" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="#06B6D4"/></svg>
-            <svg class="ts-star-sparkle sp-4" viewBox="0 0 24 24"><path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" fill="#FBBF24"/></svg>
-          </div>
-          <span class="ts-action-label hide-below-1100">{{ isFavorited() ? 'Saved' : 'Save' }}</span>
-        </button>
-
-        <!-- ONE Single Theme Toggle -->
-        <ts-theme-toggle />
+        <ts-header-utility-bar />
 
         <!-- Optional Primary Action Button if configured -->
         @if (showPrimaryAction()) {
-          <a 
-            [href]="portalUrl + '/auth/login'" 
+          <a
+            [href]="portalUrl + '/auth/login'"
             class="ts-btn-primary-cta"
-            title="Sign in or join Acklet"
+            [title]="i18n.t('shell.topbar.signInTitle')"
           >
-            <span>Get Started</span>
+            <span>{{ i18n.t('shell.topbar.getStarted') }}</span>
             <ts-icon name="arrow-right" [size]="13" class="hide-mobile" />
           </a>
         }
@@ -198,8 +190,7 @@ export interface SectionNavLink {
       user-select: none;
       box-sizing: border-box;
       min-width: 0;
-      overflow: hidden;
-      transform: translateZ(0);
+      overflow: visible;
       transition: background var(--ts-dur-base, 200ms) var(--ts-ease),
                   box-shadow var(--ts-dur-base, 200ms) var(--ts-ease);
     }
@@ -235,20 +226,19 @@ export interface SectionNavLink {
     .ts-brand-link {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      padding: 4px;
+      margin: -4px 0;
+      border-radius: 10px;
       text-decoration: none;
       color: var(--text, #18181B);
       outline: none;
       flex-shrink: 0;
-      transition: opacity var(--ts-dur-fast, 150ms) var(--ts-ease);
+      transition: transform var(--ts-dur-fast, 150ms) var(--ts-ease);
     }
 
     :host-context([data-theme="dark"]) .ts-brand-link {
       color: var(--text, #FCFCFC);
-    }
-
-    .ts-brand-link:hover {
-      opacity: 0.85;
     }
 
     .ts-brand-mark {
@@ -256,49 +246,130 @@ export interface SectionNavLink {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .ts-brand-wordmark {
-      font-family: var(--font-heading, "Nunito", sans-serif);
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
+    .ts-brand-link:hover .ts-brand-mark,
+    .ts-brand-link:focus-visible .ts-brand-mark {
+      transform: scale(1.07);
     }
 
-    .ts-breadcrumb-separator {
-      color: var(--text-muted, #71717A);
-      font-size: 13px;
+    /* Hairline Vertical Divider between Acklet mark and active tool name */
+    .ts-breadcrumb-divider {
+      display: inline-block;
+      width: 1.5px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
       user-select: none;
     }
 
-    /* Current Tool Chip */
+    [data-theme="dark"] .ts-breadcrumb-divider {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .ts-subtool-chevron {
+      color: var(--text-muted, #94A3B8);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Current Tool Title (heading-matched typography, no icon, no pill badge) */
     .ts-tool-chip {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
-      border-radius: var(--ts-radius-full, 9999px);
-      background: var(--surface-hover, #F4F4F5);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-      color: var(--text, #18181B);
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 0;
+      background: transparent;
+      border: none;
+      color: var(--text, #0F172A);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 180px;
+      max-width: 300px;
+      min-width: 0;
     }
 
     [data-theme="dark"] .ts-tool-chip {
-      background: #1E1E22;
-      border-color: rgba(255, 255, 255, 0.08);
-      color: var(--text, #FCFCFC);
+      background: transparent;
+      border-color: transparent;
+      color: var(--text, #F4F4F5);
+    }
+
+    .ts-tool-chip-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    a.ts-tool-chip-link {
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-secondary, #64748B);
+      transition: color 0.15s ease;
+    }
+
+    [data-theme="dark"] a.ts-tool-chip-link {
+      color: #94A3B8;
+    }
+
+    a.ts-tool-chip-link:hover,
+    a.ts-tool-chip-link:focus-visible {
+      color: var(--accent, #2563EB);
+    }
+
+    .ts-eco-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--ts-radius-full, 9999px);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.12));
+      background: var(--ts-surface-raised, rgba(255, 255, 255, 0.72));
+      color: var(--text-2, #475569);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 170px;
+      min-width: 0;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .ts-eco-back-btn:hover,
+    .ts-eco-back-btn:focus-visible {
+      color: var(--tool-accent, var(--accent, #2563EB));
+      border-color: var(--tool-accent, var(--accent, #2563EB));
+      background: var(--accent-soft, rgba(37, 99, 235, 0.08));
+      outline: none;
+    }
+
+    :host-context([data-theme="dark"]) .ts-eco-back-btn,
+    .ts-root[data-theme="dark"] .ts-eco-back-btn {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+    }
+
+    .ts-eco-back-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Center Zone */
@@ -308,6 +379,12 @@ export interface SectionNavLink {
       justify-content: center;
       justify-self: center;
       height: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      position: relative;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
     }
 
     .ts-nav-links-track {
@@ -315,9 +392,24 @@ export interface SectionNavLink {
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      padding: 3px;
+      padding: 3px 8px;
       background: transparent;
       border-radius: var(--ts-radius-full, 9999px);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    .ts-nav-links-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ts-nav-link-btn {
+      scroll-snap-align: center;
+      flex-shrink: 0;
     }
 
     .ts-nav-active-pill {
@@ -331,9 +423,9 @@ export interface SectionNavLink {
       z-index: 1;
       pointer-events: none;
       opacity: 0;
-      transition: transform 220ms ease-out,
-                  width 220ms ease-out,
-                  opacity 150ms ease;
+      transition: transform var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
+                  width var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
+                  opacity var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
     }
 
     .ts-nav-active-pill.is-ready {
@@ -347,7 +439,7 @@ export interface SectionNavLink {
       align-items: center;
       padding: 5px 14px;
       border-radius: var(--ts-radius-full, 9999px);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
       font-size: 13.5px;
       font-weight: 500;
       color: var(--text-muted, #71717A);
@@ -360,18 +452,31 @@ export interface SectionNavLink {
     }
 
     .ts-nav-link-btn:hover:not(.active) {
-      color: var(--text, #18181B);
-      background: var(--ts-row-hover, rgba(15, 23, 42, 0.035));
+      color: var(--tool-accent, var(--accent)) !important;
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
     }
 
     [data-theme="dark"] .ts-nav-link-btn:hover:not(.active) {
-      color: var(--text, #FCFCFC);
-      background: var(--ts-row-hover, rgba(255, 255, 255, 0.04));
+      color: var(--tool-accent, var(--accent)) !important;
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
     }
 
-    .ts-nav-link-btn.active {
-      color: var(--accent-strong);
-      font-weight: 700;
+    .ts-nav-link-btn.active,
+    .ts-nav-link-btn.active * {
+      color: var(--tool-accent, var(--accent)) !important;
+      font-weight: 700 !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-link-btn.active,
+    :host-context([data-theme="dark"]) .ts-nav-link-btn.active *,
+    [data-theme="dark"] .ts-nav-link-btn.active,
+    [data-theme="dark"] .ts-nav-link-btn.active * {
+      color: var(--tool-accent, var(--accent)) !important;
+      font-weight: 700 !important;
+      opacity: 1 !important;
+      visibility: visible !important;
     }
 
     .ts-nav-link-btn:focus-visible {
@@ -392,7 +497,7 @@ export interface SectionNavLink {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: var(--ts-btn-gap, 8px);
       height: 40px;
       min-width: 40px;
       padding: 0 12px;
@@ -400,7 +505,7 @@ export interface SectionNavLink {
       background: transparent;
       border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
       color: var(--text-muted, #71717A);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -415,13 +520,15 @@ export interface SectionNavLink {
     }
 
     .ts-nav-action-btn:hover {
-      background: var(--ts-row-hover, rgba(15, 23, 42, 0.035));
-      color: var(--text, #18181B);
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
+      color: var(--tool-accent, var(--accent)) !important;
+      border-color: var(--tool-accent-border, var(--accent-border)) !important;
     }
 
     :host-context([data-theme="dark"]) .ts-nav-action-btn:hover {
-      background: var(--ts-row-hover, rgba(255, 255, 255, 0.04));
-      color: var(--text, #FCFCFC);
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
+      color: var(--tool-accent, var(--accent)) !important;
+      border-color: var(--tool-accent-border, var(--accent-border)) !important;
     }
 
     .ts-nav-action-btn:active {
@@ -431,6 +538,747 @@ export interface SectionNavLink {
     .ts-nav-action-btn:focus-visible {
       outline: 2px solid var(--ts-focus-ring) !important;
       outline-offset: 2px;
+    }
+
+    /* Tools Drawer Grid Button on Right - Only visible on small screen */
+    .ts-tools-grid-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: var(--ts-radius-control, 12px);
+      background: transparent;
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      color: var(--text-muted, #71717a);
+      cursor: pointer;
+      outline: none;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 100ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-tools-grid-btn {
+      border-color: var(--border, rgba(255, 255, 255, 0.1));
+      color: var(--text-muted, #a1a1aa);
+    }
+
+    .ts-tools-grid-btn:hover,
+    .ts-tools-grid-btn.active {
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
+      color: var(--tool-accent, var(--accent)) !important;
+      border-color: var(--tool-accent-border, var(--accent-border)) !important;
+    }
+
+    :host-context([data-theme="dark"]) .ts-tools-grid-btn:hover,
+    :host-context([data-theme="dark"]) .ts-tools-grid-btn.active {
+      background: var(--tool-accent-soft, var(--accent-soft)) !important;
+      color: var(--tool-accent, var(--accent)) !important;
+      border-color: var(--tool-accent-border, var(--accent-border)) !important;
+    }
+
+    .ts-tools-grid-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ts-tools-grid-btn:focus-visible {
+      outline: 2px solid var(--ts-focus-ring) !important;
+      outline-offset: 2px;
+    }
+
+    /* Navigation Menu Backdrop & Panel (Tablet Anchored Popover / Mobile Clean Sheet) */
+    .ts-nav-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 998;
+      animation: tsTopbarBackdropOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    .ts-nav-backdrop.is-closing {
+      animation: tsTopbarBackdropClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    .ts-nav-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-start: 16px;
+      width: 250px;
+      border-radius: 16px;
+      background: var(--bg-card, var(--card, #ffffff));
+      color: var(--text, #09090b);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--border, rgba(0, 0, 0, 0.06));
+      z-index: 999;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-sizing: border-box;
+      transform-origin: top right;
+      animation: tsTopbarPopoverOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    .ts-nav-panel.has-openin {
+      inset-inline-start: auto;
+      inset-inline-end: 16px;
+      width: 280px;
+    }
+
+    .ts-nav-panel.is-closing {
+      animation: tsTopbarPopoverClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    /* Scoped Navbar "Open in" Control & Popover */
+    .ts-openin-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ts-openin-btn {
+      white-space: nowrap;
+      padding: 0 12px;
+    }
+
+    .ts-openin-btn.is-disabled,
+    .ts-openin-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: auto;
+    }
+
+    .ts-openin-btn.is-disabled:hover,
+    .ts-openin-btn:disabled:hover {
+      background: transparent !important;
+      color: var(--text-muted, #71717A) !important;
+      border-color: var(--border, rgba(0, 0, 0, 0.08)) !important;
+    }
+
+    .ts-openin-chevron {
+      transition: transform var(--ts-motion-chevron-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1));
+      flex-shrink: 0;
+    }
+
+    .ts-openin-chevron.is-rotated {
+      transform: rotate(180deg);
+    }
+
+    .ts-openin-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      min-width: 268px;
+      max-width: 320px;
+      border-radius: 14px;
+      background: var(--bg-card, var(--card, #ffffff));
+      color: var(--text, #09090b);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--border, rgba(0, 0, 0, 0.06));
+      padding: 8px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-sizing: border-box;
+      transform-origin: top right;
+      animation: tsTopbarPopoverOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+    }
+
+    :host-context([dir='rtl']) .ts-openin-dropdown {
+      transform-origin: top left;
+    }
+
+    .ts-openin-dropdown.is-closing {
+      animation: tsTopbarPopoverClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      pointer-events: none;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-dropdown {
+      background: var(--bg-card, var(--surface-1, #18181b));
+      color: var(--text, #fcfcfc);
+      border-color: var(--border, rgba(255, 255, 255, 0.12));
+      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border, rgba(255, 255, 255, 0.08));
+    }
+
+    .ts-openin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      font-size: 12px;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-header {
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .ts-openin-filename {
+      font-weight: 600;
+      color: var(--text, #0f172a);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-filename {
+      color: #f8fafc;
+    }
+
+    .ts-openin-format {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft, #eff6ff);
+      color: var(--tool-accent, var(--accent, #2563eb));
+      flex-shrink: 0;
+    }
+
+    .ts-openin-item-wrap {
+      width: 100%;
+      animation: tsTopbarPopoverOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) backwards;
+      animation-delay: calc(var(--item-index, 0) * var(--ts-motion-stagger, 20ms));
+    }
+
+    .ts-openin-dropdown.is-closing .ts-openin-item-wrap {
+      animation: none;
+    }
+
+    .ts-openin-item {
+      position: relative;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text, #0f172a);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: start;
+      box-sizing: border-box;
+      overflow: hidden;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-item {
+      color: #f8fafc;
+    }
+
+    .ts-openin-item:hover:not(:disabled) {
+      background: var(--tool-accent-soft, var(--accent-soft, rgba(37, 99, 235, 0.08)));
+      color: var(--tool-accent, var(--accent, #2563eb));
+    }
+
+    .ts-openin-item:focus-visible {
+      outline: 2px solid var(--ts-focus-ring, #2563eb);
+      outline-offset: -2px;
+    }
+
+    .ts-openin-item.is-unconfigured,
+    .ts-openin-item:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .ts-openin-item-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ts-openin-item-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ts-openin-setup-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.14);
+      color: #475569;
+      flex-shrink: 0;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-setup-pill {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+    }
+
+    .ts-openin-empty-note {
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-muted, #64748b);
+      user-select: text;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-empty-note {
+      color: #94a3b8;
+    }
+
+    .ts-openin-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: rgba(37, 99, 235, 0.18);
+      overflow: hidden;
+    }
+
+    .ts-openin-progress-fill {
+      display: block;
+      height: 100%;
+      background: var(--tool-accent, #2563eb);
+      transition: width 150ms ease;
+    }
+
+    .ts-openin-item-error {
+      padding: 4px 10px 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #dc2626;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-item-error {
+      color: #f87171;
+    }
+
+    .ts-openin-consent {
+      margin: 4px 2px 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-inset, #f8fafc);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-consent {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .ts-openin-consent-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text, #0f172a);
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-consent-text {
+      color: #e2e8f0;
+    }
+
+    .ts-openin-consent-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .ts-openin-consent-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .ts-openin-consent-btn.is-cancel {
+      background: transparent;
+      border-color: var(--border, rgba(0, 0, 0, 0.14));
+      color: var(--text, #0f172a);
+    }
+
+    :host-context([data-theme="dark"]) .ts-openin-consent-btn.is-cancel {
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .ts-openin-consent-btn.is-confirm {
+      background: var(--tool-accent, #2563eb);
+      color: #ffffff;
+    }
+
+    .ts-nav-openin-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .ts-nav-openin-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 12px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #64748b);
+    }
+
+    .ts-nav-openin-file {
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 600;
+      color: var(--text, #0f172a);
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-openin-file {
+      color: #e2e8f0;
+    }
+
+    @keyframes tsTopbarBackdropOpen {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes tsTopbarBackdropClose {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes tsTopbarPopoverOpen {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes tsTopbarPopoverClose {
+      from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+    }
+
+    @keyframes tsTopbarSheetOpen {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes tsTopbarSheetClose {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-panel {
+      background: var(--bg-card, var(--surface-1, #18181b));
+      color: var(--text, #fcfcfc);
+      border-color: var(--border, rgba(255, 255, 255, 0.12));
+      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border, rgba(255, 255, 255, 0.08));
+    }
+
+    .ts-nav-sheet-header {
+      display: none;
+    }
+
+    .ts-nav-panel-links,
+    .ts-nav-panel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .ts-nav-panel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text, #18181b);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: start;
+      transition: background-color 150ms ease, color 150ms ease;
+      user-select: none;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-panel-item {
+      color: var(--text, #f1f5f9);
+    }
+
+    .ts-nav-panel-item:hover {
+      background: var(--surface-hover, rgba(15, 23, 42, 0.05));
+      color: var(--accent, #2563eb);
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-panel-item:hover {
+      background: var(--surface-hover, rgba(255, 255, 255, 0.08));
+      color: var(--accent, #3b82f6);
+    }
+
+    .ts-nav-panel-item.active {
+      background: var(--accent-soft, rgba(37, 99, 235, 0.1));
+      color: var(--accent-strong, var(--accent, #1d4ed8));
+      font-weight: 700;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-panel-item.active {
+      background: var(--accent-soft, rgba(59, 130, 246, 0.16));
+      color: var(--accent-strong, var(--accent, #60a5fa));
+    }
+
+    .ts-nav-item-active-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--accent, #111111);
+      color: var(--accent-ink, #ffffff);
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-item-active-pill {
+      background: var(--accent, #60a5fa);
+      color: #000000;
+    }
+
+    .ts-nav-action-row {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .ts-nav-action-icon {
+      flex-shrink: 0;
+      color: var(--text-muted, #71717a);
+    }
+
+    .ts-nav-action-icon.is-fav {
+      color: #eab308;
+      fill: #eab308;
+    }
+
+    .ts-nav-panel-divider {
+      height: 1px;
+      background: var(--border, rgba(0, 0, 0, 0.08));
+      margin: 4px 6px;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-panel-divider {
+      background: var(--border, rgba(255, 255, 255, 0.1));
+    }
+
+    /* Dark/Light Theme Row in Navigation Sheet */
+    .ts-nav-theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      box-sizing: border-box;
+      transition: background-color 150ms ease;
+    }
+
+    .ts-nav-theme-row:hover {
+      background: var(--surface-hover, rgba(15, 23, 42, 0.05));
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-theme-row:hover {
+      background: var(--surface-hover, rgba(255, 255, 255, 0.08));
+    }
+
+    .ts-nav-theme-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text, #18181b);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-theme-left {
+      color: var(--text, #f1f5f9);
+    }
+
+    .ts-nav-theme-toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      min-width: 44px;
+      min-height: 24px;
+      border-radius: 9999px;
+      background: var(--border, rgba(15, 23, 42, 0.18));
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      outline: none;
+      box-sizing: border-box;
+      transition: background-color 200ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .ts-nav-theme-toggle-switch {
+      background: var(--border, rgba(255, 255, 255, 0.18));
+    }
+
+    .ts-nav-theme-toggle-switch.is-dark {
+      background: var(--accent, #3b82f6);
+    }
+
+    .ts-nav-switch-knob {
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform: translateX(0);
+    }
+
+    .ts-nav-theme-toggle-switch.is-dark .ts-nav-switch-knob {
+      transform: translateX(20px);
+    }
+
+    /* Mobile Sheet Layout for Navigation Menu (sm: <=639px) */
+    @media (max-width: 639px) {
+      .ts-nav-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 20px 20px 0 0;
+        padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+        animation: tsTopbarSheetOpen var(--ts-motion-open-dur, 320ms) var(--ts-motion-open-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) forwards;
+        max-height: 85dvh;
+        overflow-y: auto;
+      }
+
+      .ts-nav-panel.is-closing {
+        animation: tsTopbarSheetClose var(--ts-motion-close-dur, 240ms) var(--ts-motion-close-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+      }
+
+      .ts-nav-sheet-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        padding-bottom: 8px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.06));
+      }
+
+      :host-context([data-theme="dark"]) .ts-nav-sheet-header {
+        border-bottom-color: var(--border, rgba(255, 255, 255, 0.08));
+      }
+
+      .ts-nav-sheet-handle {
+        width: 36px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--border, rgba(0, 0, 0, 0.2));
+        margin-bottom: 10px;
+      }
+
+      :host-context([data-theme="dark"]) .ts-nav-sheet-handle {
+        background: var(--border, rgba(255, 255, 255, 0.2));
+      }
+
+      .ts-nav-sheet-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .ts-nav-sheet-title {
+        font-family: var(--font-heading, "Scoutie Sans", sans-serif);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .ts-nav-sheet-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+    }
+
+    @keyframes tsSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
 
     /* Enhanced Light Theme Navbar Focus & Capsule Track */
@@ -444,8 +1292,8 @@ export interface SectionNavLink {
     :host-context([data-theme="light"]) .ts-nav-active-pill,
     :host-context(:not([data-theme="dark"])) .ts-nav-active-pill {
       background: #FFFFFF;
-      border: 1px solid var(--accent-border, rgba(15, 118, 110, 0.22));
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 118, 110, 0.08);
+      border: 1px solid var(--accent-border, rgba(37, 99, 235, 0.22));
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.09), 0 0 0 1px var(--accent-border, rgba(37, 99, 235, 0.08));
     }
 
     :host-context([data-theme="light"]) .ts-nav-link-btn,
@@ -461,10 +1309,16 @@ export interface SectionNavLink {
     }
 
     :host-context([data-theme="light"]) .ts-nav-link-btn.active,
-    :host-context(:not([data-theme="dark"])) .ts-nav-link-btn.active {
-      color: var(--accent, #0F766E);
-      font-weight: 700;
+    :host-context([data-theme="light"]) .ts-nav-link-btn.active *,
+    :host-context(:not([data-theme="dark"])) .ts-nav-link-btn.active,
+    :host-context(:not([data-theme="dark"])) .ts-nav-link-btn.active *,
+    [data-theme="light"] .ts-nav-link-btn.active,
+    [data-theme="light"] .ts-nav-link-btn.active * {
+      color: var(--tool-accent, var(--accent, #2563EB)) !important;
+      font-weight: 700 !important;
       letter-spacing: -0.01em;
+      opacity: 1 !important;
+      visibility: visible !important;
     }
 
     /* Enhanced Dark Theme Navbar Calm & High-Legibility Focus Links */
@@ -475,9 +1329,9 @@ export interface SectionNavLink {
     }
 
     :host-context([data-theme="dark"]) .ts-nav-active-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--accent-border, rgba(45, 212, 191, 0.3));
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 8px -2px var(--accent-glow, rgba(45, 212, 191, 0.2));
+      background: var(--accent-soft, rgba(59, 130, 246, 0.16));
+      border: 1px solid var(--accent-border, rgba(59, 130, 246, 0.35));
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 8px -2px var(--accent-glow, rgba(59, 130, 246, 0.25));
     }
 
     :host-context([data-theme="dark"]) .ts-nav-link-btn {
@@ -490,10 +1344,15 @@ export interface SectionNavLink {
       background: rgba(255, 255, 255, 0.08);
     }
 
-    :host-context([data-theme="dark"]) .ts-nav-link-btn.active {
-      color: #2DD4BF;
-      font-weight: 600;
+    :host-context([data-theme="dark"]) .ts-nav-link-btn.active,
+    :host-context([data-theme="dark"]) .ts-nav-link-btn.active *,
+    [data-theme="dark"] .ts-nav-link-btn.active,
+    [data-theme="dark"] .ts-nav-link-btn.active * {
+      color: var(--tool-accent, var(--accent, #60A5FA)) !important;
+      font-weight: 700 !important;
       letter-spacing: -0.01em;
+      opacity: 1 !important;
+      visibility: visible !important;
     }
 
     /* Save Button Stage, Gradient & Celebration Animation */
@@ -521,18 +1380,30 @@ export interface SectionNavLink {
     }
 
     .ts-save-btn.is-favorited {
-      color: var(--accent, #0F766E);
+      background: linear-gradient(135deg, var(--accent, #0284C7) 0%, color-mix(in srgb, var(--accent, #0284C7) 85%, #000000) 100%) !important;
+      border-color: color-mix(in srgb, var(--accent, #0284C7) 90%, #ffffff) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--accent, #0284C7) 45%, transparent);
+    }
+
+    .ts-save-btn.is-favorited:hover {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #0284C7) 90%, #000000) 0%, color-mix(in srgb, var(--accent, #0284C7) 75%, #000000) 100%) !important;
+      color: #ffffff !important;
     }
 
     .ts-save-btn.is-favorited .ts-nav-star-svg {
-      filter: drop-shadow(0 2px 8px rgba(16, 185, 129, 0.4));
+      color: #ffffff !important;
+      fill: #ffffff !important;
+      stroke: #ffffff !important;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
     }
 
     .ts-save-btn.is-favorited .ts-action-label {
-      background: linear-gradient(135deg, #F59E0B 0%, #10B981 50%, #06B6D4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff !important;
+      background: none !important;
+      -webkit-text-fill-color: initial !important;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     @keyframes tsStarPop {
@@ -592,21 +1463,95 @@ export interface SectionNavLink {
       .ts-save-btn.is-celebrating .ts-star-sparkle {
         animation: none !important;
       }
+      .ts-openin-dropdown,
+      .ts-openin-dropdown.is-closing,
+      .ts-openin-item-wrap,
+      .ts-nav-panel,
+      .ts-nav-panel.is-closing,
+      .ts-nav-backdrop,
+      .ts-nav-backdrop.is-closing {
+        animation: tsTopbarReducedFadeIn var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .ts-openin-dropdown.is-closing,
+      .ts-nav-panel.is-closing,
+      .ts-nav-backdrop.is-closing {
+        animation: tsTopbarReducedFadeOut var(--ts-motion-reduced-dur, 80ms) linear forwards !important;
+        transform: none !important;
+      }
+      .ts-nav-active-pill {
+        transition: opacity var(--ts-motion-reduced-dur, 80ms) linear !important;
+      }
+      .ts-openin-chevron {
+        transition-duration: 0ms !important;
+      }
     }
 
-    @media (max-width: 1099px) {
+    @keyframes tsTopbarReducedFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes tsTopbarReducedFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* Desktop with Open in (900px - 1180px): ensure Share, Save, Theme & Open in never wrap or shift */
+    @media (min-width: 900px) and (max-width: 1180px) {
+      .ts-topbar-card.has-openin {
+        grid-template-columns: auto 1fr auto;
+      }
+    }
+
+    /* Below 900px: Move "Open in" from topbar right group into the navbar menu */
+    @media (max-width: 899px) {
+      .ts-topbar-card.has-openin .ts-openin-wrapper {
+        display: none !important;
+      }
+      .ts-topbar-card.has-openin .ts-tools-grid-btn {
+        display: inline-flex !important;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+      }
+    }
+
+    /* Large & XL screens (>=1024px): Full layout with text labels, 64px height */
+    @media (min-width: 1024px) {
+      .ts-topbar-card {
+        height: 64px;
+      }
+    }
+
+    /* Hide text labels below lg (<1024px): Share & Save become icon-only with 44px touch target */
+    @media (max-width: 1023px) {
       .hide-below-1100 {
         display: none !important;
       }
       .ts-nav-action-btn {
         padding: 0;
-        width: 40px;
+        width: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        height: 44px;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
       }
     }
 
-    @media (max-width: 479px) {
-      .hide-xs {
+    /* Small screens (<640px): Breadcrumb shows only current tool; Share & Save remain icon buttons */
+    @media (max-width: 639px) {
+      .ts-brand-link,
+      .ts-breadcrumb-divider,
+      .ts-subtool-chevron,
+      .ts-tool-chip-link {
         display: none !important;
+      }
+      .ts-nav-action-btn.hide-xs {
+        display: inline-flex !important;
       }
     }
 
@@ -619,7 +1564,7 @@ export interface SectionNavLink {
       border-radius: var(--ts-radius-full, 9999px);
       background: var(--text, #18181B);
       color: var(--bg, #FFFFFF);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
       font-size: 13.5px;
       font-weight: 600;
       text-decoration: none;
@@ -632,43 +1577,85 @@ export interface SectionNavLink {
       transform: scale(0.98);
     }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 1023px) {
-      .ts-mobile-menu-btn {
-        display: inline-flex;
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
+    /* Responsive Breakpoints: Exact standardized 4 breakpoints */
+    /* Medium screens (md: 768px - 1023px): Logo, title, center segmented Generator control, icon-only Share/Save, theme toggle visible, 56px height */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .ts-topbar-card {
+        padding: 0 12px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .ts-zone-left {
+        gap: 10px;
+        min-width: 0;
+        flex: 0 1 auto;
+      }
+      .ts-tool-chip {
+        max-width: 210px;
+        font-size: 18px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .ts-zone-center {
-        display: none;
+        min-width: 0;
+        flex: 0 1 auto;
+        max-width: clamp(160px, 30vw, 240px);
       }
-      .ts-topbar-card {
-        grid-template-columns: 1fr auto;
+      .ts-nav-link-btn {
+        padding: 5px 10px;
+        font-size: 13px;
+      }
+      .ts-zone-right {
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .ts-tools-grid-btn {
+        display: none !important;
       }
     }
 
+    /* Small screens (Mobile <768px): Hide center navigation tabs, display tool chip and right utility bar */
     @media (max-width: 767px) {
+      .hide-xs {
+        display: none !important;
+      }
+      .ts-zone-center {
+        display: none !important;
+      }
       .ts-topbar-card {
+        grid-template-columns: 1fr auto;
         height: 56px;
         padding: 0 8px;
         border-radius: 16px;
       }
       .ts-zone-left {
         gap: 6px;
-      }
-      .ts-zone-right {
-        gap: 8px;
-      }
-      .ts-tool-chip {
-        max-width: 120px;
+        min-width: 0;
+        flex: 1;
         overflow: hidden;
+      }
+      .ts-tool-chip:not(.ts-tool-chip-link) {
+        max-width: clamp(100px, 34vw, 190px);
+        font-size: 17px;
+        overflow: hidden;
+        display: inline-flex !important;
+      }
+      .ts-subtool-chevron,
+      .ts-tool-chip-link,
+      a.ts-tool-chip-link {
+        display: none !important;
       }
       .ts-tool-chip-name {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      .ts-zone-right {
+        gap: 6px;
+        flex-shrink: 0;
       }
       .hide-mobile {
         display: none !important;
@@ -686,17 +1673,12 @@ export interface SectionNavLink {
         min-height: 44px;
       }
     }
-
-    @media (max-width: 360px) {
-      .ts-breadcrumb-separator,
-      .ts-tool-chip {
-        display: none !important;
-      }
-    }
   `]
 })
 export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly tool = input<ToolRegistryItem | null>(null);
+  readonly subTool = input<string | null>(null);
+  readonly parentToolUrl = input<string | null>(null);
   readonly currentCategory = input<string>('Utilities');
   readonly activeTabId = input<string>('');
   readonly showSidebar = input<boolean>(true);
@@ -706,14 +1688,67 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly tabChange = output<string>();
   readonly openCommandPalette = output<void>();
   readonly aboutClick = output<void>();
+  readonly dynamicLinksClick = output<void>();
 
   readonly sidebarService = inject(ToolSidebarService);
+  readonly sidebarState = inject(SidebarStateService);
+  readonly themeService = inject(ToolThemeService, { optional: true });
+  readonly openInService = inject(TsNavbarOpenInService, { optional: true });
+  readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
+  readonly i18n = inject(ToolI18nService);
+  readonly openInCtx = computed(() => this.openInService?.context() ?? null);
+
+  onReturnToOrigin(): void {
+    this.ecoNav?.returnToOrigin();
+  }
+
+  readonly displayToolName = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolName(t, true) || t.breadcrumbLabel || t.sidebarLabel || t.name;
+  });
+
+  readonly displaySubToolName = computed(() => {
+    this.i18n.locale();
+    const sub = this.subTool();
+    const t = this.tool();
+    if (!sub) return '';
+    if (t) {
+      const enLookup = (key: string): string | null => {
+        const parts = key.split('.');
+        let cur: any = EN_TRANSLATIONS;
+        for (const p of parts) {
+          if (!cur || typeof cur !== 'object') return null;
+          cur = cur[p];
+        }
+        return typeof cur === 'string' ? cur : null;
+      };
+      const matched = (t.subItems || []).find(s =>
+        s.label === sub ||
+        s.id === sub ||
+        enLookup(s.label) === sub ||
+        this.i18n.t(s.label) === sub
+      );
+      if (matched) {
+        if (this.i18n.hasKey(matched.label)) {
+          return this.i18n.t(matched.label);
+        }
+        return this.i18n.resolveToolName({ slug: t.slug + matched.path, name: matched.label });
+      }
+    }
+    return this.i18n.hasKey(sub) ? this.i18n.t(sub) : sub;
+  });
   readonly portalUrl = getPortalUrl();
   readonly hubUrl = getToolsHubUrl();
   private readonly zone = inject(NgZone);
 
+  readonly isDark = computed(() => this.themeService?.effectiveTheme() === 'dark');
+
   readonly navTrack = viewChild<ElementRef<HTMLElement>>('navTrack');
   readonly navLinkBtns = viewChildren<ElementRef<HTMLAnchorElement>>('navLinkBtns');
+  readonly openInTriggerBtn = viewChild<ElementRef<HTMLButtonElement>>('openInTriggerBtn');
+  readonly openInMenuRef = viewChild<ElementRef<HTMLElement>>('openInMenu');
 
   readonly activeSection = signal<string>('tool');
   readonly indicatorWidth = signal<number>(0);
@@ -721,6 +1756,303 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly isIndicatorReady = signal<boolean>(false);
   readonly copiedLink = signal<boolean>(false);
   readonly isFavorited = signal<boolean>(false);
+  readonly brandHovered = signal<boolean>(false);
+
+  private readonly elementRef = inject(ElementRef);
+  readonly isNavMenuOpen = signal<boolean>(false);
+  readonly isNavMenuClosing = signal<boolean>(false);
+  readonly isOpenInMenuOpen = signal<boolean>(false);
+  readonly isOpenInMenuClosing = signal<boolean>(false);
+
+  private navMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private openInCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private touchStartY = 0;
+  private touchCurrentY = 0;
+
+  private getMotionDurationMs(isClose: boolean): number {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return 80;
+    }
+    return isClose ? 240 : 320;
+  }
+
+  resolvePlatformIcon(iconKey: string): string {
+    return TS_ICON_MAP[iconKey] ? iconKey : 'external-link';
+  }
+
+  toggleOpenInMenu(event?: Event): void {
+    event?.stopPropagation();
+    const ctx = this.openInCtx();
+    if (!ctx?.selectedFileName) return;
+    if (this.isOpenInMenuOpen()) {
+      this.closeOpenInMenu(false);
+    } else {
+      this.openOpenInMenu();
+    }
+  }
+
+  openOpenInMenu(): void {
+    if (!this.openInCtx()?.selectedFileName) return;
+    if (this.openInCloseTimer) {
+      clearTimeout(this.openInCloseTimer);
+      this.openInCloseTimer = null;
+    }
+    this.isOpenInMenuClosing.set(false);
+    this.isOpenInMenuOpen.set(true);
+  }
+
+  closeOpenInMenu(restoreFocus = false, immediate = false): void {
+    if (!this.isOpenInMenuOpen() && !this.isOpenInMenuClosing()) return;
+    if (immediate) {
+      if (this.openInCloseTimer) clearTimeout(this.openInCloseTimer);
+      this.openInCloseTimer = null;
+      this.isOpenInMenuClosing.set(false);
+      this.isOpenInMenuOpen.set(false);
+      if (restoreFocus) {
+        this.openInTriggerBtn()?.nativeElement.focus();
+      }
+      return;
+    }
+    this.isOpenInMenuOpen.set(false);
+    this.isOpenInMenuClosing.set(true);
+    if (this.openInCloseTimer) clearTimeout(this.openInCloseTimer);
+    this.openInCloseTimer = setTimeout(() => {
+      this.isOpenInMenuClosing.set(false);
+      this.openInCloseTimer = null;
+      if (restoreFocus) {
+        this.openInTriggerBtn()?.nativeElement.focus();
+      }
+    }, this.getMotionDurationMs(true));
+  }
+
+  onOpenInTriggerKeydown(event: KeyboardEvent): void {
+    if (!this.openInCtx()?.selectedFileName) return;
+    if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (!this.isOpenInMenuOpen()) {
+          this.openOpenInMenu();
+        }
+        setTimeout(() => {
+          const first = this.openInMenuRef()?.nativeElement.querySelector<HTMLElement>(
+            'button:not([disabled])'
+          );
+          first?.focus();
+        }, 16);
+      }
+    } else if (event.key === 'Escape' && this.isOpenInMenuOpen()) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeOpenInMenu(true);
+    }
+  }
+
+  onOpenInMenuKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.closeOpenInMenu(true);
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const menuEl = this.openInMenuRef()?.nativeElement;
+      if (!menuEl) return;
+      const items = Array.from(menuEl.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+      if (items.length === 0) return;
+      const curIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+      const nextIdx =
+        event.key === 'ArrowDown'
+          ? (curIdx + 1) % items.length
+          : (curIdx - 1 + items.length) % items.length;
+      items[nextIdx].focus();
+    }
+  }
+
+  onNavbarPlatformItemClick(appId: string, configured: boolean): void {
+    if (!configured) return;
+    this.openInCtx()?.onSelectPlatform(appId);
+  }
+
+  onNavbarDownloadSelected(): void {
+    this.openInCtx()?.onDownloadSelected();
+    this.closeOpenInMenu(false);
+  }
+
+  toggleNavMenu(event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    if (this.isNavMenuOpen()) {
+      this.closeNavMenu();
+    } else {
+      if (this.navMenuCloseTimer) {
+        clearTimeout(this.navMenuCloseTimer);
+        this.navMenuCloseTimer = null;
+      }
+      this.isNavMenuClosing.set(false);
+      this.isNavMenuOpen.set(true);
+      this.updateBodyScrollLock(true);
+    }
+  }
+
+  closeNavMenu(immediate = false): void {
+    if (!this.isNavMenuOpen() && !this.isNavMenuClosing()) return;
+    this.updateBodyScrollLock(false);
+    if (immediate) {
+      if (this.navMenuCloseTimer) clearTimeout(this.navMenuCloseTimer);
+      this.navMenuCloseTimer = null;
+      this.isNavMenuClosing.set(false);
+      this.isNavMenuOpen.set(false);
+      return;
+    }
+    this.isNavMenuOpen.set(false);
+    this.isNavMenuClosing.set(true);
+    if (this.navMenuCloseTimer) clearTimeout(this.navMenuCloseTimer);
+    this.navMenuCloseTimer = setTimeout(() => {
+      this.isNavMenuClosing.set(false);
+      this.navMenuCloseTimer = null;
+    }, this.getMotionDurationMs(true));
+  }
+
+  private updateBodyScrollLock(locked: boolean): void {
+    if (typeof document === 'undefined') return;
+    if (locked) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+  }
+
+  onTouchStart(event: TouchEvent): void {
+    if (event.touches.length > 0) {
+      this.touchStartY = event.touches[0].clientY;
+      this.touchCurrentY = this.touchStartY;
+    }
+  }
+
+  onTouchMove(event: TouchEvent): void {
+    if (event.touches.length > 0) {
+      this.touchCurrentY = event.touches[0].clientY;
+    }
+  }
+
+  onTouchEnd(event: TouchEvent): void {
+    const deltaY = this.touchCurrentY - this.touchStartY;
+    // Swipe down by at least 50px closes the navigation bottom sheet
+    if (deltaY > 50) {
+      this.closeNavMenu();
+    }
+    this.touchStartY = 0;
+    this.touchCurrentY = 0;
+  }
+
+  @HostListener('keydown', ['$event'])
+  onPanelKeyDown(event: KeyboardEvent): void {
+    if (!this.isNavMenuOpen() || event.key !== 'Tab') return;
+    const panel = this.elementRef.nativeElement.querySelector('.ts-nav-panel');
+    if (!panel) return;
+    const focusable = panel.querySelectorAll('button:not([disabled]), a:not([disabled]), [tabindex="0"]');
+    if (focusable.length === 0) return;
+    const first = focusable[0] as HTMLElement;
+    const last = focusable[focusable.length - 1] as HTMLElement;
+
+    if (event.shiftKey) {
+      if (document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else {
+      if (document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  toggleTheme(): void {
+    this.themeService?.toggleTheme();
+  }
+
+  openToolsDrawerFromNav(): void {
+    this.closeNavMenu();
+    this.sidebarService.openMobileDrawer();
+  }
+
+  toggleToolsDrawer(event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.sidebarService.toggleMobileDrawer();
+  }
+
+  onNavMenuItemClick(event: MouseEvent, sectionId: string): void {
+    this.closeNavMenu();
+    if (sectionId === 'dynamic') {
+      this.activeSection.set('dynamic');
+      this.dynamicLinksClick.emit();
+      this.tabChange.emit('dynamic');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('acklet:switch-tab', { detail: 'dynamic' }));
+      }
+      return;
+    }
+    if (sectionId === 'tool') {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('acklet:switch-tab', { detail: 'tool' }));
+      }
+    }
+    this.scrollToSection(event, sectionId);
+  }
+
+  onNavShareClick(): void {
+    this.closeNavMenu();
+    this.shareTool();
+  }
+
+  onNavSaveClick(): void {
+    this.toggleFavorite();
+  }
+
+  shareTool(): void {
+    if (typeof window === 'undefined') return;
+    const url = window.location.href.split('#')[0];
+    const sub = this.subTool();
+    const title = sub ? `${sub} — ${this.tool()?.name || 'Acklet'}` : (this.tool()?.name || 'Acklet Tool');
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title, url }).catch(() => { });
+    } else {
+      this.copyShareLink();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (this.isNavMenuOpen()) {
+      if (!this.elementRef.nativeElement.querySelector('.ts-nav-panel')?.contains(target) &&
+        !this.elementRef.nativeElement.querySelector('.ts-tools-grid-btn')?.contains(target)) {
+        this.closeNavMenu();
+      }
+    }
+    if (this.isOpenInMenuOpen()) {
+      if (!this.elementRef.nativeElement.querySelector('.ts-openin-wrapper')?.contains(target)) {
+        this.closeOpenInMenu(false);
+      }
+    }
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event?: Event): void {
+    if (this.isOpenInMenuOpen()) {
+      event?.stopPropagation();
+      this.closeOpenInMenu(true);
+      return;
+    }
+    if (this.isNavMenuOpen()) {
+      this.closeNavMenu();
+    }
+  }
 
   copyShareLink(): void {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
@@ -733,6 +2065,23 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly isCelebrating = signal<boolean>(false);
 
+  private loadFavoriteState(): void {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const sub = this.subTool();
+        const baseSlug = this.tool()?.slug;
+        const slug = sub ? `${baseSlug}/${sub.toLowerCase().replace(/\s+/g, '-')}` : baseSlug;
+        if (!slug) {
+          this.isFavorited.set(false);
+          return;
+        }
+        const raw = window.localStorage.getItem(FAVORITES_KEY);
+        const list: string[] = raw ? JSON.parse(raw) : [];
+        this.isFavorited.set(list.includes(slug) || (!sub && baseSlug ? list.includes(baseSlug) : false));
+      }
+    } catch { }
+  }
+
   toggleFavorite(): void {
     const next = !this.isFavorited();
     this.isFavorited.set(next);
@@ -740,6 +2089,24 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isCelebrating.set(true);
       setTimeout(() => this.isCelebrating.set(false), 850);
     }
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const sub = this.subTool();
+        const baseSlug = this.tool()?.slug;
+        const slug = sub ? `${baseSlug}/${sub.toLowerCase().replace(/\s+/g, '-')}` : baseSlug;
+        if (slug) {
+          const raw = window.localStorage.getItem(FAVORITES_KEY);
+          let list: string[] = raw ? JSON.parse(raw) : [];
+          if (next) {
+            if (!list.includes(slug)) list.push(slug);
+          } else {
+            list = list.filter(s => s !== slug);
+          }
+          window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+          window.dispatchEvent(new Event('storage'));
+        }
+      }
+    } catch { }
   }
 
   private intersectionObserver?: IntersectionObserver;
@@ -748,14 +2115,48 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor() {
     effect(() => {
+      this.tool();
+      this.subTool();
+      this.loadFavoriteState();
+    });
+
+    effect(() => {
       const links = this.sectionLinks();
+      this.i18n.locale();
+      const tabId = this.activeTabId();
+      if (tabId) {
+        this.activeSection.set(tabId);
+      } else if (links.length > 0 && !links.some(l => l.id === this.activeSection())) {
+        this.activeSection.set(links[0].id);
+      }
       if (links.length > 0 && typeof window !== 'undefined') {
         setTimeout(() => {
           this.updatePillIndicator();
           this.setupScrollSpy();
-        }, 150);
+        }, 50);
       }
     });
+
+    effect(() => {
+      const tabId = this.activeTabId();
+      if (tabId) {
+        this.activeSection.set(tabId);
+        if (typeof window !== 'undefined') {
+          setTimeout(() => this.updatePillIndicator(), 50);
+        }
+      }
+    });
+
+    effect(() => {
+      const ctx = this.openInCtx();
+      if (!ctx?.selectedFileName && (this.isOpenInMenuOpen() || this.isOpenInMenuClosing())) {
+        this.closeOpenInMenu(false, true);
+      }
+    });
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', () => this.loadFavoriteState());
+    }
   }
 
   // Build section links from tool definition
@@ -765,24 +2166,31 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Custom nav links from registry if provided
     if (t.navLinks && t.navLinks.length > 0) {
-      return t.navLinks;
+      return t.navLinks.map(l => ({
+        ...l,
+        label: l.label === 'Tool' ? this.i18n.t('shell.nav.tool') : (hasI18nKey(l.label) ? this.i18n.t(l.label) : l.label),
+      }));
     }
 
     const links: SectionNavLink[] = [
-      { id: 'tool', label: 'Tool' }
+      { id: 'tool', label: this.i18n.t('shell.nav.tool') }
     ];
 
     if (t.about || t.description || t.shortDescription || (t.features && t.features.length > 0)) {
-      links.push({ id: 'about', label: 'About' });
+      links.push({ id: 'about', label: this.i18n.t('shell.nav.about') });
     }
     if ((t.howTo && t.howTo.length > 0) || (t.howItWorks && t.howItWorks.length > 0)) {
-      links.push({ id: 'how-to-use', label: 'How to use' });
+      links.push({ id: 'how-to-use', label: this.i18n.t('shell.nav.howToUse') });
     }
     if (t.faqs && t.faqs.length > 0) {
-      links.push({ id: 'faq', label: 'FAQ' });
+      links.push({ id: 'faq', label: this.i18n.t('shell.nav.faq') });
     }
-    if ((t.related && t.related.length > 0) || (t.suggestedTools && t.suggestedTools.length > 0)) {
-      links.push({ id: 'related', label: 'Related' });
+    if (
+      (t.related && t.related.length > 0) ||
+      (t.suggestedTools && t.suggestedTools.length > 0) ||
+      (t.capabilities?.produces && t.capabilities.produces.some((p) => p !== 'none'))
+    ) {
+      links.push({ id: 'related', label: this.i18n.t('shell.nav.related') });
     }
 
     return links;
@@ -816,6 +2224,9 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.navMenuCloseTimer) clearTimeout(this.navMenuCloseTimer);
+    if (this.openInCloseTimer) clearTimeout(this.openInCloseTimer);
+    this.updateBodyScrollLock(false);
     this.intersectionObserver?.disconnect();
     if (this.scrollContainerEl && this.boundScrollListener) {
       this.scrollContainerEl.removeEventListener('scroll', this.boundScrollListener);
@@ -826,12 +2237,24 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     event.preventDefault();
     this.activeSection.set(sectionId);
     this.updatePillIndicator();
+    this.tabChange.emit(sectionId);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('acklet:switch-tab', { detail: sectionId }));
+    }
 
     if (typeof document === 'undefined') return;
+
+    if (sectionId === 'dynamic') {
+      this.dynamicLinksClick.emit();
+      return;
+    }
 
     const scrollContainer = (document.querySelector('.ts-main-scroll-container') || document.getElementById('main-content')) as HTMLElement | null;
 
     if (sectionId === 'tool') {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('acklet:switch-tab', { detail: 'tool' }));
+      }
       if (scrollContainer) {
         scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -881,14 +2304,14 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.scrollContainerEl && this.boundScrollListener) {
       this.scrollContainerEl.removeEventListener('scroll', this.boundScrollListener);
     }
-    this.intersectionObserver?.disconnect();
-
+    const links = this.sectionLinks();
     this.intersectionObserver = new IntersectionObserver((entries) => {
       this.zone.run(() => {
+        const currentLinks = this.sectionLinks();
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const id = entry.target.id;
-            if (id) {
+            if (id && currentLinks.some(l => l.id === id)) {
               this.activeSection.set(id);
               this.updatePillIndicator();
             }
@@ -901,16 +2324,17 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
       threshold: 0
     });
 
-    const sections = ['tool', 'about', 'how-to-use', 'faq', 'related'];
-    sections.forEach(id => {
-      const el = document.getElementById(id);
+    links.forEach(l => {
+      const el = document.getElementById(l.id);
       if (el) {
         this.intersectionObserver?.observe(el);
       }
     });
 
     this.boundScrollListener = () => {
-      if (scrollContainer.scrollTop < 80 && this.activeSection() !== 'tool') {
+      const currentLinks = this.sectionLinks();
+      const hasToolSection = currentLinks.some(l => l.id === 'tool');
+      if (hasToolSection && scrollContainer.scrollTop < 80 && this.activeSection() !== 'tool') {
         this.zone.run(() => {
           this.activeSection.set('tool');
           this.updatePillIndicator();
@@ -926,9 +2350,22 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     const btns = this.navLinkBtns();
     if (!track || !btns || btns.length === 0) return;
 
-    const currentId = this.activeSection();
     const links = this.sectionLinks();
-    const activeIdx = links.findIndex(l => l.id === currentId);
+    if (links.length === 0) return;
+
+    let currentId = this.activeSection();
+    let activeIdx = links.findIndex(l => l.id === currentId);
+
+    if (activeIdx === -1) {
+      const tabId = this.activeTabId();
+      if (tabId && links.some(l => l.id === tabId)) {
+        currentId = tabId;
+      } else {
+        currentId = links[0].id;
+      }
+      this.activeSection.set(currentId);
+      activeIdx = links.findIndex(l => l.id === currentId);
+    }
 
     if (activeIdx === -1 || !btns[activeIdx]) {
       this.isIndicatorReady.set(false);
@@ -936,14 +2373,17 @@ export class TsTopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const btnEl = btns[activeIdx].nativeElement;
-    const trackRect = track.getBoundingClientRect();
-    const btnRect = btnEl.getBoundingClientRect();
+    const left = btnEl.offsetLeft;
+    const width = btnEl.offsetWidth;
 
-    const left = btnRect.left - trackRect.left;
-    const width = btnRect.width;
+    if (width > 0) {
+      this.indicatorWidth.set(width);
+      this.indicatorTransform.set(`translateX(${left}px)`);
+      this.isIndicatorReady.set(true);
 
-    this.indicatorWidth.set(width);
-    this.indicatorTransform.set(`translateX(${left}px)`);
-    this.isIndicatorReady.set(true);
+      if (track.scrollWidth > track.clientWidth) {
+        btnEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
   }
 }

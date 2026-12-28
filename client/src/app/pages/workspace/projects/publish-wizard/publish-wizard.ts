@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { IconComponent } from '../../../../shared/components/icon/icon';
 import { environment } from '../../../../../environments/environment';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface AnalysisStage {
   id: string;
   label: string;
@@ -76,7 +77,7 @@ const STEPS = [
 @Component({
   selector: 'app-publish-wizard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="pw-root">
       <!-- Left Sidebar Stepper -->
@@ -84,9 +85,9 @@ const STEPS = [
         <div class="pw-sidebar-top">
           <a routerLink="/workspace/projects" class="pw-back-link">
             <app-icon name="arrow-left" class="pw-back-icon" />
-            <span>Projects</span>
+            <span>{{ 'portal.shell.projects' | transloco }}</span>
           </a>
-          <div class="pw-sidebar-title">Publish Tool</div>
+          <div class="pw-sidebar-title">{{ 'portal.publishPreview.publishTool' | transloco }}</div>
           <div class="pw-sidebar-subtitle">{{ draft()?.repoFullName || 'Loading…' }}</div>
         </div>
 
@@ -113,7 +114,7 @@ const STEPS = [
           @if (saved()) {
             <div class="pw-saved-badge">
               <app-icon name="check-circle" class="pw-saved-icon" />
-              <span>Saved</span>
+              <span>{{ 'portal.publishWizard.saved' | transloco }}</span>
             </div>
           }
         </div>
@@ -124,7 +125,7 @@ const STEPS = [
         @if (loading()) {
           <div class="pw-loading">
             <div class="pw-spinner-lg"></div>
-            <p>Preparing wizard…</p>
+            <p>{{ 'portal.publishWizard.preparingWizard' | transloco }}</p>
           </div>
         } @else if (published()) {
           <!-- ──────────────── SUCCESS ──────────────── -->
@@ -132,18 +133,18 @@ const STEPS = [
             <div class="pw-success-icon-wrap">
               <app-icon name="check-circle" class="pw-success-icon" />
             </div>
-            <h1 class="pw-success-title">Tool Published! 🎉</h1>
+            <h1 class="pw-success-title">{{ 'portal.publishWizard.toolPublished' | transloco }}</h1>
             <p class="pw-success-subtitle">
-              Your tool is now live and discoverable on Acklet.
+              {{ 'portal.publishWizard.yourToolIsNowLiveAnd' | transloco }}
             </p>
             <div class="pw-success-actions">
               <a [href]="'/tools/' + (draft()?.publishedToolSlug ?? '')"
                  class="pw-btn pw-btn-primary">
                 <app-icon name="external-link" class="pw-btn-icon" />
-                View Tool
+                {{ 'portal.publishWizard.viewTool' | transloco }}
               </a>
               <a routerLink="/workspace/tools" class="pw-btn pw-btn-outline">
-                My Tools
+                {{ 'portal.publishWizard.myTools' | transloco }}
               </a>
             </div>
           </div>
@@ -151,7 +152,7 @@ const STEPS = [
 
           <!-- Step Header -->
           <div class="pw-content-header">
-            <div class="pw-step-badge">Step {{ currentStep() }} of {{ steps.length }}</div>
+            <div class="pw-step-badge">{{ 'portal.publishWizard.stepOf' | transloco : { v0: (currentStep()), v1: (steps.length) } }}</div>
             <h1 class="pw-content-title">{{ stepTitle() }}</h1>
             <p class="pw-content-subtitle">{{ stepSubtitle() }}</p>
           </div>
@@ -161,15 +162,15 @@ const STEPS = [
             <div class="pw-card-grid">
               <!-- Repo card -->
               <div class="pw-card">
-                <div class="pw-card-label">Repository</div>
+                <div class="pw-card-label">{{ 'portal.aiJobs.repository' | transloco }}</div>
                 <div class="pw-repo-row">
                   <app-icon name="github" class="pw-repo-icon" />
                   <div>
                     <div class="pw-repo-name">{{ draft()!.repoFullName }}</div>
                     <div class="pw-repo-meta">
                       <span class="pw-pill">{{ draft()!.defaultBranch }}</span>
-                      @if (draft()!.isPrivate) { <span class="pw-pill pw-pill-warning">Private</span> }
-                      @else { <span class="pw-pill pw-pill-ok">Public</span> }
+                      @if (draft()!.isPrivate) { <span class="pw-pill pw-pill-warning">{{ 'portal.shell.private' | transloco }}</span> }
+                      @else { <span class="pw-pill pw-pill-ok">{{ 'portal.shell.public' | transloco }}</span> }
                       @if (draft()!.primaryLanguage) {
                         <span class="pw-pill">{{ draft()!.primaryLanguage }}</span>
                       }
@@ -183,18 +184,18 @@ const STEPS = [
 
               <!-- Tool Name -->
               <div class="pw-card">
-                <div class="pw-card-label">Tool Name <span class="pw-required">*</span></div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.toolName' | transloco }} <span class="pw-required">*</span></div>
                 <input class="pw-input" [(ngModel)]="form.toolName"
-                  placeholder="e.g. My Awesome Tool"
+                  [placeholder]="'portal.publishWizard.eGMyAwesomeToolPlaceholder' | transloco"
                   (ngModelChange)="onFieldChange()" />
-                <div class="pw-field-hint">The public display name of your tool on Acklet.</div>
+                <div class="pw-field-hint">{{ 'portal.publishWizard.thePublicDisplayNameOfYour' | transloco }}</div>
               </div>
 
               <!-- Slug -->
               <div class="pw-card">
-                <div class="pw-card-label">URL Slug <span class="pw-required">*</span></div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.urlSlug' | transloco }} <span class="pw-required">*</span></div>
                 <div class="pw-input-prefix-wrap">
-                  <span class="pw-input-prefix">acklet.app/tools/</span>
+                  <span class="pw-input-prefix">{{ 'portal.publishWizard.ackletAppTools' | transloco }}</span>
                   <input class="pw-input pw-input-slug" [(ngModel)]="form.slug"
                     placeholder="my-awesome-tool"
                     (ngModelChange)="onFieldChange()" />
@@ -203,9 +204,9 @@ const STEPS = [
 
               <!-- Tagline -->
               <div class="pw-card">
-                <div class="pw-card-label">One-line Description</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.oneLineDescription' | transloco }}</div>
                 <input class="pw-input" [(ngModel)]="form.tagline"
-                  placeholder="What does this tool do in one sentence?"
+                  [placeholder]="'portal.publishWizard.whatDoesThisToolDoIn' | transloco"
                   (ngModelChange)="onFieldChange()" />
                 <div class="pw-char-count">{{ (form.tagline || '').length }} / 300</div>
               </div>
@@ -218,9 +219,9 @@ const STEPS = [
               <div class="pw-analysis-head">
                 <app-icon name="cpu" class="pw-analysis-hero-icon" />
                 <div>
-                  <div class="pw-analysis-hero-title">Repository Analysis</div>
+                  <div class="pw-analysis-hero-title">{{ 'portal.publishWizard.repositoryAnalysis' | transloco }}</div>
                   <div class="pw-analysis-hero-sub">
-                    We're extracting intelligence from your repository. This runs in the background — you can continue to the next step anytime.
+                    {{ 'portal.publishWizard.weReExtractingIntelligenceFromYour' | transloco }}
                   </div>
                 </div>
               </div>
@@ -250,7 +251,7 @@ const STEPS = [
               @if (draft()!.statusAiAnalyzed) {
                 <div class="pw-analysis-ready">
                   <app-icon name="sparkles" class="pw-analysis-ready-icon" />
-                  <span>AI analysis complete — your tool info has been pre-filled!</span>
+                  <span>{{ 'portal.publishWizard.aiAnalysisCompleteYourToolInfo' | transloco }}</span>
                 </div>
               }
             </div>
@@ -262,33 +263,33 @@ const STEPS = [
               @if (draft()!.aiConfidenceScore > 0) {
                 <div class="pw-ai-badge">
                   <app-icon name="sparkles" class="pw-ai-badge-icon" />
-                  <span>AI-generated · {{ (draft()!.aiConfidenceScore * 100).toFixed(0) }}% confidence — edit anything</span>
+                  <span>{{ 'portal.publishWizard.aiGeneratedConfidenceEditAnything' | transloco : { v0: ((draft()!.aiConfidenceScore * 100).toFixed(0)) } }}</span>
                 </div>
               }
 
               <div class="pw-card">
-                <div class="pw-card-label">Full Description <span class="pw-required">*</span></div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.fullDescription' | transloco }} <span class="pw-required">*</span></div>
                 <textarea class="pw-textarea" rows="5" [(ngModel)]="form.description"
-                  placeholder="Detailed description of what this tool does, its benefits, and how it works."
+                  [placeholder]="'portal.publishWizard.detailedDescriptionOfWhatThisTool' | transloco"
                   (ngModelChange)="onFieldChange()"></textarea>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Problem Statement</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.problemStatement' | transloco }}</div>
                 <textarea class="pw-textarea" rows="3" [(ngModel)]="form.problemStatement"
-                  placeholder="What problem does this tool solve?"
+                  [placeholder]="'portal.publishWizard.whatProblemDoesThisToolSolve' | transloco"
                   (ngModelChange)="onFieldChange()"></textarea>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Target Audience</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.targetAudience' | transloco }}</div>
                 <input class="pw-input" [(ngModel)]="form.targetAudience"
-                  placeholder="e.g. Backend developers working with Spring Boot"
+                  [placeholder]="'portal.publishWizard.eGBackendDevelopersWorkingWith' | transloco"
                   (ngModelChange)="onFieldChange()" />
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Key Use Cases</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.keyUseCases' | transloco }}</div>
                 <div class="pw-tag-list">
                   @for (uc of form.useCases; track $index) {
                     <div class="pw-tag-chip pw-tag-chip-editable">
@@ -300,13 +301,13 @@ const STEPS = [
                     </div>
                   }
                   <button class="pw-add-chip-btn" (click)="addUseCase()">
-                    <app-icon name="plus" /> Add use case
+                    <app-icon name="plus" /> {{ 'portal.publishWizard.addUseCase' | transloco }}
                   </button>
                 </div>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Key Features</div>
+                <div class="pw-card-label">{{ 'portal.toolShell.keyFeatures' | transloco }}</div>
                 <div class="pw-tag-list">
                   @for (f of form.features; track $index) {
                     <div class="pw-tag-chip pw-tag-chip-editable">
@@ -318,7 +319,7 @@ const STEPS = [
                     </div>
                   }
                   <button class="pw-add-chip-btn" (click)="addFeature()">
-                    <app-icon name="plus" /> Add feature
+                    <app-icon name="plus" /> {{ 'portal.publishWizard.addFeature' | transloco }}
                   </button>
                 </div>
               </div>
@@ -329,8 +330,8 @@ const STEPS = [
           @if (currentStep() === 4 && draft()) {
             <div class="pw-card-stack">
               <div class="pw-card">
-                <div class="pw-card-label">Technology Stack</div>
-                <div class="pw-card-hint">Detected technologies from your repository. Remove incorrect ones or add missing technologies.</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.technologyStack' | transloco }}</div>
+                <div class="pw-card-hint">{{ 'portal.publishWizard.detectedTechnologiesFromYourRepositoryRe' | transloco }}</div>
                 <div class="pw-tech-grid">
                   @for (tech of form.techStack; track $index) {
                     <div class="pw-tech-chip">
@@ -344,15 +345,15 @@ const STEPS = [
                 </div>
                 <div class="pw-add-tech-row">
                   <input class="pw-input pw-input-sm" [(ngModel)]="newTech"
-                    placeholder="Add technology…"
+                    [placeholder]="'portal.publishWizard.addTechnologyPlaceholder' | transloco"
                     (keydown.enter)="addTech()" />
-                  <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addTech()">Add</button>
+                  <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addTech()">{{ 'portal.publishWizard.add' | transloco }}</button>
                 </div>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Capabilities</div>
-                <div class="pw-card-hint">What this tool actually does — becomes searchable in Acklet.</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.capabilities' | transloco }}</div>
+                <div class="pw-card-hint">{{ 'portal.publishWizard.whatThisToolActuallyDoesBecomes' | transloco }}</div>
                 <div class="pw-tech-grid">
                   @for (cap of form.capabilities; track $index) {
                     <div class="pw-tech-chip pw-cap-chip">
@@ -366,9 +367,9 @@ const STEPS = [
                 </div>
                 <div class="pw-add-tech-row">
                   <input class="pw-input pw-input-sm" [(ngModel)]="newCap"
-                    placeholder="Add capability…"
+                    [placeholder]="'portal.publishWizard.addCapabilityPlaceholder' | transloco"
                     (keydown.enter)="addCap()" />
-                  <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addCap()">Add</button>
+                  <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addCap()">{{ 'portal.publishWizard.add' | transloco }}</button>
                 </div>
               </div>
             </div>
@@ -378,7 +379,7 @@ const STEPS = [
           @if (currentStep() === 5 && draft()) {
             <div class="pw-card-stack">
               <div class="pw-card">
-                <div class="pw-card-label">Pricing</div>
+                <div class="pw-card-label">{{ 'portal.publishPreview.pricing' | transloco }}</div>
                 <div class="pw-pricing-grid">
                   @for (p of pricingOptions; track p.value) {
                     <button class="pw-pricing-card"
@@ -393,24 +394,24 @@ const STEPS = [
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">License</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.license' | transloco }}</div>
                 <select class="pw-select" [(ngModel)]="form.license" (ngModelChange)="onFieldChange()">
-                  <option value="">— Select License —</option>
-                  <option>MIT</option>
-                  <option>Apache 2.0</option>
-                  <option>GPL-3.0</option>
-                  <option>BSD-3-Clause</option>
-                  <option>ISC</option>
-                  <option>LGPL-2.1</option>
-                  <option>MPL-2.0</option>
-                  <option>Proprietary</option>
-                  <option>Other</option>
+                  <option value="">{{ 'portal.publishWizard.selectLicense' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.mit' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.apache20' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.gpl30' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.bsd3Clause' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.isc' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.lgpl21' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.mpl20' | transloco }}</option>
+                  <option>{{ 'portal.publishWizard.proprietary' | transloco }}</option>
+                  <option>{{ 'portal.contact.other' | transloco }}</option>
                 </select>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Search Tags</div>
-                <div class="pw-card-hint">Tags make your tool discoverable. AI-generated — edit freely.</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.searchTags' | transloco }}</div>
+                <div class="pw-card-hint">{{ 'portal.publishWizard.tagsMakeYourToolDiscoverableAi' | transloco }}</div>
                 <div class="pw-tag-list">
                   @for (tag of form.tags; track $index) {
                     <div class="pw-tag-pill">
@@ -422,15 +423,15 @@ const STEPS = [
                   }
                   <div class="pw-tag-add-row">
                     <input class="pw-input pw-input-sm" [(ngModel)]="newTag"
-                      placeholder="Add tag…"
+                      [placeholder]="'portal.publishWizard.addTagPlaceholder' | transloco"
                       (keydown.enter)="addTag()" />
-                    <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addTag()">Add</button>
+                    <button class="pw-btn pw-btn-sm pw-btn-outline" (click)="addTag()">{{ 'portal.publishWizard.add' | transloco }}</button>
                   </div>
                 </div>
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Open Source</div>
+                <div class="pw-card-label">{{ 'portal.publishPreview.openSource' | transloco }}</div>
                 <label class="pw-toggle-row">
                   <input type="checkbox" class="pw-toggle-input"
                     [(ngModel)]="form.isOpenSource"
@@ -438,7 +439,7 @@ const STEPS = [
                   <div class="pw-toggle-track">
                     <div class="pw-toggle-thumb"></div>
                   </div>
-                  <span>This repository is open source</span>
+                  <span>{{ 'portal.publishWizard.thisRepositoryIsOpenSource' | transloco }}</span>
                 </label>
               </div>
             </div>
@@ -448,32 +449,32 @@ const STEPS = [
           @if (currentStep() === 6 && draft()) {
             <div class="pw-card-stack">
               <div class="pw-card">
-                <div class="pw-card-label">Logo URL <span class="pw-optional">(optional)</span></div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.logoUrl' | transloco }} <span class="pw-optional">(optional)</span></div>
                 <input class="pw-input" [(ngModel)]="form.logoUrl"
                   placeholder="https://your-domain.com/logo.png"
                   (ngModelChange)="onFieldChange()" />
                 @if (form.logoUrl) {
-                  <img [src]="form.logoUrl" class="pw-logo-preview" alt="logo preview"
+                  <img [src]="form.logoUrl" class="pw-logo-preview" [attr.alt]="'portal.publishWizard.logoPreview' | transloco"
                     (error)="form.logoUrl = ''" />
                 }
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Website URL</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.websiteUrl' | transloco }}</div>
                 <input class="pw-input" [(ngModel)]="form.websiteUrl"
                   placeholder="https://yourproject.com"
                   (ngModelChange)="onFieldChange()" />
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Documentation URL</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.documentationUrl' | transloco }}</div>
                 <input class="pw-input" [(ngModel)]="form.documentationUrl"
                   placeholder="https://docs.yourproject.com"
                   (ngModelChange)="onFieldChange()" />
               </div>
 
               <div class="pw-card">
-                <div class="pw-card-label">Discord Server URL</div>
+                <div class="pw-card-label">{{ 'portal.publishWizard.discordServerUrl' | transloco }}</div>
                 <input class="pw-input" [(ngModel)]="form.discordUrl"
                   placeholder="https://discord.gg/..."
                   (ngModelChange)="onFieldChange()" />
@@ -486,14 +487,14 @@ const STEPS = [
             <div class="pw-preview-root">
               <div class="pw-preview-notice">
                 <app-icon name="eye" class="pw-preview-notice-icon" />
-                <span>This is how your tool page will look to users on Acklet.</span>
+                <span>{{ 'portal.publishWizard.thisIsHowYourToolPage' | transloco }}</span>
               </div>
 
               <!-- Tool Page Preview -->
               <div class="pw-tool-preview-card">
                 <div class="pw-tp-header">
                   @if (form.logoUrl) {
-                    <img [src]="form.logoUrl" class="pw-tp-logo" alt="logo" />
+                    <img [src]="form.logoUrl" class="pw-tp-logo" [attr.alt]="'portal.publishWizard.logo' | transloco" />
                   } @else {
                     <div class="pw-tp-logo-placeholder">
                       {{ (form.toolName || '?')[0].toUpperCase() }}
@@ -504,7 +505,7 @@ const STEPS = [
                     <p class="pw-tp-tagline">{{ form.tagline }}</p>
                     <div class="pw-tp-meta-row">
                       <span class="pw-pill">{{ form.pricingType || 'FREE' }}</span>
-                      @if (form.isOpenSource) { <span class="pw-pill pw-pill-ok">Open Source</span> }
+                      @if (form.isOpenSource) { <span class="pw-pill pw-pill-ok">{{ 'portal.publishPreview.openSource' | transloco }}</span> }
                       @if (form.license) { <span class="pw-pill">{{ form.license }}</span> }
                     </div>
                   </div>
@@ -516,7 +517,7 @@ const STEPS = [
                     }
                     @if (form.websiteUrl) {
                       <a [href]="form.websiteUrl" target="_blank" class="pw-tp-link-btn">
-                        <app-icon name="globe" /> Website
+                        <app-icon name="globe" /> {{ 'portal.publishWizard.website' | transloco }}
                       </a>
                     }
                   </div>
@@ -524,13 +525,13 @@ const STEPS = [
 
                 <div class="pw-tp-body">
                   <div class="pw-tp-section">
-                    <div class="pw-tp-section-title">Description</div>
+                    <div class="pw-tp-section-title">{{ 'portal.shell.description' | transloco }}</div>
                     <p class="pw-tp-desc">{{ form.description || 'No description provided.' }}</p>
                   </div>
 
                   @if (form.techStack?.length) {
                     <div class="pw-tp-section">
-                      <div class="pw-tp-section-title">Technology Stack</div>
+                      <div class="pw-tp-section-title">{{ 'portal.publishWizard.technologyStack' | transloco }}</div>
                       <div class="pw-tech-grid">
                         @for (t of form.techStack; track t) {
                           <div class="pw-tech-chip"><span class="pw-tech-dot"></span>{{ t }}</div>
@@ -541,7 +542,7 @@ const STEPS = [
 
                   @if (form.capabilities?.length) {
                     <div class="pw-tp-section">
-                      <div class="pw-tp-section-title">Capabilities</div>
+                      <div class="pw-tp-section-title">{{ 'portal.publishWizard.capabilities' | transloco }}</div>
                       <div class="pw-tech-grid">
                         @for (c of form.capabilities; track c) {
                           <div class="pw-tech-chip pw-cap-chip">
@@ -554,7 +555,7 @@ const STEPS = [
 
                   @if (form.tags?.length) {
                     <div class="pw-tp-section">
-                      <div class="pw-tp-section-title">Tags</div>
+                      <div class="pw-tp-section-title">{{ 'portal.publishWizard.tags' | transloco }}</div>
                       <div class="pw-tag-list">
                         @for (tag of form.tags; track tag) {
                           <div class="pw-tag-pill">#{{ tag }}</div>
@@ -572,14 +573,14 @@ const STEPS = [
                   (click)="publish()">
                   @if (publishing()) {
                     <div class="pw-spinner-sm light"></div>
-                    <span>Publishing…</span>
+                    <span>{{ 'portal.publishPreview.publishing' | transloco }}</span>
                   } @else {
                     <app-icon name="rocket" class="pw-btn-icon" />
-                    <span>Publish Tool to Acklet</span>
+                    <span>{{ 'portal.publishWizard.publishToolToAcklet' | transloco }}</span>
                   }
                 </button>
                 @if (!form.toolName || !form.slug) {
-                  <div class="pw-publish-error">Please set a Tool Name and Slug before publishing.</div>
+                  <div class="pw-publish-error">{{ 'portal.publishWizard.pleaseSetAToolNameAnd' | transloco }}</div>
                 }
                 @if (publishError()) {
                   <div class="pw-publish-error">{{ publishError() }}</div>
@@ -592,14 +593,14 @@ const STEPS = [
           <div class="pw-nav">
             @if (currentStep() > 1) {
               <button class="pw-btn pw-btn-outline" (click)="prevStep()">
-                <app-icon name="arrow-left" class="pw-btn-icon" /> Back
+                <app-icon name="arrow-left" class="pw-btn-icon" /> {{ 'common.actions.back' | transloco }}
               </button>
             } @else {
               <div></div>
             }
             @if (currentStep() < steps.length) {
               <button class="pw-btn pw-btn-primary" (click)="nextStep()">
-                Continue <app-icon name="arrow-right" class="pw-btn-icon" />
+                {{ 'portal.onboarding.continue' | transloco }} <app-icon name="arrow-right" class="pw-btn-icon" />
               </button>
             }
           </div>

@@ -4,16 +4,17 @@ import { ToolFaq } from '@acklet/tool-registry';
 import { TsIconComponent } from '../icon/ts-icon.component';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-faq',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TsIconComponent, TsRevealDirective],
+  imports: [CommonModule, TsIconComponent, TsRevealDirective, TranslocoPipe],
   template: `
     <div class="ts-faq-root">
       <h3 class="ts-faq-heading" appReveal [revealDelay]="0">{{ title() }}</h3>
 
-      <div class="ts-faq-list" role="region" aria-label="Frequently Asked Questions">
+      <div class="ts-faq-list" role="region" [attr.aria-label]="'shell.tsFaq.frequentlyAskedQuestionsAria' | transloco">
         <!-- Primary FAQ Items -->
         @for (item of primaryFaqs(); track item.id; let i = $index) {
           <div 
@@ -66,7 +67,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
             class="ts-faq-extra-drawer" 
             [class.is-expanded]="isDiscoverExpanded()"
             role="region"
-            aria-label="Additional Questions"
+            [attr.aria-label]="'shell.tsFaq.additionalQuestionsAria' | transloco"
           >
             <div class="ts-faq-extra-content">
               @for (item of extraFaqs(); track item.id; let i = $index) {
@@ -144,7 +145,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     }
 
     .ts-faq-heading {
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: var(--ts-type-section-title-size, 18px);
       line-height: var(--ts-type-section-title-lh, 26px);
       font-weight: var(--ts-type-section-title-weight, 650);
@@ -210,7 +211,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
       background: transparent;
       border: none;
       color: var(--text, #18181B);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
       font-size: var(--ts-type-body-size, 14.5px);
       font-weight: 600;
       text-align: left;

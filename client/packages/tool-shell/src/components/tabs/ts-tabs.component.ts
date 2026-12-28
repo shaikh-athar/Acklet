@@ -1,18 +1,20 @@
 // packages/tool-shell/src/components/tabs/ts-tabs.component.ts
-import { Component, input, output, effect, ElementRef, ViewChild, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
+import { Component, input, output, effect, ElementRef, ViewChild, ViewChildren, QueryList, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToolTab } from '../../models/tool-shell.models';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'ts-tabs',
   standalone: true,
-  imports: [CommonModule, TsIconComponent],
+  imports: [CommonModule, TsIconComponent, TranslocoPipe],
   template: `
     <nav 
       class="ts-tabs-nav" 
       role="tablist" 
-      aria-label="Tool sections"
+      [attr.aria-label]="'shell.topbar.sectionsAria' | transloco"
       (keydown)="onKeydown($event)"
     >
       <div class="ts-tabs-scroll-wrap" #scrollWrap>
@@ -32,9 +34,9 @@ import { TsIconComponent } from '../icon/ts-icon.component';
             @if (tab.icon) {
               <ts-icon [name]="tab.icon" [size]="14" class="ts-tab-icon" />
             }
-            <span class="ts-tab-label">{{ tab.label }}</span>
+            <span class="ts-tab-label">{{ resolveLabel(tab.label) }}</span>
             @if (tab.badge !== undefined && tab.badge !== null) {
-              <span class="ts-tab-badge">{{ tab.badge }}</span>
+              <span class="ts-tab-badge">{{ resolveBadge(tab.badge) }}</span>
             }
           </button>
         }
@@ -117,9 +119,20 @@ import { TsIconComponent } from '../icon/ts-icon.component';
   `]
 })
 export class TsTabsComponent implements AfterViewInit {
+  private readonly i18n = inject(ToolI18nService, { optional: true });
   readonly tabs = input.required<ToolTab[]>();
   readonly activeTabId = input.required<string>();
   readonly tabChange = output<string>();
+
+  resolveLabel(label: string): string {
+    if (!this.i18n) return label;
+    return this.i18n.hasKey(label) ? this.i18n.t(label) : label;
+  }
+
+  resolveBadge(badge: string | number): string | number {
+    if (typeof badge !== 'string' || !this.i18n) return badge;
+    return this.i18n.hasKey(badge) ? this.i18n.t(badge) : badge;
+  }
 
   @ViewChild('indicator') indicatorRef!: ElementRef<HTMLDivElement>;
   @ViewChild('scrollWrap') scrollWrapRef!: ElementRef<HTMLDivElement>;

@@ -9,6 +9,7 @@ import { OnboardingPreferences } from '../../../core/models/preference.model';
 import { PreferenceService } from '../../../core/services/preference.service';
 import { AuthService } from '../../../core/services/auth.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 const ROLES = [
   { id: 'developer', name: 'Developer', desc: 'Build apps, APIs, cloud systems', icon: 'terminal' },
   { id: 'designer', name: 'Designer', desc: 'Create UI, brands, graphics', icon: 'palette' },
@@ -33,7 +34,7 @@ const TOTAL_STEPS = 6;
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [CommonModule, IconComponent, FormsModule],
+  imports: [CommonModule, IconComponent, FormsModule, TranslocoPipe],
   template: `
     <div class="onboarding-page-root gradient-mesh">
       
@@ -45,7 +46,7 @@ const TOTAL_STEPS = 6;
         </div>
         <div class="header-actions">
           @if (!isMandatory()) {
-            <button class="btn btn-ghost" (click)="skip()">Skip</button>
+            <button class="btn btn-ghost" (click)="skip()">{{ 'portal.onboarding.skip' | transloco }}</button>
           }
         </div>
       </header>
@@ -62,9 +63,9 @@ const TOTAL_STEPS = 6;
           <!-- STEP 0: Profile Setup -->
           @if (step() === 0) {
             <div class="step-content">
-              <span class="step-indicator">Step 1 of {{ TOTAL_STEPS }}</span>
-              <h1 class="step-title">Set up your profile</h1>
-              <p class="step-subtitle">How should we address you?</p>
+              <span class="step-indicator">{{ 'portal.onboarding.step1Of' | transloco : { v0: (TOTAL_STEPS) } }}</span>
+              <h1 class="step-title">{{ 'portal.onboarding.setUpYourProfile' | transloco }}</h1>
+              <p class="step-subtitle">{{ 'portal.onboarding.howShouldWeAddressYou' | transloco }}</p>
 
               <div class="profile-setup-layout mt-6">
                 <!-- Clickable Avatar Upload -->
@@ -79,7 +80,7 @@ const TOTAL_STEPS = 6;
                   />
                   <button class="avatar-upload-btn" (click)="fileInput.click()" type="button" [attr.aria-label]="'Upload profile photo'">
                     @if (photoUrl() && !photoError()) {
-                      <img [src]="photoUrl()" alt="Preview" class="avatar-img" (error)="photoError.set(true)" referrerpolicy="no-referrer" />
+                      <img [src]="photoUrl()" [attr.alt]="'portal.onboarding.preview' | transloco" class="avatar-img" (error)="photoError.set(true)" referrerpolicy="no-referrer" />
                     } @else {
                       <div class="avatar-initial">{{ displayNameInitial() }}</div>
                     }
@@ -87,21 +88,21 @@ const TOTAL_STEPS = 6;
                       <app-icon name="camera" class="size-5" />
                     </div>
                   </button>
-                  <span class="avatar-upload-hint">Click to upload from device</span>
+                  <span class="avatar-upload-hint">{{ 'portal.onboarding.clickToUploadFromDevice' | transloco }}</span>
                   @if (photoUrl() && photoUrl().startsWith('data:')) {
-                    <button class="avatar-remove-btn" (click)="clearPhoto()" type="button">Remove</button>
+                    <button class="avatar-remove-btn" (click)="clearPhoto()" type="button">{{ 'portal.onboarding.remove' | transloco }}</button>
                   }
                 </div>
 
                 <!-- Fields -->
                 <div class="profile-fields">
                   <div class="field-group">
-                    <label class="field-label" for="display-name">Display name <span class="required">*</span></label>
+                    <label class="field-label" for="display-name">{{ 'portal.onboarding.displayName' | transloco }} <span class="required">*</span></label>
                     <input
                       id="display-name"
                       type="text"
                       class="field-input"
-                      placeholder="How should we call you?"
+                      [placeholder]="'portal.onboarding.howShouldWeCallYouPlaceholder' | transloco"
                       [value]="displayName()"
                       (input)="displayName.set($any($event.target).value)"
                       autocomplete="off"
@@ -109,13 +110,13 @@ const TOTAL_STEPS = 6;
                   </div>
 
                   <div class="field-group">
-                    <label class="field-label">Using Google photo</label>
+                    <label class="field-label">{{ 'portal.onboarding.usingGooglePhoto' | transloco }}</label>
                     <div class="google-photo-row">
                       @if (googleAvatarUrl()) {
-                        <img [src]="googleAvatarUrl()" class="google-photo-thumb" referrerpolicy="no-referrer" alt="Google photo" />
-                        <span class="google-photo-label">Your Google account photo will be used unless you upload a custom one above.</span>
+                        <img [src]="googleAvatarUrl()" class="google-photo-thumb" referrerpolicy="no-referrer" [attr.alt]="'portal.onboarding.googlePhoto' | transloco" />
+                        <span class="google-photo-label">{{ 'portal.onboarding.yourGoogleAccountPhotoWillBe' | transloco }}</span>
                       } @else {
-                        <span class="google-photo-label">No Google photo. Upload one above.</span>
+                        <span class="google-photo-label">{{ 'portal.onboarding.noGooglePhotoUploadOneAbove' | transloco }}</span>
                       }
                     </div>
                   </div>
@@ -127,9 +128,9 @@ const TOTAL_STEPS = 6;
           <!-- STEP 1: Roles -->
           @if (step() === 1) {
             <div class="step-content">
-              <span class="step-indicator">Step 2 of {{ TOTAL_STEPS }}</span>
-              <h1 class="step-title">What best describes you?</h1>
-              <p class="step-subtitle">Select all that apply.</p>
+              <span class="step-indicator">{{ 'portal.onboarding.step2Of' | transloco : { v0: (TOTAL_STEPS) } }}</span>
+              <h1 class="step-title">{{ 'portal.onboarding.whatBestDescribesYou' | transloco }}</h1>
+              <p class="step-subtitle">{{ 'portal.onboarding.selectAllThatApply' | transloco }}</p>
               
               <div class="roles-grid">
                 @for (role of ROLES; track role.id) {
@@ -157,12 +158,12 @@ const TOTAL_STEPS = 6;
           <!-- STEP 2: Interests -->
           @if (step() === 2) {
             <div class="step-content">
-              <span class="step-indicator">Step 3 of {{ TOTAL_STEPS }}</span>
-              <h1 class="step-title">What do you want Acklet to help with?</h1>
+              <span class="step-indicator">{{ 'portal.onboarding.step3Of' | transloco : { v0: (TOTAL_STEPS) } }}</span>
+              <h1 class="step-title">{{ 'portal.onboarding.whatDoYouWantAckletTo' | transloco }}</h1>
               
               <div class="search-box mt-6 mb-6">
                 <app-icon name="search" class="size-4 text-neutral-400" />
-                <input type="text" placeholder="Search interests..." 
+                <input type="text" [placeholder]="'portal.onboarding.searchInterestsPlaceholder' | transloco" 
                        [(ngModel)]="interestQuery" 
                        class="search-input" />
               </div>
@@ -182,30 +183,30 @@ const TOTAL_STEPS = 6;
           <!-- STEP 3: Experience -->
           @if (step() === 3) {
             <div class="step-content">
-              <span class="step-indicator">Step 4 of {{ TOTAL_STEPS }}</span>
-              <h1 class="step-title">How experienced are you?</h1>
-              <p class="step-subtitle">Helps us recommend the right tools.</p>
+              <span class="step-indicator">{{ 'portal.onboarding.step4Of' | transloco : { v0: (TOTAL_STEPS) } }}</span>
+              <h1 class="step-title">{{ 'portal.onboarding.howExperiencedAreYou' | transloco }}</h1>
+              <p class="step-subtitle">{{ 'portal.onboarding.helpsUsRecommendTheRightTools' | transloco }}</p>
               
               <div class="exp-grid mt-8">
                 <button class="exp-card" [class.selected]="expLevel() === 'beginner'" (click)="setExp('beginner')">
                   <span class="exp-icon">🌱</span>
-                  <div class="exp-title">Beginner</div>
-                  <div class="exp-desc">I'm learning</div>
+                  <div class="exp-title">{{ 'portal.onboarding.beginner' | transloco }}</div>
+                  <div class="exp-desc">{{ 'portal.onboarding.iMLearning' | transloco }}</div>
                 </button>
                 <button class="exp-card" [class.selected]="expLevel() === 'intermediate'" (click)="setExp('intermediate')">
                   <span class="exp-icon">🛠️</span>
-                  <div class="exp-title">Intermediate</div>
-                  <div class="exp-desc">I build projects</div>
+                  <div class="exp-title">{{ 'portal.onboarding.intermediate' | transloco }}</div>
+                  <div class="exp-desc">{{ 'portal.onboarding.iBuildProjects' | transloco }}</div>
                 </button>
                 <button class="exp-card" [class.selected]="expLevel() === 'advanced'" (click)="setExp('advanced')">
                   <span class="exp-icon">⚡</span>
-                  <div class="exp-title">Advanced</div>
-                  <div class="exp-desc">I work professionally</div>
+                  <div class="exp-title">{{ 'portal.onboarding.advanced' | transloco }}</div>
+                  <div class="exp-desc">{{ 'portal.onboarding.iWorkProfessionally' | transloco }}</div>
                 </button>
                 <button class="exp-card" [class.selected]="expLevel() === 'expert'" (click)="setExp('expert')">
                   <span class="exp-icon">🔥</span>
-                  <div class="exp-title">Expert</div>
-                  <div class="exp-desc">I create tools</div>
+                  <div class="exp-title">{{ 'portal.onboarding.expert' | transloco }}</div>
+                  <div class="exp-desc">{{ 'portal.onboarding.iCreateTools' | transloco }}</div>
                 </button>
               </div>
             </div>
@@ -214,16 +215,16 @@ const TOTAL_STEPS = 6;
           <!-- STEP 4: Appearance -->
           @if (step() === 4) {
             <div class="step-content">
-              <span class="step-indicator">Step 5 of {{ TOTAL_STEPS }}</span>
-              <h1 class="step-title">Choose your aesthetic</h1>
+              <span class="step-indicator">{{ 'portal.onboarding.step5Of' | transloco : { v0: (TOTAL_STEPS) } }}</span>
+              <h1 class="step-title">{{ 'portal.onboarding.chooseYourAesthetic' | transloco }}</h1>
               
               <div class="appearance-layout mt-8">
                 <div class="app-left">
                   <div class="app-group">
-                    <label>Theme</label>
+                    <label>{{ 'portal.onboarding.theme' | transloco }}</label>
                     <div class="theme-options">
-                      <button class="theme-btn" [class.selected]="theme() === 'light'" (click)="setTheme('light')">Light</button>
-                      <button class="theme-btn" [class.selected]="theme() === 'dark'" (click)="setTheme('dark')">Dark</button>
+                      <button class="theme-btn" [class.selected]="theme() === 'light'" (click)="setTheme('light')">{{ 'portal.onboarding.light' | transloco }}</button>
+                      <button class="theme-btn" [class.selected]="theme() === 'dark'" (click)="setTheme('dark')">{{ 'portal.onboarding.dark' | transloco }}</button>
                     </div>
                   </div>
                 </div>
@@ -236,7 +237,7 @@ const TOTAL_STEPS = 6;
                     <div class="mock-body">
                       <div class="mock-line" style="width:60%"></div>
                       <div class="mock-line" style="width:40%"></div>
-                      <div class="mock-btn mt-4">Simulated App</div>
+                      <div class="mock-btn mt-4">{{ 'portal.onboarding.simulatedApp' | transloco }}</div>
                     </div>
                   </div>
                 </div>
@@ -250,11 +251,11 @@ const TOTAL_STEPS = 6;
               <div class="magic-icon-wrap mb-6">
                 <app-icon name="sparkles" class="size-8 text-brand-500" />
               </div>
-              <h1 class="step-title">Your workspace is ready.</h1>
-              <p class="step-subtitle mx-auto">We've tailored Acklet based on your interests.</p>
+              <h1 class="step-title">{{ 'portal.onboarding.yourWorkspaceIsReady' | transloco }}</h1>
+              <p class="step-subtitle mx-auto">{{ 'portal.onboarding.weVeTailoredAckletBasedOn' | transloco }}</p>
               
               <button class="btn btn-primary btn-lg mt-8 shadow-glow" (click)="complete()">
-                Enter Acklet
+                {{ 'portal.onboarding.enterAcklet' | transloco }}
                 <app-icon name="arrow-right" class="size-4 ml-2" />
               </button>
             </div>
@@ -268,10 +269,10 @@ const TOTAL_STEPS = 6;
         <footer class="onboarding-footer">
           <div class="footer-inner">
             <button class="btn btn-ghost" [disabled]="step() === 0" (click)="prevStep()">
-              Back
+              {{ 'common.actions.back' | transloco }}
             </button>
             <button class="btn btn-primary cta-next" [disabled]="!canProceed()" (click)="nextStep()">
-              Continue
+              {{ 'portal.onboarding.continue' | transloco }}
             </button>
           </div>
         </footer>

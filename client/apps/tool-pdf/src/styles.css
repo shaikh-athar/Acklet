@@ -1,0 +1,55 @@
+/* apps/tool-pdf/src/styles.css */
+@import "tailwindcss";
+@import "../../../packages/tool-shell/src/styles/tokens.css";
+@import "../../../packages/tool-shell/src/styles/base.css";
+@source "../../../packages/tool-shell/src";
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--ts-font-sans);
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+ts-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 0%;
+}
+
+.ts-main-content-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ts-main-scroll-container,
+.ts-main-scroll-container.full-bleed {
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  width: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}

@@ -8,19 +8,20 @@ import { LoadingSkeletonComponent } from '../../../shared/components/loading-ske
 import { BlogService } from '../../../core/services/blog.service';
 import { MOCK_BLOG_ARTICLES } from '../../../core/mock-data/blog.data';
 
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 @Component({
   selector: 'app-blog-articles',
   standalone: true,
-  imports: [RouterLink, CommonModule, FallbackStateComponent, LoadingSkeletonComponent],
+  imports: [RouterLink, CommonModule, FallbackStateComponent, LoadingSkeletonComponent, TranslocoPipe],
   template: `
     <div class="blog-root page-enter">
       <!-- Hero -->
       <section class="blog-hero gradient-mesh">
         <div class="orb orb-brand" style="width:400px;height:400px;top:-10%;right:5%"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">ACKLET INSIGHTS</span>
-          <h1 class="hero-title">Insights & Engineering</h1>
-          <p class="hero-subtitle">Thoughts on local encryption, developer tools efficiency, and web sandboxes.</p>
+          <span class="badge badge-brand mb-3">{{ 'portal.articles.ackletInsights' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.articles.insightsEngineering' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.articles.thoughtsOnLocalEncryptionDeveloperTools' | transloco }}</p>
         </div>
       </section>
 
@@ -30,28 +31,28 @@ import { MOCK_BLOG_ARTICLES } from '../../../core/mock-data/blog.data';
           @if (loading()) {
             <app-loading-skeleton type="card" [count]="4"></app-loading-skeleton>
           } @else if (articles().length === 0) {
-            <app-fallback-state type="EMPTY" title="No Articles Published" message="Check back soon for engineering articles and platform updates."></app-fallback-state>
+            <app-fallback-state type="EMPTY" [title]="'portal.articles.noArticlesPublishedTitle' | transloco" message="Check back soon for engineering articles and platform updates."></app-fallback-state>
           } @else {
             <div class="articles-grid">
               @for (art of articles(); track art.slug) {
                 <div class="article-card">
                   <div class="card-body">
                     <div class="meta-row mb-2">
-                      <span class="badge badge-accent text-xxs">{{ (art.category || 'Engineering') | uppercase }}</span>
-                      <span class="read-time">{{ art.readTimeMinutes || 5 }} min read</span>
+                      <span class="badge badge-accent text-xxs">{{ ('portal.blog.categories.' + (art.category || 'engineering')) | transloco | uppercase }}</span>
+                      <span class="read-time">{{ 'portal.blog.minRead' | transloco : { v0: (art.readTimeMinutes || 5) } }}</span>
                     </div>
 
                     <a [routerLink]="['/blog', art.slug]" class="article-title">
-                      {{ art.title }}
+                      {{ resolveMock(art, 'title') }}
                     </a>
                     
-                    <p class="article-summary">{{ art.excerpt || art.summary }}</p>
+                    <p class="article-summary">{{ resolveMock(art, 'summary') }}</p>
 
                     <div class="author-row mt-6">
-                      <div class="author-avatar">{{ (art.authorName || art.author || 'A')[0] }}</div>
+                      <div class="author-avatar">{{ (resolveMock(art, 'author') || 'A')[0] }}</div>
                       <div>
-                        <div class="author-name">{{ art.authorName || art.author || 'Acklet Team' }}</div>
-                        <div class="author-title">{{ art.authorTitle || 'Engineering' }}</div>
+                        <div class="author-name">{{ resolveMock(art, 'author') }}</div>
+                        <div class="author-title">{{ resolveMock(art, 'authorTitle') }}</div>
                       </div>
                       <span class="pub-date">{{ art.publishedAt | date:'mediumDate' }}</span>
                     </div>
@@ -96,8 +97,19 @@ import { MOCK_BLOG_ARTICLES } from '../../../core/mock-data/blog.data';
 })
 export class BlogArticlesComponent implements OnInit {
   private readonly blogSvc = inject(BlogService);
+  private readonly transloco = inject(TranslocoService);
   readonly articles = signal<any[]>([]);
   readonly loading = signal<boolean>(true);
+
+  resolveMock(art: any, field: 'title' | 'summary' | 'author' | 'authorTitle'): string {
+    if (art?.keyPrefix) {
+      return this.transloco.translate(`${art.keyPrefix}.${field}`);
+    }
+    if (field === 'summary') return art.excerpt || art.summary || '';
+    if (field === 'author') return art.authorName || art.author || this.transloco.translate('portal.blog.ackletTeam');
+    if (field === 'authorTitle') return art.authorTitle || this.transloco.translate('portal.blog.engineering');
+    return art[field] || '';
+  }
 
   ngOnInit(): void {
     this.blogSvc.getArticles(0, 20).subscribe({

@@ -1,0 +1,140 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "version": "1.1",
+    "creator": "Acklet GeoTest 1.0",
+    "name": "Acklet All-Scenarios GPS Trace",
+    "desc": "Mixed waypoints, routes, tracks, empty segments, extreme bounds, and UTF-8 text.",
+    "author": {
+      "name": "Priya Nair"
+    },
+    "time": "2026-05-15T06:00:00Z",
+    "bounds": {
+      "minlat": "-12.345",
+      "minlon": "-180",
+      "maxlat": "90",
+      "maxlon": "180"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [72.5714, 23.0225, 53.2]
+      },
+      "properties": {
+        "feature_type": "waypoint",
+        "name": "पटेल Trailhead गुजरात 🏔️",
+        "desc": "हिंदी العربية 中文 start point",
+        "sym": "Flag, Blue",
+        "time": "2026-05-15T06:05:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [0.0, 90.0]
+      },
+      "properties": {
+        "feature_type": "waypoint",
+        "name": "North Pole Check"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [180.0, -12.345, 0.0]
+      },
+      "properties": {
+        "feature_type": "waypoint",
+        "name": "Antimeridian Boundary"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [0.0, 0.0]
+      },
+      "properties": {
+        "feature_type": "waypoint",
+        "name": "Null Island Origin"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [72.575, 23.025, 55.0],
+          [72.58, 23.03, 58.0]
+        ]
+      },
+      "properties": {
+        "feature_type": "route",
+        "name": "Sabarmati River Route",
+        "desc": "Scenic riverside path",
+        "point_names": ["Bridge North", "Riverfront Gate"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [
+            [72.59, 23.04, 60.5],
+            [72.595, 23.045, 64.0]
+          ],
+          [
+            [72.6, 23.05, 70.0],
+            [72.605, 23.055, 72.5]
+          ]
+        ]
+      },
+      "properties": {
+        "feature_type": "track",
+        "name": "Morning Hill Run",
+        "activity_type": "running",
+        "segment_count": 4,
+        "empty_segments": [2],
+        "coordTimes": [
+          "2026-05-15T07:00:00Z",
+          "2026-05-15T07:02:00Z",
+          "2026-05-15T07:05:00Z",
+          "2026-05-15T07:07:00Z"
+        ],
+        "heartrates": [142, 151, null, null],
+        "cadences": [88, 92, null, null]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [72.61, 23.06, 75.0]
+      },
+      "properties": {
+        "feature_type": "track",
+        "name": "Morning Hill Run",
+        "activity_type": "running",
+        "segment": 4,
+        "segment_count": 4,
+        "coordTimes": ["2026-05-15T07:10:00Z"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "feature_type": "track",
+        "name": "Empty Trace Only",
+        "segment_count": 1,
+        "empty_segments": [1]
+      }
+    }
+  ]
+}

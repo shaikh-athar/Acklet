@@ -1,0 +1,41 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { COMPOSED_ICON_BASE_CSS } from './composed-icon-host.styles';
+
+/** Audio Converter: AudioLines sound bars combined with Image Converter's circular reload arrows. */
+@Component({
+  selector: 'app-audio-converter-icon',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <svg
+      viewBox="0 0 24 24"
+      [attr.width]="size()"
+      [attr.height]="size()"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      class="acklet-composed-svg"
+      [class.is-active]="active()"
+    >
+      <path d="M2 10v3" />
+      <path d="M6 6v11" />
+      <path d="M10 3v18" />
+      <path d="M14 7v3" />
+      <path d="M18 5v5" />
+      <g class="ci-anim-part ci-spin-half-ccw">
+        <path d="M21 15.5a4 4 0 0 0-6.5-1.2" />
+        <path d="M14.5 12v2.5H17" />
+        <path d="M14 19a4 4 0 0 0 6.5 1.2" />
+        <path d="M20.5 22v-2.5H18" />
+      </g>
+    </svg>
+  `,
+  styles: [COMPOSED_ICON_BASE_CSS],
+})
+export class AudioConverterIconComponent {
+  readonly size = input<number>(24);
+  readonly active = input<boolean>(false);
+}

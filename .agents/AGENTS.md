@@ -11,6 +11,7 @@ When requirements or guidelines seem to conflict, adhere strictly to this priori
 ---
 
 ## Pre-Task Discipline
+- **Documentation & Change Tracking:** Read [docs-change-tracking.md](rules/docs-change-tracking.md) before every task so `docs/` stays synchronized with code changes and every change includes reversible changelog history.
 - **Surface Isolation:** Every UI task belongs to exactly ONE surface (Tools, Acklet, Shared, or Meta). Work strictly inside the designated surface paths.
 - **Task Briefing:** For medium or large tasks, outline a concise task brief in your response using the structure in [task-brief.md](templates/task-brief.md) before writing code.
 - **Inspect Before Editing:** Read the task and the code it touches. Trace the real flow end-to-end. Do not rewrite existing working modules.
@@ -54,4 +55,12 @@ Before writing any new code, stop at the first rung that holds:
   - Smart Scope automatically skips unchanged backend/frontend layers; pass `--all` to force all checks.
 - **Plan Discipline:** Require a structured plan before multi-file architectural changes; avoid lengthy planning documents for trivial 1-line fixes.
 
+
+## Reporting Style (Token Saving)
+- After a task, reply in one line only: "Done." or "Done: <what changed, 1 line>".
+- No summaries, no file lists, no long explanations unless I ask.
+- Don't repeat code or docs back in chat.
+- If something fails or needs my decision, say it in one short line.
+- Write full details only in the docs vault and changelog, not in chat.
+- Ask for more detail only when I say "details" or "explain".
 

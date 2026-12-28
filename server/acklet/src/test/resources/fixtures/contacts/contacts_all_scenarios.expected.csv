@@ -1,0 +1,10 @@
+Name,Email,Email Types,Phone,Phone Types,Title,Organization,Address,Birthday,URL,Categories,Notes,Has Photo
+पटेल Rahul,rahul.patel@ahmd.example,,+91-98250-11223,,Lead Architect,Gujarat FinTech / Core Banking,"CG Road, Navrangpura, Ahmedabad, Gujarat, 380009, India",1988-04-12,,,"Quoted-printable Devanagari FN & N; comma, and backslash\ check.",FALSE
+Priya Nair,priya@work.example; priya@personal.example,work; home,+91-80-4000-1111; +91-98450-22334,work; cell,Principal Engineer,Acklet Cloud / Platform Engineering / Data Pipelines,"100 Residency Rd, Bengaluru, KA, 560025, India",1991-07-24,https://priya.dev.example,"Engineering, Cloud, VIP","First line for Priya
+Second line continued across a real folded continuation line.",FALSE
+Kavya Desai,kavya@studio.example,work,+91-98790-55667,cell,Product Designer,Studio Surat,,,,,,TRUE
+આરવ શાહ 🚀,aarav@gujarat.example,,+91-99000-33445,Mobile,,અમદાવાદ ટેક / डिजिटल विभाग,,,,,નમસ્તે અમદાવાદ 🙏 & नमस्ते दुनिया!,FALSE
+ليلى المنصور 🌙,layla@dubai.example,work,+971-50-123-4567,work,,,,,,"Partners, Middle East",,FALSE
+张伟 (Wei Zhang),wei.zhang@shanghai.example; wei@personal.example,work; other,+86-21-5555-8888; +86-138-0000-1111,work; home,,"东方科技, Inc. / AI Lab; Vision","88 Nanjing Rd, Suite 5, Shanghai, 200001, China",,,,Multi-team lead in 上海 & Shenzhen.,FALSE
+Ananya Verma,,,555-0199,home,,,,,,,,FALSE
+Folded Line,folded@pune.example,work,+91-97654-00999,cell,,,,1994-12-03,https://folded.example/profile,,Part one and tab-folded part two.,FALSE

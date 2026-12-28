@@ -9,23 +9,24 @@ import { CommunityService, ReplyResponse } from '../../../core/services/communit
 import { ToastService } from '../../../core/services/toast.service';
 import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-discussion-details',
   standalone: true,
-  imports: [RouterLink, CommonModule, FormsModule, IconComponent, FallbackStateComponent, LoadingSkeletonComponent],
+  imports: [RouterLink, CommonModule, FormsModule, IconComponent, FallbackStateComponent, LoadingSkeletonComponent, TranslocoPipe],
   template: `
     <div class="thread-root page-enter">
       <div class="container-main pb-16 pt-24">
         <!-- Back Link -->
         <a routerLink="/community/discussions" class="back-link mb-6">
           <app-icon name="arrow-left" class="size-3.5" />
-          Back to Discussions
+          {{ 'portal.discussionDetails.backToDiscussions' | transloco }}
         </a>
 
         @if (loading()) {
           <app-loading-skeleton type="card" [count]="2"></app-loading-skeleton>
         } @else if (!thread()) {
-          <app-fallback-state type="NOT_FOUND" title="Thread Not Found" message="The requested discussion thread does not exist or has been removed." primaryActionLink="/community/discussions" primaryActionText="Return to Discussions"></app-fallback-state>
+          <app-fallback-state type="NOT_FOUND" [title]="'portal.discussionDetails.threadNotFoundTitle' | transloco" message="The requested discussion thread does not exist or has been removed." primaryActionLink="/community/discussions" primaryActionText="Return to Discussions"></app-fallback-state>
         } @else {
           <!-- Topic Card -->
           <div class="topic-card p-6 mb-8">
@@ -52,7 +53,7 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
 
           <!-- Replies List -->
           <div class="replies-block">
-            <h2 class="replies-title mb-6">Replies ({{ replies().length }})</h2>
+            <h2 class="replies-title mb-6">{{ 'portal.discussionDetails.replies' | transloco : { v0: (replies().length) } }}</h2>
             
             <div class="replies-list">
               @for (rep of replies(); track rep.id || rep.createdAt || rep.time) {
@@ -65,19 +66,19 @@ import { MOCK_DISCUSSIONS } from '../../../core/mock-data/community.data';
                   <p class="reply-body">{{ rep.content || rep.body }}</p>
                 </div>
               } @empty {
-                <p class="text-sm text-slate-400 mb-6">No replies yet. Start the conversation below!</p>
+                <p class="text-sm text-slate-400 mb-6">{{ 'portal.discussionDetails.noRepliesYetStartTheConversation' | transloco }}</p>
               }
             </div>
 
             <!-- Write reply -->
             <form (submit)="postReply($event)" class="reply-form mt-8 space-y-4">
-              <textarea [(ngModel)]="replyText" name="replyText" class="w-full px-4 py-3 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 text-area" placeholder="Write your response..." required></textarea>
+              <textarea [(ngModel)]="replyText" name="replyText" class="w-full px-4 py-3 text-sm rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 text-area" [placeholder]="'portal.discussionDetails.writeYourResponsePlaceholder' | transloco" required></textarea>
               <button type="submit" [disabled]="submittingReply()" class="btn btn-primary px-5 py-2.5 text-sm font-medium rounded-xl flex items-center gap-2">
                 @if (submittingReply()) {
                   <app-icon name="loader" size="16" class="animate-spin"></app-icon>
-                  Posting...
+                  {{ 'portal.discussionDetails.posting' | transloco }}
                 } @else {
-                  Post Reply
+                  {{ 'portal.discussionDetails.postReply' | transloco }}
                 }
               </button>
             </form>

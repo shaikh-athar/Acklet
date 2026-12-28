@@ -1,0 +1,8 @@
+{
+  "name": "tool-timezone-converter",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "cd \"$(git rev-parse --show-toplevel)/client\" && npx vitest run -c apps/tool-timezone-converter/tests/vitest.config.mts apps/tool-timezone-converter/tests/unit apps/tool-timezone-converter/tests/component apps/tool-timezone-converter/src"
+  }
+}

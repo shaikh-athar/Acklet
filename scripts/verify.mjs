@@ -23,6 +23,14 @@ const repoRoot = path.resolve(__dirname, '..');
 const clientDir = path.join(repoRoot, 'client');
 const serverDir = path.join(repoRoot, 'server', 'acklet');
 
+// Ensure Java 21 compatibility if running on macOS
+if (process.platform === 'darwin' && (!process.env.JAVA_HOME || process.env.JAVA_HOME.includes('26.'))) {
+  try {
+    const java21 = execSync('/usr/libexec/java_home -v 21', { encoding: 'utf-8' }).trim();
+    if (java21) process.env.JAVA_HOME = java21;
+  } catch {}
+}
+
 // Parse CLI Arguments
 const args = process.argv.slice(2);
 let level = 'A';
@@ -104,11 +112,25 @@ function skipStep(name, reason) {
   summary.push({ name, status: 'SKIPPED', duration: '0.00', reason });
 }
 
+// Resolve Java 21 for Maven if available
+let javaHomeEnv = process.env.JAVA_HOME;
+if (!javaHomeEnv || javaHomeEnv.includes('26')) {
+  try {
+    const detected = execSync('/usr/libexec/java_home -v 21', { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+    if (detected) javaHomeEnv = detected;
+  } catch {}
+}
+
 function runStep(name, cmd, cwd) {
   const stepStart = Date.now();
   process.stdout.write(`  ⏳ ${name}... `);
   try {
-    const output = execSync(cmd, { cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] });
+    const env = { ...process.env };
+    if (javaHomeEnv) {
+      env.JAVA_HOME = javaHomeEnv;
+      env.PATH = `${javaHomeEnv}/bin:${env.PATH || ''}`;
+    }
+    const output = execSync(cmd, { cwd, env, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] });
     const duration = ((Date.now() - stepStart) / 1000).toFixed(2);
     console.log(`${colors.green}PASSED${colors.reset} ${colors.dim}(${duration}s)${colors.reset}`);
     summary.push({ name, status: 'PASSED', duration });
@@ -134,6 +156,8 @@ console.log(`${colors.bold}▶ [Level A] Static, Architecture & Type Checks${col
 if (runFrontend) {
   allPassed = runStep('Glass Styling Constraints', 'node scripts/check-glass.mjs', repoRoot) && allPassed;
   allPassed = runStep('Tool Shell & Portal Isolation', 'node scripts/check-shell-isolation.mjs', repoRoot) && allPassed;
+  allPassed = runStep('i18n Dictionary & Placeholder Parity', 'node scripts/check-i18n.mjs', repoRoot) && allPassed;
+  allPassed = runStep('i18n Template Hardcoded String Guard', 'node scripts/check-template-i18n.mjs', repoRoot) && allPassed;
   allPassed = runStep('TypeScript Compilation (tsc -b --noEmit)', 'npx tsc -b --noEmit', clientDir) && allPassed;
   allPassed = runStep('Shared Package Unit Tests (vitest)', 'npx vitest run packages/shared/src/subdomain.util.spec.ts', clientDir) && allPassed;
 }

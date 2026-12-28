@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface AIJob {
   id: string;
   repo: string;
@@ -13,16 +14,16 @@ interface AIJob {
 @Component({
   selector: 'app-ai-jobs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="aj-wrapper">
       <div class="aj-header">
         <div class="aj-title-wrap">
-          <h1 class="aj-title">AI Jobs & Pipeline</h1>
-          <p class="aj-subtitle">Background AI tasks processing documentation, ASTs, screenshots, and metadata generation.</p>
+          <h1 class="aj-title">{{ 'portal.aiJobs.aiJobsPipeline' | transloco }}</h1>
+          <p class="aj-subtitle">{{ 'portal.aiJobs.backgroundAiTasksProcessingDocumentation' | transloco }}</p>
         </div>
         <button class="aj-refresh-btn">
-          Refresh Pipeline
+          {{ 'portal.aiJobs.refreshPipeline' | transloco }}
         </button>
       </div>
  
@@ -31,12 +32,12 @@ interface AIJob {
         <table class="aj-table">
           <thead>
             <tr>
-              <th>Job ID</th>
-              <th>Repository</th>
-              <th>Pipeline Type</th>
-              <th>Status</th>
-              <th>Started</th>
-              <th class="text-right">Duration</th>
+              <th>{{ 'portal.aiJobs.jobId' | transloco }}</th>
+              <th>{{ 'portal.aiJobs.repository' | transloco }}</th>
+              <th>{{ 'portal.aiJobs.pipelineType' | transloco }}</th>
+              <th>{{ 'portal.admin.status' | transloco }}</th>
+              <th>{{ 'portal.aiJobs.started' | transloco }}</th>
+              <th class="text-right">{{ 'portal.aiJobs.duration' | transloco }}</th>
             </tr>
           </thead>
           <tbody>

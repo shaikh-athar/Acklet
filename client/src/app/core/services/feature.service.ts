@@ -3,7 +3,9 @@ import { FeatureFlags, DEFAULT_FEATURE_FLAGS } from '../config/features.config';
 
 @Injectable({ providedIn: 'root' })
 export class FeatureService {
-  private readonly _features = signal<FeatureFlags>(DEFAULT_FEATURE_FLAGS);
+  private readonly _features = signal<FeatureFlags>({
+    ...DEFAULT_FEATURE_FLAGS,
+  });
   readonly features = this._features.asReadonly();
 
   isEnabled(feature: keyof FeatureFlags): boolean {

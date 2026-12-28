@@ -1,0 +1,8 @@
+{
+  "code": "it",
+  "name": "Italian",
+  "script": "LATIN",
+  "text": "Questo documento mantiene tabelle, titoli e stile originale.",
+  "corrupt": "Questo documento � tabelle .",
+  "ref_en": "This document keeps tables, headings, and original style."
+}

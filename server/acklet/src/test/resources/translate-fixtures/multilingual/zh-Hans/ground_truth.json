@@ -1,0 +1,8 @@
+{
+  "code": "zh-Hans",
+  "name": "Chinese (Simplified)",
+  "script": "CJK",
+  "text": "该文档在翻译时完整保留表格、标题与原始排版。",
+  "corrupt": "该文档在解析字体映射时出现错误字符 � 与损坏编码 ，无法识别内容。",
+  "ref_en": "This document completely preserves tables, headings, and original layout during translation."
+}

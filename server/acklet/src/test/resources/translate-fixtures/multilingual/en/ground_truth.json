@@ -1,0 +1,8 @@
+{
+  "code": "en",
+  "name": "English",
+  "script": "LATIN",
+  "text": "This document preserves tables, headings, and layout during translation.",
+  "corrupt": "This document � preserves  layout.",
+  "ref_en": "This document preserves tables, headings, and layout during translation."
+}

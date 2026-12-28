@@ -5,19 +5,20 @@ import { ToolsService } from '../../../core/services/tools.service';
 import { ToolCardComponent } from '../../../shared/components/tool-card/tool-card';
 import { IconComponent } from '../../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-tools-new-releases',
   standalone: true,
-  imports: [CommonModule, ToolCardComponent, IconComponent],
+  imports: [CommonModule, ToolCardComponent, IconComponent, TranslocoPipe],
   template: `
     <div class="new-releases-page page-enter">
       <!-- Page Header -->
       <div class="new-releases-hero gradient-mesh">
         <div class="orb orb-brand" style="width:400px;height:400px;bottom:-100px;left:-100px"></div>
         <div class="container-main hero-inner">
-          <span class="badge badge-brand mb-3">Freshly Shipped</span>
-          <h1 class="hero-title">New Releases</h1>
-          <p class="hero-subtitle">The latest offline-first developer solutions added to our tool catalog.</p>
+          <span class="badge badge-brand mb-3">{{ 'portal.newReleases.freshlyShipped' | transloco }}</span>
+          <h1 class="hero-title">{{ 'portal.newReleases.newReleases' | transloco }}</h1>
+          <p class="hero-subtitle">{{ 'portal.newReleases.theLatestOfflineFirstDeveloperSolutions' | transloco }}</p>
         </div>
       </div>
 
@@ -30,8 +31,8 @@ import { IconComponent } from '../../../shared/components/icon/icon';
             } @empty {
               <div class="empty-state glass">
                 <app-icon name="plus-circle" class="size-8 text-neutral-500 mb-2" />
-                <h3 class="empty-title">No new tools</h3>
-                <p class="empty-desc">Check back soon for upcoming releases.</p>
+                <h3 class="empty-title">{{ 'portal.newReleases.noNewTools' | transloco }}</h3>
+                <p class="empty-desc">{{ 'portal.newReleases.checkBackSoonForUpcomingReleases' | transloco }}</p>
               </div>
             }
           </div>

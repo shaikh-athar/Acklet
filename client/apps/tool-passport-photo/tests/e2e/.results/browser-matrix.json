@@ -1,0 +1,29 @@
+{
+  "probedAt": "2026-12-06T12:34:48.708Z",
+  "engines": {
+    "chromium": {
+      "engine": "chromium",
+      "available": true,
+      "version": "159.0.8154.6",
+      "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+      "launchDurationMs": 416,
+      "error": null
+    },
+    "firefox": {
+      "engine": "firefox",
+      "available": true,
+      "version": "159.0",
+      "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/firefox-1572/firefox/Nightly.app/Contents/MacOS/firefox",
+      "launchDurationMs": 1610,
+      "error": null
+    },
+    "webkit": {
+      "engine": "webkit",
+      "available": true,
+      "version": "27.2",
+      "executablePath": "/Users/ayaz/Library/Caches/ms-playwright/webkit-2388/pw_run.sh",
+      "launchDurationMs": 504,
+      "error": null
+    }
+  }
+}

@@ -4,23 +4,25 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService, StoreItem } from '../../../core/services/workspace-state.service';
+import { ToolMappedIconComponent, resolveToolIconEntry } from '@acklet/icons';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-store',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, ToolMappedIconComponent, TranslocoPipe],
   template: `
     <div class="st-wrapper">
       <!-- Header -->
       <div class="st-header">
         <div class="st-title-wrap">
-          <h1 class="st-title">Workspace Store</h1>
-          <p class="st-subtitle">All tools you've interacted with, downloaded assets, collections, and currently active files.</p>
+          <h1 class="st-title">{{ 'portal.store.workspaceStore' | transloco }}</h1>
+          <p class="st-subtitle">{{ 'portal.store.allToolsYouVeInteractedWith' | transloco }}</p>
         </div>
         <div class="st-actions">
           <button (click)="toggleSimulationPanel()" class="st-sim-btn">
             <app-icon name="sparkles" class="st-icon-sm" />
-            <span>Simulate Action</span>
+            <span>{{ 'portal.store.simulateAction' | transloco }}</span>
           </button>
         </div>
       </div>
@@ -28,32 +30,32 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
       <!-- Simulation Modal Panel -->
       <div *ngIf="showSimPanel()" class="st-sim-panel">
         <div class="st-sim-header">
-          <h3>Simulation Control Panel</h3>
+          <h3>{{ 'portal.store.simulationControlPanel' | transloco }}</h3>
           <button (click)="showSimPanel.set(false)"><app-icon name="x" /></button>
         </div>
         <div class="st-sim-body">
           <div class="st-form-group">
-            <label>Item Name</label>
-            <input type="text" [(ngModel)]="newItemName" placeholder="e.g. users-list.csv, package.json" />
+            <label>{{ 'portal.store.itemName' | transloco }}</label>
+            <input type="text" [(ngModel)]="newItemName" [placeholder]="'portal.store.eGUsersListCsvPackage' | transloco" />
           </div>
           <div class="st-form-group">
-            <label>Type</label>
+            <label>{{ 'portal.store.type' | transloco }}</label>
             <select [(ngModel)]="newItemType">
-              <option value="tool_used">Tool Used</option>
-              <option value="file_downloaded">File Downloaded</option>
-              <option value="file_edited">File Edited</option>
-              <option value="working_on">Working On (Active File)</option>
+              <option value="tool_used">{{ 'portal.store.toolUsed' | transloco }}</option>
+              <option value="file_downloaded">{{ 'portal.store.fileDownloaded' | transloco }}</option>
+              <option value="file_edited">{{ 'portal.store.fileEdited' | transloco }}</option>
+              <option value="working_on">{{ 'portal.store.workingOnActiveFile' | transloco }}</option>
             </select>
           </div>
           <div class="st-form-group" *ngIf="newItemType !== 'tool_used'">
-            <label>File Size</label>
-            <input type="text" [(ngModel)]="newItemSize" placeholder="e.g. 15 KB, 2.4 MB" />
+            <label>{{ 'portal.store.fileSize' | transloco }}</label>
+            <input type="text" [(ngModel)]="newItemSize" [placeholder]="'portal.store.eG15Kb24' | transloco" />
           </div>
           <div class="st-form-group" *ngIf="newItemType === 'tool_used'">
-            <label>Category</label>
-            <input type="text" [(ngModel)]="newItemCategory" placeholder="e.g. Security, Database" />
+            <label>{{ 'portal.toolDetail.category' | transloco }}</label>
+            <input type="text" [(ngModel)]="newItemCategory" [placeholder]="'portal.store.eGSecurityDatabasePlaceholder' | transloco" />
           </div>
-          <button (click)="createSimulatedItem()" class="st-create-btn">Add to Store</button>
+          <button (click)="createSimulatedItem()" class="st-create-btn">{{ 'portal.store.addToStore' | transloco }}</button>
         </div>
       </div>
 
@@ -61,44 +63,44 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
       <div class="st-filter-row">
         <div class="st-search-box">
           <app-icon name="search" class="st-search-icon" />
-          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by name or category..." />
+          <input type="text" [(ngModel)]="searchQuery" [placeholder]="'portal.store.searchByNameOrCategoryPlaceholder' | transloco" />
         </div>
         <div class="st-tabs">
           <button 
             [class.active]="activeTab() === 'all'" 
             (click)="activeTab.set('all')"
           >
-            All Items
+            {{ 'portal.store.allItems' | transloco }}
           </button>
           <button 
             [class.active]="activeTab() === 'collections'" 
             (click)="activeTab.set('collections')"
           >
-            Collections
+            {{ 'portal.store.collections' | transloco }}
           </button>
           <button 
             [class.active]="activeTab() === 'tool_used'" 
             (click)="activeTab.set('tool_used')"
           >
-            Tools Used
+            {{ 'portal.store.toolsUsed' | transloco }}
           </button>
           <button 
             [class.active]="activeTab() === 'file_downloaded'" 
             (click)="activeTab.set('file_downloaded')"
           >
-            Downloaded Files
+            {{ 'portal.store.downloadedFiles' | transloco }}
           </button>
           <button 
             [class.active]="activeTab() === 'file_edited'" 
             (click)="activeTab.set('file_edited')"
           >
-            Edited Files
+            {{ 'portal.store.editedFiles' | transloco }}
           </button>
           <button 
             [class.active]="activeTab() === 'working_on'" 
             (click)="activeTab.set('working_on')"
           >
-            Working On
+            {{ 'portal.store.workingOn' | transloco }}
           </button>
         </div>
       </div>
@@ -112,26 +114,26 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
                 <app-icon [name]="getIconName(item.type)" />
               </div>
               <span class="st-item-type">{{ getFriendlyType(item.type) }}</span>
-              <button (click)="removeItem(item.id)" class="st-delete-btn" title="Delete from store">
+              <button (click)="removeItem(item.id)" class="st-delete-btn" [attr.title]="'portal.store.deleteFromStoreTitle' | transloco">
                 <app-icon name="trash" />
               </button>
             </div>
             
             <div class="st-card-content">
               <h3 class="st-item-name">{{ item.name }}</h3>
-              <p class="st-item-meta" *ngIf="item.size">Size: {{ item.size }}</p>
-              <p class="st-item-meta" *ngIf="item.category">Category: {{ item.category }}</p>
+              <p class="st-item-meta" *ngIf="item.size">{{ 'portal.store.size' | transloco : { v0: (item.size) } }}</p>
+              <p class="st-item-meta" *ngIf="item.category">{{ 'portal.store.category' | transloco : { v0: (item.category) } }}</p>
             </div>
 
             <div class="st-card-footer">
               <span class="st-activity">{{ item.lastActivity }}</span>
               <div class="st-card-actions">
                 @if (item.type === 'tool_used') {
-                  <a routerLink="/workspace/tools" class="st-action-btn primary">Launch Tool</a>
+                  <a routerLink="/workspace/tools" class="st-action-btn primary">{{ 'portal.favorites.launchTool' | transloco }}</a>
                 } @else if (item.type === 'file_downloaded') {
-                  <button (click)="simulateDownload(item)" class="st-action-btn">Redownload</button>
+                  <button (click)="simulateDownload(item)" class="st-action-btn">{{ 'portal.store.redownload' | transloco }}</button>
                 } @else {
-                  <button (click)="simulateEdit(item)" class="st-action-btn">Open Editor</button>
+                  <button (click)="simulateEdit(item)" class="st-action-btn">{{ 'portal.store.openEditor' | transloco }}</button>
                 }
               </div>
             </div>
@@ -139,8 +141,8 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
         } @empty {
           <div class="st-empty">
             <app-icon name="store" class="st-empty-icon" />
-            <h3>No items match your filter</h3>
-            <p>Try searching for a different keyword or simulate adding items above.</p>
+            <h3>{{ 'portal.store.noItemsMatchYourFilter' | transloco }}</h3>
+            <p>{{ 'portal.store.trySearchingForADifferentKeyword' | transloco }}</p>
           </div>
         }
       </div>
@@ -154,7 +156,7 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
                 <span class="st-stack-color-dot" [style.background]="folder.color"></span>
                 <h3 class="st-stack-title">{{ folder.name }}</h3>
               </div>
-              <span class="st-stack-count">{{ folder.tools.length }} Tools</span>
+              <span class="st-stack-count">{{ 'portal.store.tools' | transloco : { v0: (folder.tools.length) } }}</span>
             </div>
 
             <!-- The Card Stack -->
@@ -162,7 +164,7 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
               @if (folder.tools.length === 0) {
                 <div class="st-deck-card empty-deck-card">
                   <app-icon name="folder" class="st-deck-icon" [style.color]="folder.color" />
-                  <p>Empty Collection</p>
+                  <p>{{ 'portal.collections.emptyCollection' | transloco }}</p>
                 </div>
               } @else {
                 @for (tool of folder.tools; track tool.id; let idx = $index) {
@@ -173,15 +175,23 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
                       'transform': 'translateY(' + (idx * 10) + 'px) scale(' + (1 - idx * 0.04) + ')',
                       'opacity': 1 - (idx * 0.15)
                     }"
+                    (pointerenter)="hoveredDeckToolId.set(tool.id)"
+                    (pointerleave)="hoveredDeckToolId.set(null)"
+                    (focusin)="hoveredDeckToolId.set(tool.id)"
+                    (focusout)="hoveredDeckToolId.set(null)"
                   >
                     <div class="st-deck-card-top">
-                      <app-icon name="box" class="st-deck-tool-icon" />
+                      @if (hasMappedIcon(tool.slug)) {
+                        <app-tool-mapped-icon [toolId]="tool.slug" [size]="20" [active]="hoveredDeckToolId() === tool.id" class="st-deck-tool-icon" />
+                      } @else {
+                        <app-icon name="box" class="st-deck-tool-icon" />
+                      }
                       <span class="st-deck-tool-cat">{{ tool.category }}</span>
                     </div>
                     <h4 class="st-deck-tool-name">{{ tool.name }}</h4>
                     <p class="st-deck-tool-desc">{{ tool.tagline }}</p>
                     <div class="st-deck-footer">
-                      <a [routerLink]="['/workspace/tools/manage', tool.id]" class="st-deck-launch-btn">Manage</a>
+                      <a [routerLink]="['/workspace/tools/manage', tool.id]" class="st-deck-launch-btn">{{ 'portal.collections.manage' | transloco }}</a>
                     </div>
                   </div>
                 }
@@ -193,8 +203,8 @@ import { WorkspaceStateService, StoreItem } from '../../../core/services/workspa
         } @empty {
           <div class="st-empty">
             <app-icon name="folder" class="st-empty-icon" />
-            <h3>No custom collections found</h3>
-            <p>Create a collection from the Navbar to group your tools.</p>
+            <h3>{{ 'portal.store.noCustomCollectionsFound' | transloco }}</h3>
+            <p>{{ 'portal.store.createACollectionFromTheNavbar' | transloco }}</p>
           </div>
         }
       </div>
@@ -776,7 +786,12 @@ export class WorkspaceStoreComponent {
   readonly searchQuery = signal('');
   readonly activeTab = signal<'all' | 'tool_used' | 'file_downloaded' | 'file_edited' | 'working_on' | 'collections'>('all');
   readonly showSimPanel = signal(false);
+  readonly hoveredDeckToolId = signal<string | null>(null);
   readonly collections = this.stateSvc.collections;
+
+  hasMappedIcon(slug?: string): boolean {
+    return Boolean(slug && resolveToolIconEntry(slug));
+  }
 
   // Form values for simulation
   newItemName = '';

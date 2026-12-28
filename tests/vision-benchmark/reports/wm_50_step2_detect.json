@@ -1,0 +1,14 @@
+{
+  "tag": "step2_detect",
+  "detection": {
+    "total_images": 50,
+    "clean_images": 30,
+    "watermarked_images": 20,
+    "false_positive_images": 0,
+    "false_positive_regions": 0,
+    "missed_watermarks": 0,
+    "fp_details": [],
+    "miss_details": []
+  },
+  "removal": {}
+}

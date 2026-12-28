@@ -2,6 +2,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
+  imports: [],
   selector: 'app-section-header',
   standalone: true,
   template: `

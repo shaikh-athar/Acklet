@@ -8,17 +8,18 @@ import { AuthService } from '../../../core/services/auth.service';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
 import { FeedbackService, FeedbackResponse } from '../../../core/services/feedback.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-dashboard',
   standalone: true,
-  imports: [RouterLink, CommonModule, IconComponent],
+  imports: [RouterLink, CommonModule, IconComponent, TranslocoPipe],
   template: `
     <div class="db-wrapper">
       <!-- Search & Quick Action Header Bar -->
       <div class="db-header-bar">
         <div class="db-search-box">
           <app-icon name="search" class="db-search-icon" />
-          <input type="text" placeholder="Search Projects..." class="db-search-input" />
+          <input type="text" [placeholder]="'portal.dashboard.searchProjectsPlaceholder' | transloco" class="db-search-input" />
         </div>
  
         <div class="db-actions">
@@ -31,7 +32,7 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
             </button>
           </div>
           <a routerLink="/workspace/projects/import" class="db-add-btn">
-            <span>Add New...</span>
+            <span>{{ 'portal.dashboard.addNew' | transloco }}</span>
             <app-icon name="chevron-down" class="db-add-btn-icon" />
           </a>
         </div>
@@ -42,36 +43,36 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
         <!-- Stats Widget (Left Column) -->
         <div class="db-widget-card usage-card">
           <div class="db-widget-header">
-            <span class="db-widget-title">Workspace Overview</span>
-            <span class="db-widget-subtitle">Live Stats</span>
+            <span class="db-widget-title">{{ 'portal.dashboard.workspaceOverview' | transloco }}</span>
+            <span class="db-widget-subtitle">{{ 'portal.dashboard.liveStats' | transloco }}</span>
           </div>
 
           <div class="db-usage-list">
             <div class="db-usage-item">
               <div class="db-usage-label">
                 <span class="db-status-dot cyan"></span>
-                <span>Connected Repos</span>
+                <span>{{ 'portal.dashboard.connectedRepos' | transloco }}</span>
               </div>
               <span class="db-usage-value">{{ stateSvc.repos().length }}</span>
             </div>
             <div class="db-usage-item">
               <div class="db-usage-label">
                 <span class="db-status-dot emerald"></span>
-                <span>Synced</span>
+                <span>{{ 'portal.dashboard.synced' | transloco }}</span>
               </div>
               <span class="db-usage-value">{{ syncedCount() }}</span>
             </div>
             <div class="db-usage-item">
               <div class="db-usage-label">
                 <span class="db-status-dot indigo"></span>
-                <span>Syncing / Pending</span>
+                <span>{{ 'portal.dashboard.syncingPending' | transloco }}</span>
               </div>
               <span class="db-usage-value">{{ syncingCount() }}</span>
             </div>
             <div class="db-usage-item">
               <div class="db-usage-label">
                 <span class="db-status-dot purple"></span>
-                <span>AI Analyzed</span>
+                <span>{{ 'portal.dashboard.aiAnalyzed' | transloco }}</span>
               </div>
               <span class="db-usage-value">{{ analyzedCount() }}</span>
             </div>
@@ -79,7 +80,7 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
 
           <div class="db-widget-footer">
             <a routerLink="/workspace/projects/import" class="db-upgrade-btn">
-              Import Repository
+              {{ 'portal.dashboard.importRepository' | transloco }}
             </a>
           </div>
         </div>
@@ -87,8 +88,8 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
         <!-- Projects Grid (Right 2 Columns) -->
         <div class="db-projects-section">
           <div class="db-section-header">
-            <h2 class="db-section-title">Projects</h2>
-            <a routerLink="/workspace/projects" class="db-view-all-link">View All →</a>
+            <h2 class="db-section-title">{{ 'portal.shell.projects' | transloco }}</h2>
+            <a routerLink="/workspace/projects" class="db-view-all-link">{{ 'portal.collections.viewAll' | transloco }}</a>
           </div>
  
           <div class="db-projects-grid">
@@ -124,7 +125,7 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
           <div class="db-section-header mt-8">
             <h2 class="db-section-title flex items-center gap-2">
               <app-icon name="message-square" class="size-4 text-cyan-500" />
-              <span>My Submitted Feedback ({{ userFeedback().length }})</span>
+              <span>{{ 'portal.dashboard.mySubmittedFeedback' | transloco : { v0: (userFeedback().length) } }}</span>
             </h2>
           </div>
 
@@ -142,12 +143,12 @@ import { FeedbackService, FeedbackResponse } from '../../../core/services/feedba
                 <p class="user-fb-msg">{{ fb.message }}</p>
                 <div class="user-fb-foot">
                   <span>Submitted {{ fb.createdAt | date:'mediumDate' }}</span>
-                  <span class="text-slate-500">Source: {{ fb.source }}</span>
+                  <span class="text-slate-500">{{ 'portal.dashboard.source' | transloco : { v0: (fb.source) } }}</span>
                 </div>
               </div>
             } @empty {
               <div class="empty-fb-card">
-                <p class="text-xs text-slate-500">You haven't submitted any feedback yet. Share your thoughts directly from any tool!</p>
+                <p class="text-xs text-slate-500">{{ 'portal.dashboard.youHavenTSubmittedAnyFeedback' | transloco }}</p>
               </div>
             }
           </div>

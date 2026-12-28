@@ -6,25 +6,26 @@ import { TOOL_COMPONENTS, TOOL_REGISTRY } from '../../core/tool-registry';
 import { SeoService } from '../../core/services/seo.service';
 import { IconComponent } from '../../shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-standalone-tool-sandbox',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="standalone-sandbox-container">
       @if (loadError()) {
         <div class="min-h-screen bg-neutral-950 text-neutral-100 flex flex-col items-center justify-center p-8 text-center gap-4">
           <app-icon name="shield-alert" class="size-12 text-rose-500" />
-          <h1 class="text-2xl font-bold">Tool Sandbox Not Available</h1>
+          <h1 class="text-2xl font-bold">{{ 'portal.standaloneToolSandbox.toolSandboxNotAvailable' | transloco }}</h1>
           <p class="text-neutral-400 max-w-md">{{ loadError() }}</p>
-          <a routerLink="/tools/explore" class="btn btn-primary mt-4">Explore Acklet Tools</a>
+          <a routerLink="/tools/explore" class="btn btn-primary mt-4">{{ 'portal.standaloneToolSandbox.exploreAckletTools' | transloco }}</a>
         </div>
       } @else if (dynamicComponent()) {
         <ng-container *ngComponentOutlet="dynamicComponent()" />
       } @else {
         <div class="min-h-screen bg-neutral-950 flex flex-col items-center justify-center text-neutral-400 gap-3">
           <div class="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-          <p class="text-sm font-medium">Launching secure standalone sandbox environment...</p>
+          <p class="text-sm font-medium">{{ 'portal.standaloneToolSandbox.launchingSecureStandaloneSandboxEnvironm' | transloco }}</p>
         </div>
       }
     </div>

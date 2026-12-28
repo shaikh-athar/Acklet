@@ -9,4 +9,6 @@ public class CreateShareRequest {
     private Boolean burnAfterReading;
     private Boolean liveMode;
     private String requestedCode;
+    private String title;
+    private String visibility; // PUBLIC_CODE | PRIVATE
 }

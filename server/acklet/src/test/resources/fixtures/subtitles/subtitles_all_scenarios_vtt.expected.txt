@@ -1,0 +1,18 @@
+Welcome to Acklet Subtitles!
+
+Top position: 5 < 10 & 20 > 15
+
+Warning: check tags & highlighted settings.
+Second line for Bob with bold.
+
+Timestamp span and escaped &lt;tag&gt;.
+
+Overlapping speaker A starts at 00:20.
+
+Overlapping speaker B enters at 00:22.
+
+Instant zero-duration WebVTT cue.
+
+नमस्ते 🙏 & 你好世界 🚀
+
+Back to 00:01:02 in original file order.

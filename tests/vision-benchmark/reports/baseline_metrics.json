@@ -1,0 +1,78 @@
+{
+  "background_remover": {
+    "birefnet_precise": {
+      "portrait": {
+        "count": 2,
+        "avg_psnr": 32.17,
+        "avg_ssim": 0.9812,
+        "avg_mae": 0.0034
+      },
+      "product": {
+        "count": 2,
+        "avg_psnr": 35.85,
+        "avg_ssim": 0.9895,
+        "avg_mae": 0.0017
+      },
+      "hair": {
+        "count": 2,
+        "avg_psnr": 28.03,
+        "avg_ssim": 0.9254,
+        "avg_mae": 0.0106
+      },
+      "text-heavy": {
+        "count": 2,
+        "avg_psnr": 36.33,
+        "avg_ssim": 0.9878,
+        "avg_mae": 0.0017
+      }
+    },
+    "u2net_fast": {
+      "portrait": {
+        "count": 2,
+        "avg_psnr": 13.8,
+        "avg_ssim": 0.929,
+        "avg_mae": 0.0549
+      },
+      "product": {
+        "count": 2,
+        "avg_psnr": 29.34,
+        "avg_ssim": 0.9839,
+        "avg_mae": 0.0034
+      },
+      "hair": {
+        "count": 2,
+        "avg_psnr": 23.09,
+        "avg_ssim": 0.915,
+        "avg_mae": 0.0109
+      },
+      "text-heavy": {
+        "count": 2,
+        "avg_psnr": 29.18,
+        "avg_ssim": 0.9816,
+        "avg_mae": 0.0038
+      }
+    }
+  },
+  "watermark_remover": {
+    "corner-logo": {
+      "count": 2,
+      "avg_psnr": 61.56,
+      "avg_ssim": 0.9997
+    },
+    "text-watermark": {
+      "count": 2,
+      "avg_psnr": 54.15,
+      "avg_ssim": 0.9994
+    },
+    "semi-transparent": {
+      "count": 2,
+      "avg_psnr": 43.34,
+      "avg_ssim": 0.9964
+    },
+    "complex-texture": {
+      "count": 2,
+      "avg_psnr": 34.48,
+      "avg_ssim": 0.9445
+    }
+  }
+}

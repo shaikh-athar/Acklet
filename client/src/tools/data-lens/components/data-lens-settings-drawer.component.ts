@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../app/shared/components/icon/icon';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export interface JsonLensSettings {
   indent: number | string;
   wordWrap: boolean;
@@ -16,7 +17,7 @@ export interface JsonLensSettings {
 @Component({
   selector: 'app-json-lens-settings-drawer',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [CommonModule, FormsModule, IconComponent, TranslocoPipe],
   template: `
     @if (isOpen()) {
       <div class="settings-drawer-overlay" (click)="closeDrawer.emit()">
@@ -24,8 +25,8 @@ export interface JsonLensSettings {
           <!-- Header -->
           <div class="drawer-header">
             <div class="drawer-title-group">
-              <h3>Workspace Settings</h3>
-              <span class="settings-subtitle">Configure editor behavior & preferences</span>
+              <h3>{{ 'datalens.dataLensSettingsDrawer.workspaceSettings' | transloco }}</h3>
+              <span class="settings-subtitle">{{ 'datalens.dataLensSettingsDrawer.configureEditorBehaviorPreferences' | transloco }}</span>
             </div>
             <button class="icon-nav-btn" (click)="closeDrawer.emit()">
               <app-icon name="close" class="icon-xs"></app-icon>
@@ -38,7 +39,7 @@ export interface JsonLensSettings {
             <div class="settings-section">
               <div class="section-title">
                 <app-icon name="palette" class="icon-xs"></app-icon>
-                Theme
+                {{ 'datalens.dataLensSettingsDrawer.theme' | transloco }}
               </div>
               <div class="theme-options-grid">
                 <button
@@ -46,21 +47,21 @@ export interface JsonLensSettings {
                   [class.active]="settings().theme === 'system'"
                   (click)="updateTheme('system')"
                 >
-                  System
+                  {{ 'common.status.system' | transloco }}
                 </button>
                 <button
                   class="theme-option-btn"
                   [class.active]="settings().theme === 'dark'"
                   (click)="updateTheme('dark')"
                 >
-                  Dark
+                  {{ 'datalens.dataLensSettingsDrawer.dark' | transloco }}
                 </button>
                 <button
                   class="theme-option-btn"
                   [class.active]="settings().theme === 'light'"
                   (click)="updateTheme('light')"
                 >
-                  Light
+                  {{ 'datalens.dataLensSettingsDrawer.light' | transloco }}
                 </button>
               </div>
             </div>
@@ -69,26 +70,26 @@ export interface JsonLensSettings {
             <div class="settings-section">
               <div class="section-title">
                 <app-icon name="ruler" class="icon-xs"></app-icon>
-                Editor Settings
+                {{ 'datalens.dataLensSettingsDrawer.editorSettings' | transloco }}
               </div>
 
               <!-- Indentation -->
               <div class="setting-row">
-                <label class="setting-label">Default Indentation</label>
+                <label class="setting-label">{{ 'datalens.dataLensSettingsDrawer.defaultIndentation' | transloco }}</label>
                 <select class="setting-select" [ngModel]="settings().indent" (ngModelChange)="updateIndent($event)">
-                  <option [ngValue]="1">1 space</option>
-                  <option [ngValue]="2">2 spaces</option>
-                  <option [ngValue]="3">3 spaces</option>
-                  <option [ngValue]="4">4 spaces</option>
-                  <option [ngValue]="'\t'">Tabs</option>
+                  <option [ngValue]="1">{{ 'datalens.dataLens.k1Space' | transloco }}</option>
+                  <option [ngValue]="2">{{ 'datalens.dataLens.k2Spaces' | transloco }}</option>
+                  <option [ngValue]="3">{{ 'datalens.dataLens.k3Spaces' | transloco }}</option>
+                  <option [ngValue]="4">{{ 'datalens.dataLens.k4Spaces' | transloco }}</option>
+                  <option [ngValue]="'\t'">{{ 'datalens.dataLens.tabs' | transloco }}</option>
                 </select>
               </div>
 
               <!-- Word Wrap -->
               <div class="setting-row">
                 <div class="setting-text">
-                  <span class="setting-label">Word Wrap</span>
-                  <span class="setting-desc">Wrap long JSON lines in the input editor</span>
+                  <span class="setting-label">{{ 'datalens.dataLensSettingsDrawer.wordWrap' | transloco }}</span>
+                  <span class="setting-desc">{{ 'datalens.dataLensSettingsDrawer.wrapLongJsonLinesInThe' | transloco }}</span>
                 </div>
                 <input type="checkbox" [ngModel]="settings().wordWrap" (ngModelChange)="updateWordWrap($event)" />
               </div>
@@ -96,8 +97,8 @@ export interface JsonLensSettings {
               <!-- Line Numbers -->
               <div class="setting-row">
                 <div class="setting-text">
-                  <span class="setting-label">Line Numbers</span>
-                  <span class="setting-desc">Show gutter line numbers</span>
+                  <span class="setting-label">{{ 'datalens.dataLensSettingsDrawer.lineNumbers' | transloco }}</span>
+                  <span class="setting-desc">{{ 'datalens.dataLensSettingsDrawer.showGutterLineNumbers' | transloco }}</span>
                 </div>
                 <input type="checkbox" [ngModel]="settings().lineNumbers" (ngModelChange)="updateLineNumbers($event)" />
               </div>
@@ -105,8 +106,8 @@ export interface JsonLensSettings {
               <!-- Auto Validate -->
               <div class="setting-row">
                 <div class="setting-text">
-                  <span class="setting-label">Auto Validate</span>
-                  <span class="setting-desc">Validate payload on typing with 300ms debounce</span>
+                  <span class="setting-label">{{ 'datalens.dataLensSettingsDrawer.autoValidate' | transloco }}</span>
+                  <span class="setting-desc">{{ 'datalens.dataLensSettingsDrawer.validatePayloadOnTypingWith300ms' | transloco }}</span>
                 </div>
                 <input type="checkbox" [ngModel]="settings().autoValidate" (ngModelChange)="updateAutoValidate($event)" />
               </div>
@@ -114,8 +115,8 @@ export interface JsonLensSettings {
               <!-- Format on Paste -->
               <div class="setting-row">
                 <div class="setting-text">
-                  <span class="setting-label">Format on Paste</span>
-                  <span class="setting-desc">Automatically format JSON when pasted</span>
+                  <span class="setting-label">{{ 'datalens.dataLensSettingsDrawer.formatOnPaste' | transloco }}</span>
+                  <span class="setting-desc">{{ 'datalens.dataLensSettingsDrawer.automaticallyFormatJsonWhenPasted' | transloco }}</span>
                 </div>
                 <input type="checkbox" [ngModel]="settings().formatOnPaste" (ngModelChange)="updateFormatOnPaste($event)" />
               </div>
@@ -123,8 +124,8 @@ export interface JsonLensSettings {
               <!-- Enable Local History -->
               <div class="setting-row">
                 <div class="setting-text">
-                  <span class="setting-label">Enable Local History</span>
-                  <span class="setting-desc">Save recent payloads in IndexedDB</span>
+                  <span class="setting-label">{{ 'datalens.dataLensSettingsDrawer.enableLocalHistory' | transloco }}</span>
+                  <span class="setting-desc">{{ 'datalens.dataLensSettingsDrawer.saveRecentPayloadsInIndexeddb' | transloco }}</span>
                 </div>
                 <input type="checkbox" [ngModel]="settings().enableHistory" (ngModelChange)="updateEnableHistory($event)" />
               </div>

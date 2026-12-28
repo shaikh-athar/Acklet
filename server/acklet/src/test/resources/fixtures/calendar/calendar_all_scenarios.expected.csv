@@ -1,0 +1,9 @@
+UID,Summary,Start,End,All-Day,Timezone,Location,Description,Status,Organizer,Attendees,Attendees Role,Attendees Status,Recurrence Rule,Recurrence ID,Exceptions,Alarm Trigger,Due,Priority,Percent Complete,DTSTAMP
+evt-sync-001@acklet.example,"Q2 Launch, Review; Architecture & Ops",2026-06-01T09:30:00,2026-06-01T10:30:00,FALSE,Asia/Kolkata,"Ahmedabad, Room 4B","Agenda item 1: Release readiness
+Agenda item 2: Folded correctly and this continues with ""quoted"" notes, C:\docs\plan and Unicode check.",CONFIRMED,Arjun Patel <arjun@acklet.example>,Priya Nair <priya@acklet.example>; Rahul Sharma <rahul@acklet.example>,REQ-PARTICIPANT; ,ACCEPTED; ,,,,-PT15M,,,,2026-05-20T08:00:00Z
+evt-allday-002@acklet.example,पटेल Rahul — ગુજરાતી தமிழ் हिंदी العربية 中文 🎉,2026-04-03,2026-04-04,TRUE,,Online,Multilingual all-day celebration.,CONFIRMED,,,,,,,,,,,,2026-03-01T09:00:00Z
+recurring-standup@acklet.example,Daily Engineering Standup,2026-06-01T09:00:00Z,2026-06-01T09:15:00Z,FALSE,UTC,,,CONFIRMED,,,,,"FREQ=WEEKLY;BYDAY=MO,WE;COUNT=5",,2026-06-08T09:00:00Z; 2026-06-15T09:00:00Z,,,,,2026-05-25T07:00:00Z
+recurring-standup@acklet.example,Rescheduled Engineering Standup,2026-06-10T11:00:00Z,2026-06-10T11:30:00Z,FALSE,UTC,,,CONFIRMED,,,,,,2026-06-10T09:00:00Z,,,,,,2026-06-05T10:00:00Z
+evt-cancelled-003@acklet.example,Deprecated Vendor Call,2026-06-12T14:00:00Z,2026-06-12T15:00:00Z,FALSE,UTC,,,CANCELLED,,,,,,,,,,,,2026-06-10T12:00:00Z
+evt-empty-summary-004@acklet.example,,2026-06-14T08:00:00,,FALSE,,,Floating local time event with blank summary and no DTEND.,TENTATIVE,,,,,,,,,,,,2026-06-12T08:00:00Z
+todo-release-005@acklet.example,Publish Release Notes,2026-06-20T10:00:00Z,,FALSE,UTC,,"Verify CSV, JSON; and UTF-8 outputs.",NEEDS-ACTION,,,,,,,,,2026-06-22T18:00:00Z,1,50,2026-06-19T09:00:00Z

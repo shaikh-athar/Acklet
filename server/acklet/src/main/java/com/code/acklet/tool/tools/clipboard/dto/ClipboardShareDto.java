@@ -16,6 +16,10 @@ public class ClipboardShareDto {
     private String code;
     private String wordCode;
     private String ownerToken;
+    private String title;
+    private String ownerDisplayName;
+    private Boolean ownedByCurrentUser;
+    private String visibility;
     private String createdAt;
     private String expiresAt;
     private Boolean burnAfterReading;

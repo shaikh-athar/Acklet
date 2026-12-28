@@ -1,0 +1,8 @@
+{
+  "code": "zh-Hant",
+  "name": "Chinese (Traditional)",
+  "script": "CJK",
+  "text": "該文件在翻譯時完整保留表格、標題與原始排版。",
+  "corrupt": "該文件在解析字型映射時出現錯誤字元 � 與損壞編碼 ，無法辨識內容。",
+  "ref_en": "This document completely preserves tables, headings, and original layout during translation."
+}

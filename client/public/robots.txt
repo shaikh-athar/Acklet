@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /workspace/
+Disallow: /auth/
+
+Sitemap: https://tools.acklet.com/sitemap.xml

@@ -1,0 +1,7 @@
+WEBVTT
+
+00:00:01.500 --> 00:00:03.250
+  Period timestamp &amp; extra whitespace.  
+
+00:00:01.200 --> 00:00:04.800
+Short MM:SS timestamp and <i>italic</i>.

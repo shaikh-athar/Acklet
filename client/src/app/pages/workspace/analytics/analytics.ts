@@ -1,50 +1,51 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-analytics',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div class="an-wrapper">
       <div class="an-header">
-        <h1 class="an-title">Tool Analytics</h1>
-        <p class="an-subtitle">Developer platform metrics, API traffic, collection bookmarks, and telemetry rankings.</p>
+        <h1 class="an-title">{{ 'portal.analytics.toolAnalytics' | transloco }}</h1>
+        <p class="an-subtitle">{{ 'portal.analytics.developerPlatformMetricsApiTrafficCollec' | transloco }}</p>
       </div>
  
       <!-- Telemetry Grid -->
       <div class="an-metrics-grid">
         <div class="an-metric-card">
-          <div class="an-metric-label">Total Views (30d)</div>
+          <div class="an-metric-label">{{ 'portal.analytics.totalViews30d' | transloco }}</div>
           <div class="an-metric-value">128,490</div>
           <div class="an-metric-trend positive">
             <span class="trend-icon">↑</span>
-            <span>+14.2% from last month</span>
+            <span>{{ 'portal.analytics.k142FromLastMonth' | transloco }}</span>
           </div>
         </div>
  
         <div class="an-metric-card">
-          <div class="an-metric-label">Unique Developers</div>
+          <div class="an-metric-label">{{ 'portal.analytics.uniqueDevelopers' | transloco }}</div>
           <div class="an-metric-value">34,102</div>
           <div class="an-metric-trend positive">
             <span class="trend-icon">↑</span>
-            <span>+8.7% new developers</span>
+            <span>{{ 'portal.analytics.k87NewDevelopers' | transloco }}</span>
           </div>
         </div>
  
         <div class="an-metric-card">
-          <div class="an-metric-label">AI Search Discoveries</div>
+          <div class="an-metric-label">{{ 'portal.analytics.aiSearchDiscoveries' | transloco }}</div>
           <div class="an-metric-value cyan">19,840</div>
           <div class="an-metric-trend neutral">
-            <span>Rank #1 in AST Parsing</span>
+            <span>{{ 'portal.analytics.rank1InAstParsing' | transloco }}</span>
           </div>
         </div>
  
         <div class="an-metric-card">
-          <div class="an-metric-label">Trust Score</div>
+          <div class="an-metric-label">{{ 'portal.analytics.trustScore' | transloco }}</div>
           <div class="an-metric-value emerald">99.9%</div>
           <div class="an-metric-trend positive">
-            <span>Verified GitHub Publisher</span>
+            <span>{{ 'portal.analytics.verifiedGithubPublisher' | transloco }}</span>
           </div>
         </div>
       </div>
@@ -55,12 +56,12 @@ import { CommonModule } from '@angular/common';
         <div class="an-chart-card">
           <div class="an-chart-header">
             <div class="an-chart-title-wrap">
-              <h3 class="an-chart-title">Edge Requests</h3>
-              <p class="an-chart-desc">Total HTTP requests handled across Edge Nodes.</p>
+              <h3 class="an-chart-title">{{ 'portal.analytics.edgeRequests' | transloco }}</h3>
+              <p class="an-chart-desc">{{ 'portal.analytics.totalHttpRequestsHandledAcrossEdge' | transloco }}</p>
             </div>
             <div class="an-chart-meta">
-              <span class="an-chart-summary-val">84.2K total</span>
-              <span class="an-chart-period">Past 30 Days</span>
+              <span class="an-chart-summary-val">{{ 'portal.analytics.k842kTotal' | transloco }}</span>
+              <span class="an-chart-period">{{ 'portal.analytics.past30Days' | transloco }}</span>
             </div>
           </div>
           <div class="an-chart-canvas">
@@ -84,10 +85,10 @@ import { CommonModule } from '@angular/common';
             </svg>
           </div>
           <div class="an-chart-labels">
-            <span>Jul 1</span>
-            <span>Jul 10</span>
-            <span>Jul 20</span>
-            <span>Jul 30</span>
+            <span>{{ 'portal.analytics.jul1' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul10' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul20' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul30' | transloco }}</span>
           </div>
         </div>
  
@@ -95,12 +96,12 @@ import { CommonModule } from '@angular/common';
         <div class="an-chart-card">
           <div class="an-chart-header">
             <div class="an-chart-title-wrap">
-              <h3 class="an-chart-title">Data Transfer</h3>
-              <p class="an-chart-desc">Bandwidth egress from edge server caching.</p>
+              <h3 class="an-chart-title">{{ 'portal.analytics.dataTransfer' | transloco }}</h3>
+              <p class="an-chart-desc">{{ 'portal.analytics.bandwidthEgressFromEdgeServerCaching' | transloco }}</p>
             </div>
             <div class="an-chart-meta">
-              <span class="an-chart-summary-val">194.2 MB total</span>
-              <span class="an-chart-period">Past 30 Days</span>
+              <span class="an-chart-summary-val">{{ 'portal.analytics.k1942MbTotal' | transloco }}</span>
+              <span class="an-chart-period">{{ 'portal.analytics.past30Days' | transloco }}</span>
             </div>
           </div>
           <div class="an-chart-canvas">
@@ -140,10 +141,10 @@ import { CommonModule } from '@angular/common';
             </svg>
           </div>
           <div class="an-chart-labels">
-            <span>Jul 1</span>
-            <span>Jul 10</span>
-            <span>Jul 20</span>
-            <span>Jul 30</span>
+            <span>{{ 'portal.analytics.jul1' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul10' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul20' | transloco }}</span>
+            <span>{{ 'portal.analytics.jul30' | transloco }}</span>
           </div>
         </div>
       </div>

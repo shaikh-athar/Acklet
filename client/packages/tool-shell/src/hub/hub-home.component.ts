@@ -9,21 +9,27 @@ import {
   ElementRef,
   viewChild,
   inject,
-  effect,
-  NgZone
+  NgZone,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { getAllTools, ToolRegistryItem } from '@acklet/tool-registry';
-import { getToolUrl } from '@acklet/shared';
+import {
+  getAllTools,
+  POPULAR_WORKFLOWS,
+  type PopularWorkflowChain,
+  ToolRegistryItem,
+} from '@acklet/tool-registry';
+import { getToolUrl, matchOperationSearch, OperationSearchDecision, tKey } from '@acklet/shared';
+import { getCategoryAccent, resolveToolIconEntry } from '@acklet/icons';
 import { TsIconComponent } from '../components/icon/ts-icon.component';
 import { TsPillTabsComponent, PillTabItem } from '../components/primitive/ts-pill-tabs.component';
 import { TsEmptyStateComponent } from '../components/primitive/ts-empty-state.component';
 import { TsToolTileComponent } from '../components/primitive/ts-tool-tile.component';
-import { TsSpotlightDirective } from '../components/primitive/ts-spotlight.directive';
-import { TsThemeToggleComponent } from '../components/theme/ts-theme-toggle.component';
+import { TsHeaderUtilityBarComponent } from '../components/topbar/ts-header-utility-bar.component';
 import { ToolCapsuleService } from '../services/tool-capsule.service';
+import { EcosystemNavigationService } from '../services/ecosystem-navigation.service';
 import { ToolThemeService } from '../services/tool-theme.service';
+import { ToolI18nService } from '../services/tool-i18n.service';
 import { HlmItemImports } from '../helm/item';
 import { HlmBadgeImports } from '../helm/badge';
 import { HlmKbdImports } from '../helm/kbd';
@@ -32,6 +38,73 @@ import { HlmInputGroupImports } from '../helm/input-group';
 
 const FAVORITES_KEY = 'acklet.tools.favorites';
 const RECENT_KEY = 'acklet.tools.recent';
+const STUDIO_PARENT_SLUGS = new Set(['color-studio', 'device-studio']);
+
+const COMPACT_HUB_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  clipboard: 'tools.clipboard.hubDescription',
+  'qr-generator': 'tools.qr-generator.hubDescription',
+  'barcode-generator': 'tools.barcode-generator.hubDescription',
+  datalens: 'tools.datalens.hubDescription',
+  'color-studio': 'tools.color-studio.hubDescription',
+  'device-studio': 'tools.device-studio.hubDescription',
+  'temp-email': 'tools.temp-email.hubDescription',
+  'file-converter': 'tools.file-converter.hubDescription',
+  'url-shortener': 'tools.url-shortener.hubDescription',
+  'timezone-converter': 'tools.timezone-converter.hubDescription',
+  'background-remover': 'tools.background-remover.hubDescription',
+  'watermark-remover': 'tools.watermark-remover.hubDescription',
+  'image-converter': 'tools.image-converter.hubDescription',
+  'image-compressor': 'tools.image-compressor.hubDescription',
+  'passport-photo': 'tools.passport-photo.hubDescription',
+  'pdf-merge': 'tools.pdf-merge.hubDescription',
+  'pdf-split': 'tools.pdf-split.hubDescription',
+  'photo-metadata': 'tools.photo-metadata.hubDescription',
+  'pdf-compress': 'tools.pdf-compress.hubDescription',
+  'pdf-organize': 'tools.pdf-organize.hubDescription',
+  'pdf-crop': 'tools.pdf-crop.hubDescription',
+  'audio-trimmer': 'tools.audio-trimmer.hubDescription',
+  'audio-converter': 'tools.audio-converter.hubDescription',
+  'translate-files': 'tools.translate-files.hubDescription',
+};
+
+const STUDIO_SUBTOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  'color-studio/color-picker': 'tools.color-studio/color-picker.shortDescription',
+  'color-studio/image-extractor': 'tools.color-studio/image-extractor.shortDescription',
+  'color-studio/gradient-generator': 'tools.color-studio/gradient-generator.shortDescription',
+  'color-studio/contrast-checker': 'tools.color-studio/contrast-checker.shortDescription',
+  'color-studio/palette-generator': 'tools.color-studio/palette-generator.shortDescription',
+  'color-studio/vision-simulator': 'tools.color-studio/vision-simulator.shortDescription',
+  'device-studio/webcam': 'tools.device-studio/webcam.shortDescription',
+  'device-studio/microphone': 'tools.device-studio/microphone.shortDescription',
+  'device-studio/speaker': 'tools.device-studio/speaker.shortDescription',
+  'device-studio/speed': 'tools.device-studio/speed.shortDescription',
+  'device-studio/ip': 'tools.device-studio/ip.shortDescription',
+  'device-studio/screen': 'tools.device-studio/screen.shortDescription',
+};
+
+function expandStudioSubTools(parent: ToolRegistryItem): ToolRegistryItem[] {
+  const baseOrder = parent.slug === 'color-studio' ? 4 : 4.8;
+  return (parent.subItems ?? []).map((sub, idx) => {
+    const slug = `${parent.slug}${sub.path}`;
+    const shortDescription = STUDIO_SUBTOOL_DESCRIPTIONS[slug] ?? parent.shortDescription;
+    return {
+      ...parent,
+      id: `${parent.id}-${sub.id}`,
+      name: sub.label,
+      slug,
+      shortDescription,
+      description: shortDescription,
+      icon: sub.icon ?? parent.icon,
+      order: Number((baseOrder + (idx + 1) * 0.01).toFixed(2)),
+      subItems: undefined,
+      seo: {
+        title: `tools.${slug}.name`,
+        description: shortDescription,
+        keywords: [tKey(sub.label).toLowerCase(), tKey(parent.name).toLowerCase(), parent.category.toLowerCase()],
+      },
+    };
+  });
+}
 
 @Component({
   selector: 'hub-home',
@@ -43,8 +116,7 @@ const RECENT_KEY = 'acklet.tools.recent';
     TsPillTabsComponent,
     TsEmptyStateComponent,
     TsToolTileComponent,
-    TsSpotlightDirective,
-    TsThemeToggleComponent,
+    TsHeaderUtilityBarComponent,
     HlmItemImports,
     HlmBadgeImports,
     HlmKbdImports,
@@ -59,51 +131,49 @@ const RECENT_KEY = 'acklet.tools.recent';
       </div>
 
       <!-- ══════════════════════════════════════════════════════ -->
-      <!-- A) FIXED TOP AREA (Sticky within Main Card)            -->
+      <!-- A) FIXED TOP AREA (Sticky Header)                      -->
       <!-- ══════════════════════════════════════════════════════ -->
       <header class="hub-header-sticky">
         <div class="hub-header-inner">
           <!-- 1. Page Title & 2. Subtitle + Quick Theme Toggle -->
           <div class="hub-header-top-row">
             <div class="hub-titles">
-              <h1 class="hub-heading">Tools</h1>
+              <h1 class="hub-heading">{{ t('shell.hub.heading', 'Tools') }}</h1>
               <p class="hub-subheading">
-                Simple, private tools for everyday work. No sign-up.
+                {{ t('shell.hub.subheading', 'Simple, private tools for everyday work. No sign-up.') }}
               </p>
             </div>
             <div class="hub-header-actions">
-              <ts-theme-toggle />
+              <ts-header-utility-bar />
             </div>
           </div>
 
-          <!-- 3. Search Bar with Kbd Hint -->
+          <!-- Search Bar with Kbd Hint -->
           <div class="hub-search-box">
             <div hlmInputGroup class="hub-input-group">
-              <!-- Search Icon Start Addon -->
               <div hlmInputGroupAddon align="inline-start" class="hub-search-start-addon">
                 <ts-icon name="search" [size]="16" class="hub-search-icon" />
               </div>
 
-              <!-- Input -->
               <input
                 #searchInput
                 hlmInputGroupInput
                 type="text"
-                placeholder="Search tools"
+                [placeholder]="t('shell.hub.searchPlaceholder', 'Search tools')"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="onSearchInput($event)"
-                aria-label="Search tools"
-                class="hub-search-input"
+                (keydown.enter)="onSearchSubmit($event)"
+                [attr.aria-label]="t('shell.hub.searchAria', 'Search tools and operations')"
+                class="hub-search-input no-focus-ring"
               />
 
-              <!-- End Addons: Clear Button or "/" Keyboard Hint -->
               <div hlmInputGroupAddon align="inline-end" class="hub-search-end-addon">
                 @if (searchQuery()) {
                   <button
                     type="button"
                     class="hub-clear-btn"
                     (click)="clearSearch()"
-                    aria-label="Clear search"
+                    [attr.aria-label]="t('shell.hub.clearSearch', 'Clear search')"
                   >
                     <ts-icon name="x" [size]="14" />
                   </button>
@@ -114,21 +184,41 @@ const RECENT_KEY = 'acklet.tools.recent';
             </div>
           </div>
 
+          @if (debouncedQuery().trim() && operationDecision().matches.length > 0) {
+            <div class="hub-op-suggestions" role="region" [attr.aria-label]="t('shell.hub.matchingOperationsAria', 'Matching operations')">
+              <span class="hub-op-suggest-label">
+                {{ operationDecision().outcome === 'disambiguate' ? t('shell.hub.chooseMatchingTask', 'Choose matching task:') : t('shell.hub.directTask', 'Direct task:') }}
+              </span>
+              <div class="hub-op-chips">
+                @for (item of operationDecision().matches; track item.operation.id) {
+                  <a
+                    class="hub-op-chip"
+                    [href]="item.url"
+                    [title]="item.operation.title"
+                  >
+                    <ts-icon name="arrow-right" [size]="12" />
+                    <span>{{ item.operation.h1 }}</span>
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
           <!-- 4. One Tab Row Only (Segmented Pill Tabs) + Small Result Count with Fade Swap -->
           <div class="hub-tabs-row">
             <div class="hub-tabs-track">
               <ts-pill-tabs
                 [tabs]="tabsList()"
                 [activeTabId]="activeTab()"
-                ariaLabel="Filter tools"
+                [ariaLabel]="t('shell.hub.filterToolsAria', 'Filter tools')"
                 (tabChange)="selectTab($event)"
               />
             </div>
             <div class="hub-result-count" aria-hidden="true">
               <span class="hub-count-num">
-                {{ displayedTools().length }}
+                {{ formatNumber(displayedTools().length) }}
               </span>
-              <span>{{ displayedTools().length === 1 ? 'tool' : 'tools' }}</span>
+              <span>{{ pluralWord(displayedTools().length, 'shell.hub.toolCountWord', 'tool', 'tools') }}</span>
             </div>
           </div>
         </div>
@@ -138,6 +228,42 @@ const RECENT_KEY = 'acklet.tools.recent';
       <!-- B) SCROLLABLE AREA: Flat Container-Queried Grid (Max 2) -->
       <!-- ══════════════════════════════════════════════════════ -->
       <section class="hub-content-scrollable" #gridContainer>
+        <div class="hub-content-inner">
+        @if (activeTab() === 'all' && !debouncedQuery().trim() && !isLoading()) {
+          <section
+            class="hub-workflows-strip"
+            role="region"
+            [attr.aria-label]="t('shell.hub.popularWorkflows', 'Popular workflows')"
+          >
+            <div class="hub-workflows-header">
+              <span class="hub-workflows-label">
+                {{ t('shell.hub.popularWorkflows', 'Popular workflows') }}
+              </span>
+            </div>
+            <div class="hub-workflows-track">
+              @for (wf of popularWorkflows; track wf.id) {
+                <div class="hub-workflow-card">
+                  <span class="hub-workflow-title">{{ wf.title }}</span>
+                  <div class="hub-workflow-steps">
+                    @for (step of wf.steps; track step.slug; let last = $last) {
+                      <a
+                        [href]="getToolHref(step.slug)"
+                        class="hub-workflow-chip"
+                        (click)="onWorkflowStepClick($event, step.slug)"
+                      >
+                        <span>{{ step.label }}</span>
+                      </a>
+                      @if (!last) {
+                        <ts-icon name="chevron-right" [size]="12" class="hub-workflow-sep" />
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
         @if (isLoading()) {
           <!-- Skeleton Loading State (Only on first initial load) -->
           <div class="hub-tools-grid" aria-busy="true">
@@ -157,21 +283,21 @@ const RECENT_KEY = 'acklet.tools.recent';
             @if (activeTab() === 'favorites') {
               <ts-empty-state
                 icon="star"
-                title="No favorites yet"
-                description="Tap the star on any tool to save it here for quick access."
+                [title]="t('shell.hub.emptyFavTitle', 'No favorites yet')"
+                [description]="t('shell.hub.emptyFavDesc', 'Tap the star on any tool to save it here for quick access.')"
               />
             } @else if (activeTab() === 'recent') {
               <ts-empty-state
                 icon="history"
-                title="No recent tools"
-                description="Tools you open will show here."
+                [title]="t('shell.hub.emptyRecentTitle', 'No recent tools')"
+                [description]="t('shell.hub.emptyRecentDesc', 'Tools you open will show here.')"
               />
             } @else {
               <ts-empty-state
                 icon="search"
-                title="No tools found"
-                [description]="searchQuery().trim() ? 'No tools match &quot;' + searchQuery() + '&quot;. Try another search keyword.' : 'No tools available in this category.'"
-                actionLabel="Clear search"
+                [title]="t('shell.hub.emptySearchTitle', 'No tools found')"
+                [description]="getEmptySearchDescription()"
+                [actionLabel]="t('shell.hub.clearSearch', 'Clear search')"
                 (action)="clearAllFilters()"
               />
             }
@@ -187,75 +313,121 @@ const RECENT_KEY = 'acklet.tools.recent';
               <a
                 hlm-item
                 variant="outline"
-                tsSpotlight
                 [href]="getToolHref(tool.slug)"
                 class="hub-tool-row-link group"
                 role="listitem"
+                [class.is-favorite]="isFavorite(tool.slug)"
                 [attr.data-slug]="tool.slug"
                 [attr.data-index]="idx"
                 [class.is-entering]="enteringSlugs().has(tool.slug)"
                 [class.is-leaving]="leavingSlugs().has(tool.slug)"
                 [style.--stagger-delay.ms]="idx < 8 ? idx * 30 : 240"
+                [style.--row-accent]="getToolAccent(tool).base"
+                [style.--row-accent-strong]="getToolAccent(tool).strong"
+                [style.--row-accent-soft]="getToolAccent(tool).soft"
+                [style.--row-accent-border]="getToolAccent(tool).border"
+                [style.--row-accent-glow]="getToolAccent(tool).glow"
+                [style.--row-tile-bg]="getToolAccent(tool).solidBg"
+                [style.--row-tile-hover]="getToolAccent(tool).solidHover"
+                [style.--row-tile-ink]="getToolAccent(tool).solidInk"
+                [style.--accent]="getToolAccent(tool).base"
+                [style.--accent-strong]="getToolAccent(tool).strong"
+                [style.--accent-soft]="getToolAccent(tool).soft"
+                [style.--accent-border]="getToolAccent(tool).border"
+                [style.--accent-glow]="getToolAccent(tool).glow"
                 (click)="onToolClick($event, tool)"
                 (keydown)="onRowKeyDown($event, idx)"
+                (pointerenter)="onToolHover(tool)"
+                (pointerleave)="hoveredToolSlug.set(null)"
+                (focusin)="onToolFocus(tool)"
+                (focusout)="onRowFocusOut($event, tool.slug)"
               >
-                <!-- Cursor Spotlight Surface (Pointer devices only) -->
-                <div class="hub-spotlight-layer" aria-hidden="true"></div>
+                <!-- Component Card Header: Icon Tile + Right Actions -->
+                <div class="hub-card-header-row">
+                  <hlm-item-media>
+                    <ts-tool-tile
+                      [toolId]="tool.slug"
+                      [icon]="tool.icon"
+                      [name]="getToolName(tool)"
+                      [category]="tool.category"
+                      [size]="46"
+                      [active]="hoveredToolSlug() === tool.slug || focusedToolSlug() === tool.slug"
+                      class="hub-row-icon-tile"
+                    />
+                  </hlm-item-media>
 
-                <!-- Icon Tile (turns solid black on hover with white icon) -->
-                <hlm-item-media>
-                  <ts-tool-tile
-                    [icon]="tool.icon"
-                    [name]="tool.name"
-                    [category]="tool.category"
-                    [size]="42"
-                    class="hub-row-icon-tile"
-                  />
-                </hlm-item-media>
+                  <!-- Top-Right Actions: Favorite Star Button + Open Arrow Icon -->
+                  <hlm-item-actions>
+                    <button
+                      type="button"
+                      class="hub-star-btn"
+                      [class.is-favorite]="isFavorite(tool.slug)"
+                      (click)="toggleFavorite($event, tool.slug)"
+                      [attr.aria-label]="isFavorite(tool.slug) ? t('shell.hub.removeFavoriteAria', 'Remove ' + getToolName(tool) + ' from favorites', { name: getToolName(tool) }) : t('shell.hub.addFavoriteAria', 'Add ' + getToolName(tool) + ' to favorites', { name: getToolName(tool) })"
+                      [title]="t('shell.hub.toggleFavoriteTitle', 'Toggle favorite')"
+                    >
+                      <svg
+                        class="hub-star-icon"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        aria-hidden="true"
+                      >
+                        <polygon
+                          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
 
-                <!-- Tool Name + Description + Badge -->
+                    <div class="hub-open-arrow" aria-hidden="true">
+                      <ts-icon name="arrow-up-right" [size]="16" />
+                    </div>
+                  </hlm-item-actions>
+                </div>
+
+                <!-- Component Card Body: Full-Width Title + Clean 1-2 Line Description -->
                 <hlm-item-content>
                   <div class="hub-row-title-line">
-                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(tool.name)"></span>
+                    <span hlmItemTitle class="hub-tool-name" [innerHTML]="highlightMatch(getToolName(tool))"></span>
                   </div>
-                  <p hlmItemDescription class="hub-tool-desc" [innerHTML]="highlightMatch(tool.shortDescription)"></p>
+                  <p hlmItemDescription class="hub-tool-desc" [innerHTML]="highlightMatch(getToolShortDescription(tool))"></p>
                 </hlm-item-content>
-
-                <!-- Right Side Actions: Favorite Star Button + Open Arrow Icon -->
-                <hlm-item-actions>
-                  <button
-                    type="button"
-                    class="hub-star-btn"
-                    [class.is-favorite]="isFavorite(tool.slug)"
-                    (click)="toggleFavorite($event, tool.slug)"
-                    [attr.aria-label]="isFavorite(tool.slug) ? 'Remove ' + tool.name + ' from favorites' : 'Add ' + tool.name + ' to favorites'"
-                    title="Toggle favorite"
-                  >
-                    <ts-icon 
-                      name="star" 
-                      [size]="16"
-                      class="hub-star-icon" 
-                    />
-                  </button>
-
-                  <div class="hub-open-arrow" aria-hidden="true">
-                    <ts-icon name="arrow-up-right" [size]="16" />
-                  </div>
-                </hlm-item-actions>
               </a>
             }
           </div>
         }
+        </div>
       </section>
     </div>
   `,
   styles: [`
     :host {
-      display: block;
+      display: flex;
+      flex-direction: column;
       width: 100%;
-      min-width: 0;
+      height: 100%;
       color: var(--text, #18181B);
-      font-family: var(--font-body, "Nunito", sans-serif);
+      font-family: var(--font-body, "Scoutie Sans", sans-serif);
+      position: relative;
+      background-color: transparent;
+      min-height: 0;
+      overflow: hidden;
+
+      /* ══ Theme Tokens ══════════════════════════════════ */
+      --bg-base: var(--page-bg, #F8FAFC);
+      --grid-line: rgba(0, 0, 0, 0.06);
+    }
+
+    /* Dark Mode Theming (using existing dark theme selectors) */
+    :host-context([data-theme="dark"]),
+    [data-theme="dark"] :host,
+    :host([data-theme="dark"]) {
+      background-color: transparent;
+      --bg-base: var(--page-bg, #090D16);
+      --grid-line: rgba(255, 255, 255, 0.07);
     }
 
     .sr-only {
@@ -272,14 +444,18 @@ const RECENT_KEY = 'acklet.tools.recent';
 
     .hub-page-root {
       width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 0 4px;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 0px;
+      overflow: hidden;
       box-sizing: border-box;
       transition: opacity 200ms ease-out;
+      position: relative;
+      isolation: isolate;
     }
 
     .hub-page-root.is-navigating {
@@ -288,25 +464,24 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     /* ══════════════════════════════════════════════════════════ */
-    /* A) FIXED TOP AREA (Sticky inside the scrolling main card) */
+    /* A) FIXED TOP AREA (Non-scrolling transparent header)      */
     /* ══════════════════════════════════════════════════════════ */
     .hub-header-sticky {
-      position: sticky;
-      top: -24px; /* Matches ts-main-scroll-container top padding */
-      z-index: 25;
-      background: var(--shell-card, #FFFFFF);
-      padding: 12px 0 16px;
-      margin-top: -8px;
-      border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
-                  border-color var(--ts-dur-base, 200ms) var(--ts-ease);
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      width: 100%;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     :host-context([data-theme="dark"]) .hub-header-sticky {
-      background: var(--shell-card, #141414);
-      border-bottom-color: var(--border, rgba(255, 255, 255, 0.08));
+      background: transparent;
     }
 
     .hub-header-inner {
@@ -314,6 +489,10 @@ const RECENT_KEY = 'acklet.tools.recent';
       flex-direction: column;
       gap: 16px;
       width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 2px;
+      box-sizing: border-box;
     }
 
     .hub-header-top-row {
@@ -339,7 +518,7 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     .hub-heading {
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: clamp(24px, 2rem, 30px);
       font-weight: 800;
       color: var(--text, #09090B);
@@ -359,6 +538,10 @@ const RECENT_KEY = 'acklet.tools.recent';
       line-height: 1.45;
     }
 
+    :host-context([data-theme="dark"]) .hub-subheading {
+      color: var(--text-muted, #A1A1AA);
+    }
+
     /* Search Input Pill */
     .hub-search-box {
       width: 100%;
@@ -368,8 +551,8 @@ const RECENT_KEY = 'acklet.tools.recent';
     .hub-input-group {
       width: 100%;
       height: 44px;
-      background: var(--surface-hover, #F4F4F5);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      background: rgba(241, 245, 255, 0.86);
+      border: 1px solid rgba(59, 130, 246, 0.16);
       border-radius: var(--ts-radius-full, 9999px);
       box-shadow: none;
       display: flex;
@@ -379,17 +562,19 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     :host-context([data-theme="dark"]) .hub-input-group {
-      background: var(--surface-hover, #1E1E22);
-      border-color: var(--border, rgba(255, 255, 255, 0.08));
+      background: rgba(19, 27, 45, 0.78);
+      border-color: rgba(96, 165, 250, 0.18);
     }
 
     .hub-input-group:focus-within {
       outline: none !important;
-      border-color: var(--border-accent, #18181B);
+      background: #FFFFFF;
+      border-color: rgba(37, 99, 235, 0.42);
     }
 
     :host-context([data-theme="dark"]) .hub-input-group:focus-within {
-      border-color: var(--border-accent, #71717A);
+      background: rgba(24, 34, 56, 0.94);
+      border-color: rgba(96, 165, 250, 0.44);
     }
 
     .hub-search-input {
@@ -482,6 +667,57 @@ const RECENT_KEY = 'acklet.tools.recent';
       color: var(--text-muted, #A1A1AA);
     }
 
+    .hub-op-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .hub-op-suggest-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted, #71717A);
+    }
+
+    .hub-op-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hub-op-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--text, #18181B);
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border, rgba(0, 0, 0, 0.08));
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .hub-op-chip:hover {
+      background: var(--surface-hover, #F4F4F5);
+      border-color: var(--border-strong, rgba(0, 0, 0, 0.18));
+    }
+
+    :host-context([data-theme="dark"]) .hub-op-chip {
+      color: var(--text, #FCFCFC);
+      background: var(--surface, #18181B);
+      border-color: var(--border, rgba(255, 255, 255, 0.1));
+    }
+
+    :host-context([data-theme="dark"]) .hub-op-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
     /* Tabs Row */
     .hub-tabs-row {
       display: flex;
@@ -525,58 +761,209 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     /* ══════════════════════════════════════════════════════════ */
-    /* B) SCROLLABLE CONTAINER-QUERIED GRID (Min 1, Max 2 tools) */
+    /* B) SCROLLABLE CONTAINER-QUERIED GRID (1 -> 2 -> 3 Columns) */
     /* ══════════════════════════════════════════════════════════ */
     .hub-content-scrollable {
       width: 100%;
-      min-height: 360px;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 36px 0 44px;
+      margin: 0;
+      box-sizing: border-box;
+      scrollbar-gutter: stable both-edges;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ts-scrollbar-thumb, rgba(148, 163, 184, 0.35)) transparent;
+      -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.32) 14px,
+        rgba(0, 0, 0, 0.78) 26px,
+        #000 38px,
+        #000 calc(100% - 30px),
+        rgba(0, 0, 0, 0.4) calc(100% - 12px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        rgba(0, 0, 0, 0.32) 14px,
+        rgba(0, 0, 0, 0.78) 26px,
+        #000 38px,
+        #000 calc(100% - 30px),
+        rgba(0, 0, 0, 0.4) calc(100% - 12px),
+        transparent 100%
+      );
+    }
+
+    .hub-content-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      box-sizing: border-box;
       container-type: inline-size;
       container-name: hub-grid-wrapper;
+    }
+
+    /* Popular workflows strip (config-driven) */
+    .hub-workflows-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hub-workflows-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hub-workflows-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-3, #6B7280);
+    }
+
+    .hub-workflows-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      padding-bottom: 4px;
+    }
+
+    .hub-workflow-card {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface, #FFFFFF);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-card {
+      background: #14171D;
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+
+    .hub-workflow-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2, #4B5563);
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-title {
+      color: #D4D4D8;
+    }
+
+    .hub-workflow-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .hub-workflow-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--ts-surface-2, rgba(37, 99, 235, 0.08));
+      color: var(--text, #18181B);
+      border: 1px solid transparent;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .hub-workflow-chip:hover,
+    .hub-workflow-chip:focus-visible {
+      border-color: var(--accent, #2563EB);
+      color: var(--accent, #2563EB);
+      outline: none;
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-chip {
+      background: rgba(255, 255, 255, 0.07);
+      color: #F4F4F5;
+    }
+
+    :host-context([data-theme="dark"]) .hub-workflow-chip:hover,
+    :host-context([data-theme="dark"]) .hub-workflow-chip:focus-visible {
+      border-color: #60A5FA;
+      color: #60A5FA;
+    }
+
+    .hub-workflow-sep {
+      color: var(--text-3, #9CA3AF);
+      flex-shrink: 0;
     }
 
     .hub-tools-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 16px;
       width: 100%;
       position: relative;
+      padding-top: 0;
     }
 
-    /* Strict Container Query: 1 column below 720px, 2 columns from 720px */
-    @container hub-grid-wrapper (min-width: 720px) {
+    @container hub-grid-wrapper (min-width: 600px) {
       .hub-tools-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
       }
     }
 
-    /* Spartan Item Row Link Overrides & Grayscale Calm Styling */
+    @container hub-grid-wrapper (min-width: 920px) {
+      .hub-tools-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    /* Spacious Component Card Layout & Clean Neutral Surfaces */
     .hub-tool-row-link {
       text-decoration: none;
-      display: flex;
-      align-items: center;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      min-height: 162px;
+      height: 100%;
       gap: 14px;
-      padding: 14px 16px;
-      border-radius: 14px;
+      padding: 20px !important;
+      border-radius: 16px;
       background: var(--surface, #FFFFFF);
-      border: 1px solid var(--border, rgba(0, 0, 0, 0.07));
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
       color: var(--text, #18181B);
       cursor: pointer;
       position: relative;
       user-select: none;
       outline: none;
-      overflow: hidden;
-      transition: background-color 220ms ease-out,
-                  transform 150ms ease-out,
-                  box-shadow 220ms ease-out;
+      box-sizing: border-box;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 180ms ease;
       will-change: transform, opacity;
     }
 
     :host-context([data-theme="dark"]) .hub-tool-row-link {
-      background: var(--surface, #141414);
-      border-color: var(--border, rgba(255, 255, 255, 0.06));
+      background: var(--surface, #161920);
+      border-color: var(--border, rgba(255, 255, 255, 0.08));
       color: var(--text, #FCFCFC);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
     /* FLIP Entering & Leaving states */
@@ -590,110 +977,141 @@ const RECENT_KEY = 'acklet.tools.recent';
       pointer-events: none;
     }
 
-    /* Spotlight layer following cursor inside row */
-    .hub-spotlight-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(
-        260px circle at var(--mx, -999px) var(--my, -999px),
-        rgba(0, 0, 0, 0.04),
-        transparent 70%
-      );
-      transition: opacity 180ms ease;
-      z-index: 1;
-    }
-
-    :host-context([data-theme="dark"]) .hub-spotlight-layer {
-      background: radial-gradient(
-        260px circle at var(--mx, -999px) var(--my, -999px),
-        rgba(255, 255, 255, 0.06),
-        transparent 70%
-      );
-    }
-
-    /* Calm Grayscale Hover: Pointer devices only */
+    /* Hover state: brighten tile cleanly without shadows or dimming */
     @media (hover: hover) {
       .hub-tool-row-link:hover {
-        background: var(--surface-hover, #F4F4F5);
-        border-color: var(--border, rgba(0, 0, 0, 0.07));
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        transform: translateY(-1px);
+        transform: translateY(-4px);
+        background: #FFFFFF !important;
+        border-color: var(--border, rgba(15, 23, 42, 0.1)) !important;
+        box-shadow: none !important;
+        filter: brightness(1.03);
       }
 
       :host-context([data-theme="dark"]) .hub-tool-row-link:hover {
-        background: var(--surface-hover, #1E1E22);
-        border-color: var(--border, rgba(255, 255, 255, 0.06));
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-        transform: translateY(-1px);
+        transform: translateY(-4px);
+        background: #1F2838 !important;
+        border-color: var(--border, rgba(255, 255, 255, 0.14)) !important;
+        box-shadow: none !important;
+        filter: brightness(1.06);
       }
 
-      .hub-tool-row-link:hover .hub-spotlight-layer {
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
+        background: var(--row-tile-bg, #1D4ED8) !important;
+        border-color: transparent !important;
+        color: #FFFFFF !important;
+        box-shadow: none !important;
+        filter: brightness(1.12);
+        transform: translateY(-1px) scale(1.03);
+        transition: filter 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      }
+
+      .hub-tool-row-link:hover .hub-star-btn {
         opacity: 1;
       }
 
-      /* Icon tile turns solid black with white icon on row hover (220ms) */
-      .hub-tool-row-link:hover .hub-row-icon-tile :first-child {
-        background: #000000 !important;
-        border-color: #000000 !important;
-        color: #FFFFFF !important;
-        transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1) !important;
-      }
-
-      :host-context([data-theme="dark"]) .hub-tool-row-link:hover .hub-row-icon-tile :first-child {
-        background: #FFFFFF !important;
-        border-color: #FFFFFF !important;
-        color: #000000 !important;
-      }
-
-      /* Arrow icon slides 4px right and fades in */
       .hub-tool-row-link:hover .hub-open-arrow {
         color: var(--text, #18181B);
         opacity: 1;
-        transform: translateX(4px);
+        transform: translate(2px, -2px);
       }
 
       :host-context([data-theme="dark"]) .hub-tool-row-link:hover .hub-open-arrow {
-        color: #FFFFFF;
-        opacity: 1;
-        transform: translateX(4px);
+        color: #FCFCFC;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hub-tool-row-link:hover,
+      .hub-tool-row-link:hover .hub-row-icon-tile > :first-child {
+        transform: none !important;
+        box-shadow: none !important;
       }
     }
 
     /* Press Effect (Both Touch & Pointer devices) */
     .hub-tool-row-link:active {
-      transform: scale(0.98);
-      transition: transform 150ms ease-out;
+      transform: translateY(-1px) scale(0.99);
+      transition: transform 140ms ease-out;
     }
 
-    /* Keyboard focus-visible ring only (No outline on mouse click) */
+    /* Keyboard focus-visible ring: subtle neutral outline (no blue border) */
     .hub-tool-row-link:focus:not(:focus-visible) {
       outline: none;
     }
 
     .hub-tool-row-link:focus-visible {
-      outline: 2px solid var(--ts-focus-ring, #18181B) !important;
+      outline: 2px solid rgba(15, 23, 42, 0.24) !important;
       outline-offset: 2px;
       z-index: 2;
     }
 
     :host-context([data-theme="dark"]) .hub-tool-row-link:focus-visible {
-      outline-color: var(--ts-focus-ring, #E4E4E7) !important;
+      outline-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hub-tool-row-link {
+        transition: none !important;
+      }
+    }
+
+    .hub-card-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Spartan hlm-item slot layout rules */
+    .hub-tool-row-link hlm-item-media,
+    .hub-tool-row-link [data-slot="item-media"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hub-tool-row-link hlm-item-content,
+    .hub-tool-row-link [data-slot="item-content"] {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      flex: 1 1 auto;
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hub-tool-row-link hlm-item-actions,
+    .hub-tool-row-link [data-slot="item-actions"] {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      margin-left: auto;
+      position: relative;
+      z-index: 3;
     }
 
     .hub-row-title-line {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
       min-width: 0;
+      max-width: 100%;
       position: relative;
       z-index: 2;
     }
 
     .hub-tool-name {
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: 15px;
       font-weight: 700;
       color: var(--text, #18181B);
@@ -701,6 +1119,8 @@ const RECENT_KEY = 'acklet.tools.recent';
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      max-width: 100%;
       line-height: 1.25;
     }
 
@@ -709,13 +1129,17 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     .hub-tool-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       font-size: 13px;
       color: var(--text-muted, #71717A);
-      line-height: 1.4;
-      white-space: nowrap;
+      line-height: 1.42;
+      white-space: normal;
       overflow: hidden;
-      text-overflow: ellipsis;
-      margin: 2px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      margin: 3px 0 0;
       position: relative;
       z-index: 2;
     }
@@ -751,22 +1175,30 @@ const RECENT_KEY = 'acklet.tools.recent';
       border-radius: var(--ts-radius-full, 9999px);
       background: transparent;
       border: none;
-      color: var(--text-muted, #A1A1AA);
+      color: var(--text-muted, #71717A);
+      opacity: 0.8;
       cursor: pointer;
       outline: none;
       position: relative;
       z-index: 3;
-      transition: color 150ms ease, transform 150ms ease, background-color 150ms ease;
+      flex-shrink: 0;
+      transition: all 150ms ease;
     }
 
     .hub-star-btn:hover {
       color: var(--text, #18181B);
-      background: rgba(0, 0, 0, 0.04);
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    :host-context([data-theme="dark"]) .hub-star-btn {
+      color: var(--text-muted, #A1A1AA);
     }
 
     :host-context([data-theme="dark"]) .hub-star-btn:hover {
       color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.06);
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .hub-star-btn:active {
@@ -774,8 +1206,38 @@ const RECENT_KEY = 'acklet.tools.recent';
     }
 
     .hub-star-btn.is-favorite {
-      color: #F59E0B !important; /* Gold favorite star */
+      background: transparent !important;
+      border: none !important;
+      opacity: 1 !important;
+      color: var(--ts-accent, #2563EB) !important;
       animation: starPop 280ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    :host-context([data-theme="dark"]) .hub-star-btn.is-favorite {
+      color: var(--ts-accent, #3B82F6) !important;
+    }
+
+    .hub-star-btn.is-favorite:hover {
+      background: rgba(37, 99, 235, 0.08) !important;
+    }
+
+    :host-context([data-theme="dark"]) .hub-star-btn.is-favorite:hover {
+      background: rgba(59, 130, 246, 0.14) !important;
+    }
+
+    .hub-star-btn .hub-star-icon polygon {
+      fill: none;
+      stroke: currentColor;
+    }
+
+    .hub-star-btn.is-favorite .hub-star-icon polygon {
+      fill: var(--ts-accent, #2563EB) !important;
+      stroke: var(--ts-accent, #2563EB) !important;
+    }
+
+    :host-context([data-theme="dark"]) .hub-star-btn.is-favorite .hub-star-icon polygon {
+      fill: var(--ts-accent, #3B82F6) !important;
+      stroke: var(--ts-accent, #3B82F6) !important;
     }
 
     .hub-open-arrow {
@@ -784,11 +1246,17 @@ const RECENT_KEY = 'acklet.tools.recent';
       justify-content: center;
       width: 28px;
       height: 28px;
-      color: var(--text-muted, #A1A1AA);
-      opacity: 0.6;
+      color: var(--text-muted, #71717A);
+      opacity: 0.75;
       position: relative;
       z-index: 2;
+      flex-shrink: 0;
       transition: color 220ms ease, transform 220ms ease, opacity 220ms ease;
+    }
+
+    :host-context([data-theme="dark"]) .hub-open-arrow {
+      color: var(--text-muted, #A1A1AA);
+      opacity: 0.8;
     }
 
     /* Soft Search Match Highlight */
@@ -903,21 +1371,140 @@ const RECENT_KEY = 'acklet.tools.recent';
       .hide-mobile {
         display: none !important;
       }
-      .hub-header-sticky {
-        top: -16px;
+      .hub-header-inner {
+        padding: 16px 16px 2px;
+      }
+      .hub-content-inner {
+        padding: 0 16px;
       }
     }
   `]
 })
 export class HubHomeComponent implements OnInit, OnDestroy {
-  private readonly zone = inject(NgZone);
-  private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly zone: NgZone;
+  private readonly el: ElementRef<HTMLElement>;
+  private readonly themeService = inject(ToolThemeService, { optional: true });
+  private readonly capsuleService = inject(ToolCapsuleService, { optional: true });
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
+  readonly i18n = inject(ToolI18nService, { optional: true });
+  readonly popularWorkflows: readonly PopularWorkflowChain[] = POPULAR_WORKFLOWS;
+
+  t(key: string, fallback: string, params?: Record<string, string | number>): string {
+    return this.i18n ? this.i18n.t(key, params) : fallback;
+  }
+
+  getEmptySearchDescription(): string {
+    const q = this.searchQuery().trim();
+    return q
+      ? this.t('shell.hub.emptySearchQueryDesc', `No tools match "${q}". Try another search keyword.`, { query: q })
+      : this.t('shell.hub.emptyCategoryDesc', 'No tools available in this category.');
+  }
+
+  formatNumber(n: number): string {
+    return this.i18n ? this.i18n.formatNumber(n) : String(n);
+  }
+
+  pluralWord(count: number, prefix: string, oneFallback: string, otherFallback: string): string {
+    if (this.i18n) {
+      return this.i18n.plural(count, prefix);
+    }
+    return count === 1 ? oneFallback : otherFallback;
+  }
+
+  getToolName(tool: ToolRegistryItem): string {
+    return this.i18n ? this.i18n.resolveToolName(tool) : tool.name;
+  }
+
+  getToolAccent(tool: ToolRegistryItem) {
+    let mode: 'dark' | 'light' = 'light';
+    if (this.themeService) {
+      mode = this.themeService.effectiveTheme() === 'dark' ? 'dark' : 'light';
+    } else if (typeof document !== 'undefined') {
+      mode = (document.documentElement.getAttribute('data-theme') === 'dark' ||
+              document.body?.getAttribute('data-theme') === 'dark') ? 'dark' : 'light';
+    }
+    return getCategoryAccent(tool.slug || tool.category, mode);
+  }
+
+  constructor(zone?: NgZone, el?: ElementRef<HTMLElement>) {
+    try {
+      this.zone = zone ?? inject(NgZone, { optional: true }) ?? ({
+        runOutsideAngular: (fn: Function) => fn(),
+        run: (fn: Function) => fn()
+      } as unknown as NgZone);
+    } catch {
+      this.zone = {
+        runOutsideAngular: (fn: Function) => fn(),
+        run: (fn: Function) => fn()
+      } as unknown as NgZone;
+    }
+
+    try {
+      this.el = el ?? inject(ElementRef<HTMLElement>, { optional: true }) ?? new ElementRef(null as unknown as HTMLElement);
+    } catch {
+      this.el = new ElementRef(null as unknown as HTMLElement);
+    }
+  }
+
+  private readonly activeRegistryTools = computed<ToolRegistryItem[]>(() =>
+    getAllTools().filter(t => t.status === 'live' || t.status === 'beta')
+  );
+
+  readonly studioSuiteTools = computed<ToolRegistryItem[]>(() =>
+    this.activeRegistryTools().filter(t => STUDIO_PARENT_SLUGS.has(t.slug))
+  );
+
+  readonly studioSubTools = computed<ToolRegistryItem[]>(() =>
+    this.studioSuiteTools().flatMap(studio => expandStudioSubTools(studio))
+  );
+
+  readonly studioTabTools = computed<ToolRegistryItem[]>(() =>
+    this.studioSuiteTools().map(s => ({ ...s, subItems: undefined }))
+  );
+
+  // Individual hub cards only (all standalone tools + separated studio tools, no parent studio chip-cards)
+  readonly allLiveTools = computed<ToolRegistryItem[]>(() => {
+    const standalone = this.activeRegistryTools()
+      .filter(t => !STUDIO_PARENT_SLUGS.has(t.slug))
+      .map(t => ({ ...t, subItems: undefined }));
+    return [...standalone, ...this.studioSubTools()].sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  });
+
+  readonly allSearchableTools = computed<ToolRegistryItem[]>(() => [
+    ...this.allLiveTools(),
+    ...this.studioSuiteTools(),
+  ]);
+  readonly liveTools = computed(() => this.allLiveTools());
+  readonly filteredTools = computed(() => this.displayedTools());
+  readonly selectedCategory = computed(() => this.activeTab() === 'all' ? 'ALL' : this.activeTab());
+  readonly categoryGroups = computed(() => {
+    const all = this.allLiveTools();
+    const map = new Map<string, ToolRegistryItem[]>();
+    for (const tool of all) {
+      const list = map.get(tool.category) || [];
+      list.push(tool);
+      map.set(tool.category, list);
+    }
+    return Array.from(map.entries()).map(([category, tools]) => ({ category, tools }));
+  });
+
+  onSearchChange(query: string): void {
+    this.searchQuery.set(query);
+    this.debouncedQuery.set(query);
+  }
+
+  selectCategory(category: string): void {
+    this.selectTab(category.toLowerCase());
+  }
 
   readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   readonly gridContainer = viewChild<ElementRef<HTMLElement>>('gridContainer');
 
   // Query & Tab state
   readonly searchQuery = signal<string>('');
+  readonly operationDecision = computed<OperationSearchDecision>(() =>
+    matchOperationSearch(this.debouncedQuery(), { maxDisambiguate: 5 }),
+  );
   readonly debouncedQuery = signal<string>('');
   readonly activeTab = signal<string>('all');
   readonly searchVersion = signal<number>(0);
@@ -929,29 +1516,29 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   readonly enteringSlugs = signal<Set<string>>(new Set());
   readonly leavingSlugs = signal<Set<string>>(new Set());
 
-  // Storage states
+  // Storage & hover/focus icon animation states
   readonly favoriteSlugs = signal<string[]>([]);
   readonly recentSlugs = signal<string[]>([]);
+  readonly hoveredToolSlug = signal<string | null>(null);
+  readonly focusedToolSlug = signal<string | null>(null);
 
   private debounceTimer?: any;
-  private navigationTimer?: any;
   private failsafeTimer?: any;
   private previousPositions = new Map<string, DOMRect>();
 
-  // All tools from registry (excluding hidden and upcoming)
-  readonly allLiveTools = computed<ToolRegistryItem[]>(() => {
-    return getAllTools().filter(t => t.status === 'live' || t.status === 'beta');
-  });
-
-  // Tab definitions: All | Utilities | Developer | Security | Favorites | Recent
+  // Tab definitions: All | Utilities | Developer | Diagnostics | Design | Security | Studios | Favorites | Recent
   readonly tabsList = computed<PillTabItem[]>(() => {
+    this.i18n?.locale();
     return [
-      { id: 'all', label: 'All' },
-      { id: 'utilities', label: 'Utilities' },
-      { id: 'developer', label: 'Developer' },
-      { id: 'security', label: 'Security' },
-      { id: 'favorites', label: 'Favorites', count: this.favoriteSlugs().length },
-      { id: 'recent', label: 'Recent', count: this.recentSlugs().length },
+      { id: 'all', label: this.t('shell.categories.all', 'All') },
+      { id: 'utilities', label: this.t('shell.categories.utilities', 'Utilities') },
+      { id: 'developer', label: this.t('shell.categories.developer', 'Developer') },
+      { id: 'diagnostics', label: this.t('shell.categories.diagnostics', 'Diagnostics') },
+      { id: 'design', label: this.t('shell.categories.design', 'Design') },
+      { id: 'security', label: this.t('shell.categories.security', 'Security') },
+      { id: 'studios', label: this.t('shell.categories.studios', 'Studios') },
+      { id: 'favorites', label: this.t('shell.categories.favorites', 'Favorites'), count: this.favoriteSlugs().length },
+      { id: 'recent', label: this.t('shell.categories.recent', 'Recent'), count: this.recentSlugs().length },
     ];
   });
 
@@ -960,21 +1547,23 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     const q = this.debouncedQuery().toLowerCase().trim();
     const tab = this.activeTab().toLowerCase();
     const all = this.allLiveTools();
+    const lookupPool = this.allSearchableTools();
 
     let list: ToolRegistryItem[] = [];
 
     if (tab === 'all') {
       list = all;
+    } else if (tab === 'studios') {
+      list = this.studioTabTools();
     } else if (tab === 'favorites') {
       const favSet = new Set(this.favoriteSlugs());
-      list = all.filter(t => favSet.has(t.slug));
+      list = lookupPool.filter(t => favSet.has(t.slug));
     } else if (tab === 'recent') {
       const recentList = this.recentSlugs();
-      const toolMap = new Map(all.map(t => [t.slug, t]));
+      const toolMap = new Map(lookupPool.map(t => [t.slug, t]));
       list = recentList.map(slug => toolMap.get(slug)).filter((t): t is ToolRegistryItem => !!t);
     } else {
-      // Category match (utilities, developer, security)
-      list = all.filter(t => t.category.toLowerCase() === tab);
+      list = all.filter(t => (resolveToolIconEntry(t.slug)?.category ?? t.category).toLowerCase() === tab);
     }
 
     if (!q) {
@@ -982,10 +1571,16 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     }
 
     return list.filter(tool => {
+      const localName = this.getToolName(tool).toLowerCase();
+      const localDesc = this.getToolShortDescription(tool).toLowerCase();
+      const localCat = (this.i18n ? this.i18n.resolveCategory(tool.category) : tool.category).toLowerCase();
       return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.shortDescription.toLowerCase().includes(q) ||
+        tKey(tool.name).toLowerCase().includes(q) ||
+        tKey(tool.shortDescription).toLowerCase().includes(q) ||
         tool.category.toLowerCase().includes(q) ||
+        localName.includes(q) ||
+        localDesc.includes(q) ||
+        localCat.includes(q) ||
         tool.seo?.keywords?.some(k => k.toLowerCase().includes(q))
       );
     });
@@ -997,18 +1592,13 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
     if (typeof window !== 'undefined') {
       this.syncStateFromUrl();
-
-      // Listen to popstate (Back/Forward browser buttons)
       window.addEventListener('popstate', this.onPopState);
-
-      // Handle pageshow event (bfcache restoration)
       window.addEventListener('pageshow', this.onPageShow);
     }
   }
 
   ngOnDestroy(): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
-    if (this.navigationTimer) clearTimeout(this.navigationTimer);
     if (this.failsafeTimer) clearTimeout(this.failsafeTimer);
 
     if (typeof window !== 'undefined') {
@@ -1024,8 +1614,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     });
   };
 
-  private onPageShow = (event: PageTransitionEvent): void => {
-    // When restored from bfcache, clear any frozen navigation/animation state
+  private onPageShow = (_event: PageTransitionEvent): void => {
     this.zone.run(() => {
       this.isNavigating.set(false);
       this.enteringSlugs.set(new Set());
@@ -1045,11 +1634,27 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.activeTab.set(tab.toLowerCase());
   }
 
+  onRowFocusOut(event: FocusEvent, slug: string): void {
+    const el = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (el && next && el.contains(next)) return;
+    if (this.focusedToolSlug() === slug) {
+      this.focusedToolSlug.set(null);
+    }
+  }
+
+  getToolShortDescription(tool: ToolRegistryItem): string {
+    const fallback = COMPACT_HUB_DESCRIPTIONS[tool.slug] ?? tool.shortDescription;
+    return this.i18n ? this.i18n.resolveToolText(tool.slug, 'hubDescription', fallback) : fallback;
+  }
+
   // Keyboard Navigation: '/' to focus search, 'Escape' to clear
   @HostListener('window:keydown', ['$event'])
   handleGlobalKeyboard(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    const isEditing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    const isEditing =
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
     if (event.key === '/' && !isEditing) {
       event.preventDefault();
@@ -1082,18 +1687,32 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.debounceTimer = setTimeout(() => {
       this.captureFLIPPositions();
       this.debouncedQuery.set(val);
-      this.searchVersion.update(v => v + 1);
+      this.searchVersion.update((v) => v + 1);
       this.updateUrlParams();
       this.announceResults();
       this.executeFlipTransition();
     }, 150);
   }
 
+  onSearchSubmit(event: Event): void {
+    event.preventDefault();
+    const decision = matchOperationSearch(this.searchQuery(), { maxDisambiguate: 5 });
+    if (decision.outcome === 'operation' || decision.outcome === 'tool') {
+      if (typeof window !== 'undefined') {
+        window.location.assign(decision.url);
+      }
+      return;
+    }
+    this.debouncedQuery.set(this.searchQuery());
+    this.updateUrlParams();
+    this.announceResults();
+  }
+
   clearSearch(): void {
     this.captureFLIPPositions();
     this.searchQuery.set('');
     this.debouncedQuery.set('');
-    this.searchVersion.update(v => v + 1);
+    this.searchVersion.update((v) => v + 1);
     this.updateUrlParams();
     this.announceResults();
     this.searchInput()?.nativeElement.focus();
@@ -1119,37 +1738,63 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.executeFlipTransition();
   }
 
-  private readonly capsuleService = inject(ToolCapsuleService);
-  private readonly themeService = inject(ToolThemeService);
-
   getToolHref(slug: string): string {
     return getToolUrl(slug);
   }
 
+  onToolHover(tool: ToolRegistryItem): void {
+    this.hoveredToolSlug.set(tool.slug);
+    this.capsuleService?.prefetchUrl(getToolUrl(tool.slug));
+  }
+
+  onToolFocus(tool: ToolRegistryItem): void {
+    this.focusedToolSlug.set(tool.slug);
+    this.capsuleService?.prefetchUrl(getToolUrl(tool.slug));
+  }
+
   onToolClick(event: MouseEvent, tool: ToolRegistryItem): void {
-    // 1. If middle click, Ctrl/Cmd/Shift click, or opens in new tab: let normal link work
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) {
       this.recordRecent(tool.slug);
       return;
     }
 
     event.preventDefault();
-    // Save tool in Recent before navigating
     this.recordRecent(tool.slug);
-
     this.isNavigating.set(true);
 
+    const isDark = this.themeService
+      ? this.themeService.effectiveTheme() === 'dark'
+      : (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark');
     const rowEl = (event.currentTarget as HTMLElement) || (event.target as HTMLElement).closest('.hub-tool-row-link') as HTMLElement;
-    const isDark = this.themeService.effectiveTheme() === 'dark';
 
-    if (rowEl) {
+    if (rowEl && this.capsuleService) {
       this.capsuleService.playHubExpand(rowEl, isDark, (hashParam: string) => {
+        if (this.ecoNav?.hasSpaHost()) {
+          this.ecoNav.navigateToTool(tool.slug);
+          return;
+        }
         const baseUrl = getToolUrl(tool.slug);
         const finalUrl = hashParam ? `${baseUrl}#${hashParam}` : baseUrl;
         window.location.assign(finalUrl);
       });
-    } else {
+    } else if (this.ecoNav?.hasSpaHost()) {
+      this.ecoNav.navigateToTool(tool.slug);
+    } else if (typeof window !== 'undefined') {
       window.location.assign(getToolUrl(tool.slug));
+    }
+  }
+
+  onWorkflowStepClick(event: MouseEvent, slug: string): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) {
+      this.recordRecent(slug);
+      return;
+    }
+    event.preventDefault();
+    this.recordRecent(slug);
+    if (this.ecoNav?.hasSpaHost()) {
+      this.ecoNav.navigateToTool(slug);
+    } else if (typeof window !== 'undefined') {
+      window.location.assign(getToolUrl(slug));
     }
   }
 
@@ -1173,7 +1818,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   private recordRecent(slug: string): void {
     const current = this.recentSlugs().filter(s => s !== slug);
-    const updated = [slug, ...current].slice(0, 8); // Max 8 recent tools
+    const updated = [slug, ...current].slice(0, 8);
     this.recentSlugs.set(updated);
     this.saveRecentsToStorage(updated);
   }
@@ -1186,7 +1831,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
           this.favoriteSlugs.set(JSON.parse(raw));
         }
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable / quota exceeded
     }
   }
@@ -1196,7 +1841,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1209,7 +1854,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
           this.recentSlugs.set(JSON.parse(raw));
         }
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1219,7 +1864,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(RECENT_KEY, JSON.stringify(recents));
       }
-    } catch (e) {
+    } catch {
       // Storage unavailable
     }
   }
@@ -1272,7 +1917,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
 
   // ── FLIP (First, Last, Invert, Play) Animation Pipeline ───────
   private captureFLIPPositions(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !this.el?.nativeElement) return;
     const root = this.el.nativeElement;
     const rows = Array.from(root.querySelectorAll('.hub-tool-row-link[data-slug]')) as HTMLElement[];
     this.previousPositions.clear();
@@ -1286,7 +1931,7 @@ export class HubHomeComponent implements OnInit, OnDestroy {
   }
 
   private executeFlipTransition(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !this.el?.nativeElement) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
@@ -1297,21 +1942,19 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     this.startFailsafe();
 
     requestAnimationFrame(() => {
+      if (!this.el?.nativeElement) return;
       const root = this.el.nativeElement;
       const rows = Array.from(root.querySelectorAll('.hub-tool-row-link[data-slug]')) as HTMLElement[];
-      const currentSlugs = new Set<string>();
       const entering = new Set<string>();
 
       rows.forEach((row: HTMLElement) => {
         const slug = row.getAttribute('data-slug');
         if (!slug) return;
-        currentSlugs.add(slug);
 
         const first = this.previousPositions.get(slug);
         const last = row.getBoundingClientRect();
 
         if (first) {
-          // Existing element moved: Invert & Play
           const deltaX = first.left - last.left;
           const deltaY = first.top - last.top;
 
@@ -1332,14 +1975,12 @@ export class HubHomeComponent implements OnInit, OnDestroy {
             });
           }
         } else {
-          // Newly entering element
           entering.add(slug);
         }
       });
 
       this.enteringSlugs.set(entering);
 
-      // Clean entering animation tags after animation duration
       setTimeout(() => {
         this.enteringSlugs.set(new Set());
         this.resetFailsafe();
@@ -1347,7 +1988,6 @@ export class HubHomeComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Failsafe timer: forces all animation states to resolved within 1s
   private startFailsafe(): void {
     if (this.failsafeTimer) clearTimeout(this.failsafeTimer);
     this.failsafeTimer = setTimeout(() => {

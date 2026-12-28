@@ -6,10 +6,11 @@ import { IconComponent } from '../../shared/components/icon/icon';
 import { ViewportDirective } from '../../shared/viewport/viewport.directive';
 import { gsap } from 'gsap';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [RouterLink, SectionHeaderComponent, CommonModule, IconComponent, ViewportDirective],
+  imports: [RouterLink, SectionHeaderComponent, CommonModule, IconComponent, ViewportDirective, TranslocoPipe],
   template: `
     <div class="about-page page-enter">
 
@@ -20,14 +21,14 @@ import { gsap } from 'gsap';
         <div class="container-main about-hero-inner">
           <span class="badge badge-brand mb-4">
             <app-icon name="info" class="size-3.5 mr-1.5" />
-            About Acklet
+            {{ 'portal.about.aboutAcklet' | transloco }}
           </span>
           <h1 class="about-hero-title">
-            We believe digital work<br>
-            <span class="gradient-text-brand">should be effortless.</span>
+            {{ 'portal.about.weBelieveDigitalWork' | transloco }}<br>
+            <span class="gradient-text-brand">{{ 'portal.about.shouldBeEffortless' | transloco }}</span>
           </h1>
           <p class="about-hero-sub">
-            Acklet is a digital solution platform. A single place to solve the problems that come up again and again in digital work — without switching between five different websites, creating accounts, or worrying about where your data goes.
+            {{ 'portal.about.ackletIsADigitalSolutionPlatform' | transloco }}
           </p>
         </div>
       </section>
@@ -40,35 +41,35 @@ import { gsap } from 'gsap';
             <div class="mv-icon-wrap">
               <app-icon name="target" class="size-6 text-brand-500" />
             </div>
-            <h2 class="mv-title">Mission</h2>
+            <h2 class="mv-title">{{ 'portal.about.mission' | transloco }}</h2>
             <p class="mv-text">
-              Help people complete digital work faster by providing reliable, thoughtfully designed solutions that reduce friction, eliminate repetitive effort, and build lasting trust.
+              {{ 'portal.about.helpPeopleCompleteDigitalWorkFaster' | transloco }}
             </p>
           </div>
           <div class="mv-card glass">
             <div class="mv-icon-wrap">
               <app-icon name="compass" class="size-6 text-accent-500" />
             </div>
-            <h2 class="mv-title">Vision</h2>
+            <h2 class="mv-title">{{ 'portal.about.vision' | transloco }}</h2>
             <p class="mv-text">
-              To become the most trusted digital solution platform. Not the biggest — the most trusted. The one people reach for when they need to solve something, because it has never let them down.
+              {{ 'portal.about.toBecomeTheMostTrustedDigital' | transloco }}
             </p>
           </div>
         </div>
 
         <!-- The problem we solve -->
         <div class="problem-block" appViewport viewportId="aboutProblem" (enter)="playCommitments()">
-          <app-section-header eyebrow="Why Acklet exists" title="People search for answers. Not tools." />
+          <app-section-header [eyebrow]="'portal.about.eyebrowWhy' | transloco" [title]="'portal.about.peopleSearchForAnswersNotTools' | transloco" />
           <div class="problem-content">
             <div class="problem-text">
               <p class="problem-para">
-                When you need to format JSON, decode a JWT, generate a QR code, or merge a PDF — you don't think "I need a tool." You think "I need to get this done."
+                {{ 'portal.about.whenYouNeedToFormatJson' | transloco }}
               </p>
               <p class="problem-para">
-                But getting it done means opening three browser tabs, picking a website with questionable privacy practices, and copying your sensitive data into a form with no idea where it ends up.
+                {{ 'portal.about.butGettingItDoneMeansOpening' | transloco }}
               </p>
               <p class="problem-para">
-                Acklet exists to remove all of that. One place. Reliable solutions. Data stays on your device wherever possible. No accounts. No noise.
+                {{ 'portal.about.ackletExistsToRemoveAllOf' | transloco }}
               </p>
             </div>
             <div class="problem-commitments">
@@ -78,8 +79,8 @@ import { gsap } from 'gsap';
                     <app-icon [name]="c.icon" class="size-4" [style.color]="c.color" />
                   </div>
                   <div>
-                    <div class="commitment-label">{{ c.label }}</div>
-                    <div class="commitment-desc">{{ c.desc }}</div>
+                    <div class="commitment-label">{{ c.label | transloco }}</div>
+                    <div class="commitment-desc">{{ c.desc | transloco }}</div>
                   </div>
                 </div>
               }
@@ -89,15 +90,15 @@ import { gsap } from 'gsap';
 
         <!-- Principles -->
         <div class="principles-block" appViewport viewportId="aboutPrinciples" (enter)="playPrinciples()">
-          <app-section-header eyebrow="How we build" title="Principles we don't compromise on" [centered]="true" />
+          <app-section-header [eyebrow]="'portal.about.eyebrowHow' | transloco" [title]="'portal.about.principlesWeDonTCompromiseOn' | transloco" [centered]="true" />
           <div class="principles-grid mt-12">
             @for (p of principles; track p.title) {
               <div class="principle-card">
                 <div class="principle-icon" [style.color]="p.color">
                   <app-icon [name]="p.icon" class="size-5" />
                 </div>
-                <h3 class="principle-title">{{ p.title }}</h3>
-                <p class="principle-desc">{{ p.desc }}</p>
+                <h3 class="principle-title">{{ p.title | transloco }}</h3>
+                <p class="principle-desc">{{ p.desc | transloco }}</p>
               </div>
             }
           </div>
@@ -107,18 +108,18 @@ import { gsap } from 'gsap';
         <div class="roadmap-block glass" appViewport viewportId="aboutRoadmap" (enter)="playRoadmap()">
           <div class="roadmap-header">
             <app-icon name="map" class="size-5 text-brand-500" />
-            <h2 class="roadmap-title">What we're building toward</h2>
+            <h2 class="roadmap-title">{{ 'portal.about.whatWeReBuildingToward' | transloco }}</h2>
           </div>
           <p class="roadmap-intro">
-            Acklet is in its earliest stage. Right now, we're focused on building a small catalog of genuinely excellent solutions — not hundreds of average ones. Trust is earned before scale, not after it.
+            {{ 'portal.about.ackletIsInItsEarliestStage' | transloco }}
           </p>
           <div class="roadmap-phases">
             @for (phase of roadmap; track phase.label) {
               <div class="roadmap-phase" [class.active]="phase.active">
                 <div class="phase-dot" [class.active-dot]="phase.active"></div>
                 <div>
-                  <div class="phase-label">{{ phase.label }}</div>
-                  <div class="phase-desc">{{ phase.desc }}</div>
+                  <div class="phase-label">{{ phase.label | transloco }}</div>
+                  <div class="phase-desc">{{ phase.desc | transloco }}</div>
                 </div>
               </div>
             }
@@ -130,11 +131,11 @@ import { gsap } from 'gsap';
       <!-- CTA -->
       <section class="about-cta" appViewport viewportId="aboutCTA" (enter)="playCTA()">
         <div class="container-main about-cta-inner">
-          <h2 class="about-cta-title">Ready to solve something?</h2>
-          <p class="about-cta-sub">No account needed. No installation. Just open Acklet and start.</p>
+          <h2 class="about-cta-title">{{ 'portal.about.readyToSolveSomething' | transloco }}</h2>
+          <p class="about-cta-sub">{{ 'portal.about.noAccountNeededNoInstallationJust' | transloco }}</p>
           <div class="about-cta-btns">
-            <a routerLink="/tools" class="btn btn-primary btn-lg">Browse solutions</a>
-            <a routerLink="/categories" class="btn btn-secondary btn-lg">Explore categories</a>
+            <a routerLink="/tools" class="btn btn-primary btn-lg">{{ 'portal.about.browseSolutions' | transloco }}</a>
+            <a routerLink="/categories" class="btn btn-secondary btn-lg">{{ 'portal.about.exploreCategories' | transloco }}</a>
           </div>
         </div>
       </section>
@@ -364,62 +365,62 @@ export class AboutComponent {
   readonly commitments = [
     {
       icon: 'shield-check',
-      label: 'Privacy by design',
-      desc: 'Processing happens in your browser wherever feasible',
+      label: 'portal.about.commitments.c1.label',
+      desc: 'portal.about.commitments.c1.desc',
       color: '#10b981',
       iconBg: 'rgba(16, 185, 129, 0.08)',
     },
     {
       icon: 'user-x',
-      label: 'No account wall',
-      desc: 'Access every solution without registering',
+      label: 'portal.about.commitments.c2.label',
+      desc: 'portal.about.commitments.c2.desc',
       color: '#6366f1',
       iconBg: 'rgba(99, 102, 241, 0.08)',
     },
     {
       icon: 'check-circle',
-      label: 'Accuracy is non-negotiable',
-      desc: 'Wrong results damage trust; we never ship unverified outputs',
+      label: 'portal.about.commitments.c3.label',
+      desc: 'portal.about.commitments.c3.desc',
       color: '#06b6d4',
       iconBg: 'rgba(6, 182, 212, 0.08)',
     },
     {
       icon: 'ban',
-      label: 'No advertisements, ever',
-      desc: 'Our revenue will come from the product, not from your attention',
+      label: 'portal.about.commitments.c4.label',
+      desc: 'portal.about.commitments.c4.desc',
       color: '#f59e0b',
       iconBg: 'rgba(245, 158, 11, 0.08)',
     },
   ];
 
   readonly principles = [
-    { icon: 'target', title: 'Solve real problems', desc: 'Every solution exists because someone repeatedly encounters a genuine problem. We never build features simply because competitors have them.', color: '#6366f1' },
-    { icon: 'clock', title: 'Save time', desc: 'Time is our most valuable product metric. If a solution does not meaningfully reduce effort, it should not exist.', color: '#10b981' },
-    { icon: 'zap', title: 'Reduce friction', desc: 'Users should never wonder what to click next. The platform should guide them naturally toward completing their task.', color: '#f59e0b' },
-    { icon: 'shield', title: 'Build trust', desc: 'Accuracy, consistency, and transparency are our highest priorities. Trust always outweighs feature count.', color: '#06b6d4' },
-    { icon: 'layers', title: 'Scale through simplicity', desc: 'As Acklet grows, the experience should become simpler — not more complicated. Growth must never increase cognitive load.', color: '#8b5cf6' },
-    { icon: 'accessibility', title: 'Build for everyone', desc: 'Accessibility is craftsmanship. Every interface must support keyboard navigation, screen readers, and responsive layouts.', color: '#ec4899' },
+    { icon: 'target', title: 'portal.about.principles.p1.title', desc: 'portal.about.principles.p1.desc', color: '#6366f1' },
+    { icon: 'clock', title: 'portal.about.principles.p2.title', desc: 'portal.about.principles.p2.desc', color: '#10b981' },
+    { icon: 'zap', title: 'portal.about.principles.p3.title', desc: 'portal.about.principles.p3.desc', color: '#f59e0b' },
+    { icon: 'shield', title: 'portal.about.principles.p4.title', desc: 'portal.about.principles.p4.desc', color: '#06b6d4' },
+    { icon: 'layers', title: 'portal.about.principles.p5.title', desc: 'portal.about.principles.p5.desc', color: '#8b5cf6' },
+    { icon: 'accessibility', title: 'portal.about.principles.p6.title', desc: 'portal.about.principles.p6.desc', color: '#ec4899' },
   ];
 
   readonly roadmap = [
     {
-      label: 'Stage 1 — Now: High-quality standalone solutions',
-      desc: 'Building a focused catalog of reliable, well-designed solutions across Developer, Documents, Productivity, and Business categories.',
+      label: 'portal.about.roadmap.s1.label',
+      desc: 'portal.about.roadmap.s1.desc',
       active: true,
     },
     {
-      label: 'Stage 2 — Connected solutions',
-      desc: 'Solutions that understand each other. Complete JSON, then decode JWT, then format output — without switching context.',
+      label: 'portal.about.roadmap.s2.label',
+      desc: 'portal.about.roadmap.s2.desc',
       active: false,
     },
     {
-      label: 'Stage 3 — Personal workspace',
-      desc: 'Save your history, create collections, and let Acklet remember your preferences.',
+      label: 'portal.about.roadmap.s3.label',
+      desc: 'portal.about.roadmap.s3.desc',
       active: false,
     },
     {
-      label: 'Stage 4 — Platform ecosystem',
-      desc: 'Community contributions, APIs, workflow automation, and integrations.',
+      label: 'portal.about.roadmap.s4.label',
+      desc: 'portal.about.roadmap.s4.desc',
       active: false,
     },
   ];

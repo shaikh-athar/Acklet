@@ -4,5 +4,32 @@
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
+  },
+  "/integrations": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/q/": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/s/": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/mail-api": {
+    "target": "https://api.mail.tm",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/mail-api": ""
+    },
+    "logLevel": "debug"
   }
 }

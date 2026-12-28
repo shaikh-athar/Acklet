@@ -4,10 +4,11 @@ import { IconComponent } from '../../shared/components/icon/icon';
 import { ViewportDirective } from '../../shared/viewport/viewport.directive';
 import { gsap } from 'gsap';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, IconComponent, ViewportDirective],
+  imports: [CommonModule, IconComponent, ViewportDirective, TranslocoPipe],
   template: `
     <div class="contact-root page-enter">
 
@@ -18,11 +19,11 @@ import { gsap } from 'gsap';
         <div class="container-main contact-hero-inner">
           <span class="badge badge-brand">
             <app-icon name="message-circle" class="size-3.5 text-brand-300 mr-1.5" />
-            Get in Touch
+            {{ 'portal.contact.getInTouch' | transloco }}
           </span>
-          <h1 class="contact-hero-title">We'd love to <span class="gradient-text-brand">hear from you</span></h1>
+          <h1 class="contact-hero-title">{{ 'portal.contact.weDLoveTo' | transloco }} <span class="gradient-text-brand">{{ 'portal.contact.hearFromYou' | transloco }}</span></h1>
           <p class="contact-hero-sub">
-            Have a solution request, bug report, or just want to share feedback? We read everything and genuinely appreciate hearing from users.
+            {{ 'portal.contact.haveASolutionRequestBugReport' | transloco }}
           </p>
         </div>
       </section>
@@ -34,44 +35,44 @@ import { gsap } from 'gsap';
         <div class="contact-form-col">
           @if (!submitted()) {
             <div class="contact-card glass-strong">
-              <h2 class="contact-card-title">Send a message</h2>
+              <h2 class="contact-card-title">{{ 'portal.contact.sendAMessage' | transloco }}</h2>
               <form class="contact-form" (submit)="onSubmit($event)">
 
                 <div class="form-row">
                   <div class="form-group">
-                    <label class="form-label" for="cf-name">Full name</label>
-                    <input id="cf-name" type="text" class="form-input" placeholder="Your name" required />
+                    <label class="form-label" for="cf-name">{{ 'portal.contact.fullName' | transloco }}</label>
+                    <input id="cf-name" type="text" class="form-input" [placeholder]="'portal.contact.yourNamePlaceholder' | transloco" required />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="cf-email">Email address</label>
+                    <label class="form-label" for="cf-email">{{ 'portal.contact.emailAddress' | transloco }}</label>
                     <input id="cf-email" type="email" class="form-input" placeholder="you@example.com" required />
                   </div>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="cf-subject">Subject</label>
+                  <label class="form-label" for="cf-subject">{{ 'portal.help.subjectPlaceholder' | transloco }}</label>
                   <select id="cf-subject" class="form-input form-select">
-                    <option value="">Select a topic…</option>
-                    <option value="solution-request">Solution Request</option>
-                    <option value="bug-report">Bug Report</option>
-                    <option value="feedback">General Feedback</option>
-                    <option value="partnership">Partnership</option>
-                    <option value="other">Other</option>
+                    <option value="">{{ 'portal.contact.selectATopic' | transloco }}</option>
+                    <option value="solution-request">{{ 'portal.contact.solutionRequest' | transloco }}</option>
+                    <option value="bug-report">{{ 'portal.contact.bugReport' | transloco }}</option>
+                    <option value="feedback">{{ 'portal.contact.generalFeedback' | transloco }}</option>
+                    <option value="partnership">{{ 'portal.contact.partnership' | transloco }}</option>
+                    <option value="other">{{ 'portal.contact.other' | transloco }}</option>
                   </select>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="cf-message">Message</label>
-                  <textarea id="cf-message" class="form-input form-textarea" rows="5" placeholder="Tell us what's on your mind…" required></textarea>
+                  <label class="form-label" for="cf-message">{{ 'portal.contact.message' | transloco }}</label>
+                  <textarea id="cf-message" class="form-input form-textarea" rows="5" [placeholder]="'portal.contact.tellUsWhatSOnYour' | transloco" required></textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary contact-submit-btn" [class.loading]="submitting()">
                   @if (submitting()) {
                     <span class="submit-spinner"></span>
-                    Sending…
+                    {{ 'portal.contact.sending' | transloco }}
                   } @else {
                     <app-icon name="send" class="size-4 mr-2" />
-                    Send Message
+                    {{ 'portal.contact.sendMessage' | transloco }}
                   }
                 </button>
               </form>
@@ -82,9 +83,9 @@ import { gsap } from 'gsap';
               <div class="success-icon-ring">
                 <app-icon name="check" class="size-8 text-success-400" />
               </div>
-              <h2 class="success-title">Message sent!</h2>
-              <p class="success-sub">Thanks for reaching out. We'll get back to you within one business day.</p>
-              <button class="btn btn-secondary" (click)="resetForm()">Send another message</button>
+              <h2 class="success-title">{{ 'portal.contact.messageSent' | transloco }}</h2>
+              <p class="success-sub">{{ 'portal.contact.thanksForReachingOutWeLl' | transloco }}</p>
+              <button class="btn btn-secondary" (click)="resetForm()">{{ 'portal.contact.sendAnotherMessage' | transloco }}</button>
             </div>
           }
         </div>
@@ -94,14 +95,14 @@ import { gsap } from 'gsap';
 
           <!-- Contact channels -->
           <div class="contact-channels glass">
-            <div class="cc-title">Other ways to reach us</div>
+            <div class="cc-title">{{ 'portal.contact.otherWaysToReachUs' | transloco }}</div>
             @for (ch of channels; track ch.label) {
               <a [href]="ch.href" class="channel-row" target="_blank" rel="noopener">
                 <div class="channel-icon-box" [style.background]="ch.bg">
                   <app-icon [name]="ch.icon" class="size-4 text-white" />
                 </div>
                 <div>
-                  <div class="channel-label">{{ ch.label }}</div>
+                  <div class="channel-label">{{ ch.label | transloco }}</div>
                   <div class="channel-value">{{ ch.value }}</div>
                 </div>
                 <app-icon name="external-link" class="size-3.5 text-neutral-600 ml-auto" />
@@ -111,15 +112,15 @@ import { gsap } from 'gsap';
 
           <!-- FAQs -->
           <div class="contact-faq glass">
-            <div class="cc-title">Frequently asked</div>
+            <div class="cc-title">{{ 'portal.contact.frequentlyAsked' | transloco }}</div>
             @for (faq of faqs; track faq.q) {
               <div class="faq-item" [class.open]="openFaq() === faq.q" (click)="toggleFaq(faq.q)">
                 <div class="faq-q">
-                  {{ faq.q }}
+                  {{ faq.q | transloco }}
                   <app-icon [name]="openFaq() === faq.q ? 'chevron-up' : 'chevron-down'" class="size-4 ml-auto flex-shrink-0" />
                 </div>
                 @if (openFaq() === faq.q) {
-                  <div class="faq-a">{{ faq.a }}</div>
+                  <div class="faq-a">{{ faq.a | transloco }}</div>
                 }
               </div>
             }
@@ -129,8 +130,8 @@ import { gsap } from 'gsap';
           <div class="response-badge glass">
             <app-icon name="zap" class="size-5 text-brand-400" />
             <div>
-              <div class="rb-title">Average response time</div>
-              <div class="rb-val">Under 24 hours</div>
+              <div class="rb-title">{{ 'portal.contact.averageResponseTime' | transloco }}</div>
+              <div class="rb-val">{{ 'portal.contact.under24Hours' | transloco }}</div>
             </div>
           </div>
 
@@ -267,17 +268,17 @@ export class ContactComponent {
   }
 
   readonly channels = [
-    { label: 'Email', value: 'hello@acklet.io', icon: 'mail', href: 'mailto:hello@acklet.io', bg: 'linear-gradient(135deg,#6366f1,#8b5cf6)' },
-    { label: 'GitHub', value: 'github.com/acklet', icon: 'github', href: 'https://github.com', bg: 'linear-gradient(135deg,#374151,#1f2937)' },
-    { label: 'Twitter / X', value: '@acklet_io', icon: 'twitter', href: 'https://twitter.com', bg: 'linear-gradient(135deg,#0284c7,#0369a1)' },
-    { label: 'Discord Community', value: 'discord.gg/acklet', icon: 'message-square', href: '#', bg: 'linear-gradient(135deg,#5865f2,#7c3aed)' },
+    { label: 'portal.contact.channels.email', value: 'hello@acklet.io', icon: 'mail', href: 'mailto:hello@acklet.io', bg: 'linear-gradient(135deg,#6366f1,#8b5cf6)' },
+    { label: 'portal.contact.channels.github', value: 'github.com/acklet', icon: 'github', href: 'https://github.com', bg: 'linear-gradient(135deg,#374151,#1f2937)' },
+    { label: 'portal.contact.channels.twitter', value: '@acklet_io', icon: 'twitter', href: 'https://twitter.com', bg: 'linear-gradient(135deg,#0284c7,#0369a1)' },
+    { label: 'portal.contact.channels.discord', value: 'discord.gg/acklet', icon: 'message-square', href: '#', bg: 'linear-gradient(135deg,#5865f2,#7c3aed)' },
   ];
 
   readonly faqs = [
-    { q: 'Is Acklet free to use?', a: 'Yes. Core solutions on Acklet are free to use. We may introduce optional features for power users in the future, but the foundations will always remain free.' },
-    { q: 'Do you store my data?', a: 'We process as much as possible directly in your browser. Your input data is never sent to a server unless a solution explicitly requires it, and we will always tell you when that is the case.' },
-    { q: 'Can I request a new solution?', a: 'Yes. Use the contact form and select "Solution Request". We review all requests and prioritize the ones most frequently needed by users.' },
-    { q: 'How do I report a bug?', a: 'Use the contact form with "Bug Report" selected, or open an issue on our GitHub repository. Please include the solution name and steps to reproduce the issue.' },
+    { q: 'portal.contact.faqs.q1.q', a: 'portal.contact.faqs.q1.a' },
+    { q: 'portal.contact.faqs.q2.q', a: 'portal.contact.faqs.q2.a' },
+    { q: 'portal.contact.faqs.q3.q', a: 'portal.contact.faqs.q3.a' },
+    { q: 'portal.contact.faqs.q4.q', a: 'portal.contact.faqs.q4.a' },
   ];
 
   onSubmit(event: Event): void {

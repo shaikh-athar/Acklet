@@ -1,0 +1,7 @@
+   1  
+  0:00:01.5   -->   0:00:03.25   X1:100 Y1:200
+  Period timestamp & extra whitespace.  
+
+2
+  00:01.200  -->  00:04.8  
+Short MM:SS timestamp and <i>italic</i>.

@@ -1,13 +1,24 @@
 // packages/tool-shell/src/components/primitive/ts-tool-content.component.ts
-import { Component, input, computed, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, computed, signal, ElementRef, inject, OnInit, OnDestroy, effect, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { ToolRegistryItem, getAllTools, ToolFaq } from '@acklet/tool-registry';
+import {
+  ToolRegistryItem,
+  buildWorkflowGraph,
+  groupWorkflowTargetsByRole,
+  getAllTools,
+  type ToolFaq,
+} from '@acklet/tool-registry';
 import { getToolUrl } from '@acklet/shared';
+import { EcosystemNavigationService } from '../../services/ecosystem-navigation.service';
+import { EcosystemSessionService } from '../../services/ecosystem-session.service';
 import { HlmBadgeImports } from '../../helm/badge';
 import { HlmItemImports } from '../../helm/item';
 import { TsIconComponent } from '../icon/ts-icon.component';
+import { TsToolTileComponent } from './ts-tool-tile.component';
 import { TsFaqComponent } from './ts-faq.component';
 import { TsRevealDirective } from '../../directives/ts-reveal.directive';
+import { TsHelpfulRatingRowComponent } from '../feedback/ts-helpful-rating-row.component';
+import { ToolI18nService } from '../../services/tool-i18n.service';
 
 @Component({
   selector: 'ts-tool-content',
@@ -18,8 +29,10 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     HlmBadgeImports,
     HlmItemImports,
     TsIconComponent,
+    TsToolTileComponent,
     TsFaqComponent,
-    TsRevealDirective
+    TsRevealDirective,
+    TsHelpfulRatingRowComponent
   ],
   template: `
     @if (tool(); as currentTool) {
@@ -28,15 +41,15 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
         <!-- ══════════════════════════════════════════════════════ -->
         <!-- 1. About Section                                      -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (aboutParagraphs().length > 0 || (currentTool.features && currentTool.features.length > 0)) {
+        @if (aboutParagraphs().length > 0 || featuresList().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="about" 
             class="ts-content-section" 
-            [attr.aria-label]="'About ' + currentTool.name"
+            [attr.aria-label]="i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() })"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">About {{ currentTool.name }}</h2>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.aboutTool', { name: toolDisplayName() }) }}</h2>
             </div>
 
             @if (aboutParagraphs().length > 0) {
@@ -47,9 +60,9 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
               </div>
             }
 
-            @if (currentTool.features && currentTool.features.length > 0) {
-              <div class="ts-feature-chips-wrap" aria-label="Key features">
-                @for (feature of currentTool.features; track feature; let fIdx = $index) {
+            @if (featuresList().length > 0) {
+              <div class="ts-feature-chips-wrap" [attr.aria-label]="i18n.t('aboutPanel.keyFeatures')">
+                @for (feature of featuresList(); track feature; let fIdx = $index) {
                   <span 
                     hlmBadge 
                     appReveal 
@@ -75,11 +88,11 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
           <section 
             id="how-to-use" 
             class="ts-content-section" 
-            aria-label="How to use this tool"
+            [attr.aria-label]="i18n.t('aboutPanel.howToUse')"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">How to use</h2>
-              <span class="ts-section-subtitle">Follow these quick steps to get started immediately.</span>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.howToUse') }}</h2>
+              <span class="ts-section-subtitle">{{ i18n.t('aboutPanel.howToSubtitle') }}</span>
             </div>
 
             <div class="ts-steps-list" role="list">
@@ -102,68 +115,90 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
                 </div>
               }
             </div>
+            <ts-helpful-rating-row />
           </section>
         }
 
         <!-- ══════════════════════════════════════════════════════ -->
         <!-- 3. FAQ Section                                        -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (currentTool.faqs && currentTool.faqs.length > 0) {
+        @if (faqList().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="faq" 
             class="ts-content-section" 
-            aria-label="Frequently Asked Questions"
+            [attr.aria-label]="i18n.t('aboutPanel.faqHeading')"
           >
-            <ts-faq 
-              [faqs]="currentTool.faqs" 
-              title="Frequently Asked Questions" 
+            <ts-faq
+              [faqs]="faqList()"
+              [title]="i18n.t('aboutPanel.faqHeading')"
               [multiple]="false"
             />
+            <ts-helpful-rating-row />
           </section>
         }
 
         <!-- ══════════════════════════════════════════════════════ -->
-        <!-- 4. Related Tools Section                              -->
+        <!-- 4. Related Tools Section (Grouped by Workflow Role)    -->
         <!-- ══════════════════════════════════════════════════════ -->
-        @if (relatedTools().length > 0) {
+        @if (relatedRoleGroups().length > 0) {
           <div class="ts-section-divider" role="separator"></div>
           <section 
             id="related" 
             class="ts-content-section" 
-            aria-label="Related tools"
+            [attr.aria-label]="i18n.t('aboutPanel.relatedTools')"
           >
             <div class="ts-section-header" appReveal [revealDelay]="0">
-              <h2 class="ts-section-title">Related tools</h2>
-              <span class="ts-section-subtitle">Discover more utilities in the Acklet ecosystem.</span>
+              <h2 class="ts-section-title">{{ i18n.t('aboutPanel.relatedTools') }}</h2>
+              <span class="ts-section-subtitle">{{ i18n.t('aboutPanel.relatedSubtitle') }}</span>
             </div>
 
-            <div class="ts-related-grid" role="list">
-              @for (relTool of relatedTools(); track relTool.slug; let idx = $index) {
-                <a 
-                  [href]="getToolSubdomainUrl(relTool.slug)" 
-                  class="ts-related-link-wrapper"
-                  role="listitem"
-                  [attr.aria-label]="relTool.name"
-                  appReveal
-                  [revealVariant]="'fade-up'"
-                  [revealDelay]="idx * 45"
-                >
-                  <hlm-item variant="outline" class="ts-related-item-card">
-                    <hlm-item-media>
-                      <ts-icon [name]="relTool.icon" [size]="24" class="ts-related-icon" />
-                    </hlm-item-media>
-                    <hlm-item-content>
-                      <span class="ts-related-title">{{ relTool.name }}</span>
-                      <p class="ts-related-desc">{{ relTool.shortDescription }}</p>
-                    </hlm-item-content>
-                    <hlm-item-actions>
-                      <div class="ts-related-arrow-btn" aria-hidden="true">
-                        <ts-icon name="arrow-up-right" [size]="16" />
-                      </div>
-                    </hlm-item-actions>
-                  </hlm-item>
-                </a>
+            <div class="ts-related-role-groups">
+              @for (group of relatedRoleGroups(); track group.role) {
+                <div class="ts-related-role-group">
+                  <h3 class="ts-related-role-heading">{{ group.label }}</h3>
+                  <div class="ts-related-grid" role="list">
+                    @for (relTool of group.tools; track relTool.slug; let idx = $index) {
+                      <a
+                        [href]="getToolSubdomainUrl(relTool.slug)"
+                        class="ts-related-link-wrapper"
+                        role="listitem"
+                        [attr.aria-label]="i18n.resolveToolName(relTool)"
+                        appReveal
+                        [revealVariant]="'fade-up'"
+                        [revealDelay]="idx * 45"
+                        (click)="onRelatedClick($event, relTool)"
+                        (pointerenter)="hoveredRelatedSlug.set(relTool.slug)"
+                        (pointerleave)="clearHoveredRelated(relTool.slug)"
+                        (focusin)="focusedRelatedSlug.set(relTool.slug)"
+                        (focusout)="clearFocusedRelated(relTool.slug)"
+                      >
+                        <hlm-item variant="outline" class="ts-related-item-card">
+                          <hlm-item-media>
+                            <ts-tool-tile
+                              [toolId]="relTool.slug"
+                              [icon]="relTool.icon"
+                              [name]="i18n.resolveToolName(relTool)"
+                              [category]="relTool.category"
+                              [size]="36"
+                              variant="neutral"
+                              [active]="hoveredRelatedSlug() === relTool.slug || focusedRelatedSlug() === relTool.slug"
+                            />
+                          </hlm-item-media>
+                          <hlm-item-content>
+                            <span class="ts-related-title">{{ i18n.resolveToolName(relTool) }}</span>
+                            <p class="ts-related-desc">{{ i18n.resolveToolText(relTool.slug, 'shortDescription', relTool.shortDescription) }}</p>
+                          </hlm-item-content>
+                          <hlm-item-actions>
+                            <div class="ts-related-arrow-btn" aria-hidden="true">
+                              <ts-icon name="arrow-up-right" [size]="16" />
+                            </div>
+                          </hlm-item-actions>
+                        </hlm-item>
+                      </a>
+                    }
+                  </div>
+                </div>
               }
             </div>
           </section>
@@ -219,7 +254,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     }
 
     .ts-section-title {
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: var(--ts-type-section-title-size, 18px);
       line-height: var(--ts-type-section-title-lh, 26px);
       font-weight: var(--ts-type-section-title-weight, 650);
@@ -343,7 +378,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
       background: var(--ts-surface-inset, #F6F7F7);
       border: 1px solid var(--ts-surface-inset-border, rgba(15, 23, 42, 0.05));
       color: var(--text, #09090B);
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: 13px;
       font-weight: 800;
       flex-shrink: 0;
@@ -395,6 +430,28 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     }
 
     /* ── 4. Related Tools Section ────────────────────────────────── */
+    .ts-related-role-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .ts-related-role-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ts-related-role-heading {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3, #6B7280);
+    }
+
     .ts-related-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -449,7 +506,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
     }
 
     .ts-related-title {
-      font-family: var(--font-heading, "Nunito", sans-serif);
+      font-family: var(--font-heading, "Scoutie Sans", sans-serif);
       font-size: 14.5px;
       font-weight: 700;
       color: var(--text, #18181B);
@@ -546,6 +603,9 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
 export class TsToolContentComponent implements OnInit, OnDestroy {
   readonly tool = input<ToolRegistryItem | null>(null);
 
+  readonly i18n = inject(ToolI18nService);
+  private readonly ecoSession = inject(EcosystemSessionService, { optional: true });
+  private readonly ecoNav = inject(EcosystemNavigationService, { optional: true });
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
@@ -555,48 +615,113 @@ export class TsToolContentComponent implements OnInit, OnDestroy {
   constructor() {
     // Dynamically inject/update FAQPage JSON-LD schema into head
     effect(() => {
-      const t = this.tool();
-      this.updateFaqSchema(t?.faqs);
+      this.updateFaqSchema(this.faqList());
     });
   }
 
+  readonly toolDisplayName = computed(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return '';
+    return this.i18n.resolveToolName(t);
+  });
+
   readonly aboutParagraphs = computed<string[]>(() => {
-    const desc = this.tool()?.about || this.tool()?.description;
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    const desc = this.i18n.resolveToolText(t.slug, 'about', t.about || t.description || '');
     if (!desc) return [];
     return desc.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
   });
 
-  readonly howToSteps = computed<string[]>(() => {
+  readonly featuresList = computed<readonly string[]>(() => {
+    this.i18n.locale();
     const t = this.tool();
     if (!t) return [];
-    return (t.howTo && t.howTo.length > 0) ? t.howTo : (t.howItWorks || []);
+    return this.i18n.resolveToolArray<string>(t.slug, 'features', t.features || []);
   });
 
-  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+  readonly howToSteps = computed<readonly string[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return this.i18n.resolveToolArray<string>(
+      t.slug,
+      'howTo',
+      (t.howTo && t.howTo.length > 0) ? t.howTo : (t.howItWorks || [])
+    );
+  });
+
+  readonly faqList = computed<ToolFaq[]>(() => {
+    this.i18n.locale();
+    const t = this.tool();
+    if (!t) return [];
+    return [...this.i18n.resolveToolArray<ToolFaq>(t.slug, 'faqs', t.faqs || [])];
+  });
+
+  readonly relatedRoleGroups = computed<
+    readonly { role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }[]
+  >(() => {
+    this.i18n.locale();
     const current = this.tool();
     if (!current) return [];
 
-    const all = getAllTools().filter(t => t.slug !== current.slug);
+    const grouped = this.ecoSession
+      ? this.ecoSession.getGroupedRelatedTools(current.slug)
+      : groupWorkflowTargetsByRole(current.slug, buildWorkflowGraph(getAllTools()));
 
-    // Explicitly specified related list first
-    if (current.related && current.related.length > 0) {
-      const explicit = current.related
-        .map(slug => all.find(t => t.slug === slug))
-        .filter((t): t is ToolRegistryItem => !!t);
-      if (explicit.length >= 3) return explicit.slice(0, 4);
+    const out: Array<{ role: 'source' | 'transform' | 'sink'; label: string; tools: ToolRegistryItem[] }> = [];
+    if (grouped.transform.length > 0) {
+      out.push({
+        role: 'transform',
+        label: this.i18n.t('aboutPanel.roleTransform') || 'Transform',
+        tools: grouped.transform,
+      });
     }
-
-    // Same category first, then other categories
-    const sameCat = all.filter(t => t.category.toLowerCase() === current.category.toLowerCase());
-    const otherCat = all.filter(t => t.category.toLowerCase() !== current.category.toLowerCase());
-
-    return [...sameCat, ...otherCat].slice(0, 4);
+    if (grouped.sink.length > 0) {
+      out.push({
+        role: 'sink',
+        label: this.i18n.t('aboutPanel.roleSink') || 'Sink',
+        tools: grouped.sink,
+      });
+    }
+    if (grouped.source.length > 0) {
+      out.push({
+        role: 'source',
+        label: this.i18n.t('aboutPanel.roleSource') || 'Source',
+        tools: grouped.source,
+      });
+    }
+    return out;
   });
+
+  readonly relatedTools = computed<ToolRegistryItem[]>(() => {
+    return this.relatedRoleGroups().flatMap((g) => g.tools);
+  });
+
+  onRelatedClick(event: Event, relTool: ToolRegistryItem): void {
+    if (this.ecoNav?.hasSpaHost()) {
+      event.preventDefault();
+      this.ecoNav.navigateToTool(relTool.slug, this.getToolSubdomainUrl(relTool.slug));
+    }
+  }
 
   ngOnInit(): void {}
 
   ngOnDestroy(): void {
     this.removeFaqSchema();
+  }
+
+  readonly hoveredRelatedSlug = signal<string | null>(null);
+  readonly focusedRelatedSlug = signal<string | null>(null);
+
+  clearHoveredRelated(slug: string): void {
+    if (this.hoveredRelatedSlug() === slug) this.hoveredRelatedSlug.set(null);
+  }
+
+  clearFocusedRelated(slug: string): void {
+    if (this.focusedRelatedSlug() === slug) this.focusedRelatedSlug.set(null);
   }
 
   formatStepIndex(index: number): string {

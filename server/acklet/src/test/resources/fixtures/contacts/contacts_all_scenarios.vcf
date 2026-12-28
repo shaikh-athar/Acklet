@@ -1,0 +1,107 @@
+BEGIN:VCARD
+VERSION:2.1
+N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:=E0=A4=AA=E0=A4=9F=E0=A5=87=E0=A4=B2;Rahul;;;
+FN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:=E0=A4=AA=E0=A4=9F=E0=A5=87=E0=A4=B2 Rahul
+EMAIL:rahul.patel@ahmd.example
+TEL:+91-98250-11223
+ORG:Gujarat FinTech;Core Banking
+TITLE:Lead Architect
+ADR;WORK:;;CG Road\, Navrangpura;Ahmedabad;Gujarat;380009;India
+BDAY:19880412
+UID:urn:uuid:rahul-001
+TZ:+05:30
+NOTE:Quoted-printable Devanagari FN & N\; comma\, and backslash\\ check.
+END:VCARD
+
+BEGIN:VCARD
+VERSION:4.0
+FN:Priya Nair
+N:Nair;Priya;;Ms.;
+EMAIL;TYPE=work:priya@work.example
+EMAIL;TYPE=home:priya@personal.example
+TEL;TYPE=work,voice;VALUE=uri:tel:+91-80-4000-1111
+TEL;TYPE=cell;VALUE=uri:tel:+91-98450-22334
+ORG:Acklet Cloud;Platform Engineering;Data Pipelines
+TITLE:Principal Engineer
+ADR;TYPE=work:;;100 Residency Rd;Bengaluru;KA;560025;India
+BDAY:19910724
+ANNIVERSARY:20150101
+URL:https://priya.dev.example
+CATEGORIES:Engineering,Cloud,VIP
+NICKNAME:Pree
+GENDER:F
+ROLE:Staff Infrastructure Engineer
+UID:uid-priya-002
+REV:20261201T093000Z
+GEO:geo:12.9716,77.5946
+TZ:Asia/Kolkata
+NOTE:First line for Priya\nSecond line continued across
+  a real folded continuation line.
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+N:Desai;Kavya;;;
+ORG:Studio Surat
+TITLE:Product Designer
+EMAIL;TYPE=WORK:kavya@studio.example
+TEL;TYPE=CELL:+91-98790-55667
+PHOTO;ENCODING=BASE64;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8U
+ HRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q==
+NICKNAME:Kav
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+FN:આરવ શાહ 🚀
+N:શાહ;આરવ;;;
+EMAIL;TYPE=INTERNET:aarav@gujarat.example
+TEL;TYPE=_$!<Mobile>!$_:+91-99000-33445
+ORG:અમદાવાદ ટેક;डिजिटल विभाग
+NOTE:નમસ્તે અમદાવાદ 🙏 & नमस्ते दुनिया!
+END:VCARD
+
+BEGIN:VCARD
+VERSION:3.0
+FN:ليلى المنصور 🌙
+N:المنصور;ليلى;;;
+EMAIL;TYPE=WORK:layla@dubai.example
+TEL;TYPE=WORK:+971-50-123-4567
+GEO:25.2048;55.2708
+CATEGORIES:Partners,Middle East
+END:VCARD
+
+BEGIN:VCARD
+VERSION:4.0
+FN:张伟 (Wei Zhang)
+N:张;伟;;;
+EMAIL;TYPE=work:wei.zhang@shanghai.example
+EMAIL;TYPE=other:wei@personal.example
+TEL;TYPE=work:tel:+86-21-5555-8888
+TEL;TYPE=home:tel:+86-138-0000-1111
+ORG:东方科技\, Inc.;AI Lab\; Vision
+ADR;TYPE=home:;;88 Nanjing Rd\, Suite 5;Shanghai;;200001;China
+ROLE:Director of Research
+REV:2026-11-15T14:20:00Z
+NOTE:Multi-team lead in 上海 & Shenzhen.
+END:VCARD
+
+BEGIN:VCARD
+VERSION:2.1
+N:Verma;Ananya;;;
+TEL;HOME:555-0199
+END:VCARD
+
+BEGIN:VCARD
+VERSION:2.1
+FN:Folded
+  Line
+N:Line;Folded;;;
+EMAIL;WORK:folded@pune.example
+TEL;CELL:+91-97654-00999
+BDAY:1994-12-03
+URL;TYPE=WORK:https://folded.example/profile
+NOTE:Part one 
+	and tab-folded part two.
+X-DEPARTMENT:Embedded Systems
+END:VCARD

@@ -4,20 +4,21 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-workspace-repositories',
   standalone: true,
-  imports: [CommonModule, RouterLink, IconComponent],
+  imports: [CommonModule, RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="rp-wrapper">
       <div class="rp-header">
         <div class="rp-title-wrap">
-          <h1 class="rp-title">Repositories</h1>
-          <p class="rp-subtitle">All synchronized Git repositories across GitHub, GitLab, and Bitbucket.</p>
+          <h1 class="rp-title">{{ 'portal.repositories.repositories' | transloco }}</h1>
+          <p class="rp-subtitle">{{ 'portal.repositories.allSynchronizedGitRepositoriesAcrossGith' | transloco }}</p>
         </div>
         <button (click)="connectRepo()" class="rp-add-btn" style="border: none; cursor: pointer;">
           <app-icon name="plus" class="rp-add-btn-icon" />
-          <span>Connect Repo</span>
+          <span>{{ 'portal.shell.connectRepo' | transloco }}</span>
         </button>
       </div>
 
@@ -26,14 +27,14 @@ import { WorkspaceStateService } from '../../../core/services/workspace-state.se
         <table class="rp-table">
           <thead>
             <tr>
-              <th>Repository Name</th>
-              <th>Git Provider</th>
-              <th>Branch</th>
-              <th>Visibility</th>
-              <th>Tech Stack</th>
-              <th>Sync Status</th>
-              <th>Tool Status</th>
-              <th class="text-right">Actions</th>
+              <th>{{ 'portal.repositories.repositoryName' | transloco }}</th>
+              <th>{{ 'portal.shell.gitProvider' | transloco }}</th>
+              <th>{{ 'portal.repositories.branch' | transloco }}</th>
+              <th>{{ 'portal.shell.visibility' | transloco }}</th>
+              <th>{{ 'portal.repositories.techStack' | transloco }}</th>
+              <th>{{ 'portal.repositories.syncStatus' | transloco }}</th>
+              <th>{{ 'portal.repositories.toolStatus' | transloco }}</th>
+              <th class="text-right">{{ 'portal.admin.actions' | transloco }}</th>
             </tr>
           </thead>
           <tbody>
@@ -75,9 +76,9 @@ import { WorkspaceStateService } from '../../../core/services/workspace-state.se
                     @if (repo.toolStatus === 'Published') {
                       Used in Tool
                     } @else if (repo.toolStatus === 'Draft') {
-                      Drafting
+                      {{ 'portal.repositories.drafting' | transloco }}
                     } @else {
-                      Not Used
+                      {{ 'portal.repositories.notUsed' | transloco }}
                     }
                   </span>
                 </td>
@@ -85,20 +86,20 @@ import { WorkspaceStateService } from '../../../core/services/workspace-state.se
                   <div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px;">
                     @if (repo.toolStatus === 'Published') {
                       <a [routerLink]="['/workspace/tools/manage', repo.id]" class="rp-action-link">
-                        Manage Tool →
+                        {{ 'portal.repositories.manageTool' | transloco }}
                       </a>
-                      <button (click)="unlinkRepo(repo.id)" style="background: transparent; border: none; color: #f59e0b; cursor: pointer; padding: 2px 4px; font-size: 11px; font-weight: 600;" title="Unlink repository from Tool">
-                        Unlink
+                      <button (click)="unlinkRepo(repo.id)" style="background: transparent; border: none; color: #f59e0b; cursor: pointer; padding: 2px 4px; font-size: 11px; font-weight: 600;" [attr.title]="'portal.repositories.unlinkRepositoryFromToolTitle' | transloco">
+                        {{ 'portal.repositories.unlink' | transloco }}
                       </button>
-                      <button style="background: transparent; border: none; color: var(--vercel-text-muted); opacity: 0.35; cursor: not-allowed; padding: 2px 4px; display: inline-flex;" title="Cannot delete repository while linked to a Tool (unlink first)">
+                      <button style="background: transparent; border: none; color: var(--vercel-text-muted); opacity: 0.35; cursor: not-allowed; padding: 2px 4px; display: inline-flex;" [attr.title]="'portal.repositories.cannotDeleteRepositoryWhileLinkedTo' | transloco">
                         <app-icon name="trash" style="width: 14px; height: 14px;" />
                       </button>
                     } @else {
                       <a [routerLink]="['/workspace/projects/publish', repo.id]" class="rp-action-link deploy-link">
                         <app-icon name="rocket" style="width: 12px; height: 12px; margin-right: 4px; display: inline-block; vertical-align: middle;" />
-                        <span>Deploy Tool →</span>
+                        <span>{{ 'portal.repositories.deployTool' | transloco }}</span>
                       </a>
-                      <button (click)="removeRepo(repo)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 2px 4px; display: inline-flex;" title="Disconnect repository">
+                      <button (click)="removeRepo(repo)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 2px 4px; display: inline-flex;" [attr.title]="'portal.repositories.disconnectRepositoryTitle' | transloco">
                         <app-icon name="trash" style="width: 14px; height: 14px;" />
                       </button>
                     }

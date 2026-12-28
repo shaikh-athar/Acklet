@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Acklet KML Test Scenarios</name>
+    <description>Includes styles, nested folders, CDATA, ExtendedData, holes, MultiGeometry, and UTF-8.</description>
+    <Style id="trailStyle">
+      <LineStyle><color>ff0000ff</color><width>3</width></LineStyle>
+    </Style>
+    <StyleMap id="trailStyleMap">
+      <Pair><key>normal</key><styleUrl>#trailStyle</styleUrl></Pair>
+    </StyleMap>
+    <Folder>
+      <name>Regions</name>
+      <Folder>
+        <name>Gujarat Heritage</name>
+        <Placemark>
+          <name>पटेल Ashram Point ગુજરાત 🏛️</name>
+          <description><![CDATA[<b>Historic</b> stop — हिंदी தமிழ் العربية 中文]]></description>
+          <styleUrl>#trailStyleMap</styleUrl>
+          <TimeStamp><when>2026-05-15T07:30:00Z</when></TimeStamp>
+          <ExtendedData>
+            <Data name="category"><value>landmark</value></Data>
+            <Data name="rating"><value>5</value></Data>
+          </ExtendedData>
+          <Point><coordinates>72.5802,23.0605,54</coordinates></Point>
+        </Placemark>
+        <Placemark>
+          <name>Walkway Segment</name>
+          <description>3D line with TimeSpan</description>
+          <TimeSpan>
+            <begin>2026-05-15T08:00:00Z</begin>
+            <end>2026-05-15T09:00:00Z</end>
+          </TimeSpan>
+          <LineString>
+            <coordinates>72.5802,23.0605,54 72.5820,23.0620,56 72.5850,23.0640,55</coordinates>
+          </LineString>
+        </Placemark>
+      </Folder>
+    </Folder>
+    <Placemark>
+      <name>Courtyard Polygon with Hole</name>
+      <description>Outer plaza with central fountain cutout</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>72.5700,23.0200,50 72.5720,23.0200,50 72.5720,23.0220,50 72.5700,23.0220,50 72.5700,23.0200,50</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+        <innerBoundaryIs>
+          <LinearRing>
+            <coordinates>72.5705,23.0205,50 72.5715,23.0205,50 72.5715,23.0215,50 72.5705,23.0215,50 72.5705,23.0205,50</coordinates>
+          </LinearRing>
+        </innerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Composite Checkpoint</name>
+      <MultiGeometry>
+        <Point><coordinates>72.5900,23.0500</coordinates></Point>
+        <LineString><coordinates>72.5900,23.0500 72.5910,23.0510</coordinates></LineString>
+      </MultiGeometry>
+    </Placemark>
+    <Placemark>
+      <name>Metadata Only Note</name>
+      <description>Placemark without any geometry</description>
+    </Placemark>
+  </Document>
+</kml>

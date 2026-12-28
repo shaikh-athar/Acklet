@@ -1,0 +1,128 @@
+{
+  "version": "1.1",
+  "creator": "Acklet GeoTest 1.0",
+  "metadata": {
+    "name": "Acklet All-Scenarios GPS Trace",
+    "desc": "Mixed waypoints, routes, tracks, empty segments, extreme bounds, and UTF-8 text.",
+    "author": {
+      "name": "Priya Nair"
+    },
+    "time": "2026-05-15T06:00:00Z",
+    "bounds": {
+      "minlat": "-12.345",
+      "minlon": "-180",
+      "maxlat": "90",
+      "maxlon": "180"
+    }
+  },
+  "waypoints": [
+    {
+      "latitude": 23.0225,
+      "longitude": 72.5714,
+      "elevation": 53.2,
+      "time": "2026-05-15T06:05:00Z",
+      "name": "पटेल Trailhead गुजरात 🏔️",
+      "desc": "हिंदी العربية 中文 start point",
+      "sym": "Flag, Blue"
+    },
+    {
+      "latitude": 90.0,
+      "longitude": 0.0,
+      "name": "North Pole Check"
+    },
+    {
+      "latitude": -12.345,
+      "longitude": 180.0,
+      "elevation": 0.0,
+      "name": "Antimeridian Boundary"
+    },
+    {
+      "latitude": 0.0,
+      "longitude": 0.0,
+      "name": "Null Island Origin"
+    }
+  ],
+  "routes": [
+    {
+      "name": "Sabarmati River Route",
+      "desc": "Scenic riverside path",
+      "points": [
+        {
+          "latitude": 23.025,
+          "longitude": 72.575,
+          "elevation": 55.0,
+          "name": "Bridge North"
+        },
+        {
+          "latitude": 23.03,
+          "longitude": 72.58,
+          "elevation": 58.0,
+          "name": "Riverfront Gate"
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "name": "Morning Hill Run",
+      "type": "running",
+      "segments": [
+        [
+          {
+            "latitude": 23.04,
+            "longitude": 72.59,
+            "elevation": 60.5,
+            "time": "2026-05-15T07:00:00Z",
+            "extensions": {
+              "gpxtpx:TrackPointExtension": {
+                "gpxtpx:hr": 142,
+                "gpxtpx:cad": 88
+              }
+            }
+          },
+          {
+            "latitude": 23.045,
+            "longitude": 72.595,
+            "elevation": 64.0,
+            "time": "2026-05-15T07:02:00Z",
+            "extensions": {
+              "gpxtpx:TrackPointExtension": {
+                "gpxtpx:hr": 151,
+                "gpxtpx:cad": 92
+              }
+            }
+          }
+        ],
+        [],
+        [
+          {
+            "latitude": 23.05,
+            "longitude": 72.6,
+            "elevation": 70.0,
+            "time": "2026-05-15T07:05:00Z"
+          },
+          {
+            "latitude": 23.055,
+            "longitude": 72.605,
+            "elevation": 72.5,
+            "time": "2026-05-15T07:07:00Z"
+          }
+        ],
+        [
+          {
+            "latitude": 23.06,
+            "longitude": 72.61,
+            "elevation": 75.0,
+            "time": "2026-05-15T07:10:00Z"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Empty Trace Only",
+      "segments": [
+        []
+      ]
+    }
+  ]
+}

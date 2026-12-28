@@ -1,0 +1,8 @@
+{
+  "code": "ja",
+  "name": "Japanese",
+  "script": "CJK",
+  "text": "この文書は翻訳時に表や見出しと元のレイアウトを保持します。",
+  "corrupt": "この文書はフォントの破損により不正文字 � と未定義領域  を含みます。",
+  "ref_en": "This document preserves tables, headings, and original layout during translation."
+}

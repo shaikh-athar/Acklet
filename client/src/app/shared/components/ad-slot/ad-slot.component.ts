@@ -2,13 +2,14 @@
 import { Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 export type AdSlotPlacement = 'top' | 'bottom' | 'in-content' | 'sidebar-left' | 'sidebar-right';
 export type AdSlotSize = 'leaderboard' | 'banner' | 'rectangle' | 'skyscraper' | 'responsive';
 
 @Component({
   selector: 'app-ad-slot',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoPipe],
   template: `
     <div 
       class="ad-slot-container" 
@@ -18,7 +19,7 @@ export type AdSlotSize = 'leaderboard' | 'banner' | 'rectangle' | 'skyscraper' |
       aria-hidden="true"
     >
       <div class="ad-placeholder-box">
-        <span class="ad-badge">Advertisement</span>
+        <span class="ad-badge">{{ 'portal.adSlot.advertisement' | transloco }}</span>
       </div>
     </div>
   `,

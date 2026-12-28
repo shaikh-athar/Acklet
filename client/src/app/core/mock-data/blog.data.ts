@@ -2,6 +2,7 @@
 
 export interface BlogArticle {
   slug: string;
+  keyPrefix?: string;
   title: string;
   category: 'security' | 'developer' | 'privacy';
   summary: string;
@@ -15,6 +16,7 @@ export interface BlogArticle {
 export const MOCK_BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: 'why-local-processing-matters',
+    keyPrefix: 'portal.blog.mock.whyLocal',
     title: 'The Hidden Risks of Online Formatters and Decoders',
     category: 'privacy',
     summary: 'Many online developers tools send your paste data directly to their servers. Here is why browser-based offline tools are essential for enterprise security.',
@@ -26,6 +28,7 @@ export const MOCK_BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     slug: 'mastering-jwt-payloads',
+    keyPrefix: 'portal.blog.mock.masteringJwt',
     title: 'Understanding Claims: A Deep Dive into JSON Web Tokens',
     category: 'security',
     summary: 'A look at custom claims, standard headers, verification techniques, and signature vulnerabilities in modern web applications.',

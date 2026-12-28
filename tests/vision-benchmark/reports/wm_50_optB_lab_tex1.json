@@ -1,0 +1,22 @@
+{
+  "tag": "optB_lab_tex1",
+  "detection": {
+    "total_images": 50,
+    "clean_images": 30,
+    "watermarked_images": 20,
+    "false_positive_images": 0,
+    "false_positive_regions": 0,
+    "missed_watermarks": 0,
+    "fp_details": [],
+    "miss_details": []
+  },
+  "removal": {
+    "count": 20,
+    "avg_roi_psnr": 38.28,
+    "avg_roi_ssim": 0.9181,
+    "avg_full_psnr": 48.82,
+    "avg_full_ssim": 0.9935,
+    "max_outside_mask_diff_png": 0,
+    "avg_ms": 4819.5
+  }
+}

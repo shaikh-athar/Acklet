@@ -12,9 +12,7 @@ import { TsRevealDirective } from '../../directives/ts-reveal.directive';
   template: `
     <div 
       class="ts-category-card-root"
-      tsSpotlight
-      tsReveal
-      [revealIndex]="revealIndex()"
+      tsSpotlight tsReveal [revealIndex]="revealIndex()"
       (click)="categoryClick.emit(category())"
       [attr.title]="category() + ' — ' + config().description"
     >

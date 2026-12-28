@@ -2,7 +2,9 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon';
 import { WorkspaceStateService } from '../../../core/services/workspace-state.service';
+import { FeatureService } from '../../../core/services/feature.service';
 
+import { TranslocoPipe } from '@jsverse/transloco';
 interface Tool {
   id: string;
   name: string;
@@ -18,18 +20,18 @@ interface Tool {
 @Component({
   selector: 'app-workspace-tools',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, TranslocoPipe],
   template: `
     <div class="tl-root">
       <!-- Page Header -->
       <div class="tl-page-header">
         <div>
-          <h1 class="tl-page-title">Tools</h1>
-          <p class="tl-page-subtitle">Manage and monitor all developer tools linked to your workspace.</p>
+          <h1 class="tl-page-title">{{ 'portal.tools.tools' | transloco }}</h1>
+          <p class="tl-page-subtitle">{{ 'portal.tools.manageAndMonitorAllDeveloperTools' | transloco }}</p>
         </div>
         <a routerLink="/workspace/tools/import" class="tl-cta-btn" style="text-decoration: none;">
           <app-icon name="plus" class="tl-cta-icon" />
-          <span>Add Tool</span>
+          <span>{{ 'portal.shell.addTool' | transloco }}</span>
         </a>
       </div>
 
@@ -37,31 +39,31 @@ interface Tool {
       <div class="tl-stats-row">
         <div class="tl-stat-card">
           <div class="tl-stat-value">{{ tools.length }}</div>
-          <div class="tl-stat-label">Total Tools</div>
+          <div class="tl-stat-label">{{ 'portal.tools.totalTools' | transloco }}</div>
         </div>
         <div class="tl-stat-card">
           <div class="tl-stat-value">{{ publishedCount }}</div>
-          <div class="tl-stat-label">Published</div>
+          <div class="tl-stat-label">{{ 'portal.tools.published' | transloco }}</div>
         </div>
         <div class="tl-stat-card">
           <div class="tl-stat-value">{{ totalDownloads }}</div>
-          <div class="tl-stat-label">Total Downloads</div>
+          <div class="tl-stat-label">{{ 'portal.tools.totalDownloads' | transloco }}</div>
         </div>
         <div class="tl-stat-card">
           <div class="tl-stat-value">{{ totalStars }}</div>
-          <div class="tl-stat-label">Stars Earned</div>
+          <div class="tl-stat-label">{{ 'portal.tools.starsEarned' | transloco }}</div>
         </div>
       </div>
 
       <!-- Tools Table -->
       <div class="tl-table-card">
         <div class="tl-table-head-row">
-          <div class="tl-th">Tool</div>
-          <div class="tl-th">Language</div>
-          <div class="tl-th">Status</div>
-          <div class="tl-th tl-th-right">Downloads</div>
-          <div class="tl-th tl-th-right">Stars</div>
-          <div class="tl-th tl-th-right">Updated</div>
+          <div class="tl-th">{{ 'portal.admin.tool' | transloco }}</div>
+          <div class="tl-th">{{ 'portal.shell.language' | transloco }}</div>
+          <div class="tl-th">{{ 'portal.admin.status' | transloco }}</div>
+          <div class="tl-th tl-th-right">{{ 'portal.tools.downloads' | transloco }}</div>
+          <div class="tl-th tl-th-right">{{ 'portal.tools.stars' | transloco }}</div>
+          <div class="tl-th tl-th-right">{{ 'portal.tools.updated' | transloco }}</div>
           <div class="tl-th"></div>
         </div>
         @for (tool of tools; track tool.id) {
@@ -93,10 +95,10 @@ interface Tool {
             <div class="tl-td tl-td-actions">
               <div style="display: flex; gap: 8px; align-items: center;">
                 <a [routerLink]="getToolRoute(tool.id)" class="tl-manage-btn" style="text-decoration: none;">
-                  Open
+                  {{ 'portal.tools.open' | transloco }}
                   <app-icon name="arrow-right" class="tl-manage-icon" />
                 </a>
-                <button (click)="removeTool(tool.id)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 4px; display: inline-flex;" title="Delete tool">
+                <button (click)="removeTool(tool.id)" style="background: transparent; border: none; color: var(--vercel-text-muted); cursor: pointer; padding: 4px; display: inline-flex;" [attr.title]="'portal.tools.deleteToolTitle' | transloco">
                   <app-icon name="trash" style="width: 14px; height: 14px;" />
                 </button>
               </div>
@@ -106,7 +108,7 @@ interface Tool {
         @if (tools.length === 0) {
           <div class="tl-empty">
             <app-icon name="box" class="tl-empty-icon" />
-            <p>No tools yet. Import a repository to get started.</p>
+            <p>{{ 'portal.tools.noToolsYetImportARepository' | transloco }}</p>
           </div>
         }
       </div>
@@ -320,6 +322,7 @@ interface Tool {
 })
 export class WorkspaceToolsComponent {
   private readonly stateSvc = inject(WorkspaceStateService);
+  private readonly featureSvc = inject(FeatureService);
 
   get tools(): Tool[] {
     return this.stateSvc.tools();
@@ -339,7 +342,6 @@ export class WorkspaceToolsComponent {
   }
 
   getToolRoute(id: string): any[] {
-    if (id === 'airvault' || id === 'air-vault') return ['/tools/app/airvault'];
     if (id === 'datalens' || id === 'data-lens' || id === 'json-formatter') return ['/tools/app/datalens'];
     return ['/tools', id];
   }
