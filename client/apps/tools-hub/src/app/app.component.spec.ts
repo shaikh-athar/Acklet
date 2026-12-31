@@ -50,7 +50,9 @@ describe('ToolsHub HubHomeComponent', () => {
   it('keeps All individual-only with separated studio tools and groups Studios tab with both studios + sub-tools', () => {
     const hub = createHub();
     const allSlugs = hub.allLiveTools().map(t => t.slug);
-    expect(allSlugs.length).toBe(30);
+    expect(allSlugs.length).toBe(36);
+    expect(allSlugs).toContain('resume-builder');
+    expect(allSlugs).toContain('resume-checker');
     expect(allSlugs).not.toContain('color-studio');
     expect(allSlugs).not.toContain('device-studio');
     expect(allSlugs).toContain('color-studio/color-picker');

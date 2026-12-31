@@ -92,6 +92,12 @@ export const routes: Routes = [
   { path: 'compiler/:sub', component: ToolsRedirectComponent },
   { path: 'c/:code', component: ToolsRedirectComponent },
   { path: 'online-compiler', redirectTo: 'compiler', pathMatch: 'full' },
+  { path: 'resume-builder', component: ToolsRedirectComponent },
+  { path: 'resume-builder/:sub', component: ToolsRedirectComponent },
+  { path: 'resume', redirectTo: 'resume-builder', pathMatch: 'full' },
+  { path: 'resume-checker', component: ToolsRedirectComponent },
+  { path: 'resume-checker/:sub', component: ToolsRedirectComponent },
+  { path: 'ats-checker', redirectTo: 'resume-checker', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

@@ -56,6 +56,7 @@ export * from './components/ui/file-dropzone/file-dropzone.component';
 export * from './components/ui/progress-bar/progress-bar.component';
 export * from './components/ui/error-banner/error-banner.component';
 export * from './components/ui/result-card/result-card.component';
+export * from './components/ui/resume-sheet/resume-sheet.component';
 export * from './components/icon/tool-icon.component';
 export * from './components/icon/ts-icon.component';
 export * from './components/icon/ts-animated-icon.component';

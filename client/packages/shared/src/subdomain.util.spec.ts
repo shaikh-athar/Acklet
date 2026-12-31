@@ -158,13 +158,16 @@ describe('Central URL Builder & Path Routing (tools.config + subdomain.util)', (
 
     it('excludes removed AirVault from active tools list and includes Translate Files, Background & Watermark Removers', () => {
       const active = getActiveToolsConfig();
-      expect(active).toHaveLength(25);
+      expect(active).toHaveLength(27);
       expect(active.some(t => t.slug === 'airvault')).toBe(false);
       expect(resolveToolConfig('airvault')).toBeUndefined();
       expect(resolveToolConfig('compiler')?.slug).toBe('compiler');
       expect(resolveToolConfig('online-compiler')?.slug).toBe('compiler');
       expect(resolveToolConfig('translate-files')?.slug).toBe('translate-files');
       expect(resolveToolConfig('file-translator')?.slug).toBe('translate-files');
+      expect(resolveToolConfig('resume-builder')?.slug).toBe('resume-builder');
+      expect(resolveToolConfig('resume-checker')?.slug).toBe('resume-checker');
+      expect(resolveToolConfig('ats-checker')?.slug).toBe('resume-checker');
       expect(resolveToolConfig('remove-bg')?.slug).toBe('background-remover');
       expect(resolveToolConfig('watermark')?.slug).toBe('watermark-remover');
     });

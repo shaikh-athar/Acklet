@@ -1,0 +1,138 @@
+/* apps/tool-resume-checker/src/styles.css */
+@import "tailwindcss";
+@import "../../../packages/tool-shell/src/styles/tokens.css";
+@import "../../../packages/tool-shell/src/styles/base.css";
+@source "../../../packages/tool-shell/src";
+@source "./";
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--ts-font-sans);
+  overflow: hidden;
+  transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
+              color var(--ts-dur-base, 200ms) var(--ts-ease);
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+ts-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+}
+
+.ts-main-content-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.ts-main-scroll-container,
+.ts-main-scroll-container.full-bleed {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  flex: 1 1 0% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.ts-root .rc-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.ts-root .rc-textarea,
+.ts-root .rc-input {
+  width: 100% !important;
+  min-width: 0;
+  padding: 10px 14px !important;
+  border-radius: var(--ts-radius-control, 12px);
+  border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.22)) !important;
+  background-color: var(--ts-surface-raised, var(--surface)) !important;
+  color: var(--text) !important;
+  font-family: var(--ts-font-sans);
+  font-size: var(--ts-type-body-size, 14px);
+  line-height: 1.5;
+  transition: border-color var(--ts-dur-fast, 150ms) var(--ts-ease),
+              box-shadow var(--ts-dur-fast, 150ms) var(--ts-ease);
+}
+
+.ts-root[data-theme="dark"] .rc-textarea,
+.ts-root[data-theme="dark"] .rc-input {
+  background-color: var(--surface-input, #202530) !important;
+  border-color: var(--border-strong, #303744) !important;
+}
+
+.ts-root .rc-textarea::placeholder,
+.ts-root .rc-input::placeholder {
+  color: var(--text-3);
+}
+
+.ts-root .rc-textarea:focus-visible,
+.ts-root .rc-input:focus-visible,
+.ts-root .rc-interactive:focus-visible {
+  outline: 2px solid var(--tool-accent, var(--accent));
+  outline-offset: 2px;
+}
+
+.ts-root .rc-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ts-root .rc-menu-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px !important;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.ts-root .rc-menu-option:hover {
+  background: var(--surface-hover);
+}
+
+.ts-root .rc-menu-option.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong, var(--accent));
+  font-weight: 600;
+}

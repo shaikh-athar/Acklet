@@ -1,0 +1,178 @@
+{
+  "hero": {
+    "headlines": [
+      {
+        "text": "Check your resume's ATS score.",
+        "highlight": "ATS score."
+      },
+      {
+        "text": "See what an ATS reads.",
+        "highlight": "ATS reads."
+      },
+      {
+        "text": "Fix missing resume details fast.",
+        "highlight": "missing resume details"
+      },
+      {
+        "text": "Honest ATS checks in your browser.",
+        "highlight": "in your browser."
+      }
+    ],
+    "headlineIntervalMs": 3600,
+    "subtext": "Upload a PDF or DOCX for a deterministic score, missing items, and top fixes.",
+    "primaryButtonLabel": "Choose PDF or DOCX"
+  },
+  "popularSection": {
+    "visible": true,
+    "heading": "POPULAR CHECKS",
+    "ariaLabel": "Popular country standards and ATS check presets",
+    "cycleIntervalMs": 4200,
+    "options": [
+      {
+        "id": "us-check",
+        "country": "US",
+        "name": "US Resume Check",
+        "description": "US Letter length, Month Year dates, and photo-free ATS rules.",
+        "visible": true,
+        "order": 1
+      },
+      {
+        "id": "uk-check",
+        "country": "GB",
+        "name": "UK CV Check",
+        "description": "A4 2-page standard, phone check, and UK CV headings.",
+        "visible": true,
+        "order": 2
+      },
+      {
+        "id": "in-check",
+        "country": "IN",
+        "name": "India Resume Check",
+        "description": "A4 format, phone and city checks, and ATS-safe structure.",
+        "visible": true,
+        "order": 3
+      },
+      {
+        "id": "de-check",
+        "country": "DE",
+        "name": "Germany Lebenslauf",
+        "description": "A4 format, MM/YYYY dates, and 1–2 page German norms.",
+        "visible": true,
+        "order": 4
+      },
+      {
+        "id": "jp-check",
+        "country": "JP",
+        "name": "Japan Tech CV",
+        "description": "A4 format, YYYY/MM dates, and Rirekisho vs Tech CV rules.",
+        "visible": true,
+        "order": 5
+      },
+      {
+        "id": "jd-check",
+        "country": "US",
+        "focusJd": true,
+        "name": "Match a Job Description",
+        "description": "Analyze your resume first, then compare against a target JD.",
+        "visible": true,
+        "order": 6
+      },
+      {
+        "id": "swe-check",
+        "country": "US",
+        "name": "Software Engineer ATS",
+        "description": "Checks stack skills, GitHub links, projects, and impact numbers.",
+        "visible": true,
+        "order": 7
+      },
+      {
+        "id": "frontend-check",
+        "country": "US",
+        "name": "Frontend & UI Check",
+        "description": "Verifies clean reading order, single column layout, and metrics.",
+        "visible": true,
+        "order": 8
+      },
+      {
+        "id": "data-check",
+        "country": "US",
+        "name": "Data & AI Analyst",
+        "description": "Checks quantified outcomes, technical skills, and no-table layout.",
+        "visible": true,
+        "order": 9
+      },
+      {
+        "id": "pm-check",
+        "country": "US",
+        "name": "Product Manager CV",
+        "description": "Checks action verbs, crisp bullets under 3 lines, and leadership metrics.",
+        "visible": true,
+        "order": 10
+      },
+      {
+        "id": "fresher-check",
+        "country": "IN",
+        "name": "Fresher & Graduate",
+        "description": "Checks Education order, Projects, Skills coverage, and 1-page fit.",
+        "visible": true,
+        "order": 11
+      },
+      {
+        "id": "intern-check",
+        "country": "US",
+        "name": "Student Internship",
+        "description": "Ideal for university applicants checking clean ATS text extraction.",
+        "visible": true,
+        "order": 12
+      },
+      {
+        "id": "finance-check",
+        "country": "GB",
+        "name": "Finance & Banking",
+        "description": "Checks formal single-column headings, consistent dates, and length.",
+        "visible": true,
+        "order": 13
+      },
+      {
+        "id": "marketing-check",
+        "country": "US",
+        "name": "Marketing & Growth",
+        "description": "Flags bullets missing measurable ROI, CTR, or revenue metrics.",
+        "visible": true,
+        "order": 14
+      },
+      {
+        "id": "healthcare-check",
+        "country": "US",
+        "name": "Healthcare & Clinical",
+        "description": "Checks Certifications & Licenses section completeness and dates.",
+        "visible": true,
+        "order": 15
+      },
+      {
+        "id": "sales-check",
+        "country": "US",
+        "name": "Sales & GTM",
+        "description": "Checks quota/pipeline metrics and eliminates repeated weak verbs.",
+        "visible": true,
+        "order": 16
+      },
+      {
+        "id": "scanned-ocr-check",
+        "country": "US",
+        "name": "Scanned PDF Check",
+        "description": "Tests whether your PDF has selectable text or needs OCR cleanup.",
+        "visible": true,
+        "order": 17
+      },
+      {
+        "id": "workday-ats-check",
+        "country": "US",
+        "name": "Workday / Greenhouse",
+        "description": "Strict parser audit for tables, text boxes, icons, and reading order.",
+        "visible": true,
+        "order": 18
+      }
+    ]
+  }
+}
