@@ -1,0 +1,52 @@
+services:
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    container_name: acklet-judge0-server
+    privileged: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2358:2358"
+    environment:
+      REDIS_HOST: judge0-redis
+      POSTGRES_HOST: judge0-db
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-judge0_local_dev}
+      ENABLE_NETWORK: "false"
+    depends_on:
+      - judge0-db
+      - judge0-redis
+
+  judge0-workers:
+    image: judge0/judge0:1.13.1
+    container_name: acklet-judge0-workers
+    command: ["./scripts/workers"]
+    privileged: true
+    restart: unless-stopped
+    environment:
+      REDIS_HOST: judge0-redis
+      POSTGRES_HOST: judge0-db
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-judge0_local_dev}
+      ENABLE_NETWORK: "false"
+    depends_on:
+      - judge0-db
+      - judge0-redis
+
+  judge0-db:
+    image: postgres:16-alpine
+    container_name: acklet-judge0-db
+    environment:
+      POSTGRES_DB: judge0
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: ${JUDGE0_DB_PASSWORD:-judge0_local_dev}
+    volumes:
+      - judge0-pgdata:/var/lib/postgresql/data
+
+  judge0-redis:
+    image: redis:7-alpine
+    container_name: acklet-judge0-redis
+
+volumes:
+  judge0-pgdata:

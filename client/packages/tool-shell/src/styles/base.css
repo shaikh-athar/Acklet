@@ -753,9 +753,6 @@ html[data-theme="light"] body:has(.ts-root),
 
 
 
-.ts-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.dropdown-search-input):not(.borderless-input):not(.no-focus-ring):focus,
-.ts-root textarea:not(.no-focus-ring):focus,
-.ts-root select:not(.no-focus-ring):focus,
 .ts-root .spartan-input:not(.no-focus-ring):focus {
   border-color: var(--tool-accent, var(--accent)) !important;
   box-shadow: 0 0 0 3px var(--tool-accent-soft, var(--accent-soft)) !important;

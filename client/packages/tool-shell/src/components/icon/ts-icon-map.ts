@@ -178,6 +178,14 @@ import {
   LucideSearchCode,
   LucideShieldAlert,
   LucideWand2,
+  LucideBug,
+  LucideStepForward,
+  LucideStepBack,
+  LucideSkipForward,
+  LucideSkipBack,
+  LucideFiles,
+  LucideFolderPlus,
+  LucideChevronsDownUp,
   LucideScissors,
   LucideMerge,
   LucideZoomIn,
@@ -1422,6 +1430,30 @@ export const TS_ICON_MAP: Record<string, IconDefinition> = {
   },
   play: {
     lucide: LucidePlay
+  },
+  bug: {
+    lucide: LucideBug
+  },
+  'step-forward': {
+    lucide: LucideStepForward
+  },
+  'step-back': {
+    lucide: LucideStepBack
+  },
+  'skip-forward': {
+    lucide: LucideSkipForward
+  },
+  'skip-back': {
+    lucide: LucideSkipBack
+  },
+  files: {
+    lucide: LucideFiles
+  },
+  'folder-plus': {
+    lucide: LucideFolderPlus
+  },
+  'chevrons-down-up': {
+    lucide: LucideChevronsDownUp
   },
   deactivate: {
     lucide: LucidePause

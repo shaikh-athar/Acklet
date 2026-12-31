@@ -1,0 +1,16 @@
+{
+  "languageId": "kotlin",
+  "packageManager": "gradle",
+  "packages": [
+    {
+      "name": "kotlinx-coroutines-core",
+      "version": "1.9.0",
+      "description": "Structured concurrency primitives for Kotlin"
+    },
+    {
+      "name": "kotlinx-serialization-json",
+      "version": "1.7.3",
+      "description": "Compile-time JSON serialization"
+    }
+  ]
+}

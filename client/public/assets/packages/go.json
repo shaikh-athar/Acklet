@@ -1,0 +1,11 @@
+{
+  "languageId": "go",
+  "packageManager": "go",
+  "packages": [
+    {
+      "name": "github.com/google/uuid",
+      "version": "1.6.0",
+      "description": "UUID generation and parsing for Go"
+    }
+  ]
+}

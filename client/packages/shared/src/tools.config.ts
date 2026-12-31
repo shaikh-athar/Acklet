@@ -260,6 +260,15 @@ export const TOOLS_CONFIG: readonly ToolRouteConfig[] = [
     status: 'live',
     aliases: ['file-translator'],
   },
+  {
+    id: 'compiler',
+    slug: 'compiler',
+    route: '/compiler',
+    title: 'tools.compiler.name',
+    category: 'Developer Tools',
+    status: 'live',
+    aliases: ['online-compiler'],
+  },
 ];
 
 export function getActiveToolsConfig(): readonly ToolRouteConfig[] {

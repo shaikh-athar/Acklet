@@ -88,6 +88,10 @@ export const routes: Routes = [
   { path: 'translate-files', component: ToolsRedirectComponent },
   { path: 'translate-files/:sub', component: ToolsRedirectComponent },
   { path: 'file-translator', redirectTo: 'translate-files', pathMatch: 'full' },
+  { path: 'compiler', component: ToolsRedirectComponent },
+  { path: 'compiler/:sub', component: ToolsRedirectComponent },
+  { path: 'c/:code', component: ToolsRedirectComponent },
+  { path: 'online-compiler', redirectTo: 'compiler', pathMatch: 'full' },
 
   // --- Public Pages under main header/navbar layout ---
   {

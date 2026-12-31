@@ -1,0 +1,11 @@
+{
+  "languageId": "rust",
+  "packageManager": "cargo",
+  "packages": [
+    {
+      "name": "serde",
+      "version": "1.0.215",
+      "description": "Serialization and deserialization framework"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "languageId": "c",
+  "packageManager": null,
+  "packages": [
+    {
+      "name": "libm",
+      "version": "glibc",
+      "description": "Standard C math library (-lm, enabled by default)"
+    }
+  ]
+}

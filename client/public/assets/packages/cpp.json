@@ -1,0 +1,11 @@
+{
+  "languageId": "cpp",
+  "packageManager": null,
+  "packages": [
+    {
+      "name": "stl",
+      "version": "C++20",
+      "description": "Standard Template Library (built in)"
+    }
+  ]
+}

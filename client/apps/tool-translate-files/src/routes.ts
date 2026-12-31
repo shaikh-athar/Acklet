@@ -5,7 +5,7 @@ export const TRANSLATE_FILES_SCREEN_ROUTES: Routes = [
     path: '',
     loadComponent: () =>
       import('./pages/translate-landing.component').then((m) => m.TranslateLandingComponent),
-    title: 'Translate Files — Acklet',
+    title: 'translateFiles.title',
   },
   {
     path: 'input',

@@ -24,8 +24,34 @@ const urlParams = typeof window !== 'undefined' ? new URLSearchParams(search) : 
 const queryTool = urlParams?.get('tool')?.toLowerCase() ?? null;
 
 function bootstrapNotFound(): void {
-  import('./app/pages/not-found/not-found')
-    .then(({ NotFoundComponent }) => bootstrapApplication(NotFoundComponent))
+  Promise.all([
+    import('./app/app'),
+    import('./app/core/interceptors/auth.interceptor'),
+    import('./app/core/services/auth.service'),
+    import('@angular/core'),
+    import('@angular/router'),
+    import('@angular/common/http'),
+    import('@acklet/tool-shell'),
+  ])
+    .then(([{ App }, { authInterceptor }, { AuthService }, { inject, provideBrowserGlobalErrorListeners }, { provideRouter }, { provideHttpClient, withInterceptors }, { CLOUD_AUTH_TOKEN_PROVIDER, provideAckletI18n }]) =>
+      bootstrapApplication(App, {
+        providers: [
+          provideBrowserGlobalErrorListeners(),
+          provideRouter([
+            { path: '**', loadComponent: () => import('./app/pages/not-found/not-found').then(m => m.NotFoundComponent), title: 'portal.routes.k404Acklet' },
+          ]),
+          provideHttpClient(withInterceptors([authInterceptor])),
+          ...provideAckletI18n(),
+          {
+            provide: CLOUD_AUTH_TOKEN_PROVIDER,
+            useFactory: () => {
+              const auth = inject(AuthService);
+              return () => auth.getAccessToken();
+            },
+          },
+        ],
+      })
+    )
     .catch((err) => console.error('[404 Bootstrap Error]', err));
 }
 
@@ -188,6 +214,16 @@ function bootstrapToolBySlug(slug: string): void {
         bootstrapWithAckletI18n(AppComponent, [provideRouter(translateFilesRoutes)])
       )
       .catch((err) => console.error('[Translate Files Bootstrap Error]', err));
+  } else if (slug === 'compiler') {
+    Promise.all([
+      import('../apps/tool-compiler/src/app/app.component'),
+      import('../apps/tool-compiler/src/routes'),
+      import('@angular/router'),
+    ])
+      .then(([{ AppComponent }, { compilerRoutes }, { provideRouter }]) =>
+        bootstrapWithAckletI18n(AppComponent, [provideRouter(compilerRoutes)])
+      )
+      .catch((err) => console.error('[Tool Compiler Bootstrap Error]', err));
   } else {
     bootstrapNotFound();
   }
@@ -230,7 +266,7 @@ if (legacyRedirect && typeof window !== 'undefined') {
     const resolvedSlug = routeResolution.toolSlug;
     // Normalize legacy unhyphenated or /tools/ prefix on the tools host to canonical /<slug>
     const firstSeg = normalizedPath.replace(/^\/+/, '').split('/')[0];
-    if (firstSeg && firstSeg !== resolvedSlug && firstSeg !== 'notes' && typeof window !== 'undefined') {
+    if (firstSeg && firstSeg !== resolvedSlug && firstSeg !== 'notes' && firstSeg !== 'c' && typeof window !== 'undefined') {
       const remainder = firstSeg === 'tools'
         ? normalizedPath.replace(/^\/tools\/[^/]+/i, '')
         : normalizedPath.replace(new RegExp(`^/${firstSeg}`, 'i'), '');
