@@ -110,3 +110,13 @@ app:
     max-concurrent-jobs: 4
     models-dir: models
     temp-dir: ""
+  compiler:
+    enabled: ${COMPILER_ENABLED:true}
+    judge0-url: ${JUDGE0_URL:}
+    judge0-api-key: ${JUDGE0_API_KEY:}
+    max-code-bytes: 102400
+    max-stdin-bytes: 65536
+    max-output-bytes: 65536
+    cpu-time-limit-seconds: 10
+    memory-limit-kb: 262144
+    contact-email: ${COMPILER_CONTACT_EMAIL:support@acklet.com}

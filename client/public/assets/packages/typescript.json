@@ -1,0 +1,16 @@
+{
+  "languageId": "typescript",
+  "packageManager": "npm",
+  "packages": [
+    {
+      "name": "zod",
+      "version": "3.24.1",
+      "description": "TypeScript-first schema validation with static inference"
+    },
+    {
+      "name": "dayjs",
+      "version": "1.11.13",
+      "description": "Type-safe lightweight date utilities"
+    }
+  ]
+}

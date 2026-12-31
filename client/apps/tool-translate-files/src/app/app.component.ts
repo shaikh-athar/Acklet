@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -7,10 +7,12 @@ import { filter } from 'rxjs';
 import {
   FeedbackContextService,
   FileTransferService,
+  ToolI18nService,
   ToolLayoutComponent,
   ToolShellConfig,
 } from '@acklet/tool-shell';
 import { TOOL_REGISTRY, ToolRegistryItem } from '@acklet/tool-registry';
+import { TRANSLATE_FILES_CONTENT } from '../config/translate-files.content';
 import { TranslateStateService } from '../services/translate-state.service';
 
 @Component({
@@ -42,6 +44,7 @@ export class AppComponent implements OnInit {
   private readonly titleService = inject(Title);
   private readonly router = inject(Router);
   private readonly state = inject(TranslateStateService);
+  private readonly i18n = inject(ToolI18nService);
   private readonly fileTransfer = inject(FileTransferService, { optional: true });
   private readonly feedbackCtx = inject(FeedbackContextService, { optional: true });
 
@@ -52,7 +55,9 @@ export class AppComponent implements OnInit {
   };
 
   constructor() {
-    this.titleService.setTitle('Translate Files — Acklet');
+    effect(() => {
+      this.titleService.setTitle(this.i18n.t(TRANSLATE_FILES_CONTENT.toolTitle));
+    });
     this.router.events
       .pipe(
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),

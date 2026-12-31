@@ -26,6 +26,7 @@ import { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 import { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 import { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 import { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+import { COMPILER_MANIFEST } from './manifests/compiler.manifest';
 import { RESUME_BUILDER_MANIFEST } from './manifests/resume-builder.manifest';
 import { RESUME_CHECKER_MANIFEST } from './manifests/resume-checker.manifest';
 
@@ -55,6 +56,7 @@ export { PHOTO_METADATA_MANIFEST } from './manifests/photo-metadata.manifest';
 export { AUDIO_TRIMMER_MANIFEST } from './manifests/audio-trimmer.manifest';
 export { AUDIO_CONVERTER_MANIFEST } from './manifests/audio-converter.manifest';
 export { TRANSLATE_FILES_MANIFEST } from './manifests/translate-files.manifest';
+export { COMPILER_MANIFEST } from './manifests/compiler.manifest';
 export { RESUME_BUILDER_MANIFEST } from './manifests/resume-builder.manifest';
 export { RESUME_CHECKER_MANIFEST } from './manifests/resume-checker.manifest';
 
@@ -213,7 +215,9 @@ export const TOOL_REGISTRY: Record<string, ToolRegistryItem> = {
   'img-compressor': IMAGE_COMPRESSOR_MANIFEST,
   'url-shortener': URL_SHORTENER_MANIFEST,
   'urlshortener': URL_SHORTENER_MANIFEST,
-  'short': URL_SHORTENER_MANIFEST
+  'short': URL_SHORTENER_MANIFEST,
+  'compiler': COMPILER_MANIFEST,
+  'online-compiler': COMPILER_MANIFEST
 };
 
 export function getAllTools(): ToolRegistryItem[] {

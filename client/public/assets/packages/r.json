@@ -1,0 +1,11 @@
+{
+  "languageId": "r",
+  "packageManager": "cran",
+  "packages": [
+    {
+      "name": "stats",
+      "version": "4.4",
+      "description": "Built-in R statistical functions"
+    }
+  ]
+}

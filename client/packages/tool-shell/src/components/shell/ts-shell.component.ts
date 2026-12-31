@@ -58,6 +58,8 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       [class.no-topbar]="!showTopbar()"
       [class.no-sidebar]="!showSidebar()"
       [class.is-full-bleed]="isFullBleed()"
+      [class.has-collapsible-topbar]="collapsibleTopbar() && showTopbar()"
+      [class.is-expanded]="expanded()"
       [attr.data-tool]="tool()?.slug || 'default'"
       [attr.data-theme]="themeService.effectiveTheme()"
       [attr.data-accent]="themeService.currentAccent()"
@@ -76,7 +78,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       />
 
       <!-- Far-left Hot Zone for Peek Reveal (Hidden when pinned or on touch) -->
-      @if (showSidebar() && !sidebarState.isPinned() && sidebarState.canHover() && sidebarState.isHoverEnabled()) {
+      @if (showSidebar() && !expanded() && !sidebarState.isPinned() && sidebarState.canHover() && sidebarState.isHoverEnabled()) {
         <div 
           class="ts-sidebar-hotzone"
           [class.is-glowing]="isHotzoneHovered()"
@@ -89,7 +91,7 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       }
 
       <!-- First-Visit Left Edge Hint (pulses once, auto-dismisses, cookie-backed) -->
-      @if (showFirstHint() && showSidebar()) {
+      @if (showFirstHint() && showSidebar() && !expanded()) {
         <div class="ts-sidebar-edge-hint" role="status" aria-live="polite">
           <span class="ts-hint-dot" aria-hidden="true"></span>
           <span class="ts-hint-text">{{ i18n.t('shell.a11y.edgeHintPrefix') }} <kbd class="ts-hint-kbd">⌘B</kbd> {{ i18n.t('shell.a11y.edgeHintSuffix') }}</span>
@@ -100,11 +102,22 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       }
 
       <!-- Three-Card CSS Grid Shell (Fills 100dvh exactly) -->
-      <div class="ts-shell-grid" [class.no-sidebar]="!showSidebar()" [class.no-topbar]="!showTopbar()">
+      <div
+        class="ts-shell-grid"
+        [class.no-sidebar]="!showSidebar()"
+        [class.no-topbar]="!showTopbar()"
+        [class.is-collapsible-topbar]="collapsibleTopbar() && showTopbar()"
+        [class.is-expanded]="expanded()"
+      >
         
         <!-- 1. Top Card: NAVBAR (Full width, 64px tall) -->
         @if (showTopbar()) {
-          <div class="ts-navbar-card-slot">
+          <div
+            class="ts-navbar-card-slot"
+            [class.is-collapsed]="expanded()"
+            [attr.aria-hidden]="expanded() ? 'true' : null"
+            [attr.inert]="expanded() ? '' : null"
+          >
             <ts-topbar 
               [tool]="tool()"
               [subTool]="subTool()"
@@ -427,6 +440,103 @@ import { ToolI18nService } from '../../services/tool-i18n.service';
       min-width: 0;
       height: var(--header-height, 64px);
       box-sizing: border-box;
+      transition: transform 280ms ease-in-out, opacity 280ms ease-in-out;
+    }
+
+    /* Opt-in Expand Mode (used by Online Compiler):
+       Every edge (top navbar, left/right/bottom shell padding, card radius & shadow)
+       shares one GPU-friendly 300ms cubic-bezier(0.22, 1, 0.36, 1) curve so expand
+       and collapse glide together with zero sudden snapping on any side. */
+    .ts-root.has-collapsible-topbar {
+      --ts-expand-dur: 450ms;
+      --ts-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100vh;
+      height: 100dvh;
+      transition: padding var(--ts-expand-dur) var(--ts-expand-ease);
+      will-change: padding;
+    }
+
+    .ts-root.has-collapsible-topbar .ts-main-content-card {
+      transition:
+        border-radius var(--ts-expand-dur) var(--ts-expand-ease),
+        border-color var(--ts-expand-dur) var(--ts-expand-ease),
+        box-shadow var(--ts-expand-dur) var(--ts-expand-ease);
+      will-change: border-radius;
+    }
+
+    .ts-root.is-expanded {
+      height: 100vh;
+      height: 100dvh;
+      padding: 0 !important;
+    }
+
+    .ts-shell-grid.is-collapsible-topbar {
+      --ts-expand-dur: 450ms;
+      --ts-expand-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      grid-template-rows: 1fr;
+      padding-top: calc(var(--header-height, 64px) + var(--shell-gap, 12px));
+      gap: 0;
+      transition: padding-top var(--ts-expand-dur) var(--ts-expand-ease);
+      will-change: padding-top;
+    }
+
+    .ts-shell-grid.is-collapsible-topbar > .ts-navbar-card-slot {
+      position: fixed;
+      top: var(--shell-gap, 12px);
+      left: var(--shell-gap, 12px);
+      right: var(--shell-gap, 12px);
+      width: auto;
+      z-index: var(--ts-z-chrome, 10);
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      visibility: visible;
+      transition:
+        transform var(--ts-expand-dur) var(--ts-expand-ease),
+        opacity 360ms var(--ts-expand-ease),
+        visibility var(--ts-expand-dur) var(--ts-expand-ease);
+      will-change: transform, opacity;
+    }
+
+    .ts-shell-grid.is-expanded {
+      grid-template-rows: 1fr;
+      gap: 0;
+      padding-top: 0;
+    }
+
+    .ts-shell-grid.is-collapsible-topbar > .ts-navbar-card-slot.is-collapsed,
+    .ts-navbar-card-slot.is-collapsed {
+      transform: translate3d(0, calc(-100% - 28px), 0);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ts-root.has-collapsible-topbar.is-expanded .ts-main-content-card,
+    .ts-root.is-expanded .ts-main-content-card {
+      border-radius: 0 !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .ts-root.has-collapsible-topbar .ts-bottom-row-grid {
+      gap: 0;
+      transition:
+        grid-template-columns var(--ts-expand-dur) var(--ts-expand-ease),
+        gap var(--ts-expand-dur) var(--ts-expand-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ts-root.has-collapsible-topbar,
+      .ts-root.has-collapsible-topbar .ts-main-content-card,
+      .ts-navbar-card-slot,
+      .ts-shell-grid.is-collapsible-topbar,
+      .ts-shell-grid.is-collapsible-topbar > .ts-navbar-card-slot,
+      .ts-root.has-collapsible-topbar .ts-bottom-row-grid {
+        transition: none !important;
+        will-change: auto !important;
+      }
     }
 
     /* Bottom Row Grid: Sidebar (272px) + Main Content Card (minmax(0, 1fr)) */
@@ -1282,6 +1392,8 @@ export class ToolLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly parentToolUrl = input<string | null>(null);
   readonly config = input<ToolShellConfig | null>(null);
   readonly surface = input<'clear' | 'frost' | 'tinted' | 'solid'>('clear');
+  readonly collapsibleTopbar = input<boolean>(false);
+  readonly expanded = input<boolean>(false);
   readonly activeTab = input<string | undefined>(undefined);
   readonly tabChange = output<string>();
   readonly filesDropped = output<File[]>();

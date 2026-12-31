@@ -1,0 +1,16 @@
+{
+  "languageId": "php",
+  "packageManager": "composer",
+  "packages": [
+    {
+      "name": "ext-json",
+      "version": "8.3",
+      "description": "JSON encoding and decoding (built into PHP 8.3)"
+    },
+    {
+      "name": "ext-mbstring",
+      "version": "8.3",
+      "description": "Multibyte string functions (UTF-8)"
+    }
+  ]
+}

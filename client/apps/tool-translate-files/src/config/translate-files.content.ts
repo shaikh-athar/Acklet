@@ -1,47 +1,46 @@
 import type { HeroLine } from '@acklet/tool-shell';
 
 export const TRANSLATE_FILES_CONTENT = {
-  toolTitle: 'Translate Files — Acklet',
+  toolTitle: 'translateFiles.title',
   landing: {
     heroHeadlines: [
       {
-        text: 'Hi there, what do you want to translate today?',
-        highlight: 'translate today?',
+        text: 'translateFiles.hero.h1',
+        highlight: 'translateFiles.hero.hl1',
       },
       {
-        text: 'Translate PDFs, slides, and docs cleanly.',
-        highlight: 'docs cleanly.',
+        text: 'translateFiles.hero.h2',
+        highlight: 'translateFiles.hero.hl2',
       },
       {
-        text: 'Auto-detect source. Pick your target.',
-        highlight: 'Pick your target.',
+        text: 'translateFiles.hero.h3',
+        highlight: 'translateFiles.hero.hl3',
       },
       {
-        text: 'Keep layouts, tables & code intact.',
-        highlight: 'tables & code intact.',
+        text: 'translateFiles.hero.h4',
+        highlight: 'translateFiles.hero.hl4',
       },
       {
-        text: 'Translate slide decks without breaking slides.',
-        highlight: 'breaking slides.',
+        text: 'translateFiles.hero.h5',
+        highlight: 'translateFiles.hero.hl5',
       },
       {
-        text: 'Global languages, one consistent workflow.',
-        highlight: 'consistent workflow.',
+        text: 'translateFiles.hero.h6',
+        highlight: 'translateFiles.hero.hl6',
       },
       {
-        text: 'Preserve Markdown, frontmatter & links verbatim.',
-        highlight: 'links verbatim.',
+        text: 'translateFiles.hero.h7',
+        highlight: 'translateFiles.hero.hl7',
       },
       {
-        text: 'Bilingual previews in a single click.',
-        highlight: 'single click.',
+        text: 'translateFiles.hero.h8',
+        highlight: 'translateFiles.hero.hl8',
       },
     ] as HeroLine[],
-    subtext:
-      'Supports PDF, DOCX, PPTX, XLSX, MD, TXT, RTF, ODT, HTML, EPUB, SRT, VTT & CSV.',
-    selectButtonLabel: 'Select Files',
-    selectButtonAriaLabel: 'Select files to translate',
-    popularLabel: 'POPULAR TRANSLATIONS',
-    popularAriaLabel: 'Popular target languages',
+    subtext: 'translateFiles.subtext',
+    selectButtonLabel: 'translateFiles.selectFiles',
+    selectButtonAriaLabel: 'translateFiles.selectFilesAria',
+    popularLabel: 'translateFiles.popularLabel',
+    popularAriaLabel: 'translateFiles.popularAria',
   },
 };

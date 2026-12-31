@@ -1,0 +1,21 @@
+{
+  "languageId": "ruby",
+  "packageManager": "bundler",
+  "packages": [
+    {
+      "name": "json",
+      "version": "stdlib",
+      "description": "JSON parsing and serialization (built into Ruby 3.3)"
+    },
+    {
+      "name": "csv",
+      "version": "stdlib",
+      "description": "CSV reading and writing (built into Ruby 3.3)"
+    },
+    {
+      "name": "date",
+      "version": "stdlib",
+      "description": "Date and DateTime utilities (built into Ruby 3.3)"
+    }
+  ]
+}

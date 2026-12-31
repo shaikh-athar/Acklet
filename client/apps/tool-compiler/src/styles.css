@@ -1,0 +1,158 @@
+/* apps/tool-compiler/src/styles.css */
+@import "tailwindcss";
+@import "../../../packages/tool-shell/src/styles/tokens.css";
+@import "../../../packages/tool-shell/src/styles/base.css";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--ts-font-sans);
+  transition: background-color var(--ts-dur-base, 200ms) var(--ts-ease),
+              color var(--ts-dur-base, 200ms) var(--ts-ease);
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scoped Compiler Tokens (dual-theme, WCAG AA contrast) */
+.ts-root.tc-root {
+  --tc-header-h: 52px;
+  --tc-rail-w: 56px;
+  --tc-toolbar-h: 44px;
+  --tc-divider-w: 6px;
+  --tc-mono: 'JetBrains Mono', var(--tool-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --tc-bg-panel: var(--surface-card, #111318);
+  --tc-bg-chrome: var(--surface-2, #171a21);
+  --tc-bg-subtle: var(--surface-3, #1e222b);
+  --tc-bg-hover: rgba(255, 255, 255, 0.06);
+  --tc-border: var(--border, rgba(255, 255, 255, 0.1));
+  --tc-border-strong: rgba(255, 255, 255, 0.18);
+  --tc-text: var(--text, #f4f4f5);
+  --tc-text-muted: var(--text-3, #a1a1aa);
+  --tc-accent: var(--tool-accent, var(--accent, #2563eb));
+  --tc-accent-hover: var(--tool-accent-hover, var(--accent-hover, #1d4ed8));
+  --tc-accent-soft: rgba(59, 130, 246, 0.14);
+  --tc-run-bg: #16a34a;
+  --tc-run-hover: #15803d;
+  --tc-run-ink: #ffffff;
+  --tc-error-line-bg: rgba(239, 68, 68, 0.18);
+  --tc-error-glyph: #ef4444;
+  --tc-pro-bg: rgba(245, 158, 11, 0.14);
+  --tc-pro-border: rgba(245, 158, 11, 0.45);
+  --tc-pro-ink: #fbbf24;
+  color: var(--tc-text);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] .ts-root.tc-root,
+.ts-root.tc-root[data-theme="light"] {
+  --tc-bg-panel: #ffffff;
+  --tc-bg-chrome: #f4f6f9;
+  --tc-bg-subtle: #ebeff5;
+  --tc-bg-hover: rgba(15, 23, 42, 0.05);
+  --tc-border: rgba(15, 23, 42, 0.1);
+  --tc-border-strong: rgba(15, 23, 42, 0.2);
+  --tc-text: #0f172a;
+  --tc-text-muted: #475569;
+  --tc-accent: #1d4ed8;
+  --tc-accent-hover: #1e40af;
+  --tc-accent-soft: rgba(29, 78, 216, 0.1);
+  --tc-run-bg: #15803d;
+  --tc-run-hover: #166534;
+  --tc-run-ink: #ffffff;
+  --tc-error-line-bg: rgba(220, 38, 38, 0.12);
+  --tc-error-glyph: #dc2626;
+  --tc-pro-bg: rgba(217, 119, 6, 0.1);
+  --tc-pro-border: rgba(217, 119, 6, 0.4);
+  --tc-pro-ink: #b45309;
+}
+
+/* Error line decoration hook for Phase 2 execution diagnostics */
+.monaco-editor .tc-error-line {
+  background: var(--tc-error-line-bg);
+}
+
+.monaco-editor .tc-error-line-glyph {
+  background: var(--tc-error-glyph);
+  border-radius: 50%;
+  width: 8px !important;
+  height: 8px !important;
+  margin-left: 5px;
+  margin-top: 6px;
+}
+
+/* Active step line decoration for Phase 6 Visualize trace */
+.monaco-editor .tc-trace-line {
+  background: rgba(59, 130, 246, 0.16);
+}
+
+.monaco-editor .tc-trace-line-glyph {
+  background: #3b82f6;
+  border-radius: 3px;
+  width: 4px !important;
+  height: 16px !important;
+  margin-left: 7px;
+  margin-top: 2px;
+}
+
+/* Accessible focus rings */
+.ts-root.tc-root :focus-visible:not(.borderless-input):not(.no-focus-ring) {
+  outline: 2px solid var(--tc-accent);
+  outline-offset: 2px;
+}
+
+/* Hide visible scrollbars across compiler panes, tabs, modals, and code while preserving scrolling */
+.ts-root.tc-root,
+.ts-root.tc-root * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ts-root.tc-root::-webkit-scrollbar,
+.ts-root.tc-root *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.monaco-editor .scrollbar,
+.monaco-editor .decorationsOverviewRuler {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Monaco appends .monaco-aria-container to <body> with left: -999em;
+   in RTL (Arabic/Hebrew) that expands body scrollWidth to ~18,400px and blanks rendering. */
+html[dir='rtl'] .monaco-aria-container {
+  left: auto !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-root.tc-root * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

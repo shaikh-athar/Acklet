@@ -1,0 +1,1416 @@
+{
+  "passed": 94,
+  "failed": 0,
+  "results": [
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 5648,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 2268,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 1916,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 2225,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 2265,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "[1, 2, 5, 9]\n{a=1, b=2}\n[1, 2, 3]",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 1917,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 4612,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Caught division by zero",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 1965,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 4,
+        "stdout": "",
+        "stderr": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 2\n\tat Main.main(Main.java:4)\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 1963,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 3,
+        "stdout": "",
+        "stderr": "Main.java:3: error: incompatible types: String cannot be converted to int\n        int x = \"oops\";\n                ^\n1 error\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "timeout",
+      "status": "PASS",
+      "durationMs": 20021,
+      "actual": {
+        "status": "timeout",
+        "exitCode": 124,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Execution timed out after 20s."
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 2757,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 2345,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 3968,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "output_limit",
+      "status": "PASS",
+      "durationMs": 11123,
+      "actual": {
+        "status": "output_limit",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 14607,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "java",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 10903,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 5400,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 8366,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 3310,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 2048,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 1355,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "1 2 5 9",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 608,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 425,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Caught division by zero",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 369,
+      "actual": {
+        "status": "error",
+        "exitCode": 134,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Aborted\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 329,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 3,
+        "stdout": "",
+        "stderr": "/code/main.c: In function 'main':\n/code/main.c:3:20: error: 'unknown_var' undeclared (first use in this function)\n    3 |     printf(\"%d\\n\", unknown_var);\n     "
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "timeout",
+      "status": "PASS",
+      "durationMs": 20033,
+      "actual": {
+        "status": "timeout",
+        "exitCode": 124,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Execution timed out after 20s."
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 559,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 332,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 351,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "output_limit",
+      "status": "PASS",
+      "durationMs": 258,
+      "actual": {
+        "status": "output_limit",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 265,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "c",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 284,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 878,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 953,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 925,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 800,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 1659,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "1 2 5 9\n1,2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 1064,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 844,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Caught: boom",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 1134,
+      "actual": {
+        "status": "error",
+        "exitCode": 134,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  crash\nAborted\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 1116,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 3,
+        "stdout": "",
+        "stderr": "/code/main.cpp: In function 'int main()':\n/code/main.cpp:3:18: error: 'missing_var' was not declared in this scope\n    3 |     std::cout << missing_var << std::"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "timeout",
+      "status": "PASS",
+      "durationMs": 20024,
+      "actual": {
+        "status": "timeout",
+        "exitCode": 124,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Execution timed out after 20s."
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 1300,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 793,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 782,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "output_limit",
+      "status": "PASS",
+      "durationMs": 665,
+      "actual": {
+        "status": "output_limit",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 279,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "cpp",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 569,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 4083,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 2430,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 2686,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 2222,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 2108,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "[1 2 5 9]\n1 2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 1832,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 1334,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Recovered: boom",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 697,
+      "actual": {
+        "status": "error",
+        "exitCode": 2,
+        "errorLine": 3,
+        "stdout": "",
+        "stderr": "panic: crash\n\ngoroutine 1 [running]:\nmain.main()\n\t/tmp/main.go:3 +0x2c\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 1172,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 4,
+        "stdout": "",
+        "stderr": "# command-line-arguments\n./main.go:4:17: cannot use \"oops\" (untyped string constant) as int value in variable declaration\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "timeout",
+      "status": "PASS",
+      "durationMs": 20018,
+      "actual": {
+        "status": "timeout",
+        "exitCode": 124,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Execution timed out after 20s."
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 2170,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 1440,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 1708,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "output_limit",
+      "status": "PASS",
+      "durationMs": 1255,
+      "actual": {
+        "status": "output_limit",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 1347,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "go",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 1300,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 1888,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 1111,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 359,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 886,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 1524,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "[1, 2, 5, 9]\n1,2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 880,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 723,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Caught: division by zero",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 526,
+      "actual": {
+        "status": "error",
+        "exitCode": 101,
+        "errorLine": 2,
+        "stdout": "",
+        "stderr": "thread 'main' panicked at /code/main.rs:2:5:\ncrash\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 292,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 2,
+        "stdout": "",
+        "stderr": "error[E0308]: mismatched types\n --> /code/main.rs:2:18\n  |\n2 |     let x: i32 = \"oops\";\n  |            ---   ^^^^^^ expected `i32`, found `&str`\n  |            "
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "timeout",
+      "status": "PASS",
+      "durationMs": 30015,
+      "actual": {
+        "status": "timeout",
+        "exitCode": 124,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": "Execution timed out after 30s."
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 771,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 517,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 383,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "output_limit",
+      "status": "PASS",
+      "durationMs": 394,
+      "actual": {
+        "status": "output_limit",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 385,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "rust",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 395,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "hello",
+      "status": "PASS",
+      "durationMs": 9770,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hello, World!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "arithmetic",
+      "status": "PASS",
+      "durationMs": 3282,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "3\n3.5\n2\n121932631112635269",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "strings",
+      "status": "PASS",
+      "durationMs": 3567,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "नमस्ते | 中文 | 🚀\nLine1\nLine2",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "control_flow",
+      "status": "PASS",
+      "durationMs": 3180,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "15\n3628800",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "collections",
+      "status": "PASS",
+      "durationMs": 3531,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "[1, 2, 5, 9]\n{a=1, b=2}",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "functions_classes",
+      "status": "PASS",
+      "durationMs": 3838,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "error_handling",
+      "status": "PASS",
+      "durationMs": 2927,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Caught division by zero",
+        "stderr": "main.kt:2:19: warning: division by zero.\n    try { println(1 / 0) } catch (e: ArithmeticException) { println(\"Caught division by zero\") }\n                  ^^^^"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "runtime_error",
+      "status": "PASS",
+      "durationMs": 2619,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 3,
+        "stdout": "",
+        "stderr": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 2\n\tat MainKt.main(main.kt:3)\n\tat MainKt.main(main.kt)\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "compile_error",
+      "status": "PASS",
+      "durationMs": 2262,
+      "actual": {
+        "status": "error",
+        "exitCode": 1,
+        "errorLine": 2,
+        "stdout": "",
+        "stderr": "main.kt:2:16: error: initializer type mismatch: expected 'Int', actual 'String'.\n    val x: Int = \"oops\"\n               ^\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "stdin_athar",
+      "status": "PASS",
+      "durationMs": 2787,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Hi, Athar!",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "stdin_empty",
+      "status": "PASS",
+      "durationMs": 2748,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "No stdin given",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "stderr_separation",
+      "status": "PASS",
+      "durationMs": 2647,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "OUT_LINE",
+        "stderr": "ERR_LINE\n"
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "exit_code",
+      "status": "PASS",
+      "durationMs": 2563,
+      "actual": {
+        "status": "error",
+        "exitCode": 3,
+        "errorLine": null,
+        "stdout": "",
+        "stderr": ""
+      },
+      "errors": []
+    },
+    {
+      "layer": "server",
+      "language": "kotlin",
+      "category": "unicode_source",
+      "status": "PASS",
+      "durationMs": 2598,
+      "actual": {
+        "status": "ok",
+        "exitCode": 0,
+        "errorLine": null,
+        "stdout": "Special: \"quotes\" & हिंदी",
+        "stderr": ""
+      },
+      "errors": []
+    }
+  ]
+}

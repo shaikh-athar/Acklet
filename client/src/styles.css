@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
 @import "../packages/tool-shell/src/styles/tokens.css";
 @import "../packages/tool-shell/src/styles/base.css";
 @import "../packages/shared/src/i18n/script-fonts.css";
@@ -1256,4 +1257,82 @@ app-temp-email-tool {
   margin: 0 !important;
   padding: 0 !important;
   justify-content: flex-start !important;
+}
+
+/* Scoped Online Compiler Tokens (dual-theme, WCAG AA contrast) */
+.ts-root.tc-root {
+  --tc-header-h: 52px;
+  --tc-rail-w: 56px;
+  --tc-toolbar-h: 44px;
+  --tc-divider-w: 6px;
+  --tc-mono: 'JetBrains Mono', var(--tool-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --tc-bg-panel: var(--surface-card, #111318);
+  --tc-bg-chrome: var(--surface-2, #171a21);
+  --tc-bg-subtle: var(--surface-3, #1e222b);
+  --tc-bg-hover: rgba(255, 255, 255, 0.06);
+  --tc-border: var(--border, rgba(255, 255, 255, 0.1));
+  --tc-border-strong: rgba(255, 255, 255, 0.18);
+  --tc-text: var(--text, #f4f4f5);
+  --tc-text-muted: var(--text-3, #a1a1aa);
+  --tc-accent: var(--tool-accent, var(--accent, #2563eb));
+  --tc-accent-hover: var(--tool-accent-hover, var(--accent-hover, #1d4ed8));
+  --tc-accent-soft: rgba(59, 130, 246, 0.14);
+  --tc-run-bg: #16a34a;
+  --tc-run-hover: #15803d;
+  --tc-run-ink: #ffffff;
+  --tc-error-line-bg: rgba(239, 68, 68, 0.18);
+  --tc-error-glyph: #ef4444;
+  --tc-pro-bg: rgba(245, 158, 11, 0.14);
+  --tc-pro-border: rgba(245, 158, 11, 0.45);
+  --tc-pro-ink: #fbbf24;
+  color: var(--tc-text);
+  background: var(--bg);
+}
+
+:root[data-theme="light"] .ts-root.tc-root,
+.ts-root.tc-root[data-theme="light"] {
+  --tc-bg-panel: #ffffff;
+  --tc-bg-chrome: #f4f6f9;
+  --tc-bg-subtle: #ebeff5;
+  --tc-bg-hover: rgba(15, 23, 42, 0.05);
+  --tc-border: rgba(15, 23, 42, 0.1);
+  --tc-border-strong: rgba(15, 23, 42, 0.2);
+  --tc-text: #0f172a;
+  --tc-text-muted: #475569;
+  --tc-accent: #1d4ed8;
+  --tc-accent-hover: #1e40af;
+  --tc-accent-soft: rgba(29, 78, 216, 0.1);
+  --tc-run-bg: #15803d;
+  --tc-run-hover: #166534;
+  --tc-run-ink: #ffffff;
+  --tc-error-line-bg: rgba(220, 38, 38, 0.12);
+  --tc-error-glyph: #dc2626;
+  --tc-pro-bg: rgba(217, 119, 6, 0.1);
+  --tc-pro-border: rgba(217, 119, 6, 0.4);
+  --tc-pro-ink: #b45309;
+}
+
+.monaco-editor .tc-error-line {
+  background: var(--tc-error-line-bg);
+}
+
+.monaco-editor .tc-error-line-glyph {
+  background: var(--tc-error-glyph);
+  border-radius: 50%;
+  width: 8px !important;
+  height: 8px !important;
+  margin-left: 5px;
+  margin-top: 6px;
+}
+
+/* Monaco appends .monaco-aria-container to <body> with left: -999em;
+   in RTL (Arabic/Hebrew) that expands body scrollWidth to ~18,400px and blanks rendering. */
+html[dir='rtl'] .monaco-aria-container {
+  left: auto !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
 }

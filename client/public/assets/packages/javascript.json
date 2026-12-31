@@ -1,0 +1,21 @@
+{
+  "languageId": "javascript",
+  "packageManager": "npm",
+  "packages": [
+    {
+      "name": "lodash",
+      "version": "4.17.21",
+      "description": "Utility functions for arrays, objects, and strings"
+    },
+    {
+      "name": "dayjs",
+      "version": "1.11.13",
+      "description": "Lightweight immutable date parsing and formatting"
+    },
+    {
+      "name": "zod",
+      "version": "3.24.1",
+      "description": "Schema declaration and runtime validation"
+    }
+  ]
+}

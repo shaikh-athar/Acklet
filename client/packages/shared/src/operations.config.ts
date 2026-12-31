@@ -1696,6 +1696,11 @@ export function resolveOperationRouteFromPath(
     return { kind: 'tool', toolSlug: 'qr-generator' };
   }
 
+  // Online Compiler read-only snippet shorthand /c/:code
+  if (firstSeg === 'c' && segments.length >= 2) {
+    return { kind: 'tool', toolSlug: 'compiler' };
+  }
+
   // Legacy /convert/<pair> maps to file-converter
   if (firstSeg === 'convert') {
     return { kind: 'tool', toolSlug: 'file-converter' };
